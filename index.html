@@ -78,7 +78,7 @@ button,input,textarea,select{font-family:inherit;font-size:inherit;color:inherit
 .menu-pop .input{width:100%}
 .menu-foot{display:flex;gap:8px;margin-top:14px}
 
-body.npcui-open #stage{display:none}
+body.npcui-open #stage,body.npcui-open .composer{display:none}
 
 /* ---------------- 布局 ---------------- */
 #stage{max-width:1080px;margin:0 auto;padding:16px 18px 36px}
@@ -660,7 +660,7 @@ header{display:flex;align-items:center;gap:16px;flex-wrap:wrap;background:var(--
 .nart img{
   position:relative;z-index:1;
   max-height:100%;max-width:100%;object-fit:contain;
-  mix-blend-mode:multiply;
+  filter:drop-shadow(0 16px 28px rgba(0,0,0,.5));
   animation:artIn .55s cubic-bezier(.2,.8,.2,1);
 }
 @keyframes artIn{from{opacity:0;transform:translateY(26px) scale(.97)}to{opacity:1;transform:none}}
@@ -921,7 +921,7 @@ header{display:flex;align-items:center;gap:16px;flex-wrap:wrap;background:var(--
   </div>
 </div>
 
-<div id="npcui" class="hidden">
+<div id="npcui" class="npcui hidden">
   <div class="nbg"></div>
   <div class="ntitle"><span class="nt-ic">◆</span> 角色 <small>CHARACTER</small></div>
   <div class="nroster" id="nRoster"></div>
@@ -1642,7 +1642,7 @@ function renderOnline(){
   if(!onlineTurns.length){ w.innerHTML = emptyOnHTML(); }
   else w.innerHTML = onlineTurns.map(function(t,i){
     return t.t==='u' ? meHTML(t,i) : gmHTML(t,i); }).join('');
-  if(near) scrollBot(log);
+  if(near) scrollBot();
   updateChrome();
 }
 function renderFile(){
@@ -1651,7 +1651,7 @@ function renderFile(){
   if(!fileTurns.length){ w.innerHTML = emptyFlHTML(); }
   else w.innerHTML = fileTurns.map(function(t,i){
     return t.t==='u' ? meHTML(t,i) : gmHTML(t,i,'剧情文件'); }).join('');
-  if(near) scrollBot(log);
+  if(near) scrollBot();
   updateChrome();
 }
 
@@ -2015,6 +2015,15 @@ function updateChrome(){
   if(!st){ hud.classList.add('hidden'); lastCls=null; return; }
   hud.classList.remove('hidden');
   lastCls=classifyStatus(st);
+  try{
+    (st||[]).forEach(function(line){
+      var seg=String(line).match(/【角色情报】([\s\S]*)/); if(!seg) return;
+      seg[1].split(/[｜|]/).forEach(function(pair){
+        var pm=pair.match(/^\s*([^：:]{2,14}?)\s*[：:]\s*(.+)$/);
+        if(pm) localStorage.setItem('ylxy_intel_'+pm[1].trim(), pm[2].trim());
+      });
+    });
+  }catch(_ie){}
   hud.innerHTML=renderHudHtml(lastCls);
   var here=currentLocName();
   if(here) markVisited(here);
@@ -2126,8 +2135,8 @@ function openDrawer(html){
 function closeDrawer(){ $('drawer').classList.add('hidden'); syncScrollLock(); }
 /* ================= 全屏人物界面（模仿手游角色页） ================= */
 var npg={name:null,page:'info'};
-var PORTRAITS_F=['./assets/gacha-f1.jpg','./assets/gacha-f2.jpg','./assets/gacha-f3.jpg'];
-var PORTRAITS_M=['./assets/gacha-m1.jpg','./assets/gacha-m2.jpg'];
+var PORTRAITS_F=['./assets/gacha-f1.png','./assets/gacha-f2.png','./assets/gacha-f3.png'];
+var PORTRAITS_M=['./assets/gacha-m1.png','./assets/gacha-m2.png'];
 function portraitOf(name){
   var n=String(name||'');
   var male=/燕离|玄清|王师兄|赵铁柱|长老|师兄|执事|管事|游商|掌门|男修/.test(n);
@@ -2186,7 +2195,7 @@ function npcInfoHtml(card,r,live,tier){
   if(myIntel){
     h+='<div class="nchar">'+esc(myIntel).replace(/\n/g,'<br>')+'</div>';
   }else{
-    h+='<div class="empty-s">暂无「'+esc(nm)+'」的新情报——此前仅在三年前远远见过一面，修为不详。点右上「编辑」可补充。</div>';
+    h+='<div class="empty-s">暂无「'+esc(nm)+'」的实时情报——随剧情推进由状态栏【角色情报】自动更新，或点右上「编辑」手动补充。</div>';
   }
   h+='</div>';
   /* 好感 */
