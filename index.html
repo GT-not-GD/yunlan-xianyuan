@@ -2032,7 +2032,14 @@ async function ensureDoc(name){
   docCache[name]=await fetchOne(name);
   return docCache[name];
 }
+function refreshSidePanels(){
+  if(!$('rpg').classList.contains('hidden') && rpgTab==='dex') renderRpg();
+  if(!$('npcui').classList.contains('hidden') && npg.name) renderNpcUi();
+}
+var sideLoading=false, sideLoadFailed=false;
 async function loadSideData(){
+  if(sideLoading) return;
+  sideLoading=true;
   try{
     var md=await ensureDoc('NPCS.md');
     roster=parseRoster(md);
@@ -2050,8 +2057,13 @@ async function loadSideData(){
       if(/^执事/.test(k)){ var b=k.slice(2); names.push(b); index[b]=k; }
     });
     NPC_NAMES=names; NPC_INDEX=index;
+    sideLoadFailed=false;
     renderOnline(); renderFile();
-  }catch(e){ /* 离线时保持占位提示 */ }
+    refreshSidePanels();
+  }catch(e){
+    sideLoadFailed=true;
+    refreshSidePanels();
+  }finally{ sideLoading=false; }
   try{
     var lm=await ensureDoc('LOCATIONS.md');
     locIndex=parseLocIndex(lm);
@@ -2350,7 +2362,10 @@ function rpgEquipHtml(){
     '<div class="rpg-grid equip-grid">'+cells+'</div>'+extra;
 }
 function rpgDexHtml(){
-  if(!roster.length) return '<div class="rpg-hint">名册加载中…（需联网读取 NPCS.md）</div>';
+  if(!roster.length){
+    if(sideLoadFailed) return '<div class="rpg-hint">读取 NPCS.md 失败（网络受限）——稍后重开本页将自动重试。</div>';
+    return '<div class="rpg-hint">名册加载中…（读取 NPCS.md）</div>';
+  }
   var cards=docCache._npcCards||{};
   return '<div class="rpg-hint">已谋面角色随好感提升逐级揭示资料（铁律 12）；点击卡片打开全屏角色页。</div>'+
     '<div class="dex-grid">'+roster.map(function(r,i){
@@ -2380,7 +2395,7 @@ function rpgDexHtml(){
     }).join('')+'</div>';
 }
 function renderRpg(){
-  $('rpgTitle').textContent=RPG_TITLES[rpgTab]||'RPG';
+  $('rpgTitle').innerHTML=RPG_TITLES[rpgTab]||'RPG';
   Array.prototype.forEach.call($('rpgTabs').children, function(b){
     b.classList.toggle('on', b.dataset.tab===rpgTab);
   });
@@ -2388,7 +2403,10 @@ function renderRpg(){
   if(rpgTab==='bag') html=rpgBagHtml();
   else if(rpgTab==='skill') html=rpgSkillHtml();
   else if(rpgTab==='equip') html=rpgEquipHtml();
-  else if(rpgTab==='dex') html=rpgDexHtml();
+  else if(rpgTab==='dex'){
+    html=rpgDexHtml();
+    if(!roster.length && !sideLoading) loadSideData();
+  }
   else if(rpgTab==='map') html=renderMapInner();
   $('rpgBody').innerHTML=html;
 }
