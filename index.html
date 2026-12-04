@@ -252,31 +252,38 @@ button:disabled{opacity:.5;cursor:not-allowed}
 .slot .qty{font-size:11px;color:var(--sub);font-weight:700}
 .slot .qty.q-dim{color:#b6bdcf}
 .slot .item-sub{font-size:10px;color:var(--sub)}
-/* 图鉴 · 圆形头像卡（参考图左列） */
-.dex-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px}
+/* 图鉴 · 扭蛋全身收藏卡 */
+.dex-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(124px,1fr));gap:12px}
 .dex-card{
   position:relative; background:var(--card); border:2px solid var(--line); border-radius:16px;
-  padding:12px 8px 10px; display:flex; flex-direction:column; align-items:center; gap:6px;
+  padding:10px 8px 12px; display:flex; flex-direction:column; align-items:center; gap:7px;
   cursor:pointer; transition:all .28s cubic-bezier(.2,.8,.2,1); box-shadow:var(--sh-s);
+  overflow:hidden;
 }
-.dex-card:hover{transform:translateY(-4px);border-color:var(--accent2);box-shadow:0 10px 22px rgba(40,50,80,.16)}
-.dex-ava{
-  width:62px;height:62px;border-radius:50%;overflow:hidden;position:relative;
-  background:linear-gradient(160deg,#cfe0ff,#eef3ff 60%,#fdeef4);
-  display:flex;align-items:center;justify-content:center;
-  box-shadow:0 4px 12px rgba(40,50,80,.14), inset 0 0 0 3px #fff;
+.dex-card:hover{transform:translateY(-5px);border-color:var(--accent2);box-shadow:0 12px 26px rgba(40,50,80,.16)}
+.dex-art{
+  width:100%; height:148px; border-radius:10px; overflow:hidden; position:relative;
+  background:linear-gradient(180deg,#ffffff 0%,#f3f6fc 100%);
+  display:flex; align-items:flex-end; justify-content:center;
+  box-shadow:inset 0 0 0 1px var(--line);
 }
-.dex-ava img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:top center}
-.dex-letter{font-size:26px;font-weight:900;color:rgba(91,124,250,.55)}
+.dex-art img{
+  position:absolute; inset:0; width:100%; height:100%;
+  object-fit:contain; object-position:center bottom; padding:4px;
+}
+.dex-letter{
+  font-size:44px;font-weight:900;color:rgba(91,124,250,.4);
+  align-self:center;margin-bottom:30px;
+}
 .dex-no{
   position:absolute; top:7px; left:7px; z-index:2; font-size:10px; font-weight:800;
   background:var(--accent); color:#fff; border-radius:99px; padding:1px 7px;
   box-shadow:0 2px 6px rgba(91,124,250,.4);
 }
-.dex-name{font-size:12px;font-weight:800;line-height:1.3;text-align:center}
+.dex-name{font-size:12.5px;font-weight:800;line-height:1.3;text-align:center;word-break:break-all}
 .dex-prog{font-size:10px;font-weight:700;color:var(--accent);background:rgba(91,124,250,.1);border-radius:99px;padding:1px 8px}
-.dex-card.lock{opacity:.65;cursor:pointer}
-.dex-card.lock .dex-ava{filter:grayscale(1) brightness(1.06)}
+.dex-card.lock{opacity:.7;cursor:pointer}
+.dex-card.lock .dex-art{filter:grayscale(1) brightness(1.05)}
 .dex-card.lock .dex-no{background:#b6bdcf}
 .dex-card.lock .dex-prog{color:var(--sub);background:var(--panel2)}
 /* 功法 */
@@ -342,7 +349,8 @@ button:disabled{opacity:.5;cursor:not-allowed}
   .npc-art{width:100%;min-height:220px}
   .rpg-box{padding:14px 12px 18px}
   .rpg-grid{grid-template-columns:repeat(auto-fill,minmax(100px,1fr))}
-  .dex-grid{grid-template-columns:repeat(auto-fill,minmax(84px,1fr))}
+  .dex-grid{grid-template-columns:repeat(auto-fill,minmax(118px,1fr))}
+  .dex-art{height:132px}
   .dhead{flex-direction:column;text-align:center}
   .dava{margin:0 auto}
   .dmeta{justify-content:center}
@@ -595,7 +603,7 @@ header{display:flex;align-items:center;gap:16px;flex-wrap:wrap;background:var(--
   box-shadow:0 4px 12px rgba(40,50,80,.18);
   transition:all .28s cubic-bezier(.2,.8,.2,1);
 }
-.nava img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:top center;border-radius:50%;overflow:hidden}
+.nava img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 14%;border-radius:50%;overflow:hidden}
 .nava .na-letter,.nava .na-q{
   position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
   font-size:20px;font-weight:900;color:rgba(91,124,250,.6);border-radius:50%;
@@ -615,9 +623,16 @@ header{display:flex;align-items:center;gap:16px;flex-wrap:wrap;background:var(--
   position:absolute;left:96px;right:470px;top:64px;bottom:18px;z-index:2;
   display:flex;align-items:center;justify-content:center;
 }
+.nart::before{
+  content:'';position:absolute;z-index:0;
+  width:min(78%,540px);aspect-ratio:1;border-radius:50%;
+  background:radial-gradient(circle, #ffffff 0%, rgba(255,255,255,.92) 52%, rgba(255,255,255,0) 74%);
+  filter:blur(1px);
+}
 .nart img{
+  position:relative;z-index:1;
   max-height:100%;max-width:100%;object-fit:contain;
-  filter:drop-shadow(0 22px 34px rgba(40,60,90,.28));
+  mix-blend-mode:multiply;
   animation:artIn .55s cubic-bezier(.2,.8,.2,1);
 }
 @keyframes artIn{from{opacity:0;transform:translateY(26px) scale(.97)}to{opacity:1;transform:none}}
@@ -678,7 +693,7 @@ header{display:flex;align-items:center;gap:16px;flex-wrap:wrap;background:var(--
   background:linear-gradient(160deg,#cfe0ff,#eef3ff);
   box-shadow:0 6px 16px rgba(40,50,80,.16), inset 0 0 0 3px #fff, 0 0 0 2px var(--accent2);
 }
-.nava-big img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:top center}
+.nava-big img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 14%}
 .nava-big .na-letter,.nava-big .na-q{
   position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
   font-size:26px;font-weight:900;color:rgba(91,124,250,.55);
@@ -687,7 +702,9 @@ header{display:flex;align-items:center;gap:16px;flex-wrap:wrap;background:var(--
 .nhead-r{min-width:0;flex:1}
 .nhead-r .dname{font-size:21px;font-weight:900;letter-spacing:1px}
 /* 分页内容 */
-.npage{min-height:120px}
+.npage{min-height:120px;min-width:0;overflow-wrap:anywhere}
+.rpg-body{min-width:0}
+.acc-body{overflow-wrap:anywhere}
 .nsec{background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:12px}
 .nsec-l{display:block;font-size:12px;font-weight:900;color:var(--accent);letter-spacing:2px;margin-bottom:8px}
 .nvitals{display:flex;gap:10px;flex-wrap:wrap}
@@ -700,7 +717,7 @@ header{display:flex;align-items:center;gap:16px;flex-wrap:wrap;background:var(--
   background:#fff;border:1px solid var(--line);border-radius:10px;padding:7px 11px;font-size:12px;
 }
 .nslot b{color:var(--sub);font-size:11px;font-weight:800;letter-spacing:1px;flex:none}
-.nslot span{font-weight:700;text-align:right;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nslot span{font-weight:700;text-align:right;min-width:0;max-width:66%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;word-break:break-all}
 .nslot-extra{margin-top:6px;display:flex;gap:6px;flex-wrap:wrap}
 .npills{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:8px}
 .nbase{display:flex;flex-direction:column;gap:6px}
@@ -1985,12 +2002,13 @@ async function loadSideData(){
 function openDrawer(html){
   $('drawerBody').innerHTML=html;
   $('drawer').classList.remove('hidden');
+  syncScrollLock();
 }
-function closeDrawer(){ $('drawer').classList.add('hidden'); }
+function closeDrawer(){ $('drawer').classList.add('hidden'); syncScrollLock(); }
 /* ================= 全屏人物界面（模仿手游角色页） ================= */
 var npg={name:null,page:'info'};
-var PORTRAITS_F=['./assets/portrait-f.jpg','./assets/portrait-f2.jpg','./assets/portrait-f3.jpg'];
-var PORTRAITS_M=['./assets/portrait-m.jpg','./assets/portrait-m2.jpg'];
+var PORTRAITS_F=['./assets/gacha-f1.jpg','./assets/gacha-f2.jpg','./assets/gacha-f3.jpg'];
+var PORTRAITS_M=['./assets/gacha-m1.jpg','./assets/gacha-m2.jpg'];
 function portraitOf(name){
   var n=String(name||'');
   var male=/燕离|玄清|王师兄|赵铁柱|长老|师兄|执事|管事|游商|掌门|男修/.test(n);
@@ -1998,7 +2016,14 @@ function portraitOf(name){
   var h=0; for(var i=0;i<n.length;i++) h=(h*31+n.charCodeAt(i))>>>0;
   return arr[h%arr.length];
 }
-function closeNpc(){ $('npcui').classList.add('hidden'); npg.name=null; }
+function syncScrollLock(){
+  var open=!$('npcui').classList.contains('hidden')||
+    !$('rpg').classList.contains('hidden')||
+    !$('drawer').classList.contains('hidden')||
+    !$('setPanel').classList.contains('hidden');
+  document.body.style.overflow = open? 'hidden' : '';
+}
+function closeNpc(){ $('npcui').classList.add('hidden'); npg.name=null; syncScrollLock(); }
 function npcLockRow(field,gate){
   return '<div class="acc lk"><span class="acc-ic">🔒</span>'+
     '<b>'+esc(field)+'</b><span class="lk-gate">好感 '+gate+' 解锁</span></div>';
@@ -2164,6 +2189,7 @@ function renderNpcUi(){
     b.classList.toggle('on', b.dataset.npage===npg.page);
   });
   $('npcui').classList.remove('hidden');
+  syncScrollLock();
 }
 async function openNpc(name){
   $('npcui').classList.remove('hidden');
@@ -2268,7 +2294,7 @@ function rpgEquipHtml(){
 function rpgDexHtml(){
   if(!roster.length) return '<div class="rpg-hint">名册加载中…（需联网读取 NPCS.md）</div>';
   var cards=docCache._npcCards||{};
-  return '<div class="rpg-hint">已谋面角色随好感提升逐级揭示资料（铁律 12）；点击卡片查看。</div>'+
+  return '<div class="rpg-hint">已谋面角色随好感提升逐级揭示资料（铁律 12）；点击卡片打开全屏角色页。</div>'+
     '<div class="dex-grid">'+roster.map(function(r,i){
       var live=liveOf(r.name);
       var tier=npcTierOf(live);
@@ -2284,13 +2310,13 @@ function rpgDexHtml(){
       }
       var no=('0'+(i+1)).slice(-2);
       var art=portraitOf(r.name);
-      var ava = tier<0
+      var img = tier<0
         ? '<span class="dex-letter">？</span>'
         : '<img src="'+art+'" alt="" onerror="this.style.display=\'none\';this.nextElementSibling.style.display=\'flex\'">'+
           '<span class="dex-letter" style="display:none">'+esc(r.name.charAt(0))+'</span>';
       return '<div class="dex-card'+(tier<0?' lock':'')+'" data-npc="'+esc(r.name)+'" title="'+esc(r.name)+'">'+
         '<span class="dex-no">'+no+'</span>'+
-        '<div class="dex-ava">'+ava+'</div>'+
+        '<div class="dex-art">'+img+'</div>'+
         '<div class="dex-name">'+(tier<0?'？？？':esc(r.name))+'</div>'+
         '<div class="dex-prog">'+(tier<0?'未谋面':esc(prog))+'</div></div>';
     }).join('')+'</div>';
@@ -2308,8 +2334,8 @@ function renderRpg(){
   else if(rpgTab==='map') html=renderMapInner();
   $('rpgBody').innerHTML=html;
 }
-function openRpg(tab){ rpgTab=tab||'bag'; renderRpg(); $('rpg').classList.remove('hidden'); }
-function closeRpg(){ $('rpg').classList.add('hidden'); }
+function openRpg(tab){ rpgTab=tab||'bag'; renderRpg(); $('rpg').classList.remove('hidden'); syncScrollLock(); }
+function closeRpg(){ $('rpg').classList.add('hidden'); syncScrollLock(); }
 
 /* ================= 设置 / 引导 / 事件 ================= */
 function openSet(){
@@ -2318,6 +2344,7 @@ function openSet(){
   $('setMaxTok').value = cfg.maxTok;
   $('setSafety').checked = !!cfg.safety;
   $('setPanel').classList.remove('hidden');
+  syncScrollLock();
 }
 function saveSettings(){
   cfg.key = $('setKey').value.trim();
@@ -2369,7 +2396,7 @@ function bind(){
   $('tabOnline').addEventListener('click', function(){ switchMode('on'); });
   $('tabFile').addEventListener('click', function(){ switchMode('fl'); });
   $('btnSet').addEventListener('click', openSet);
-  $('btnCloseSet').addEventListener('click', function(){ $('setPanel').classList.add('hidden'); });
+  $('btnCloseSet').addEventListener('click', function(){ $('setPanel').classList.add('hidden'); syncScrollLock(); });
   $('btnSaveSet').addEventListener('click', saveSettings);
   $('btnModels').addEventListener('click', fetchModels);
   $('btnWipe').addEventListener('click', function(){
@@ -2394,7 +2421,7 @@ function bind(){
   document.addEventListener('keydown', function(e){
     if(e.key==='Escape'){
       if(!$('npcui').classList.contains('hidden')){ closeNpc(); return; }
-      closeDrawer(); closeRpg(); $('setPanel').classList.add('hidden');
+      closeDrawer(); closeRpg(); $('setPanel').classList.add('hidden'); syncScrollLock();
     }
   });
   document.addEventListener('click', function(e){
