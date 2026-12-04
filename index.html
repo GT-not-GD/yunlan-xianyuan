@@ -23,6 +23,13 @@
   --font:'PingFang SC','Hiragino Sans GB','Microsoft YaHei',-apple-system,sans-serif;
 }
 *{box-sizing:border-box;margin:0;padding:0}
+/* 隐藏款滚动条：平时隐形，滚动时短暂显形 */
+*{scrollbar-width:thin;scrollbar-color:transparent transparent}
+::-webkit-scrollbar{width:8px;height:8px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:transparent;border-radius:99px;transition:background .2s}
+.sb-on::-webkit-scrollbar-thumb{background:rgba(150,160,195,.55)}
+.sb-on::-webkit-scrollbar-thumb:hover{background:rgba(170,185,230,.9)}
 .ico-lg{width:1.2em;height:1.2em}
 .ico{width:1.05em;height:1.05em;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;vertical-align:-0.18em;display:inline-block;flex:none}
 html,body{height:100%}
@@ -79,6 +86,36 @@ button,input,textarea,select{font-family:inherit;font-size:inherit;color:inherit
 .menu-foot{display:flex;gap:8px;margin-top:14px}
 
 body.npcui-open #stage,body.npcui-open .composer{display:none}
+
+/* ---------------- galgame 全屏放映 ---------------- */
+.gal{position:fixed;inset:0;z-index:80;display:flex;flex-direction:column;overflow:hidden;animation:fade .3s ease;background:#0e1119}
+.gal.hidden{display:none}
+.gal-bg{position:absolute;inset:0;
+  background:
+    radial-gradient(ellipse 60% 50% at 20% 15%, rgba(91,124,250,.18), transparent 55%),
+    radial-gradient(ellipse 55% 45% at 85% 85%, rgba(150,90,255,.15), transparent 55%),
+    linear-gradient(165deg,#0e1119 0%,#121627 60%,#0e1119 100%);}
+.gal-fig{position:absolute;right:4%;bottom:0;height:86%;z-index:1;opacity:0;transform:translateY(20px);transition:opacity .5s,transform .5s;pointer-events:none;display:flex;align-items:flex-end}
+.gal-fig.show{opacity:1;transform:none}
+.gal-fig img{max-height:100%;max-width:42vw;object-fit:contain;filter:drop-shadow(0 20px 40px rgba(0,0,0,.6))}
+.gal-top{position:absolute;top:0;left:0;right:0;display:flex;align-items:center;gap:16px;padding:16px 24px;z-index:3}
+.gal-brand{font-weight:900;letter-spacing:4px;color:rgba(230,235,250,.85);font-size:14px}
+.gal-prog{font-size:12px;color:rgba(160,170,205,.7);letter-spacing:2px}
+.gal-top .mini{margin-left:auto;border:1px solid rgba(160,175,220,.3);background:rgba(20,24,38,.7);color:#c9d1ea}
+.gal-stage{flex:1;z-index:2;cursor:pointer}
+.gal-box{position:relative;z-index:3;width:min(940px,92%);margin:0 auto 30px;
+  background:rgba(16,20,34,.9);border:1px solid rgba(140,160,255,.28);border-radius:18px;
+  padding:20px 26px 26px;min-height:132px;cursor:pointer;
+  box-shadow:0 24px 60px rgba(0,0,0,.55);backdrop-filter:blur(10px);
+  animation:rise .3s cubic-bezier(.2,.8,.2,1)}
+.gal-who{display:inline-block;font-weight:900;font-size:13px;letter-spacing:3px;color:#fff;
+  background:linear-gradient(135deg,var(--accent),var(--accent2));
+  padding:4px 16px;border-radius:99px;margin-bottom:12px;box-shadow:0 4px 14px rgba(91,124,250,.4)}
+.gal-who.narr{background:transparent;color:rgba(160,170,205,.85);border:1px solid rgba(140,155,200,.35);letter-spacing:6px;box-shadow:none}
+.gal-text{font-size:17px;line-height:2.05;color:#e9edfa;min-height:68px;white-space:pre-wrap;letter-spacing:.4px}
+.gal-next{position:absolute;right:20px;bottom:10px;color:var(--accent2);font-size:13px;animation:bob 1s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(5px)}}
+.gal-hint{position:absolute;bottom:8px;right:26px;font-size:11px;color:rgba(150,160,195,.45);z-index:3;letter-spacing:1px}
 
 /* ---------------- 布局 ---------------- */
 #stage{max-width:1080px;margin:0 auto;padding:16px 18px 36px}
@@ -561,14 +598,15 @@ header{display:flex;align-items:center;gap:16px;flex-wrap:wrap;background:var(--
 /* RPG 弹窗真实结构 */
 .rpg-win{
   background:var(--card);border-radius:20px;box-shadow:var(--sh);
-  width:min(880px,100%);max-height:92vh;overflow:auto;padding:18px 20px 22px;
+  width:min(880px,100%);height:min(78vh,740px);
+  display:flex;flex-direction:column;overflow:hidden;padding:0;
   animation:rise .32s cubic-bezier(.2,.8,.2,1);
 }
-.rpg-win::-webkit-scrollbar{width:8px}
-.rpg-win::-webkit-scrollbar-thumb{background:#d5dbe8;border-radius:99px}
+.rpg-win .rpg-title{padding:16px 22px 0;flex:none}
+.rpg-win .rpg-tabs{margin:12px 22px 0;flex:none}
 .rpg-title{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:16px;font-weight:900;letter-spacing:1px}
 .rpg-title .mini{font-weight:700}
-.rpg-body{margin-top:10px}
+.rpg-body{margin-top:0;flex:1;min-height:0;overflow-y:auto;padding:14px 22px 20px}
 .rpg-tabs{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0 14px;padding-bottom:12px;border-bottom:2px solid var(--line)}
 .rpg-tabs button{padding:8px 18px;border:1px solid var(--line);background:var(--panel2);font-size:13px;font-weight:700;color:var(--sub);transition:all .25s cubic-bezier(.4,0,.2,1);border-radius:99px}
 .rpg-tabs button:hover{border-color:var(--accent2);color:var(--accent);transform:translateY(-2px)}
@@ -698,8 +736,6 @@ header{display:flex;align-items:center;gap:16px;flex-wrap:wrap;background:var(--
   padding:18px 20px 22px;animation:sideIn .45s cubic-bezier(.2,.8,.2,1);
 }
 @keyframes sideIn{from{opacity:0;transform:translateX(36px)}to{opacity:1;transform:none}}
-.ncard::-webkit-scrollbar{width:7px}
-.ncard::-webkit-scrollbar-thumb{background:#4a5168;border-radius:99px}
 .nrtabs{
   width:60px;display:flex;flex-direction:column;gap:4px;justify-content:center;
   background:rgba(36,42,58,.88);border-radius:0 18px 18px 0;
@@ -938,6 +974,23 @@ header{display:flex;align-items:center;gap:16px;flex-wrap:wrap;background:var(--
     </div>
   </div>
   <button class="nclose" id="nClose" title="返回">← 返回</button>
+</div>
+
+<div class="gal hidden" id="gal">
+  <div class="gal-bg"></div>
+  <div class="gal-fig" id="galFig"></div>
+  <div class="gal-top">
+    <span class="gal-brand">云岚仙缘</span>
+    <span class="gal-prog" id="galProg"></span>
+    <button class="mini" id="galClose">✕ 退出放映</button>
+  </div>
+  <div class="gal-stage" id="galStage"></div>
+  <div class="gal-box" id="galBox">
+    <div class="gal-who narr" id="galWho">旁白</div>
+    <div class="gal-text" id="galText"></div>
+    <div class="gal-next" id="galNext">▼</div>
+  </div>
+  <div class="gal-hint">点击 / 空格 继续 · Esc 退出</div>
 </div>
 
 <div class="overlay hidden" id="rpg">
@@ -1599,6 +1652,7 @@ function gmHTML(t, i, tag){
   var h = '<div class="t gm"><div class="t-head">'+ic('moon')+' GM'+
     (tag?' <span>'+esc(tag)+'</span>':'')+
     '<span class="ts">'+fmtTime(t.ts)+'</span>'+
+    '<button class="mini" data-act="gal" data-i="'+i+'" title="全屏放映本段剧情（galgame 逐句）">'+ic('film')+' 放映</button>'+
     '<button class="mini" data-act="exp" data-i="'+i+'" title="导出本回合作剧文件">'+ic('save')+'</button></div>';
   if(p.preface.length) h += '<div class="preface">'+linkifyNames(mdToHtml(p.preface.join('\n')), NPC_NAMES)+'</div>';
   if(p.status.length) h += renderPanelHtml(classifyStatus(p.status));
@@ -1884,6 +1938,107 @@ async function sendAction(text){
   }
 }
 
+/* ---------- galgame 全屏逐句放映 ---------- */
+var gal={list:[], i:0, typing:false, timer:null, cur:''};
+function galPushNarr(out, s){
+  var sents=String(s).match(/[^。！？…\n]+[。！？…]+|[^。！？…\n]+$/g)||[];
+  sents.forEach(function(x){ x=x.trim(); if(x) out.push({t:'narr', text:x}); });
+}
+function galTrimQuote(s){
+  return String(s).replace(/^[「『“"\s]+/,'').replace(/[」』”"\s]+$/,'').trim();
+}
+function galGuessWho(before){
+  var m=before.match(/([一-龥·]{2,8})(?:说道|道|说|问道|答道|笑道|冷冷道|淡淡道|低声道|轻声道)[，,、]?\s*$/);
+  if(m) return m[1];
+  m=before.match(/(?:对|向)([一-龥·]{2,8})(?:说道|说|道)[，,、]?\s*$/);
+  if(m) return m[1];
+  return '主角';
+}
+function splitGal(text){
+  var out=[];
+  String(text||'').split(/\n+/).forEach(function(par){
+    par=par.trim(); if(!par) return;
+    var m=par.match(/^【([^】]{1,10})】\s*([\s\S]*)$/);
+    if(m){
+      var tag=m[1].trim(), body=(m[2]||'').trim();
+      if(!body) return;
+      if(/旁白|叙述|场景|环境|内心/.test(tag)) galPushNarr(out, body);
+      else{
+        if(/^[「『][\s\S]*[」』]$/.test(body)) body=body.slice(1,-1);
+        var sents=body.match(/[^。！？…\n]+[。！？…]+|[^。！？…\n]+$/g)||[body];
+        sents.forEach(function(x){ x=galTrimQuote(x); if(x) out.push({t:'say', who:tag, text:x}); });
+      }
+      return;
+    }
+    var dm=par.match(/^([^【\n：:「」]{1,12})[：:]\s*「([\s\S]*)」\s*$/);
+    if(dm){
+      var who2=dm[1].trim().replace(/(?:说道|答道|问道|笑道|冷冷道|淡淡道|低声道|轻声道|道|说)$/,'');
+      var body2=galTrimQuote(dm[2]);
+      var ss=body2.match(/[^。！？…\n]+[。！？…]+|[^。！？…\n]+$/g)||[body2];
+      ss.forEach(function(x){ x=galTrimQuote(x); if(x) out.push({t:'say', who:who2||dm[1].trim(), text:x}); });
+      return;
+    }
+    var re=/(「[^」]+」)/g, last=0, mm;
+    while((mm=re.exec(par))){
+      var before=par.slice(last, mm.index); last=re.lastIndex;
+      if(before.trim()) galPushNarr(out, before);
+      var who=galGuessWho(par.slice(0, mm.index));
+      var say=galTrimQuote(mm[1]);
+      if(say) out.push({t:'say', who:who, text:say});
+    }
+    var tail=par.slice(last);
+    if(tail.trim()) galPushNarr(out, tail);
+  });
+  return out.filter(function(x){ return x && x.text; });
+}
+function galFigShow(who){
+  var fig=$('galFig');
+  if(!who || /^(主角|旁白|你|玩家)$/.test(who)){ fig.classList.remove('show'); return; }
+  fig.innerHTML='<img src="'+portraitOf(who)+'" alt="">';
+  fig.classList.add('show');
+}
+function galPaint(){
+  var it=gal.list[gal.i];
+  if(!it){ galClose(); toast('✓ 放映结束'); return; }
+  $('galProg').textContent=(gal.i+1)+' / '+gal.list.length;
+  var who=$('galWho');
+  if(it.t==='narr'){ who.textContent='旁白'; who.className='gal-who narr'; $('galFig').classList.remove('show'); }
+  else{ who.textContent=it.who; who.className='gal-who'; galFigShow(it.who); }
+  gal.typing=true; gal.cur=it.text;
+  $('galText').textContent='';
+  var s=it.text, k=0;
+  if(gal.timer) clearInterval(gal.timer);
+  gal.timer=setInterval(function(){
+    k++; $('galText').textContent=s.slice(0,k);
+    if(k>=s.length){ if(gal.timer) clearInterval(gal.timer); gal.timer=null; gal.typing=false; }
+  }, 26);
+}
+function galAdvance(){
+  if(!$('gal')||$('gal').classList.contains('hidden')) return;
+  if(gal.typing){
+    if(gal.timer) clearInterval(gal.timer); gal.timer=null;
+    gal.typing=false; $('galText').textContent=gal.cur; return;
+  }
+  gal.i++;
+  if(gal.i>=gal.list.length){ galClose(); toast('✓ 放映结束'); return; }
+  galPaint();
+}
+function openGal(text){
+  var p=parseTurn(text||'');
+  var src=(p.preface&&p.preface.length? p.preface.join('\n')+'\n' : '')+(p.body||'');
+  gal.list=splitGal(src);
+  if(!gal.list.length){ toast('本段没有可放映的剧情正文'); return; }
+  gal.i=0;
+  $('gal').classList.remove('hidden');
+  syncScrollLock();
+  galPaint();
+}
+function galClose(){
+  if(gal.timer) clearInterval(gal.timer); gal.timer=null;
+  gal.list=[]; gal.typing=false;
+  var g=$('gal'); if(g) g.classList.add('hidden');
+  syncScrollLock();
+}
 function newGame(){
   try{
     if(onlineTurns.length && !confirm('开启新游戏？当前在线会话将被清空（可先导出）。')) return;
@@ -2037,10 +2192,13 @@ function markVisited(name){
   if(v.indexOf(n)<0){ v.push(n); save('ylxy_vis', v); }
 }
 function liveOf(name){
-  if(!lastCls) return null;
+  if(!lastCls || !Array.isArray(lastCls.people)) return null;
+  name=String(name==null?'':name);
+  if(!name) return null;
   var hit=null;
   lastCls.people.forEach(function(p){
-    if(p.name===name || name.indexOf(p.name)===0 || p.name.indexOf(name)===0) hit=p;
+    var pn=String(p&&p.name!=null?p.name:''); if(!pn) return;
+    if(pn===name || name.indexOf(pn)===0 || pn.indexOf(name)===0) hit=p;
   });
   return hit;
 }
@@ -2087,8 +2245,10 @@ function renderMapInner(){
 }
 async function ensureDoc(name){
   if(docCache[name]) return docCache[name];
-  docCache[name]=await fetchOne(name);
-  return docCache[name];
+  var doc=await fetchOne(name);
+  if(doc==null || !String(doc).trim()) throw new Error(name+' 读取为空（网络或仓库文件问题）');
+  docCache[name]=doc;
+  return doc;
 }
 function refreshSidePanels(){
   if(!$('rpg').classList.contains('hidden') && rpgTab==='dex') renderRpg();
@@ -2148,7 +2308,8 @@ function syncScrollLock(){
   var open=!$('npcui').classList.contains('hidden')||
     !$('rpg').classList.contains('hidden')||
     !$('drawer').classList.contains('hidden')||
-    !$('setPanel').classList.contains('hidden');
+    !$('setPanel').classList.contains('hidden')||
+    !$('gal').classList.contains('hidden');
   document.body.style.overflow = open? 'hidden' : '';
 }
 function closeNpc(){ $('npcui').classList.add('hidden'); document.body.classList.remove('npcui-open'); npg.name=null; syncScrollLock(); }
@@ -2328,7 +2489,14 @@ async function openNpc(name){
     npg.name=key;
     renderNpcUi();
   }catch(e){
-    $('nPage').innerHTML='<div class="dim" style="padding:30px 10px">读取失败：'+esc(e.message||String(e))+'<br>（需联网读取仓库 NPCS.md）</div>';
+    $('nPage').innerHTML='<div class="dim" style="padding:30px 10px">读取失败：'+esc(e.message||String(e))+
+      '<br>（需联网读取仓库 NPCS.md）</div>'+
+      '<div style="text-align:center;margin-top:12px"><button class="mini" id="npcRetry">刷新重试</button></div>';
+    var rb=$('npcRetry');
+    if(rb) rb.addEventListener('click',function(){
+      delete docCache['NPCS.md']; docCache._npcCards=null;
+      openNpc(name);
+    });
   }
 }
 async function openLoc(no){
@@ -2538,6 +2706,13 @@ function bind(){
   document.addEventListener('click', function(e){
     if(!e.target.closest('#moreMenu')) $('morePop').classList.remove('show');
   });
+  document.addEventListener('scroll', function(e){
+    var el=e.target;
+    if(!el || el===document || !el.classList) return;
+    el.classList.add('sb-on');
+    if(el._sbT) clearTimeout(el._sbT);
+    el._sbT=setTimeout(function(){ el.classList.remove('sb-on'); }, 1200);
+  }, true);
   $('nClose').addEventListener('click', closeNpc);
   $('npcui').addEventListener('click', function(e){
     var ib=e.target.closest('[data-intel]'); if(!ib) return;
@@ -2556,6 +2731,9 @@ function bind(){
     if(npg.name) renderNpcUi();
   });
   $('drawer').addEventListener('click', function(e){ if(e.target===$('drawer')) closeDrawer(); });
+  $('galStage').addEventListener('click', galAdvance);
+  $('galBox').addEventListener('click', galAdvance);
+  $('galClose').addEventListener('click', function(e){ e.stopPropagation(); galClose(); });
   $('rpgClose').addEventListener('click', closeRpg);
   $('rpg').addEventListener('click', function(e){ if(e.target===$('rpg')) closeRpg(); });
   $('rpgTabs').addEventListener('click', function(e){
@@ -2563,7 +2741,13 @@ function bind(){
     rpgTab=b.dataset.tab; renderRpg();
   });
   document.addEventListener('keydown', function(e){
+    var galOpen=!$('gal').classList.contains('hidden');
+    if(galOpen && (e.key===' '||e.key==='Enter'||e.key==='Spacebar')){
+      if(e.target===$('inOnline')||e.target===$('inFile')) return;
+      e.preventDefault(); galAdvance(); return;
+    }
     if(e.key==='Escape'){
+      if(galOpen){ galClose(); return; }
       if(!$('npcui').classList.contains('hidden')){ closeNpc(); return; }
       closeDrawer(); closeRpg(); $('setPanel').classList.add('hidden'); syncScrollLock();
     }
@@ -2643,6 +2827,7 @@ function onWrapClick(e){
   var act = b.dataset.act;
   if(act==='open-set'){ openSet(); return; }
   if(act==='newgame'){ newGame(); return; }
+    if(act==='gal'){ var gi=Number(b.dataset.i); if(onlineTurns[gi]) openGal(onlineTurns[gi].text); return; }
   if(act==='import'){ $('fileInImport').click(); return; }
   if(act==='exp'){
     var i = Number(b.dataset.i);
