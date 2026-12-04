@@ -65,7 +65,8 @@ button,input,textarea,select{font-family:inherit;font-size:inherit;color:inherit
   animation:rise .18s cubic-bezier(.2,.8,.2,1);
 }
 .pop-sep{height:1px;background:var(--line);margin:8px 0}
-.menu-pop .tab{width:100%;justify-content:flex-start;gap:8px;display:flex;align-items:center;margin:4px 0;border-radius:10px}
+.menu-pop .tabs{flex-direction:column;width:100%;gap:2px}
+.menu-pop .tab{width:100%;justify-content:flex-start;gap:8px;display:flex;align-items:center;margin:4px 0;border-radius:10px;white-space:nowrap}
 .menu-pop .tab.ghost{border:1px solid var(--line)}
 .menu-pop #barOnline,.menu-pop #barFile{display:flex;flex-direction:column;gap:6px;margin-top:8px}
 .menu-pop .mini{width:100%;justify-content:flex-start;margin:0}
@@ -76,6 +77,8 @@ button,input,textarea,select{font-family:inherit;font-size:inherit;color:inherit
 .menu-pop h5:first-child{margin-top:0}
 .menu-pop .input{width:100%}
 .menu-foot{display:flex;gap:8px;margin-top:14px}
+
+body.npcui-open #stage{display:none}
 
 /* ---------------- 布局 ---------------- */
 #stage{max-width:1080px;margin:0 auto;padding:16px 18px 36px}
@@ -608,7 +611,7 @@ header{display:flex;align-items:center;gap:16px;flex-wrap:wrap;background:var(--
 .ntitle .nt-ic{color:var(--accent);font-size:14px}
 .ntitle small{font-size:10px;letter-spacing:3px;color:var(--sub);font-weight:700}
 .nclose{
-  position:absolute;top:16px;right:18px;z-index:6;
+  position:absolute;top:16px;right:18px;z-index:12;
   padding:8px 18px;border:1px solid var(--line);background:rgba(35,40,56,.92);border-radius:99px;
   font-size:13px;font-weight:800;color:var(--ink);box-shadow:var(--sh);backdrop-filter:blur(6px);
   transition:all .25s cubic-bezier(.2,.8,.2,1);
@@ -616,7 +619,7 @@ header{display:flex;align-items:center;gap:16px;flex-wrap:wrap;background:var(--
 .nclose:hover{transform:translateX(-4px);color:var(--accent);box-shadow:0 8px 20px rgba(0,0,0,.35)}
 /* 左缘头像列 */
 .nroster{
-  position:absolute;left:14px;top:74px;bottom:16px;width:64px;z-index:4;
+  position:absolute;left:14px;top:74px;bottom:16px;width:76px;z-index:4;
   display:flex;flex-direction:column;gap:10px;align-items:center;
   overflow-y:auto;overflow-x:hidden;padding:4px 2px;scrollbar-width:none;
 }
@@ -639,8 +642,8 @@ header{display:flex;align-items:center;gap:16px;flex-wrap:wrap;background:var(--
   font-size:9px;font-weight:900;background:var(--accent);color:#fff;
   border-radius:99px;padding:1px 6px;box-shadow:0 2px 6px rgba(91,124,250,.45);
 }
-.nava:hover{transform:scale(1.12);box-shadow:0 8px 18px rgba(0,0,0,.4)}
-.nava.on{transform:scale(1.14);border-color:#fff;outline:3px solid var(--accent);outline-offset:2px}
+.nava:hover{filter:brightness(1.15);box-shadow:0 8px 18px rgba(0,0,0,.4)}
+.nava.on{border-color:#fff;outline:3px solid var(--accent);outline-offset:2px}
 .nava.lock{filter:grayscale(.9);opacity:.75}
 .nava.lock .nava-no{background:#9aa4bd}
 /* 中央立绘 */
@@ -696,7 +699,7 @@ header{display:flex;align-items:center;gap:16px;flex-wrap:wrap;background:var(--
 }
 @keyframes sideIn{from{opacity:0;transform:translateX(36px)}to{opacity:1;transform:none}}
 .ncard::-webkit-scrollbar{width:7px}
-.ncard::-webkit-scrollbar-thumb{background:#d5dbe8;border-radius:99px}
+.ncard::-webkit-scrollbar-thumb{background:#4a5168;border-radius:99px}
 .nrtabs{
   width:60px;display:flex;flex-direction:column;gap:4px;justify-content:center;
   background:rgba(36,42,58,.88);border-radius:0 18px 18px 0;
@@ -732,6 +735,9 @@ header{display:flex;align-items:center;gap:16px;flex-wrap:wrap;background:var(--
 .acc-body{overflow-wrap:anywhere}
 .nsec{background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:12px}
 .nsec-l{display:block;font-size:12px;font-weight:900;color:var(--accent);letter-spacing:2px;margin-bottom:8px}
+.intel-edit{float:right;margin-top:-3px;padding:3px 10px;font-size:11px;font-weight:700;border:1px solid var(--line);background:var(--panel);color:var(--sub);border-radius:99px;cursor:pointer}
+.intel-edit:hover{border-color:var(--accent);color:var(--accent)}
+.nchar{font-size:13px;line-height:1.9;color:#d4d9e8;white-space:pre-wrap}
 .nvitals{display:flex;gap:10px;flex-wrap:wrap}
 .nvitals .hv{flex:1;min-width:150px;background:var(--panel2)}
 .nclothes{margin-top:10px}
@@ -839,12 +845,12 @@ header{display:flex;align-items:center;gap:16px;flex-wrap:wrap;background:var(--
       <button class="qb" data-rpg="equip" title="装备"><svg class="ico" viewBox="0 0 24 24"><path d="M12 3.5l6.8 2.8v5.6c0 4.3-2.8 7.2-6.8 8.6-4-1.4-6.8-4.3-6.8-8.6V6.3z"/></svg></button>
       <button class="qb" data-rpg="dex" title="图鉴"><svg class="ico" viewBox="0 0 24 24"><path d="M12 6.5C10.8 5.3 9 4.6 6.5 4.6A1.6 1.6 0 0 0 5 6.2v12.2c0 .9.7 1.6 1.5 1.6 2.5 0 4.3.7 5.5 1.9 1.2-1.2 3-1.9 5.5-1.9.8 0 1.5-.7 1.5-1.6V6.2c0-.9-.7-1.6-1.5-1.6-2.5 0-4.3.7-5.5 1.9z"/><path d="M12 6.5v13.4"/></svg></button>
       <button class="qb" data-rpg="map" title="地图"><svg class="ico" viewBox="0 0 24 24"><path d="M9 4.5L3.5 6.5v13L9 17.5l6 2 5.5-2v-13l-5.5 2z"/><path d="M9 4.5v13M15 6.5v13"/></svg></button>
-    </div>
       <span class="ob-sep"></span>
       <div class="chipsrow" id="chips">
       <button data-cmd="状态">状态</button><button data-cmd="存档">存档</button>
       <button data-cmd="线索簿">线索簿</button><button data-cmd="世界">世界</button>
       <button data-cmd="校准">校准</button><button data-cmd="当前卡">当前卡</button>
+      </div>
     </div>
     
     <div class="inputrow">
@@ -897,7 +903,8 @@ header{display:flex;align-items:center;gap:16px;flex-wrap:wrap;background:var(--
     <input type="number" id="setMaxTok" min="1024" step="1024">
 
     <label class="row" style="margin-top:16px">
-      <input type="checkbox" id="setSafety"> 放行成人内容（安全阈值设为 BLOCK_NONE）
+      <input type="checkbox" id="setSafety"> 放行成人内容（安全阈值设为 BLOCK_NONE）<br>
+      <input type="checkbox" id="setDebug"> Debug：图鉴全解锁预览（查看全部角色解锁后内容）
     </label>
     <div class="small dim">仅调整 API 层安全阈值；内容仍受 Google 政策与 Key 配置约束。</div>
 
@@ -1454,6 +1461,7 @@ function stripValueHints(s){
 }
 /* 名册用好感原值；态度制配角 ×2 折算（态度5≡好感10），阈值统一 10/30/40/60 */
 function npcTierOf(live){
+  if(cfg&&cfg.debugUnlock) return 99;
   if(!live) return -1;
   if(live.kind==='romance') return Math.max(0, live.score);
   return Math.max(0, live.score)*2;
@@ -1541,7 +1549,7 @@ function parseEquipSlots(chips){
 //==PURE_END==
 
 /* ================= 配置与存储 ================= */
-var DEFAULTS = {key:'', model:'gemini-3.8-flash', maxTok:16384, safety:true};
+var DEFAULTS = {key:'', model:'gemini-3.8-flash', maxTok:16384, safety:true, debugUnlock:false};
 var cfg = Object.assign({}, DEFAULTS);
 var onlineTurns = [];   /* {t:'u'|'g', text, ts} */
 var fileTurns = [];
@@ -2134,7 +2142,7 @@ function syncScrollLock(){
     !$('setPanel').classList.contains('hidden');
   document.body.style.overflow = open? 'hidden' : '';
 }
-function closeNpc(){ $('npcui').classList.add('hidden'); npg.name=null; syncScrollLock(); }
+function closeNpc(){ $('npcui').classList.add('hidden'); document.body.classList.remove('npcui-open'); npg.name=null; syncScrollLock(); }
 function npcLockRow(field,gate){
   return '<div class="acc lk"><span class="acc-ic">'+ic('lock')+'</span>'+
     '<b>'+esc(field)+'</b><span class="lk-gate">好感 '+gate+' 解锁</span></div>';
@@ -2170,27 +2178,15 @@ function npcGroupedAcc(card,tier,which){
 /* 信息页：实时情报（修为/衣着/状态）+ 好感 + 基础资料 */
 function npcInfoHtml(card,r,live,tier){
   var h='';
-  h+='<div class="nsec"><span class="nsec-l">'+ic('signal')+' 实时情报</span>';
-  if(lastCls){
-    if(lastCls.vitals&&lastCls.vitals.length){
-      h+='<div class="nvitals">'+lastCls.vitals.map(hvHtml).join('')+'</div>';
-    }
-    var eq=parseEquipSlots(lastCls.equip);
-    h+='<div class="nclothes"><div class="nl-lab">'+ic('dress')+' 当前衣着 · 装备四槽</div><div class="nslots">'+
-      eq.slots.map(function(s){
-        return '<div class="nslot"><b>'+esc(s.slot)+'</b><span>'+(s.val?esc(s.val):'— 无 —')+'</span></div>';
-      }).join('')+'</div>'+
-      (eq.extra.length? '<div class="nslot-extra">'+eq.extra.map(function(x){return '<span class="gtag k-equip">'+inlineMd(esc(x))+'</span>';}).join('')+'</div>':'')+
-      '</div>';
-    var pills=(lastCls.meta||[]).concat(lastCls.res||[]);
-    if(pills.length) h+='<div class="npills">'+pills.map(function(x){
-      return '<span class="hmeta">'+inlineMd(esc(x))+'</span>'; }).join('')+'</div>';
-    if(lastCls.skills&&lastCls.skills.length) h+='<div class="npills"><span class="nl-lab">'+ic('sword')+' 功法</span>'+
-      lastCls.skills.map(function(x){return '<span class="gtag k-skill">'+inlineMd(esc(x))+'</span>';}).join('')+'</div>';
-    if(!lastCls.vitals.length&&!pills.length&&!eq.slots.some(function(s){return s.val;}))
-      h+='<div class="empty-s">状态栏暂无可解析的实时数据</div>';
+  var nm=(card&&card.name)||'';
+  var myIntel='';
+  try{ myIntel=localStorage.getItem('ylxy_intel_'+nm)||''; }catch(_e){}
+  h+='<div class="nsec"><span class="nsec-l">'+ic('signal')+' 实时情报</span>'+
+     '<button class="mini intel-edit" data-intel="'+esc(nm)+'" title="编辑该角色实时情报">编辑</button>';
+  if(myIntel){
+    h+='<div class="nchar">'+esc(myIntel).replace(/\n/g,'<br>')+'</div>';
   }else{
-    h+='<div class="empty-s">实时情报来自本回合状态栏——在线跑团开局后自动显示（当前未开局或剧情文件模式）</div>';
+    h+='<div class="empty-s">暂无「'+esc(nm)+'」的新情报——此前仅在三年前远远见过一面，修为不详。点右上「编辑」可补充。</div>';
   }
   h+='</div>';
   /* 好感 */
@@ -2299,11 +2295,11 @@ function renderNpcUi(){
   Array.prototype.forEach.call($('nRTabs').children,function(b){
     b.classList.toggle('on', b.dataset.npage===npg.page);
   });
-  $('npcui').classList.remove('hidden');
+  $('npcui').classList.remove('hidden'); document.body.classList.add('npcui-open');
   syncScrollLock();
 }
 async function openNpc(name){
-  $('npcui').classList.remove('hidden');
+  $('npcui').classList.remove('hidden'); document.body.classList.add('npcui-open');
   $('nPage').innerHTML='<div class="dim" style="padding:30px 10px">正在读取人物资料…</div>';
   try{
     if(!docCache._npcCards){
@@ -2461,6 +2457,7 @@ function openSet(){
   $('setModel').value = cfg.model;
   $('setMaxTok').value = cfg.maxTok;
   $('setSafety').checked = !!cfg.safety;
+  $('setDebug').checked = !!cfg.debugUnlock;
   $('setPanel').classList.remove('hidden');
   syncScrollLock();
 }
@@ -2469,10 +2466,12 @@ function saveSettings(){
   cfg.model = $('setModel').value.trim() || DEFAULTS.model;
   cfg.maxTok = Math.max(1024, Number($('setMaxTok').value)||DEFAULTS.maxTok);
   cfg.safety = $('setSafety').checked;
+  cfg.debugUnlock = $('setDebug').checked;
   saveCfg();
   $('setPanel').classList.add('hidden');
   toast('✓ 已保存'+(cfg.key?'':'（未填 Key）'));
   if(!onlineTurns.length) renderOnline();
+  if(!$('npcui').classList.contains('hidden') && npg.name) renderNpcUi();
 }
 async function fetchModels(){
   if(!cfg.key && !$('setKey').value.trim()){ toast('请先填写 API Key'); return; }
@@ -2531,6 +2530,16 @@ function bind(){
     if(!e.target.closest('#moreMenu')) $('morePop').classList.remove('show');
   });
   $('nClose').addEventListener('click', closeNpc);
+  $('npcui').addEventListener('click', function(e){
+    var ib=e.target.closest('[data-intel]'); if(!ib) return;
+    var nm=ib.getAttribute('data-intel')||''; var ik='ylxy_intel_'+nm;
+    var cur=''; try{ cur=localStorage.getItem(ik)||''; }catch(_e){}
+    var v=prompt('实时情报 · '+nm+'\n（例：三年前在青云城远远见过一面，修为约炼气九层）', cur);
+    if(v===null) return;
+    v=v.trim();
+    try{ if(v) localStorage.setItem(ik,v); else localStorage.removeItem(ik); }catch(_e){}
+    renderNpcUi(); toast('✓ 已更新「'+nm+'」的情报');
+  });
   $('nRTabs').addEventListener('click', function(e){
     var b=e.target.closest('button[data-npage]');
     if(!b) return;
