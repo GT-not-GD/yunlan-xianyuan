@@ -545,6 +545,193 @@ header{display:flex;align-items:center;gap:16px;flex-wrap:wrap;background:var(--
   max-width:86vw;text-align:center;
 }
 
+
+/* ================= 全屏人物界面（模仿手游角色页 · Task 12） ================= */
+.npcui{position:fixed;inset:0;z-index:55;overflow:hidden;animation:fade .3s ease}
+.nbg{
+  position:absolute;inset:0;
+  background:
+    radial-gradient(ellipse 65% 55% at 18% 28%, rgba(150,215,185,.55), transparent 62%),
+    radial-gradient(ellipse 55% 50% at 78% 72%, rgba(150,200,255,.5), transparent 66%),
+    radial-gradient(circle at 52% 16%, rgba(255,255,255,.85), transparent 46%),
+    radial-gradient(circle at 30% 85%, rgba(255,255,255,.5), transparent 40%),
+    linear-gradient(165deg,#dff0e8 0%,#cfe6f5 48%,#eaf4ff 100%);
+}
+.nbg::after{
+  content:'';position:absolute;inset:0;pointer-events:none;
+  background-image:radial-gradient(circle, rgba(255,255,255,.9) 1.5px, transparent 2px),
+                   radial-gradient(circle, rgba(255,255,255,.6) 1px, transparent 1.5px);
+  background-size:120px 120px, 70px 70px;
+  background-position:10px 20px, 40px 60px;
+  animation:drift 18s linear infinite;
+}
+@keyframes drift{to{background-position:130px 140px, 110px 130px}}
+.ntitle{
+  position:absolute;top:16px;left:92px;z-index:4;
+  background:#fff;border-radius:99px;padding:8px 24px;
+  font-size:16px;font-weight:900;letter-spacing:6px;color:var(--ink);
+  box-shadow:var(--sh);display:flex;align-items:center;gap:10px;
+}
+.ntitle .nt-ic{color:var(--accent);font-size:14px}
+.ntitle small{font-size:10px;letter-spacing:3px;color:var(--sub);font-weight:700}
+.nclose{
+  position:absolute;top:16px;right:18px;z-index:6;
+  padding:8px 18px;border:none;background:#fff;border-radius:99px;
+  font-size:13px;font-weight:800;color:var(--ink);box-shadow:var(--sh);
+  transition:all .25s cubic-bezier(.2,.8,.2,1);
+}
+.nclose:hover{transform:translateX(-4px);color:var(--accent);box-shadow:0 8px 20px rgba(40,50,80,.16)}
+/* 左缘头像列 */
+.nroster{
+  position:absolute;left:14px;top:74px;bottom:16px;width:64px;z-index:4;
+  display:flex;flex-direction:column;gap:10px;align-items:center;
+  overflow-y:auto;overflow-x:hidden;padding:4px 2px;scrollbar-width:none;
+}
+.nroster::-webkit-scrollbar{display:none}
+.nava{
+  position:relative;width:54px;height:54px;flex:none;padding:0;
+  border-radius:50%;border:3px solid #fff;overflow:visible;cursor:pointer;
+  background:linear-gradient(160deg,#cfe0ff,#eef3ff);
+  box-shadow:0 4px 12px rgba(40,50,80,.18);
+  transition:all .28s cubic-bezier(.2,.8,.2,1);
+}
+.nava img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:top center;border-radius:50%;overflow:hidden}
+.nava .na-letter,.nava .na-q{
+  position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+  font-size:20px;font-weight:900;color:rgba(91,124,250,.6);border-radius:50%;
+}
+.nava .na-q{color:#9aa4bd;background:linear-gradient(160deg,#e3e8f2,#f2f5fa)}
+.nava-no{
+  position:absolute;top:-4px;left:-6px;z-index:2;font-style:normal;
+  font-size:9px;font-weight:900;background:var(--accent);color:#fff;
+  border-radius:99px;padding:1px 6px;box-shadow:0 2px 6px rgba(91,124,250,.45);
+}
+.nava:hover{transform:scale(1.12);box-shadow:0 8px 18px rgba(40,50,80,.24)}
+.nava.on{transform:scale(1.14);border-color:#fff;outline:3px solid var(--accent);outline-offset:2px}
+.nava.lock{filter:grayscale(.9);opacity:.75}
+.nava.lock .nava-no{background:#9aa4bd}
+/* 中央立绘 */
+.nart{
+  position:absolute;left:96px;right:470px;top:64px;bottom:18px;z-index:2;
+  display:flex;align-items:center;justify-content:center;
+}
+.nart img{
+  max-height:100%;max-width:100%;object-fit:contain;
+  filter:drop-shadow(0 22px 34px rgba(40,60,90,.28));
+  animation:artIn .55s cubic-bezier(.2,.8,.2,1);
+}
+@keyframes artIn{from{opacity:0;transform:translateY(26px) scale(.97)}to{opacity:1;transform:none}}
+.nart .nart-letter{
+  display:flex;align-items:center;justify-content:center;
+  font-size:120px;font-weight:900;color:rgba(91,124,250,.35);
+}
+.nart-lock{
+  display:flex;flex-direction:column;align-items:center;gap:14px;
+  background:rgba(255,255,255,.55);border:2px dashed #fff;border-radius:24px;
+  padding:46px 60px;backdrop-filter:blur(4px);
+}
+.nart-lock span{font-size:64px;font-weight:900;color:#9aa4bd}
+.nart-lock p{font-size:14px;color:var(--sub);text-align:center;line-height:1.9}
+/* 好感花形徽章 */
+.nflower{
+  position:absolute;right:-6px;bottom:36px;z-index:3;
+  width:88px;height:88px;border-radius:50%;
+  background:radial-gradient(circle at 35% 30%, #fff, #eef4ff 70%);
+  border:4px solid #fff;box-shadow:0 10px 24px rgba(40,60,110,.22), 0 0 0 4px rgba(91,124,250,.25);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  animation:pulseSoft 2.6s ease-in-out infinite;
+}
+@keyframes pulseSoft{0%,100%{transform:scale(1)}50%{transform:scale(1.05)}}
+.nflower b{font-size:26px;font-weight:900;color:var(--accent);line-height:1}
+.nflower span{font-size:11px;font-weight:800;color:var(--sub)}
+/* 右侧信息卡 + 竖 tab */
+.nside{
+  position:absolute;right:52px;top:62px;bottom:22px;width:446px;z-index:4;
+  display:flex;align-items:stretch;gap:0;
+}
+.ncard{
+  flex:1;min-width:0;background:#fff;border-radius:18px;
+  box-shadow:var(--sh);overflow-y:auto;overflow-x:hidden;
+  padding:18px 20px 22px;animation:sideIn .45s cubic-bezier(.2,.8,.2,1);
+}
+@keyframes sideIn{from{opacity:0;transform:translateX(36px)}to{opacity:1;transform:none}}
+.ncard::-webkit-scrollbar{width:7px}
+.ncard::-webkit-scrollbar-thumb{background:#d5dbe8;border-radius:99px}
+.nrtabs{
+  width:60px;display:flex;flex-direction:column;gap:4px;justify-content:center;
+  background:rgba(36,42,58,.88);border-radius:0 18px 18px 0;
+  backdrop-filter:blur(6px);padding:10px 0;box-shadow:var(--sh);
+}
+.nrtabs button{
+  display:flex;flex-direction:column;align-items:center;gap:6px;
+  padding:14px 4px;border:none;background:transparent;color:rgba(255,255,255,.62);
+  font-size:13px;transition:all .28s cubic-bezier(.2,.8,.2,1);border-radius:12px;
+}
+.nrtabs button .rt-ic{font-size:17px}
+.nrtabs button i{writing-mode:vertical-rl;font-style:normal;font-weight:800;letter-spacing:3px;font-size:12px}
+.nrtabs button:hover{color:#fff;background:rgba(255,255,255,.1)}
+.nrtabs button.on{color:#fff;background:linear-gradient(135deg,var(--accent),var(--accent2));box-shadow:0 4px 14px rgba(91,124,250,.5)}
+/* 卡头 */
+.nhead{display:flex;gap:14px;align-items:center;padding-bottom:14px;border-bottom:2px dashed var(--line);margin-bottom:14px}
+.nava-big{
+  position:relative;width:66px;height:66px;flex:none;border-radius:50%;overflow:hidden;
+  background:linear-gradient(160deg,#cfe0ff,#eef3ff);
+  box-shadow:0 6px 16px rgba(40,50,80,.16), inset 0 0 0 3px #fff, 0 0 0 2px var(--accent2);
+}
+.nava-big img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:top center}
+.nava-big .na-letter,.nava-big .na-q{
+  position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+  font-size:26px;font-weight:900;color:rgba(91,124,250,.55);
+}
+.nava-big .na-q{color:#9aa4bd}
+.nhead-r{min-width:0;flex:1}
+.nhead-r .dname{font-size:21px;font-weight:900;letter-spacing:1px}
+/* 分页内容 */
+.npage{min-height:120px}
+.nsec{background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:12px}
+.nsec-l{display:block;font-size:12px;font-weight:900;color:var(--accent);letter-spacing:2px;margin-bottom:8px}
+.nvitals{display:flex;gap:10px;flex-wrap:wrap}
+.nvitals .hv{flex:1;min-width:150px;background:#fff}
+.nclothes{margin-top:10px}
+.nl-lab{font-size:12px;font-weight:800;color:var(--sub);display:block;margin-bottom:6px}
+.nslots{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.nslot{
+  display:flex;justify-content:space-between;gap:8px;align-items:center;
+  background:#fff;border:1px solid var(--line);border-radius:10px;padding:7px 11px;font-size:12px;
+}
+.nslot b{color:var(--sub);font-size:11px;font-weight:800;letter-spacing:1px;flex:none}
+.nslot span{font-weight:700;text-align:right;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nslot-extra{margin-top:6px;display:flex;gap:6px;flex-wrap:wrap}
+.npills{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:8px}
+.nbase{display:flex;flex-direction:column;gap:6px}
+.nb-row{background:#fff;border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-size:13px;font-weight:600}
+/* 移动端全屏人物页 */
+@media(max-width:860px){
+  .ntitle{left:12px;top:10px;padding:6px 16px;font-size:14px;letter-spacing:4px}
+  .ntitle small{display:none}
+  .nclose{top:10px;right:10px;padding:6px 14px}
+  .nroster{
+    left:0;right:0;top:auto;bottom:0;width:auto;height:74px;
+    flex-direction:row;gap:8px;padding:8px 12px;
+    background:rgba(255,255,255,.92);border-radius:18px 18px 0 0;
+    box-shadow:0 -6px 20px rgba(40,50,80,.14);overflow-x:auto;overflow-y:hidden;
+  }
+  .nava{width:50px;height:50px}
+  .nart{left:8px;right:8px;top:54px;bottom:86px}
+  .nart img{max-height:44vh}
+  .nflower{width:70px;height:70px;right:4px;bottom:8px}
+  .nflower b{font-size:20px}
+  .nside{
+    left:8px;right:8px;top:auto;bottom:86px;height:44%;width:auto;
+    flex-direction:row-reverse;
+  }
+  .ncard{border-radius:18px 0 0 18px;padding:14px 14px 18px}
+  .nrtabs{width:52px;border-radius:0 18px 18px 0;padding:6px 0}
+  .nrtabs button{padding:10px 2px}
+  .nrtabs button i{letter-spacing:2px;font-size:11px}
+  .nslots{grid-template-columns:1fr}
+}
+
 </style>
 </head>
 <body>
@@ -675,6 +862,25 @@ header{display:flex;align-items:center;gap:16px;flex-wrap:wrap;background:var(--
       <button id="btnCloseSet" class="btn">关闭</button>
     </div>
   </div>
+</div>
+
+<div id="npcui" class="hidden">
+  <div class="nbg"></div>
+  <div class="ntitle"><span class="nt-ic">◆</span> 角色 <small>CHARACTER</small></div>
+  <div class="nroster" id="nRoster"></div>
+  <div class="nart" id="nArt"></div>
+  <div class="nside">
+    <div class="ncard">
+      <div class="nhead" id="nHead"></div>
+      <div class="npage" id="nPage"></div>
+    </div>
+    <div class="nrtabs" id="nRTabs">
+      <button data-npage="info" class="on"><span class="rt-ic">📋</span><i>信息</i></button>
+      <button data-npage="story"><span class="rt-ic">📖</span><i>资料</i></button>
+      <button data-npage="plot"><span class="rt-ic">🎬</span><i>剧情</i></button>
+    </div>
+  </div>
+  <button class="nclose" id="nClose" title="返回">← 返回</button>
 </div>
 
 <div class="overlay hidden" id="rpg">
@@ -1689,6 +1895,7 @@ function updateChrome(){
   var here=currentLocName();
   if(here) markVisited(here);
   if(!$('rpg').classList.contains('hidden')) renderRpg();
+  if(!$('npcui').classList.contains('hidden') && npg.name) renderNpcUi();
 }
 function loadVisited(){ var v=load('ylxy_vis',[]); return Array.isArray(v)?v:[]; }
 function markVisited(name){
@@ -1780,13 +1987,187 @@ function openDrawer(html){
   $('drawer').classList.remove('hidden');
 }
 function closeDrawer(){ $('drawer').classList.add('hidden'); }
+/* ================= 全屏人物界面（模仿手游角色页） ================= */
+var npg={name:null,page:'info'};
+var PORTRAITS_F=['./assets/portrait-f.jpg','./assets/portrait-f2.jpg','./assets/portrait-f3.jpg'];
+var PORTRAITS_M=['./assets/portrait-m.jpg','./assets/portrait-m2.jpg'];
 function portraitOf(name){
   var n=String(name||'');
   var male=/燕离|玄清|王师兄|赵铁柱|长老|师兄|执事|管事|游商|掌门|男修/.test(n);
-  return male? './assets/portrait-m.jpg' : './assets/portrait-f.jpg';
+  var arr=male?PORTRAITS_M:PORTRAITS_F;
+  var h=0; for(var i=0;i<n.length;i++) h=(h*31+n.charCodeAt(i))>>>0;
+  return arr[h%arr.length];
+}
+function closeNpc(){ $('npcui').classList.add('hidden'); npg.name=null; }
+function npcLockRow(field,gate){
+  return '<div class="acc lk"><span class="acc-ic">🔒</span>'+
+    '<b>'+esc(field)+'</b><span class="lk-gate">好感 '+gate+' 解锁</span></div>';
+}
+function npcAccLine(field,text){
+  return '<details class="acc"><summary><span class="acc-ic">▶</span>'+
+    '<b>'+esc(field)+'</b></summary><div class="acc-body">'+
+    linkifyNames(mdToHtml(text), NPC_NAMES)+'</div></details>';
+}
+var NPC_STORY_F=/人设|身世|经历|个性|喜好|甜点|雷点|简介|外貌|性格|背景|爱好/;
+var NPC_PLOT_F=/行踪|里程碑|线索|关系|结局|真相|阵营|动向|羁绊|下落/;
+/* 分组折叠条目（story=人物故事 / plot=剧情进展；未匹配默认 story） */
+function npcGroupedAcc(card,tier,which){
+  if(!card||!card.body) return '';
+  var h='';
+  filterCardBody(card.body,tier).forEach(function(p){
+    if(p.type==='line'){
+      var mm=p.text.match(/^-\s*\*\*([^*]+)\*\*[：:]\s*([\s\S]*)$/);
+      var field=mm?mm[1]:'札记', text=mm?mm[2].trim():p.text;
+      var isS=NPC_STORY_F.test(field);
+      var isP=NPC_PLOT_F.test(field);
+      var want = which==='story' ? (isP&&!isS? false:true) : (isP||(!isS&&!isP?false:false));
+      if(which==='plot') want=isP;
+      if(want) h+=npcAccLine(field,text);
+    }else if(p.type==='lock' && p.field!=='备注'){
+      var isS2=NPC_STORY_F.test(p.field), isP2=NPC_PLOT_F.test(p.field);
+      var want2 = which==='story' ? !(isP2&&!isS2) : isP2;
+      if(want2) h+=npcLockRow(p.field,p.gate);
+    }
+  });
+  return h;
+}
+/* 信息页：实时情报（修为/衣着/状态）+ 好感 + 基础资料 */
+function npcInfoHtml(card,r,live,tier){
+  var h='';
+  h+='<div class="nsec"><span class="nsec-l">📡 实时情报</span>';
+  if(lastCls){
+    if(lastCls.vitals&&lastCls.vitals.length){
+      h+='<div class="nvitals">'+lastCls.vitals.map(hvHtml).join('')+'</div>';
+    }
+    var eq=parseEquipSlots(lastCls.equip);
+    h+='<div class="nclothes"><div class="nl-lab">👗 当前衣着 · 装备四槽</div><div class="nslots">'+
+      eq.slots.map(function(s){
+        return '<div class="nslot"><b>'+esc(s.slot)+'</b><span>'+(s.val?esc(s.val):'— 无 —')+'</span></div>';
+      }).join('')+'</div>'+
+      (eq.extra.length? '<div class="nslot-extra">'+eq.extra.map(function(x){return '<span class="gtag k-equip">'+inlineMd(esc(x))+'</span>';}).join('')+'</div>':'')+
+      '</div>';
+    var pills=(lastCls.meta||[]).concat(lastCls.res||[]);
+    if(pills.length) h+='<div class="npills">'+pills.map(function(x){
+      return '<span class="hmeta">'+inlineMd(esc(x))+'</span>'; }).join('')+'</div>';
+    if(lastCls.skills&&lastCls.skills.length) h+='<div class="npills"><span class="nl-lab">⚔️ 功法</span>'+
+      lastCls.skills.map(function(x){return '<span class="gtag k-skill">'+inlineMd(esc(x))+'</span>';}).join('')+'</div>';
+    if(!lastCls.vitals.length&&!pills.length&&!eq.slots.some(function(s){return s.val;}))
+      h+='<div class="empty-s">状态栏暂无可解析的实时数据</div>';
+  }else{
+    h+='<div class="empty-s">实时情报来自本回合状态栏——在线跑团开局后自动显示（当前未开局或剧情文件模式）</div>';
+  }
+  h+='</div>';
+  /* 好感 */
+  if(live){
+    var pct=live.kind==='romance'?Math.max(0,Math.min(100,live.score)):Math.max(0,Math.min(100,live.score+50));
+    var lv=live.kind==='romance'?('好感 '+live.score+' · '+live.stage):(live.stage+(live.score>=0?'+':'')+live.score);
+    h+='<div class="nsec"><span class="nsec-l">💕 当前关系</span><div class="dlive">'+
+      '<div class="lv-t"><span>来自本回合状态栏</span><b>'+esc(lv)+'</b></div>'+
+      '<div class="bar"><i class="'+(live.kind==='romance'?'f':'cult')+'" style="width:'+pct+'%"></i></div></div></div>';
+  }
+  /* 基础资料 */
+  var base=[];
+  if(r&&r.sect) base.push('门派：'+r.sect);
+  if(r&&r.role) base.push('身份：'+r.role);
+  if(r&&r.entry&&tier>=40) base.push('入场：'+r.entry);
+  if(r&&r.truth&&tier>=60) base.push('真相线：'+r.truth);
+  if(base.length) h+='<div class="nsec"><span class="nsec-l">🪪 基础资料</span><div class="nbase">'+
+    base.map(function(x){return '<div class="nb-row">'+esc(x)+'</div>';}).join('')+'</div></div>';
+  if(!base.length&&!live) h+='<div class="empty-s">结识后显示基础资料</div>';
+  return h;
+}
+function npcPageHtml(card,r,live,tier,page){
+  if(page==='info') return npcInfoHtml(card,r,live,tier);
+  if(page==='story'){
+    var h=npcGroupedAcc(card,tier,'story');
+    if(!h) h='<div class="empty-s">'+(tier<0?'🔒未谋面——结识后解锁人物故事':'资料随好感提升逐级揭示（铁律 12）')+'</div>';
+    return '<div class="acc-list">'+h+'</div>';
+  }
+  /* plot */
+  var h2=npcGroupedAcc(card,tier,'plot');
+  var prog='';
+  if(card&&card.body){
+    var parts=filterCardBody(card.body,tier), un=0, to=0;
+    parts.forEach(function(pp){
+      if(pp.type==='line'){un++;to++;}
+      else if(pp.type==='lock'&&pp.field!=='备注') to++;
+    });
+    prog='<div class="dmeta" style="margin-top:10px"><span class="ftag pos">📖 图鉴进度 '+un+'/'+totalFix(un,to)+'</span>'+
+      (tier<60?'<span class="ftag">🔒 结局名 · 好感 60 解锁</span>':'')+'</div>';
+  }
+  var ending=(card&&tier>=60)?((card.ending)||(r&&r.ending)||''):'';
+  if(ending) h2='<div class="acc-list"><details class="acc" open><summary><span class="acc-ic">▶</span><b>结局名</b></summary>'+
+    '<div class="acc-body">'+esc(ending)+'</div></details>'+h2+'</div>';
+  else h2='<div class="acc-list">'+h2+'</div>';
+  if(!h2.replace(/<[^>]+>/g,'').trim()) h2='<div class="empty-s">剧情线索随好感与探索逐级揭示</div>';
+  return h2+prog;
+}
+function totalFix(un,to){ return to||un; }
+/* 头像列 */
+function nRosterHtml(curName){
+  if(!roster.length) return '';
+  var cards=docCache._npcCards||{};
+  return roster.map(function(x,i){
+    var lv=liveOf(x.name); var tier=npcTierOf(lv);
+    var on=(x.name===curName)?' on':'';
+    var inner;
+    if(tier<0) inner='<span class="na-q">？</span>';
+    else inner='<img src="'+portraitOf(x.name)+'" alt="" onerror="this.style.display=\'none\';this.nextElementSibling.style.display=\'flex\'">'+
+      '<span class="na-letter" style="display:none">'+esc(x.name.charAt(0))+'</span>';
+    return '<button class="nava'+(tier<0?' lock':'')+on+'" data-npc="'+esc(x.name)+'" title="'+esc(x.name)+'">'+
+      inner+'<i class="nava-no">'+('0'+(i+1)).slice(-2)+'</i></button>';
+  }).join('');
+}
+function renderNpcUi(){
+  var name=npg.name; if(!name) return;
+  var cards=docCache._npcCards||{};
+  var key=(NPC_INDEX&&NPC_INDEX[name])||name;
+  var card=cards[key]||cards[name];
+  var r=null; roster.forEach(function(x){ if(x.name===key||x.name===name) r=x; });
+  var live=liveOf(name)||liveOf(key);
+  var tier=npcTierOf(live);
+  /* 左缘头像列 */
+  $('nRoster').innerHTML=nRosterHtml(key);
+  /* 中央立绘 */
+  var art='';
+  if(tier<0){
+    art='<div class="nart-lock"><span>？</span><p>尚未谋面<br>剧情中相遇后解锁</p></div>';
+  }else{
+    art='<img src="'+portraitOf(key)+'" alt="" onerror="this.style.display=\'none\';this.nextElementSibling.style.display=\'flex\'">'+
+      '<span class="nart-letter" style="display:none">'+esc(key.charAt(0))+'</span>';
+    if(live&&live.kind==='romance'){
+      var sc=Math.max(0,live.score);
+      var flv=Math.max(1,Math.min(99,Math.ceil(sc/10)));
+      art+='<div class="nflower"><b>'+('0'+flv).slice(-2)+'</b><span>'+sc+'/50</span></div>';
+    }
+  }
+  $('nArt').innerHTML=art;
+  /* 右卡头部 */
+  var sub=(card&&card.sub)||(r?(r.sect+' · '+r.role):'');
+  var ending=(card&&card.ending)||(r&&r.ending)||'';
+  if(tier<60) ending='';
+  var headAva = tier<0? '<span class="nava-big na-q">？</span>'
+    : '<span class="nava-big"><img src="'+portraitOf(key)+'" alt="" onerror="this.style.display=\'none\';this.nextElementSibling.style.display=\'flex\'"><span class="na-letter" style="display:none">'+esc(key.charAt(0))+'</span></span>';
+  $('nHead').innerHTML=headAva+
+    '<div class="nhead-r"><div class="dname">'+(tier<0?'？？？':esc(key))+'</div>'+
+    '<div class="npc-tags">'+
+      (r&&r.sect?'<span class="ntag">◆ '+esc(r.sect)+'</span>':'')+
+      (sub?'<span class="ntag ntag-b">'+esc(sub)+'</span>':'')+
+      (ending?'<span class="ntag ntag-gold">'+esc(ending)+'</span>':'')+
+    '</div>'+
+    (tier<0?'<div class="dsub">在剧情中相遇后，资料将随交情逐步揭示</div>':'')+
+    '</div>';
+  /* 分页内容 */
+  $('nPage').innerHTML=npcPageHtml(card,r,live,tier,npg.page);
+  /* 竖 tab 高亮 */
+  Array.prototype.forEach.call($('nRTabs').children,function(b){
+    b.classList.toggle('on', b.dataset.npage===npg.page);
+  });
+  $('npcui').classList.remove('hidden');
 }
 async function openNpc(name){
-  openDrawer('<div class="dim">正在读取人物资料…</div>');
+  $('npcui').classList.remove('hidden');
+  $('nPage').innerHTML='<div class="dim" style="padding:30px 10px">正在读取人物资料…</div>';
   try{
     if(!docCache._npcCards){
       var md=await ensureDoc('NPCS.md');
@@ -1799,84 +2180,13 @@ async function openNpc(name){
     var r=null;
     roster.forEach(function(x){ if(x.name===key||x.name===name) r=x; });
     if(!card && !r){
-      openDrawer('<div class="dim">未找到「'+esc(name)+'」的人物卡</div>');
+      $('nPage').innerHTML='<div class="dim" style="padding:30px 10px">未找到「'+esc(name)+'」的人物卡</div>';
       return;
     }
-    var live=liveOf(name)||liveOf(key);
-    var tier=npcTierOf(live);
-    var emoji=(card&&card.emoji)||'';
-    var art=portraitOf(key);
-    var hero=function(artImg, avaCh, right){
-      return '<div class="npc-hero"><div class="npc-art">'+
-        (artImg? '<img src="'+artImg+'" alt="" onerror="this.style.display=\'none\';this.nextElementSibling.style.display=\'flex\'">'
-               : '')+
-        '<span class="npc-letter"'+(artImg?' style="display:none"':'')+'>'+esc(avaCh)+'</span></div>'+
-        '<div class="npc-hero-r">'+right+'</div></div>';
-    };
-    if(tier<0){
-      openDrawer(hero('', '？',
-        '<div class="dname">？？？</div>'+
-        '<div class="npc-tags"><span class="ntag">未谋面</span></div>'+
-        '<div class="dsub">在剧情中相遇后，资料将随交情逐步揭示</div>')+
-        '<div class="lockbox">🔒 图鉴未解锁<br><span class="dim">结识此人后可见门派与人设；再往后，雷点、甜点、行踪、关系网……都需要你亲自探索。</span></div>');
-      return;
-    }
-    var sub=(card&&card.sub)||(r?(r.sect+' · '+r.role):'');
-    var ending=(card&&card.ending)||(r&&r.ending)||'';
-    if(tier<60) ending='';
-    var tags='<div class="npc-tags">'+
-      (r&&r.sect? '<span class="ntag">◆ '+esc(r.sect)+'</span>' : '')+
-      (sub? '<span class="ntag ntag-b">'+esc(sub)+'</span>' : '')+
-      (ending? '<span class="ntag ntag-gold">'+esc(ending)+'</span>' : '')+'</div>';
-    var liveBlock='';
-    if(live){
-      var pct = live.kind==='romance'
-        ? Math.max(0,Math.min(100,live.score))
-        : Math.max(0,Math.min(100,live.score+50));
-      var lv = live.kind==='romance'
-        ? ('好感 '+live.score+' · '+live.stage)
-        : (live.stage+(live.score>=0?'+':'')+live.score);
-      liveBlock='<div class="dlive"><div class="lv-t"><span>当前关系</span><b>'+esc(lv)+'</b></div>'+
-        '<div class="bar"><i class="'+(live.kind==='romance'?'f':'cult')+'" style="width:'+pct+'%"></i></div></div>';
-    }
-    var metas=[];
-    if(r){
-      if(r.entry && tier>=40) metas.push('入场：'+r.entry);
-      if(r.truth && tier>=60) metas.push('真相线：'+r.truth);
-    }
-    var metaHtml=metas.length? '<div class="dmeta">'+metas.map(function(x){
-      return '<span class="ftag">'+esc(x)+'</span>'; }).join('')+'</div>' : '';
-    var accHtml='', unlocked=0, total=0;
-    if(card && card.body){
-      filterCardBody(card.body, tier).forEach(function(pp){
-        if(pp.type==='line'){
-          total++; unlocked++;
-          var mm=pp.text.match(/^-\s*\*\*([^*]+)\*\*[：:]\s*([\s\S]*)$/);
-          if(mm){
-            accHtml+='<details class="acc"><summary><span class="acc-ic">▶</span>'+
-              '<b>'+esc(mm[1])+'</b></summary><div class="acc-body">'+
-              linkifyNames(mdToHtml(mm[2].trim()), NPC_NAMES)+'</div></details>';
-          }else{
-            accHtml+='<details class="acc"><summary><span class="acc-ic">▶</span>'+
-              '<b>札记</b></summary><div class="acc-body">'+
-              linkifyNames(mdToHtml(pp.text), NPC_NAMES)+'</div></details>';
-          }
-        }else if(pp.type==='lock' && pp.field!=='备注'){
-          total++;
-          accHtml+='<div class="acc lk"><span class="acc-ic">🔒</span>'+
-            '<b>'+esc(pp.field)+'</b><span class="lk-gate">好感 '+pp.gate+' 解锁</span></div>';
-        }
-      });
-    }else if(r){
-      accHtml='<div class="acc-body dim">完整人物卡见仓库 NPCS.md（'+esc(r.sect+' · '+r.role)+'）。</div>';
-    }
-    var progHtml = total? '<div class="dmeta"><span class="ftag pos">📖 图鉴进度 '+unlocked+'/'+total+'</span>'+
-      (tier<60?'<span class="ftag">🔒 结局名 · 好感 60 解锁</span>':'')+'</div>' : '';
-    openDrawer(hero(art, esc(key.charAt(0)),
-        '<div class="dname">'+esc(key)+'</div>'+tags+liveBlock+metaHtml+progHtml)+
-      '<div class="acc-list">'+accHtml+'</div>');
+    npg.name=key;
+    renderNpcUi();
   }catch(e){
-    openDrawer('<div class="dim">读取失败：'+esc(e.message||String(e))+'<br>（需联网读取仓库 NPCS.md）</div>');
+    $('nPage').innerHTML='<div class="dim" style="padding:30px 10px">读取失败：'+esc(e.message||String(e))+'<br>（需联网读取仓库 NPCS.md）</div>';
   }
 }
 async function openLoc(no){
@@ -2067,6 +2377,13 @@ function bind(){
   });
   $('setPanel').addEventListener('click', function(e){ if(e.target===$('setPanel')) $('setPanel').classList.add('hidden'); });
   $('drawerClose').addEventListener('click', closeDrawer);
+  $('nClose').addEventListener('click', closeNpc);
+  $('nRTabs').addEventListener('click', function(e){
+    var b=e.target.closest('button[data-npage]');
+    if(!b) return;
+    npg.page=b.dataset.npage;
+    if(npg.name) renderNpcUi();
+  });
   $('drawer').addEventListener('click', function(e){ if(e.target===$('drawer')) closeDrawer(); });
   $('rpgClose').addEventListener('click', closeRpg);
   $('rpg').addEventListener('click', function(e){ if(e.target===$('rpg')) closeRpg(); });
@@ -2075,13 +2392,16 @@ function bind(){
     rpgTab=b.dataset.tab; renderRpg();
   });
   document.addEventListener('keydown', function(e){
-    if(e.key==='Escape'){ closeDrawer(); closeRpg(); $('setPanel').classList.add('hidden'); }
+    if(e.key==='Escape'){
+      if(!$('npcui').classList.contains('hidden')){ closeNpc(); return; }
+      closeDrawer(); closeRpg(); $('setPanel').classList.add('hidden');
+    }
   });
   document.addEventListener('click', function(e){
     var rb=e.target.closest('[data-rpg]');
     if(rb){ openRpg(rb.dataset.rpg); return; }
     var n=e.target.closest('[data-npc]');
-    if(n){ e.preventDefault(); closeRpg(); openNpc(n.dataset.npc); return; }
+    if(n){ e.preventDefault(); closeRpg(); closeDrawer(); openNpc(n.dataset.npc); return; }
     var reg=e.target.closest('[data-region]');
     if(reg){ selRegion=reg.dataset.region; if(!$('rpg').classList.contains('hidden')) renderRpg(); return; }
     var loc=e.target.closest('[data-loc]');
