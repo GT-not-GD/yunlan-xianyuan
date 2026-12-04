@@ -190,8 +190,8 @@ grep -c "云岚存档V4" rules.md && grep -c "妖丹" rules.md
 grep -oh "#[0-9]\+" *.md | sort -u -V
 # 6. 标准措辞一致性（末法/火种/妖丹三词在各文件均出现）
 for f in rules WORLD_LORE LOCATIONS NPCS RULEBOOK README; do echo -n "$f: "; grep -c "末法\|火种\|妖丹" $f.md; done
-# 7. 决策点全部已定（DEVPLAN 内不应再有「待改/锁定」标记）
-grep -nP "[\x{1F512}\x{2610}]" DEVPLAN.md   # 应为 0 行
+# 7. 决策点全部已定（DEVPLAN 内不应再有「锁定/待改」标记）
+python3 -c "print([i for i,l in enumerate(open('DEVPLAN.md',encoding='utf-8'),1) if '\U0001F512' in l or '☐' in l])"   # 应输出 []
 # 8. 无剧本铁律仍在
 grep -c "无剧本铁律" rules.md
 ```
