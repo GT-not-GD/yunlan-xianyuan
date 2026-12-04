@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#0a0c11">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E🌙%3C/text%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath d='M70 12A46 46 0 1 0 88 68 38 38 0 0 1 70 12z' fill='%235b7cfa'/%3E%3C/svg%3E">
 <title>云岚仙缘 · 网页客户端</title>
 <style>
 /* ==========================================================
@@ -23,10 +23,13 @@
   --font:'PingFang SC','Hiragino Sans GB','Microsoft YaHei',-apple-system,sans-serif;
 }
 *{box-sizing:border-box;margin:0;padding:0}
+.ico-lg{width:1.2em;height:1.2em}
+.ico{width:1.05em;height:1.05em;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;vertical-align:-0.18em;display:inline-block;flex:none}
+html,body{height:100%}
 body{
   background:var(--bg); color:var(--ink);
   font-family:var(--font); font-size:14px; line-height:1.75;
-  min-height:100vh;
+  display:flex; flex-direction:column; overflow:hidden;
   background-image:radial-gradient(circle at 12% 8%, rgba(120,160,255,.14), transparent 42%),
                    radial-gradient(circle at 88% 92%, rgba(255,150,180,.12), transparent 40%);
 }
@@ -470,21 +473,27 @@ button:disabled{opacity:.5;cursor:not-allowed}
 
 
 /* ---------------- 真实 DOM 结构布局（header/toolbar/stage/composer/panel/rpg-win） ---------------- */
-header{display:flex;align-items:center;gap:16px;flex-wrap:wrap;background:var(--card);border-bottom:1px solid var(--line);padding:10px 18px;position:sticky;top:0;z-index:30;box-shadow:var(--sh-s)}
+header{display:flex;align-items:center;gap:16px;flex-wrap:wrap;background:var(--card);border-bottom:1px solid var(--line);padding:10px 18px;flex:none;position:relative;z-index:30;box-shadow:var(--sh-s)}
 .brand{font-size:17px;font-weight:900;letter-spacing:2px;color:var(--ink);display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .brand .sub{font-size:12px;font-weight:600;color:var(--sub);letter-spacing:0}
 .brand .badge{font-size:10px;font-weight:900;color:#fff;background:linear-gradient(135deg,#ff7eb3,#ff9fb8);border-radius:99px;padding:1px 9px;letter-spacing:1px}
-.toolbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;max-width:1080px;margin:12px auto 0;padding:0 18px}
-.toolbar .spacer{flex:1}
+#moreMenu{margin-left:auto;position:relative}
+#morePop{min-width:230px;padding:10px 12px}
+#morePop .mini{width:100%;text-align:left;margin:5px 0;display:flex;align-items:center;gap:8px;justify-content:flex-start}
+#morePop .mini .ico{width:15px;height:15px}
+#morePop #barFile{border-top:1px dashed var(--line);padding-top:8px;margin-top:4px}
 .spacer{flex:1}
 /* 舞台与消息流 */
-.stage{max-width:1080px;margin:0 auto;padding:14px 18px 24px}
+.stage{flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;width:100%;max-width:1080px;margin:0 auto;padding:14px 18px 20px;scrollbar-width:thin}
+.stage::-webkit-scrollbar{width:8px}
+.stage::-webkit-scrollbar-thumb{background:#d5dbe8;border-radius:99px}
+.stage::-webkit-scrollbar-thumb:hover{background:#c2cade}
 .col{max-width:840px;margin:0 auto}
 .log{min-height:28vh}
 .wrap{display:flex;flex-direction:column;gap:12px}
 /* composer 真实结构 */
-.composer{max-width:840px;margin:0 auto 34px;padding:0 18px}
-.composer .inner{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:14px 16px;box-shadow:var(--sh);position:sticky;bottom:14px;z-index:20}
+.composer{flex:none;width:100%;max-width:840px;margin:0 auto;padding:10px 18px 16px}
+.composer .inner{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:14px 16px;box-shadow:var(--sh);position:relative;z-index:20}
 .qbtn{display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border:1px solid var(--line);background:var(--panel2);font-size:13px;font-weight:700;color:var(--sub);transition:all .25s cubic-bezier(.4,0,.2,1);border-radius:99px}
 .qbtn .ic{font-size:15px}
 .qbtn:hover{border-color:var(--accent2);color:var(--accent);transform:translateY(-2px);box-shadow:0 6px 14px rgba(40,50,80,.12)}
@@ -755,7 +764,7 @@ header{display:flex;align-items:center;gap:16px;flex-wrap:wrap;background:var(--
 
 <div id="age" class="overlay hidden">
   <div class="gate-card">
-    <h1>🌙 云岚仙缘</h1>
+    <h1><svg class="ico ico-lg" viewBox="0 0 24 24" aria-hidden="true"><path d="M19.8 14.6A8.4 8.4 0 0 1 9.4 4.2 8.4 8.4 0 1 0 19.8 14.6z"/></svg> 云岚仙缘</h1>
     <p>修仙 Galgame 跑团 · 网页客户端</p>
     <p class="dim">本作包含<strong style="color:#f0b4b4">成人向内容（18+/21禁）</strong>与黑暗向情节。</p>
     <p class="dim small">继续即表示你已满 18 周岁。</p>
@@ -764,33 +773,38 @@ header{display:flex;align-items:center;gap:16px;flex-wrap:wrap;background:var(--
 </div>
 
 <header>
-  <div class="brand">🌙 云岚仙缘 <span class="sub">网页客户端</span><span class="badge">18+</span>
+  <div class="brand"><svg class="ico ico-lg" viewBox="0 0 24 24" aria-hidden="true"><path d="M19.8 14.6A8.4 8.4 0 0 1 9.4 4.2 8.4 8.4 0 1 0 19.8 14.6z"/></svg> 云岚仙缘 <span class="sub">网页客户端</span><span class="badge">18+</span>
     <span id="netStat" class="sub"></span></div>
   <nav class="tabs">
-    <button id="tabOnline" class="tab active">🌐 在线跑团</button>
-    <button id="tabFile" class="tab">📄 剧情文件</button>
-    <button id="btnSet" class="tab ghost">⚙ 设置</button>
+    <button id="tabOnline" class="tab active"><svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M4.2 12h15.6M12 4.2c2.6 2.3 2.6 13.3 0 15.6M12 4.2c-2.6 2.3-2.6 13.3 0 15.6"/></svg> 在线跑团</button>
+    <button id="tabFile" class="tab"><svg class="ico" viewBox="0 0 24 24"><path d="M7 3.5h6.5L18 8v12.5H7z"/><path d="M13.5 3.5V8H18M9.5 12.5h5M9.5 16h5"/></svg> 剧情文件</button>
+    <button id="btnSet" class="tab ghost"><svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M12 3.2v2.6M12 18.2v2.6M3.2 12h2.6M18.2 12h2.6M5.6 5.6l1.9 1.9M16.5 16.5l1.9 1.9M18.4 5.6l-1.9 1.9M7.5 16.5l-1.9 1.9"/></svg> 设置</button>
   </nav>
-</header>
-
-<div class="toolbar" id="barOnline">
-  <button class="mini" data-act="newgame">🎲 新游戏</button>
-  <button class="mini" data-act="import">📂 导入剧情文件续玩</button>
-  <button class="mini" data-act="expall-on">📤 导出会话</button>
+  <div class="menu" id="moreMenu">
+    <button class="tab ghost" id="btnMore" aria-haspopup="true"><svg class="ico" viewBox="0 0 24 24"><circle cx="6" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="18" cy="12" r="1.5" fill="currentColor" stroke="none"/></svg> 更多</button>
+    <div class="menu-pop" id="morePop">
+      <div id="barOnline">
+  <button class="mini" data-act="newgame"><svg class="ico" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3.5"/><circle cx="9" cy="9" r="1.3" fill="currentColor" stroke="none"/><circle cx="15" cy="15" r="1.3" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.3" fill="currentColor" stroke="none"/></svg> 新游戏</button>
+  <button class="mini" data-act="import"><svg class="ico" viewBox="0 0 24 24"><path d="M3 7.5A2.5 2.5 0 0 1 5.5 5H9l2.2 2.6H18.5A2.5 2.5 0 0 1 21 10.1v6.4A2.5 2.5 0 0 1 18.5 19h-13A2.5 2.5 0 0 1 3 16.5z"/></svg> 导入剧情文件续玩</button>
+  <button class="mini" data-act="expall-on"><svg class="ico" viewBox="0 0 24 24"><path d="M12 15V4m0 0L8 8m4-4l4 4"/><path d="M4 15v3.5A1.5 1.5 0 0 0 5.5 20h13a1.5 1.5 0 0 0 1.5-1.5V15"/></svg> 导出会话</button>
   <span class="spacer"></span>
-  <button class="mini" data-act="clear-on">🗑 清空</button>
+  <button class="mini" data-act="clear-on"><svg class="ico" viewBox="0 0 24 24"><path d="M4 7h16M9.5 7V5.2A1.2 1.2 0 0 1 10.7 4h2.6a1.2 1.2 0 0 1 1.2 1.2V7M6.5 7l.9 12.1A1.5 1.5 0 0 0 8.9 20.5h6.2a1.5 1.5 0 0 0 1.5-1.4L17.5 7"/><path d="M10 11v5.5M14 11v5.5"/></svg> 清空</button>
   <input type="file" id="fileInImport" accept=".md,.markdown,.txt" class="hidden">
 </div>
-
-<div class="toolbar hidden" id="barFile">
-  <button class="mini" data-act="upload">📂 上传 .md</button>
-  <button class="mini" data-act="expall-fl">📤 导出会话</button>
+      <div id="barFile" class="hidden">
+  <button class="mini" data-act="upload"><svg class="ico" viewBox="0 0 24 24"><path d="M3 7.5A2.5 2.5 0 0 1 5.5 5H9l2.2 2.6H18.5A2.5 2.5 0 0 1 21 10.1v6.4A2.5 2.5 0 0 1 18.5 19h-13A2.5 2.5 0 0 1 3 16.5z"/></svg> 上传 .md</button>
+  <button class="mini" data-act="expall-fl"><svg class="ico" viewBox="0 0 24 24"><path d="M12 15V4m0 0L8 8m4-4l4 4"/><path d="M4 15v3.5A1.5 1.5 0 0 0 5.5 20h13a1.5 1.5 0 0 0 1.5-1.5V15"/></svg> 导出会话</button>
   <span class="spacer"></span>
-  <button class="mini" data-act="clear-fl">🗑 清空</button>
+  <button class="mini" data-act="clear-fl"><svg class="ico" viewBox="0 0 24 24"><path d="M4 7h16M9.5 7V5.2A1.2 1.2 0 0 1 10.7 4h2.6a1.2 1.2 0 0 1 1.2 1.2V7M6.5 7l.9 12.1A1.5 1.5 0 0 0 8.9 20.5h6.2a1.5 1.5 0 0 0 1.5-1.4L17.5 7"/><path d="M10 11v5.5M14 11v5.5"/></svg> 清空</button>
   <input type="file" id="fileInUpload" accept=".md,.markdown,.txt" multiple class="hidden">
 </div>
+    </div>
+  </div>
+</header>
 
-<div class="stage">
+
+
+<div class="stage" id="stage">
 
   <div class="col">
     <div class="hud hidden" id="hud"></div>
@@ -803,11 +817,11 @@ header{display:flex;align-items:center;gap:16px;flex-wrap:wrap;background:var(--
 <div class="composer" id="compOnline">
   <div class="inner">
     <div class="quickbar">
-      <button class="qbtn" data-rpg="bag"><span class="ic">🎒</span><span>背包</span></button>
-      <button class="qbtn" data-rpg="skill"><span class="ic">⚔️</span><span>功法</span></button>
-      <button class="qbtn" data-rpg="equip"><span class="ic">🛡️</span><span>装备</span></button>
-      <button class="qbtn" data-rpg="dex"><span class="ic">📖</span><span>图鉴</span></button>
-      <button class="qbtn" data-rpg="map"><span class="ic">🗺️</span><span>地图</span></button>
+      <button class="qbtn" data-rpg="bag"><span class="ic"><svg class="ico" viewBox="0 0 24 24"><path d="M8.5 8.5V6.8a3.5 3.5 0 0 1 7 0v1.7"/><rect x="4.5" y="8.5" width="15" height="11.5" rx="2.5"/><path d="M9 13.2h6"/></svg></span><span>背包</span></button>
+      <button class="qbtn" data-rpg="skill"><span class="ic"><svg class="ico" viewBox="0 0 24 24"><path d="M12 3.5l2.2 4.2L12 20.5 9.8 7.7z"/><path d="M8.8 8.2h6.4M12 15.5v2.4"/></svg></span><span>功法</span></button>
+      <button class="qbtn" data-rpg="equip"><span class="ic"><svg class="ico" viewBox="0 0 24 24"><path d="M12 3.5l6.8 2.8v5.6c0 4.3-2.8 7.2-6.8 8.6-4-1.4-6.8-4.3-6.8-8.6V6.3z"/></svg></span><span>装备</span></button>
+      <button class="qbtn" data-rpg="dex"><span class="ic"><svg class="ico" viewBox="0 0 24 24"><path d="M12 6.5C10.8 5.3 9 4.6 6.5 4.6A1.6 1.6 0 0 0 5 6.2v12.2c0 .9.7 1.6 1.5 1.6 2.5 0 4.3.7 5.5 1.9 1.2-1.2 3-1.9 5.5-1.9.8 0 1.5-.7 1.5-1.6V6.2c0-.9-.7-1.6-1.5-1.6-2.5 0-4.3.7-5.5 1.9z"/><path d="M12 6.5v13.4"/></svg></span><span>图鉴</span></button>
+      <button class="qbtn" data-rpg="map"><span class="ic"><svg class="ico" viewBox="0 0 24 24"><path d="M9 4.5L3.5 6.5v13L9 17.5l6 2 5.5-2v-13l-5.5 2z"/><path d="M9 4.5v13M15 6.5v13"/></svg></span><span>地图</span></button>
     </div>
     <div class="chipsrow" id="chips">
       <button data-cmd="状态">状态</button><button data-cmd="存档">存档</button>
@@ -824,18 +838,18 @@ header{display:flex;align-items:center;gap:16px;flex-wrap:wrap;background:var(--
 <div class="composer hidden" id="compFile">
   <div class="inner">
     <div class="quickbar">
-      <button class="qbtn" data-rpg="bag"><span class="ic">🎒</span><span>背包</span></button>
-      <button class="qbtn" data-rpg="skill"><span class="ic">⚔️</span><span>功法</span></button>
-      <button class="qbtn" data-rpg="equip"><span class="ic">🛡️</span><span>装备</span></button>
-      <button class="qbtn" data-rpg="dex"><span class="ic">📖</span><span>图鉴</span></button>
-      <button class="qbtn" data-rpg="map"><span class="ic">🗺️</span><span>地图</span></button>
+      <button class="qbtn" data-rpg="bag"><span class="ic"><svg class="ico" viewBox="0 0 24 24"><path d="M8.5 8.5V6.8a3.5 3.5 0 0 1 7 0v1.7"/><rect x="4.5" y="8.5" width="15" height="11.5" rx="2.5"/><path d="M9 13.2h6"/></svg></span><span>背包</span></button>
+      <button class="qbtn" data-rpg="skill"><span class="ic"><svg class="ico" viewBox="0 0 24 24"><path d="M12 3.5l2.2 4.2L12 20.5 9.8 7.7z"/><path d="M8.8 8.2h6.4M12 15.5v2.4"/></svg></span><span>功法</span></button>
+      <button class="qbtn" data-rpg="equip"><span class="ic"><svg class="ico" viewBox="0 0 24 24"><path d="M12 3.5l6.8 2.8v5.6c0 4.3-2.8 7.2-6.8 8.6-4-1.4-6.8-4.3-6.8-8.6V6.3z"/></svg></span><span>装备</span></button>
+      <button class="qbtn" data-rpg="dex"><span class="ic"><svg class="ico" viewBox="0 0 24 24"><path d="M12 6.5C10.8 5.3 9 4.6 6.5 4.6A1.6 1.6 0 0 0 5 6.2v12.2c0 .9.7 1.6 1.5 1.6 2.5 0 4.3.7 5.5 1.9 1.2-1.2 3-1.9 5.5-1.9.8 0 1.5-.7 1.5-1.6V6.2c0-.9-.7-1.6-1.5-1.6-2.5 0-4.3.7-5.5 1.9z"/><path d="M12 6.5v13.4"/></svg></span><span>图鉴</span></button>
+      <button class="qbtn" data-rpg="map"><span class="ic"><svg class="ico" viewBox="0 0 24 24"><path d="M9 4.5L3.5 6.5v13L9 17.5l6 2 5.5-2v-13l-5.5 2z"/><path d="M9 4.5v13M15 6.5v13"/></svg></span><span>地图</span></button>
     </div>
     <div class="copysrow">
       <textarea id="inFile" placeholder="① 粘贴 AI 输出的剧情文件内容 → 点「渲染剧情」；&#10;② 输入你的行动 → 点「复制行动」，粘回给 AI"></textarea>
     </div>
     <div class="inputrow" style="margin-top:8px">
-      <button id="renderBtn" class="btn">📄 渲染剧情</button>
-      <button id="copyBtn" class="btn gold">📋 复制行动</button>
+      <button id="renderBtn" class="btn"><svg class="ico" viewBox="0 0 24 24"><path d="M7 3.5h6.5L18 8v12.5H7z"/><path d="M13.5 3.5V8H18M9.5 12.5h5M9.5 16h5"/></svg> 渲染剧情</button>
+      <button id="copyBtn" class="btn gold"><svg class="ico" viewBox="0 0 24 24"><rect x="5.5" y="5" width="13" height="15.5" rx="2"/><path d="M9 5V4.2A1.2 1.2 0 0 1 10.2 3h3.6A1.2 1.2 0 0 1 15 4.2V5"/><path d="M8.5 10.5h7M8.5 14.5h4.5"/></svg> 复制行动</button>
       <span class="spacer" style="flex:1"></span>
     </div>
     <div class="note">玩法：AI 按 rules 第五节输出剧情文件（对话里只显示「文件输出完成，请下载」）→ 下载/复制文件内容 → 本页渲染 → 点可选行动或输入行动 → 复制回 AI → 循环。无需任何 API Key。</div>
@@ -844,7 +858,7 @@ header{display:flex;align-items:center;gap:16px;flex-wrap:wrap;background:var(--
 
 <div class="panel hidden" id="setPanel">
   <div class="panel-card">
-    <h2>⚙ 设置</h2>
+    <h2>'+ic('gear')+' 设置</h2>
     <label for="setKey">Gemini API Key（仅存本机浏览器，请求直连 Google）</label>
     <input type="password" id="setKey" placeholder="AI Studio 免费领取" autocomplete="off">
     <div class="small"><a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">获取 Key ↗</a>
@@ -858,7 +872,7 @@ header{display:flex;align-items:center;gap:16px;flex-wrap:wrap;background:var(--
       <option value="gemini-4-neon"><option value="gemini-2.5-flash">
       <option value="gemini-2.5-flash-lite"><option value="gemini-2.5-pro">
     </datalist>
-    <div class="small" style="margin-top:6px"><button class="mini" id="btnModels">🔍 获取该 Key 可用模型</button></div>
+    <div class="small" style="margin-top:6px"><button class="mini" id="btnModels"><svg class="ico" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="M15.4 15.4L20 20"/></svg> 获取该 Key 可用模型</button></div>
 
     <label for="setMaxTok">最大输出 tokens（截断时调大）</label>
     <input type="number" id="setMaxTok" min="1024" step="1024">
@@ -892,9 +906,9 @@ header{display:flex;align-items:center;gap:16px;flex-wrap:wrap;background:var(--
       <div class="npage" id="nPage"></div>
     </div>
     <div class="nrtabs" id="nRTabs">
-      <button data-npage="info" class="on"><span class="rt-ic">📋</span><i>信息</i></button>
-      <button data-npage="story"><span class="rt-ic">📖</span><i>资料</i></button>
-      <button data-npage="plot"><span class="rt-ic">🎬</span><i>剧情</i></button>
+      <button data-npage="info" class="on"><span class="rt-ic"><svg class="ico" viewBox="0 0 24 24"><rect x="5.5" y="5" width="13" height="15.5" rx="2"/><path d="M9 5V4.2A1.2 1.2 0 0 1 10.2 3h3.6A1.2 1.2 0 0 1 15 4.2V5"/><path d="M8.5 10.5h7M8.5 14.5h4.5"/></svg></span><i>信息</i></button>
+      <button data-npage="story"><span class="rt-ic"><svg class="ico" viewBox="0 0 24 24"><path d="M12 6.5C10.8 5.3 9 4.6 6.5 4.6A1.6 1.6 0 0 0 5 6.2v12.2c0 .9.7 1.6 1.5 1.6 2.5 0 4.3.7 5.5 1.9 1.2-1.2 3-1.9 5.5-1.9.8 0 1.5-.7 1.5-1.6V6.2c0-.9-.7-1.6-1.5-1.6-2.5 0-4.3.7-5.5 1.9z"/><path d="M12 6.5v13.4"/></svg></span><i>资料</i></button>
+      <button data-npage="plot"><span class="rt-ic"><svg class="ico" viewBox="0 0 24 24"><rect x="3.5" y="5.5" width="17" height="13" rx="2"/><path d="M7.5 5.5v13M16.5 5.5v13M3.5 9.5h4M3.5 14.5h4M16.5 9.5h4M16.5 14.5h4"/></svg></span><i>剧情</i></button>
     </div>
   </div>
   <button class="nclose" id="nClose" title="返回">← 返回</button>
@@ -902,14 +916,14 @@ header{display:flex;align-items:center;gap:16px;flex-wrap:wrap;background:var(--
 
 <div class="overlay hidden" id="rpg">
   <div class="rpg-win">
-    <div class="rpg-title"><span id="rpgTitle">🎒 背包</span>
+    <div class="rpg-title"><span id="rpgTitle">'+ic('bag')+' 背包</span>
       <button class="mini" id="rpgClose">✕ 关闭</button></div>
     <div class="rpg-tabs" id="rpgTabs">
-      <button data-tab="bag" class="on">🎒 背包</button>
-      <button data-tab="skill">⚔️ 功法</button>
-      <button data-tab="equip">🛡️ 装备</button>
-      <button data-tab="dex">📖 图鉴</button>
-      <button data-tab="map">🗺️ 地图</button>
+      <button data-tab="bag" class="on"><svg class="ico" viewBox="0 0 24 24"><path d="M8.5 8.5V6.8a3.5 3.5 0 0 1 7 0v1.7"/><rect x="4.5" y="8.5" width="15" height="11.5" rx="2.5"/><path d="M9 13.2h6"/></svg> 背包</button>
+      <button data-tab="skill"><svg class="ico" viewBox="0 0 24 24"><path d="M12 3.5l2.2 4.2L12 20.5 9.8 7.7z"/><path d="M8.8 8.2h6.4M12 15.5v2.4"/></svg> 功法</button>
+      <button data-tab="equip"><svg class="ico" viewBox="0 0 24 24"><path d="M12 3.5l6.8 2.8v5.6c0 4.3-2.8 7.2-6.8 8.6-4-1.4-6.8-4.3-6.8-8.6V6.3z"/></svg> 装备</button>
+      <button data-tab="dex"><svg class="ico" viewBox="0 0 24 24"><path d="M12 6.5C10.8 5.3 9 4.6 6.5 4.6A1.6 1.6 0 0 0 5 6.2v12.2c0 .9.7 1.6 1.5 1.6 2.5 0 4.3.7 5.5 1.9 1.2-1.2 3-1.9 5.5-1.9.8 0 1.5-.7 1.5-1.6V6.2c0-.9-.7-1.6-1.5-1.6-2.5 0-4.3.7-5.5 1.9z"/><path d="M12 6.5v13.4"/></svg> 图鉴</button>
+      <button data-tab="map"><svg class="ico" viewBox="0 0 24 24"><path d="M9 4.5L3.5 6.5v13L9 17.5l6 2 5.5-2v-13l-5.5 2z"/><path d="M9 4.5v13M15 6.5v13"/></svg> 地图</button>
     </div>
     <div class="rpg-body" id="rpgBody"></div>
   </div>
@@ -929,6 +943,50 @@ header{display:flex;align-items:center;gap:16px;flex-wrap:wrap;background:var(--
 <script>
 'use strict';
 function $(id){ return document.getElementById(id); }
+/* ---------- 手绘 SVG 图标库（替代全部 UI emoji） ---------- */
+var ICONS={
+dice:'<rect x="4" y="4" width="16" height="16" rx="3.5"/><circle cx="9" cy="9" r="1.3" fill="currentColor" stroke="none"/><circle cx="15" cy="15" r="1.3" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.3" fill="currentColor" stroke="none"/>',
+folder:'<path d="M3 7.5A2.5 2.5 0 0 1 5.5 5H9l2.2 2.6H18.5A2.5 2.5 0 0 1 21 10.1v6.4A2.5 2.5 0 0 1 18.5 19h-13A2.5 2.5 0 0 1 3 16.5z"/>',
+export:'<path d="M12 15V4m0 0L8 8m4-4l4 4"/><path d="M4 15v3.5A1.5 1.5 0 0 0 5.5 20h13a1.5 1.5 0 0 0 1.5-1.5V15"/>',
+trash:'<path d="M4 7h16M9.5 7V5.2A1.2 1.2 0 0 1 10.7 4h2.6a1.2 1.2 0 0 1 1.2 1.2V7M6.5 7l.9 12.1A1.5 1.5 0 0 0 8.9 20.5h6.2a1.5 1.5 0 0 0 1.5-1.4L17.5 7"/><path d="M10 11v5.5M14 11v5.5"/>',
+globe:'<circle cx="12" cy="12" r="8"/><path d="M4.2 12h15.6M12 4.2c2.6 2.3 2.6 13.3 0 15.6M12 4.2c-2.6 2.3-2.6 13.3 0 15.6"/>',
+doc:'<path d="M7 3.5h6.5L18 8v12.5H7z"/><path d="M13.5 3.5V8H18M9.5 12.5h5M9.5 16h5"/>',
+gear:'<circle cx="12" cy="12" r="3.2"/><path d="M12 3.2v2.6M12 18.2v2.6M3.2 12h2.6M18.2 12h2.6M5.6 5.6l1.9 1.9M16.5 16.5l1.9 1.9M18.4 5.6l-1.9 1.9M7.5 16.5l-1.9 1.9"/>',
+bag:'<path d="M8.5 8.5V6.8a3.5 3.5 0 0 1 7 0v1.7"/><rect x="4.5" y="8.5" width="15" height="11.5" rx="2.5"/><path d="M9 13.2h6"/>',
+sword:'<path d="M12 3.5l2.2 4.2L12 20.5 9.8 7.7z"/><path d="M8.8 8.2h6.4M12 15.5v2.4"/>',
+shield:'<path d="M12 3.5l6.8 2.8v5.6c0 4.3-2.8 7.2-6.8 8.6-4-1.4-6.8-4.3-6.8-8.6V6.3z"/>',
+book:'<path d="M12 6.5C10.8 5.3 9 4.6 6.5 4.6A1.6 1.6 0 0 0 5 6.2v12.2c0 .9.7 1.6 1.5 1.6 2.5 0 4.3.7 5.5 1.9 1.2-1.2 3-1.9 5.5-1.9.8 0 1.5-.7 1.5-1.6V6.2c0-.9-.7-1.6-1.5-1.6-2.5 0-4.3.7-5.5 1.9z"/><path d="M12 6.5v13.4"/>',
+map:'<path d="M9 4.5L3.5 6.5v13L9 17.5l6 2 5.5-2v-13l-5.5 2z"/><path d="M9 4.5v13M15 6.5v13"/>',
+clipboard:'<rect x="5.5" y="5" width="13" height="15.5" rx="2"/><path d="M9 5V4.2A1.2 1.2 0 0 1 10.2 3h3.6A1.2 1.2 0 0 1 15 4.2V5"/><path d="M8.5 10.5h7M8.5 14.5h4.5"/>',
+film:'<rect x="3.5" y="5.5" width="17" height="13" rx="2"/><path d="M7.5 5.5v13M16.5 5.5v13M3.5 9.5h4M3.5 14.5h4M16.5 9.5h4M16.5 14.5h4"/>',
+heart:'<path d="M12 19.5s-6.8-4.2-6.8-9.6A3.9 3.9 0 0 1 12 7.6a3.9 3.9 0 0 1 6.8 2.3c0 5.4-6.8 9.6-6.8 9.6z"/>',
+signal:'<circle cx="12" cy="12" r="1.8" fill="currentColor" stroke="none"/><path d="M8.8 8.8a4.5 4.5 0 0 0 0 6.4M15.2 8.8a4.5 4.5 0 0 1 0 6.4M6 6a8.5 8.5 0 0 0 0 12M18 6a8.5 8.5 0 0 1 0 12"/>',
+dress:'<path d="M9.2 3.5l2.8 2.6 2.8-2.6 1.6 4.2-1.9 1.9.9 10.4H8.6l.9-10.4-1.9-1.9z"/>',
+badge:'<rect x="4" y="5" width="16" height="14" rx="2.5"/><circle cx="9" cy="10.8" r="2"/><path d="M6.6 16.2c.7-1.6 4.1-1.6 4.8 0M13.5 10h4M13.5 14h4"/>',
+lock:'<rect x="6" y="10.5" width="12" height="9.5" rx="2"/><path d="M9 10.5V7.8a3 3 0 0 1 6 0v2.7"/><circle cx="12" cy="15.2" r="1.3" fill="currentColor" stroke="none"/>',
+pin:'<path d="M12 20.5s-6-5.3-6-9.8a6 6 0 1 1 12 0c0 4.5-6 9.8-6 9.8z"/><circle cx="12" cy="10.5" r="2.2"/>',
+save:'<path d="M5 5h11.5L19 7.5V19H5z"/><path d="M8.5 5v4.5h7V5M8.5 19v-5h7v5"/>',
+check:'<circle cx="12" cy="12" r="8"/><path d="M8.5 12.4l2.6 2.6 4.6-5.2"/>',
+cross:'<circle cx="12" cy="12" r="8"/><path d="M9.2 9.2l5.6 5.6M14.8 9.2l-5.6 5.6"/>',
+warn:'<path d="M12 4.5L3.5 19.5h17z"/><path d="M12 10v4.4M12 17.2v.4"/>',
+search:'<circle cx="11" cy="11" r="6"/><path d="M15.4 15.4L20 20"/>',
+moon:'<path d="M19.8 14.6A8.4 8.4 0 0 1 9.4 4.2 8.4 8.4 0 1 0 19.8 14.6z"/>',
+gamepad:'<rect x="3" y="8" width="18" height="10" rx="5"/><path d="M8 11.2v3.6M6.2 13h3.6M15.3 12.4h.1M17.6 14.6h.1"/>',
+flask:'<path d="M10 3.5h4M10.8 3.5v5L5.8 17.2A2 2 0 0 0 7.5 20.3h9a2 2 0 0 0 1.7-3.1L13.2 8.5v-5"/><path d="M8 15h8"/>',
+pill:'<rect x="3.5" y="9" width="17" height="6.5" rx="3.25" transform="rotate(-45 12 12)"/><path d="M9.2 9.2l5.6 5.6"/>',
+scroll:'<path d="M7 4.5h11.5v13a2.5 2.5 0 0 0 2.5 2.5H8.5A2.5 2.5 0 0 1 6 17.5V6.5A2 2 0 0 1 8 4.5"/><path d="M6 6.5A2 2 0 0 0 4 8.5v9A2.5 2.5 0 0 0 6.5 20H16"/><path d="M10 8.5h5M10 12h5"/>',
+blade:'<path d="M4 20l8.5-8.5M13.5 4.5H19.5V10.5L11 19 5 13z"/>',
+coin:'<circle cx="12" cy="12" r="7.5"/><path d="M12 7.5v9M9.8 9.5h3.4a1.7 1.7 0 0 1 0 3.4H9.8h3.4a1.7 1.7 0 0 1 0 3.4H9.8"/>',
+armor:'<path d="M8 4l4 2 4-2 3 3.5-1.8 2.2V20H6.8V9.7L5 7.5z"/>',
+ring:'<circle cx="12" cy="14" r="5.5"/><path d="M9.5 8.5L12 3.5l2.5 5"/>',
+herb:'<path d="M5.5 19.5C5.5 12 10 6.5 18.5 5.5c.5 8-4.5 13-11 12.5"/><path d="M8.5 16c2-3.5 5-6 8.5-7.5"/>',
+pouch:'<path d="M9 7.5V6a3 3 0 0 1 6 0v1.5"/><path d="M6.5 7.5h11l1.5 8.5a3.5 3.5 0 0 1-3.5 4.2H8.5A3.5 3.5 0 0 1 5 16z"/>',
+gift:'<rect x="4" y="9.5" width="16" height="10.5" rx="1.5"/><path d="M3 9.5h18M12 9.5V20M12 9.5C10 9.5 7.5 8.5 7.5 6.5S10 4 12 9.5zM12 9.5c2 0 4.5-1 4.5-3S14 4 12 9.5z"/>',
+box:'<rect x="4.5" y="7.5" width="15" height="12" rx="1.5"/><path d="M4.5 11.5h15M12 7.5v12M9.5 4.5h5"/>',
+dots:'<circle cx="6" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="18" cy="12" r="1.5" fill="currentColor" stroke="none"/>'
+};
+function ic(n){ return '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true">'+(ICONS[n]||'')+'</svg>'; }
+
 function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g, function(c){
   return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
 
@@ -1155,7 +1213,7 @@ function classifyStatus(statusLines){
         cls:'cult',raw:chip});
       prev='vital'; return;
     }
-    if(vital(chip,/🔥?\s*火种\s*(\d+)\s*[/／]\s*(\d+)/,'🔥 火种','fire','f',25)){ prev='vital'; return; }
+    if(vital(chip,/🔥?\s*火种\s*(\d+)\s*[/／]\s*(\d+)/,'火种','fire','f',25)){ prev='vital'; return; }
     if(vital(chip,/气血\s*(\d+)\s*[/／]\s*(\d+)/,'气血','hp','',30)){ prev='vital'; return; }
     if(vital(chip,/灵力\s*(\d+)\s*[/／]\s*(\d+)/,'灵力','mp','',30)){ prev='vital'; return; }
     var s=stripMark(chip);
@@ -1433,17 +1491,17 @@ function parseInv(chips){
   return out;
 }
 function itemIcon(n){
-  if(/妖丹/.test(n)) return '🧪';
-  if(/丹|药|露|丸/.test(n)) return '💊';
-  if(/符|箓|绢/.test(n)) return '📜';
-  if(/剑|刀|枪|刃|器|锤/.test(n)) return '🗡️';
-  if(/灵石|钱|银|晶/.test(n)) return '💰';
-  if(/衣|甲|袍|衫|靴|冠/.test(n)) return '🥋';
-  if(/玉|佩|簪|镯|饰|珠/.test(n)) return '💍';
-  if(/书|卷|册|图|简|经/.test(n)) return '📖';
-  if(/草|花|芝|果|叶|材/.test(n)) return '🌿';
-  if(/囊|袋|包|箱/.test(n)) return '👝';
-  return '🎁';
+  if(/妖丹/.test(n)) return 'flask';
+  if(/丹|药|露|丸/.test(n)) return 'pill';
+  if(/符|箓|绢/.test(n)) return 'scroll';
+  if(/剑|刀|枪|刃|器|锤/.test(n)) return 'blade';
+  if(/灵石|钱|银|晶/.test(n)) return 'coin';
+  if(/衣|甲|袍|衫|靴|冠/.test(n)) return 'armor';
+  if(/玉|佩|簪|镯|饰|珠/.test(n)) return 'ring';
+  if(/书|卷|册|图|简|经/.test(n)) return 'book';
+  if(/草|花|芝|果|叶|材/.test(n)) return 'herb';
+  if(/囊|袋|包|箱/.test(n)) return 'pouch';
+  return 'gift';
 }
 /* 装备 chips → 四槽（武器/衣甲/饰品/法宝） */
 var EQUIP_SLOTS=['武器','衣甲','饰品','法宝'];
@@ -1489,7 +1547,7 @@ function save(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); return tru
       var arr = JSON.parse(localStorage.getItem(k)||'[]');
       if(Array.isArray(arr) && arr.length>4){ localStorage.setItem(k, JSON.stringify(arr.slice(Math.floor(arr.length/2)))); return save(k,v); }
     }catch(_){}
-    toast('⚠ 本机存储已满，部分历史可能未保存'); return false; } }
+    toast('▲ 本机存储已满，部分历史可能未保存'); return false; } }
 
 function loadCfg(){ cfg = Object.assign({}, DEFAULTS, load('ylxy_cfg',{})); }
 function saveCfg(){ save('ylxy_cfg', cfg); }
@@ -1502,23 +1560,23 @@ function toast(msg){
 }
 function fmtTime(ts){ try{ return new Date(ts||Date.now()).toLocaleString('zh-CN',
   {month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'}); }catch(e){ return ''; } }
-function scrollBot(log){ log.scrollTop = log.scrollHeight; }
+function scrollBot(){ var s=$('stage'); if(s) s.scrollTop = s.scrollHeight; }
 
 /* ================= 卡片渲染 ================= */
 function meHTML(t, i){
-  return '<div class="t me"><div class="t-head">🎮 你<span class="ts">'+fmtTime(t.ts)+'</span></div>'+
+  return '<div class="t me"><div class="t-head">'+ic('gamepad')+' 你<span class="ts">'+fmtTime(t.ts)+'</span></div>'+
     '<div class="me-body">'+esc(t.text)+'</div></div>';
 }
 function gmHTML(t, i, tag){
   var p = parseTurn(t.text);
-  var h = '<div class="t gm"><div class="t-head">🌙 GM'+
+  var h = '<div class="t gm"><div class="t-head">'+ic('moon')+' GM'+
     (tag?' <span>'+esc(tag)+'</span>':'')+
     '<span class="ts">'+fmtTime(t.ts)+'</span>'+
-    '<button class="mini" data-act="exp" data-i="'+i+'" title="导出本回合作剧文件">💾</button></div>';
+    '<button class="mini" data-act="exp" data-i="'+i+'" title="导出本回合作剧文件">'+ic('save')+'</button></div>';
   if(p.preface.length) h += '<div class="preface">'+linkifyNames(mdToHtml(p.preface.join('\n')), NPC_NAMES)+'</div>';
   if(p.status.length) h += renderPanelHtml(classifyStatus(p.status));
   if(p.body.trim()) h += '<div class="story">'+linkifyNames(mdToHtml(p.body), NPC_NAMES)+'</div>';
-  if(p.dice.length) h += '<div class="dice">🎲 '+p.dice.map(function(d){
+  if(p.dice.length) h += '<div class="dice">'+ic('dice')+' '+p.dice.map(function(d){
     return mdToHtml(d.replace(/^【掷骰】\s*/,'')); }).join('<br>')+'</div>';
   if(p.choices.length) h += '<div class="choices">'+p.choices.map(function(c,ci){
     return '<button class="choice" data-act="choice" data-i="'+i+'" data-ci="'+ci+'" data-text="'+
@@ -1531,20 +1589,20 @@ function gmHTML(t, i, tag){
 
 function emptyOnHTML(){
   if(!cfg.key){
-    return '<div class="sys-card"><h3>🌐 在线跑团（需 Gemini API Key）</h3>'+
-      '<ol><li>点右上「⚙ 设置」粘贴你的 <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Gemini API Key</a>（免费领取，仅存本机）</li>'+
-      '<li>点下方「🎲 开始新游戏」——页面自动加载全部 10 个游戏文件作为系统指令</li>'+
+    return '<div class="sys-card"><h3>'+ic('globe')+' 在线跑团（需 Gemini API Key）</h3>'+
+      '<ol><li>点右上「'+ic('gear')+' 设置」粘贴你的 <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Gemini API Key</a>（免费领取，仅存本机）</li>'+
+      '<li>点下方「'+ic('dice')+' 开始新游戏」——页面自动加载全部 10 个游戏文件作为系统指令</li>'+
       '<li>之后每回合直接在浏览器里跑团：状态 HUD、剧情、可选行动点选即发送</li></ol>'+
-      '<p class="dim small">没有 Key？切到「📄 剧情文件」页：上传任意 AI 实时生成的剧情文件即可游玩，零配置。</p>'+
-      '<button class="btn gold" data-act="open-set">⚙ 去设置 Key</button></div>';
+      '<p class="dim small">没有 Key？切到「'+ic('doc')+' 剧情文件」页：上传任意 AI 实时生成的剧情文件即可游玩，零配置。</p>'+
+      '<button class="btn gold" data-act="open-set">'+ic('gear')+' 去设置 Key</button></div>';
   }
-  return '<div class="sys-card"><h3>🎲 开始新游戏</h3>'+
+  return '<div class="sys-card"><h3>'+ic('dice')+' 开始新游戏</h3>'+
     '<p class="dim">将自动从本页同源加载 rules / MAP / LOCATIONS / WORLD_LORE / NPCS + 5 个区域文件（约 150KB）作为系统指令，按 rules 第七节开局。</p>'+
-    '<button class="btn gold" data-act="newgame">🎲 开始新游戏</button>'+
-    '<button class="btn" data-act="import">📂 导入剧情文件续玩</button></div>';
+    '<button class="btn gold" data-act="newgame">'+ic('dice')+' 开始新游戏</button>'+
+    '<button class="btn" data-act="import">'+ic('folder')+' 导入剧情文件续玩</button></div>';
 }
 function emptyFlHTML(){
-  return '<div class="sys-card"><h3>📄 剧情文件模式（无需 API Key）</h3>'+
+  return '<div class="sys-card"><h3>'+ic('doc')+' 剧情文件模式（无需 API Key）</h3>'+
     '<ol><li>在任意 AI（ChatGPT / Gemini / Kimi…）用 BOOT.md 开局；AI 会按 rules 第五节把每回合作成<strong>剧情文件</strong>，对话里只显示「文件输出完成，请下载」</li>'+
     '<li>下载（或复制代码块内容）→ 粘贴到下方输入框 → 点「<strong>渲染剧情</strong>」</li>'+
     '<li>点可选行动或输入任意行动 → 点「<strong>复制行动</strong>」→ 粘回给 AI → 循环</li></ol>'+
@@ -1552,8 +1610,8 @@ function emptyFlHTML(){
 }
 
 function renderOnline(){
-  var w = $('wrapOnline'), log = $('logOnline');
-  var near = log.scrollHeight - log.scrollTop - log.clientHeight < 90;
+  var w = $('wrapOnline'), st = $('stage');
+  var near = !st || st.scrollHeight - st.scrollTop - st.clientHeight < 90;
   if(!onlineTurns.length){ w.innerHTML = emptyOnHTML(); }
   else w.innerHTML = onlineTurns.map(function(t,i){
     return t.t==='u' ? meHTML(t,i) : gmHTML(t,i); }).join('');
@@ -1561,8 +1619,8 @@ function renderOnline(){
   updateChrome();
 }
 function renderFile(){
-  var w = $('wrapFile'), log = $('logFile');
-  var near = log.scrollHeight - log.scrollTop - log.clientHeight < 90;
+  var w = $('wrapFile'), st = $('stage');
+  var near = !st || st.scrollHeight - st.scrollTop - st.clientHeight < 90;
   if(!fileTurns.length){ w.innerHTML = emptyFlHTML(); }
   else w.innerHTML = fileTurns.map(function(t,i){
     return t.t==='u' ? meHTML(t,i) : gmHTML(t,i,'剧情文件'); }).join('');
@@ -1751,7 +1809,7 @@ async function sendAction(text){
   var wrap = $('wrapOnline');
   var card = document.createElement('div');
   card.className = 't gm streaming';
-  card.innerHTML = '<div class="t-head">🌙 GM<span class="ts">生成中…</span></div><pre class="live"></pre>';
+  card.innerHTML = '<div class="t-head">'+ic('moon')+' GM<span class="ts">生成中…</span></div><pre class="live"></pre>';
   wrap.appendChild(card); scrollBot($('logOnline'));
   var live = card.querySelector('.live');
   try{
@@ -1769,8 +1827,8 @@ async function sendAction(text){
         res = await generateOnce(body); live.textContent = res.text;
       }else throw e;
     }
-    if(res.finish==='MAX_TOKENS') toast('⚠ 输出被截断：可在设置调大「最大输出 tokens」');
-    if(/SAFETY|PROHIBITED|RECITATION/.test(res.finish||'')) toast('⚠ 输出被策略中止（'+res.finish+'）');
+    if(res.finish==='MAX_TOKENS') toast('▲ 输出被截断：可在设置调大「最大输出 tokens」');
+    if(/SAFETY|PROHIBITED|RECITATION/.test(res.finish||'')) toast('▲ 输出被策略中止（'+res.finish+'）');
     onlineTurns.push({t:'g', text:res.text, ts:Date.now()});
     saveOnline(); renderOnline();
   }catch(e){
@@ -1780,7 +1838,7 @@ async function sendAction(text){
       if(e.status===404) msg = '模型不可用（404）：请到设置更换模型，或点「获取可用模型」';
       if(e.status===401||e.status===403) msg = 'API Key 无效或被拒绝：'+msg;
       if(e.status===429) msg = '请求过于频繁或配额不足：'+msg;
-      toast('❌ '+msg+(isRetry?'（可点发送重试）':'（可点发送重试）'));
+      toast('✗ '+msg+(isRetry?'（可点发送重试）':'（可点发送重试）'));
     }
   }finally{
     if(card.parentNode) card.parentNode.removeChild(card);
@@ -1829,7 +1887,7 @@ function turnMd(arr, i){
   return {name:'剧情_'+title+'.md', md:md};
 }
 function exportOne(arr, i){
-  var o = turnMd(arr, i); download(o.name, o.md); toast('💾 已导出 '+o.name);
+  var o = turnMd(arr, i); download(o.name, o.md); toast('✓ 已导出 '+o.name);
 }
 function exportAll(arr, tag){
   if(!arr.length){ toast('没有可导出的内容'); return; }
@@ -1839,7 +1897,7 @@ function exportAll(arr, tag){
     var o = turnMd(arr, i);
     out += '\n'+o.md+'\n---\n';
   });
-  download('云岚会话导出.md', out); toast('💾 已导出会话');
+  download('云岚会话导出.md', out); toast('✓ 已导出会话');
 }
 
 /* ================= 文件模式 ================= */
@@ -1853,7 +1911,7 @@ function renderPasted(){
   var docs = splitTurnDocs(raw);
   docs.forEach(function(d){ fileTurns.push({t:'g', text:d, ts:Date.now()}); });
   ta.value=''; saveFile(); renderFile();
-  toast('✅ 已渲染 '+docs.length+' 个回合');
+  toast('✓ 已渲染 '+docs.length+' 个回合');
 }
 async function uploadFiles(list){
   var n = 0;
@@ -1864,7 +1922,7 @@ async function uploadFiles(list){
       n++;
     }catch(_){}
   }
-  if(n){ saveFile(); renderFile(); toast('✅ 已载入 '+n+' 个文件'); }
+  if(n){ saveFile(); renderFile(); toast('✓ 已载入 '+n+' 个文件'); }
   else toast('读取失败');
 }
 function copyAction(){
@@ -1879,7 +1937,7 @@ function copyAction(){
 }
 function copyText(t){
   if(navigator.clipboard && navigator.clipboard.writeText){
-    navigator.clipboard.writeText(t).then(function(){ toast('✅ 已复制，粘贴给你的 AI'); },
+    navigator.clipboard.writeText(t).then(function(){ toast('✓ 已复制，粘贴给你的 AI'); },
       function(){ fallbackCopy(t); });
   }else fallbackCopy(t);
 }
@@ -1887,7 +1945,7 @@ function fallbackCopy(t){
   var ta = document.createElement('textarea');
   ta.value = t; ta.style.position='fixed'; ta.style.opacity='0';
   document.body.appendChild(ta); ta.select();
-  try{ document.execCommand('copy'); toast('✅ 已复制，粘贴给你的 AI'); }
+  try{ document.execCommand('copy'); toast('✓ 已复制，粘贴给你的 AI'); }
   catch(e){ toast('复制失败，请手动选择文本'); }
   ta.remove();
 }
@@ -1964,10 +2022,10 @@ function renderMapInner(){
     var seen=locUnlocked(l.name, visited) || l.no===curNo;
     return '<div class="mloc'+(l.no===curNo?' on':'')+(seen?' vis':'')+'" data-loc="'+l.no+'" title="'+esc(l.desc)+'">'+
       '<span class="no">'+l.no+'</span><span class="nm2">'+esc(l.name)+'</span>'+
-      '<span class="ds">'+(seen?'✓ ':'🔒 ')+esc(l.desc)+'</span></div>';
+      '<span class="ds">'+(seen?'✓ ':''+ic('lock')+' ')+esc(l.desc)+'</span></div>';
   }).join('');
   return '<div class="map-flow">'+flow+'</div><div class="map-locs">'+(locs||'<div class="empty-s">无</div>')+'</div>'+
-    (curObj? '<div class="small dim" style="margin-top:6px">📍 当前：'+esc(curObj.name)+'</div>' : '');
+    (curObj? '<div class="small dim" style="margin-top:6px">'+ic('pin')+' 当前：'+esc(curObj.name)+'</div>' : '');
 }
 async function ensureDoc(name){
   if(docCache[name]) return docCache[name];
@@ -2025,7 +2083,7 @@ function syncScrollLock(){
 }
 function closeNpc(){ $('npcui').classList.add('hidden'); npg.name=null; syncScrollLock(); }
 function npcLockRow(field,gate){
-  return '<div class="acc lk"><span class="acc-ic">🔒</span>'+
+  return '<div class="acc lk"><span class="acc-ic">'+ic('lock')+'</span>'+
     '<b>'+esc(field)+'</b><span class="lk-gate">好感 '+gate+' 解锁</span></div>';
 }
 function npcAccLine(field,text){
@@ -2059,13 +2117,13 @@ function npcGroupedAcc(card,tier,which){
 /* 信息页：实时情报（修为/衣着/状态）+ 好感 + 基础资料 */
 function npcInfoHtml(card,r,live,tier){
   var h='';
-  h+='<div class="nsec"><span class="nsec-l">📡 实时情报</span>';
+  h+='<div class="nsec"><span class="nsec-l">'+ic('signal')+' 实时情报</span>';
   if(lastCls){
     if(lastCls.vitals&&lastCls.vitals.length){
       h+='<div class="nvitals">'+lastCls.vitals.map(hvHtml).join('')+'</div>';
     }
     var eq=parseEquipSlots(lastCls.equip);
-    h+='<div class="nclothes"><div class="nl-lab">👗 当前衣着 · 装备四槽</div><div class="nslots">'+
+    h+='<div class="nclothes"><div class="nl-lab">'+ic('dress')+' 当前衣着 · 装备四槽</div><div class="nslots">'+
       eq.slots.map(function(s){
         return '<div class="nslot"><b>'+esc(s.slot)+'</b><span>'+(s.val?esc(s.val):'— 无 —')+'</span></div>';
       }).join('')+'</div>'+
@@ -2074,7 +2132,7 @@ function npcInfoHtml(card,r,live,tier){
     var pills=(lastCls.meta||[]).concat(lastCls.res||[]);
     if(pills.length) h+='<div class="npills">'+pills.map(function(x){
       return '<span class="hmeta">'+inlineMd(esc(x))+'</span>'; }).join('')+'</div>';
-    if(lastCls.skills&&lastCls.skills.length) h+='<div class="npills"><span class="nl-lab">⚔️ 功法</span>'+
+    if(lastCls.skills&&lastCls.skills.length) h+='<div class="npills"><span class="nl-lab">'+ic('sword')+' 功法</span>'+
       lastCls.skills.map(function(x){return '<span class="gtag k-skill">'+inlineMd(esc(x))+'</span>';}).join('')+'</div>';
     if(!lastCls.vitals.length&&!pills.length&&!eq.slots.some(function(s){return s.val;}))
       h+='<div class="empty-s">状态栏暂无可解析的实时数据</div>';
@@ -2086,7 +2144,7 @@ function npcInfoHtml(card,r,live,tier){
   if(live){
     var pct=live.kind==='romance'?Math.max(0,Math.min(100,live.score)):Math.max(0,Math.min(100,live.score+50));
     var lv=live.kind==='romance'?('好感 '+live.score+' · '+live.stage):(live.stage+(live.score>=0?'+':'')+live.score);
-    h+='<div class="nsec"><span class="nsec-l">💕 当前关系</span><div class="dlive">'+
+    h+='<div class="nsec"><span class="nsec-l">'+ic('heart')+' 当前关系</span><div class="dlive">'+
       '<div class="lv-t"><span>来自本回合状态栏</span><b>'+esc(lv)+'</b></div>'+
       '<div class="bar"><i class="'+(live.kind==='romance'?'f':'cult')+'" style="width:'+pct+'%"></i></div></div></div>';
   }
@@ -2096,7 +2154,7 @@ function npcInfoHtml(card,r,live,tier){
   if(r&&r.role) base.push('身份：'+r.role);
   if(r&&r.entry&&tier>=40) base.push('入场：'+r.entry);
   if(r&&r.truth&&tier>=60) base.push('真相线：'+r.truth);
-  if(base.length) h+='<div class="nsec"><span class="nsec-l">🪪 基础资料</span><div class="nbase">'+
+  if(base.length) h+='<div class="nsec"><span class="nsec-l">'+ic('badge')+' 基础资料</span><div class="nbase">'+
     base.map(function(x){return '<div class="nb-row">'+esc(x)+'</div>';}).join('')+'</div></div>';
   if(!base.length&&!live) h+='<div class="empty-s">结识后显示基础资料</div>';
   return h;
@@ -2105,7 +2163,7 @@ function npcPageHtml(card,r,live,tier,page){
   if(page==='info') return npcInfoHtml(card,r,live,tier);
   if(page==='story'){
     var h=npcGroupedAcc(card,tier,'story');
-    if(!h) h='<div class="empty-s">'+(tier<0?'🔒未谋面——结识后解锁人物故事':'资料随好感提升逐级揭示（铁律 12）')+'</div>';
+    if(!h) h='<div class="empty-s">'+(tier<0?''+ic('lock')+'未谋面——结识后解锁人物故事':'资料随好感提升逐级揭示（铁律 12）')+'</div>';
     return '<div class="acc-list">'+h+'</div>';
   }
   /* plot */
@@ -2117,8 +2175,8 @@ function npcPageHtml(card,r,live,tier,page){
       if(pp.type==='line'){un++;to++;}
       else if(pp.type==='lock'&&pp.field!=='备注') to++;
     });
-    prog='<div class="dmeta" style="margin-top:10px"><span class="ftag pos">📖 图鉴进度 '+un+'/'+totalFix(un,to)+'</span>'+
-      (tier<60?'<span class="ftag">🔒 结局名 · 好感 60 解锁</span>':'')+'</div>';
+    prog='<div class="dmeta" style="margin-top:10px"><span class="ftag pos">'+ic('book')+' 图鉴进度 '+un+'/'+totalFix(un,to)+'</span>'+
+      (tier<60?'<span class="ftag">'+ic('lock')+' 结局名 · 好感 60 解锁</span>':'')+'</div>';
   }
   var ending=(card&&tier>=60)?((card.ending)||(r&&r.ending)||''):'';
   if(ending) h2='<div class="acc-list"><details class="acc" open><summary><span class="acc-ic">▶</span><b>结局名</b></summary>'+
@@ -2233,7 +2291,7 @@ async function openLoc(no){
     var seen=here || locUnlocked(li.name, loadVisited());
     if(!seen){
       openDrawer(head+
-        '<div class="lockbox">🔒 未踏足之地<br><span class="dim">亲自到访后解锁事件池、常驻与时辰等详情。索引情报：'+
+        '<div class="lockbox">'+ic('lock')+' 未踏足之地<br><span class="dim">亲自到访后解锁事件池、常驻与时辰等详情。索引情报：'+
         esc(li.desc||'')+'</span></div>');
       return;
     }
@@ -2246,7 +2304,7 @@ async function openLoc(no){
       : '<p class="dim">'+esc(li.desc||'')+'</p>';
     openDrawer(head+
       '<div class="dmeta"><span class="ftag pos">✓ 已探索</span>'+
-      (card?'<span class="ftag">🎲 事件池已解锁</span>':'')+'</div>'+
+      (card?'<span class="ftag">'+ic('dice')+' 事件池已解锁</span>':'')+'</div>'+
       '<div class="dcard">'+linkifyNames(bodyHtml, NPC_NAMES)+'</div>');
   }catch(e){
     openDrawer('<div class="dim">读取失败：'+esc(e.message||String(e))+'<br>（需联网读取区域文件）</div>');
@@ -2255,13 +2313,13 @@ async function openLoc(no){
 
 /* ================= RPG 快捷面板（背包/功法/装备/图鉴/地图） ================= */
 var rpgTab='bag';
-var RPG_TITLES={bag:'🎒 背包', skill:'⚔️ 功法', equip:'🛡️ 装备', dex:'📖 图鉴', map:'🗺️ 地图'};
+var RPG_TITLES={bag:ic('bag')+' 背包', skill:ic('sword')+' 功法', equip:ic('shield')+' 装备', dex:ic('book')+' 图鉴', map:ic('map')+' 地图'};
 function rpgBagHtml(){
   var c=lastCls||classifyStatus([]);
   var items=parseInv(c.inv);
   var cells=items.map(function(it){
     return '<div class="slot'+(it.empty?' empty':'')+'" title="'+esc(it.raw)+'">'+
-      '<span class="ic">'+it.icon+'</span><span class="nm">'+esc(it.name)+'</span>'+
+      '<span class="ic">'+ic(it.icon)+'</span><span class="nm">'+esc(it.name)+'</span>'+
       (it.empty? '<span class="qty q-dim">无</span>' : (it.qty>1?'<span class="qty">×'+it.qty+'</span>':''))+
       '</div>';
   }).join('');
@@ -2274,16 +2332,16 @@ function rpgSkillHtml(){
   var c=lastCls||classifyStatus([]);
   if(!c.skills.length) return '<div class="rpg-hint">尚未习得功法——状态栏出现「功法：…」后在此展示。</div>';
   return '<div class="rpg-list">'+c.skills.map(function(s){
-    return '<div class="rpg-row"><span class="ic">⚔️</span><span>'+inlineMd(esc(s))+'</span></div>';
+    return '<div class="rpg-row"><span class="ic"><svg class="ico" viewBox="0 0 24 24"><path d="M12 3.5l2.2 4.2L12 20.5 9.8 7.7z"/><path d="M8.8 8.2h6.4M12 15.5v2.4"/></svg></span><span>'+inlineMd(esc(s))+'</span></div>';
   }).join('')+'</div>';
 }
 function rpgEquipHtml(){
   var c=lastCls||classifyStatus([]);
   var p=parseEquipSlots(c.equip);
-  var icons=['🗡️','🥋','💍','🧰'];
+  var icons=['blade','armor','ring','box'];
   var cells=p.slots.map(function(s,i){
     return '<div class="slot eslot'+(s.val?'':' empty')+'">'+
-      '<span class="ic">'+icons[i]+'</span>'+
+      '<span class="ic">'+ic(icons[i])+'</span>'+
       '<span class="nm">'+esc(s.slot)+'</span>'+
       '<span class="ev">'+(s.val? esc(s.val):'— 空 —')+'</span></div>';
   }).join('');
@@ -2353,7 +2411,7 @@ function saveSettings(){
   cfg.safety = $('setSafety').checked;
   saveCfg();
   $('setPanel').classList.add('hidden');
-  toast('✅ 已保存'+(cfg.key?'':'（未填 Key）'));
+  toast('✓ 已保存'+(cfg.key?'':'（未填 Key）'));
   if(!onlineTurns.length) renderOnline();
 }
 async function fetchModels(){
@@ -2370,8 +2428,8 @@ async function fetchModels(){
     }).map(function(m){ return m.name.replace(/^models\//,''); }).sort();
     var dl = $('modelList'); dl.innerHTML = '';
     list.forEach(function(n){ var o=document.createElement('option'); o.value=n; dl.appendChild(o); });
-    toast('✅ 找到 '+list.length+' 个可用模型，已填入下拉');
-  }catch(e){ toast('❌ 获取失败：'+(e.message||e)); }
+    toast('✓ 找到 '+list.length+' 个可用模型，已填入下拉');
+  }catch(e){ toast('✗ 获取失败：'+(e.message||e)); }
 }
 
 function switchMode(m){
@@ -2404,6 +2462,13 @@ function bind(){
   });
   $('setPanel').addEventListener('click', function(e){ if(e.target===$('setPanel')) $('setPanel').classList.add('hidden'); });
   $('drawerClose').addEventListener('click', closeDrawer);
+  $('btnMore').addEventListener('click', function(e){
+    e.stopPropagation();
+    $('morePop').classList.toggle('show');
+  });
+  document.addEventListener('click', function(e){
+    if(!e.target.closest('#moreMenu')) $('morePop').classList.remove('show');
+  });
   $('nClose').addEventListener('click', closeNpc);
   $('nRTabs').addEventListener('click', function(e){
     var b=e.target.closest('button[data-npage]');
