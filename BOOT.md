@@ -5,14 +5,15 @@
 
 ════════ 复制以下全文 ════════
 
-请依次访问以下链接，下载《云岚仙缘》修仙 Galgame 跑团的完整游戏资料：
+请依次访问以下链接，下载《云岚仙缘》修仙 Galgame 跑团（世界沙盒版）的完整游戏资料：
 1. 核心规则（系统指令）：https://raw.githubusercontent.com/GT-not-GD/yunlan-xianyuan/main/rules.md
-2. 世界线与伏笔地图：https://raw.githubusercontent.com/GT-not-GD/yunlan-xianyuan/main/WORLD_LORE.md
-3. 章节大纲（节拍与支线）：https://raw.githubusercontent.com/GT-not-GD/yunlan-xianyuan/main/STORY_OUTLINE.md
+2. 世界观与真相线索网络：https://raw.githubusercontent.com/GT-not-GD/yunlan-xianyuan/main/WORLD_LORE.md
+3. 地点详录（建筑卡与事件池）：https://raw.githubusercontent.com/GT-not-GD/yunlan-xianyuan/main/LOCATIONS.md
+4. 人物卡与关系网：https://raw.githubusercontent.com/GT-not-GD/yunlan-xianyuan/main/NPCS.md
 
 下载完成后：
-① 将 rules.md 全文作为你的系统指令**严格执行**；
-② WORLD_LORE.md 与 STORY_OUTLINE.md 作为背景资料——伏笔埋设以伏笔地图为准、章节推进以节拍细纲为准；
+① 将 rules.md 全文作为你的系统指令**严格执行**（本作为世界沙盒，无固定剧本，严禁自行编造主线章节）；
+② WORLD_LORE.md / LOCATIONS.md / NPCS.md 作为背景资料——真相按线索网络解锁、事件按地点池抽取、人物按关系网演出；
 ③ 立即按 rules.md「七、开局流程」开始游戏：先渲染开场氛围，再请我确认角色名、出身、功法，掷骰生成属性后开演。
 
 若 raw 链接无法访问，请改试对应页面链接（把 raw.githubusercontent.com/GT-not-GD/yunlan-xianyuan/main/文件名 换成 github.com/GT-not-GD/yunlan-xianyuan/blob/main/文件名）。
@@ -23,11 +24,10 @@
 ---
 
 ## 备用方案（AI 不支持联网时）
-
-下载 `rules.md` 全文，直接粘贴给 AI 开局（内容即完整 GM 系统指令）。
+下载 `rules.md` 全文，直接粘贴给 AI 开局（内容即完整 GM 系统指令）；有余力再粘贴其余三个背景文件。
 
 ## 小贴士
 
 - 开局后像跑团一样输入任意行动：「我对凝霜说……」「这个月闭关修炼」。
 - 长线游玩说「**存档**」拿存档码，换 AI 粘贴回来续玩。
-- AI 数值跑偏发「**校准**」；看规则发「**规则**」；主线按章节节拍推进，每章结束 AI 会输出「章末幕间」。
+- AI 数值跑偏发「**校准**」；看规则发「**规则**」；查真相进度发「**线索簿**」；看天下局势发「**世界**」。
