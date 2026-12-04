@@ -46,8 +46,39 @@ header{display:flex;align-items:center;justify-content:space-between;gap:12px;
 .btn.danger{border-color:#6e3535;color:#ffb4b4}
 .btn:disabled{opacity:.5;cursor:not-allowed}
 
+/* stage: left/right panels + center column */
+.stage{flex:1;display:flex;min-height:0}
+.col{flex:1;display:flex;flex-direction:column;min-width:0;min-height:0}
+.side{width:242px;flex:none;background:#12151a;overflow-y:auto;overflow-x:hidden;
+  padding:12px 12px 26px;scrollbar-width:thin}
+.side.left{border-right:1px solid var(--line)}
+.side.right{width:264px;border-left:1px solid var(--line)}
+.side-head{font-size:12px;color:var(--gold2);letter-spacing:1.5px;margin:16px 0 8px;
+  display:flex;align-items:center;gap:6px}
+.side-head:first-child{margin-top:2px}
+.side-head .cnt{margin-left:auto;color:var(--dim);font-weight:400;letter-spacing:0}
+.empty-s{font-size:12px;color:#5c6470;line-height:1.8}
+.mob-only{display:none}
+
+/* hud strip (latest status, always visible) */
+.hud{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;padding:8px 14px;
+  background:#10141a;border-bottom:1px solid #232a36}
+.hmeta{display:inline-flex;align-items:center;gap:5px;font-size:12.5px;color:#aab4c2;
+  background:#171d27;border:1px solid #28303f;border-radius:999px;padding:3px 10px}
+.hres{font-size:12.5px;color:#c9d2e0;background:#171d27;border:1px solid #28303f;
+  border-radius:8px;padding:4px 9px}
+.hv{display:flex;flex-direction:column;gap:3px;min-width:100px}
+.hv .hv-t{display:flex;justify-content:space-between;font-size:11.5px;color:var(--dim);gap:8px}
+.hv .hv-t b{color:var(--text);font-weight:600}
+.bar{height:5px;background:#202633;border-radius:99px;overflow:hidden}
+.bar i{display:block;height:100%;border-radius:99px;background:var(--up);transition:width .4s}
+.bar i.f{background:linear-gradient(90deg,#e8845c,#f0b45c)}
+.bar i.cult{background:linear-gradient(90deg,#6f9fe8,#9fc3f0)}
+.bar i.low{background:linear-gradient(90deg,#d95c5c,#e8845c);animation:pulse 1.6s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.5}}
+
 /* log */
-main.log{flex:1;overflow-y:auto;padding:18px 16px 8px;scroll-behavior:smooth}
+main.log{flex:1;overflow-y:auto;padding:18px 16px 8px;scroll-behavior:smooth;min-height:0}
 .wrap{max-width:860px;margin:0 auto}
 .t{margin:0 0 16px;border:1px solid var(--line);border-radius:12px;background:var(--panel);overflow:hidden}
 .t.me{background:#141b26;border-color:#2a3a55}
@@ -58,15 +89,90 @@ main.log{flex:1;overflow-y:auto;padding:18px 16px 8px;scroll-behavior:smooth}
 .t.me .t-head{border-bottom-color:#2a3a55}
 .me-body{padding:12px 16px;white-space:pre-wrap;line-height:1.8;font-size:15px}
 .preface{padding:10px 14px 0;font-size:13px;color:var(--dim)}
-.statusbar{margin:12px 14px 0;background:#10141a;border:1px solid #263041;border-radius:10px;padding:10px 12px}
-.chips{display:flex;flex-wrap:wrap;gap:6px}
-.chips+.chips{margin-top:6px}
-.chip{font-size:12.5px;background:#1a2130;
-  border:1px solid #2c3548;border-radius:999px;padding:3px 10px;line-height:1.5}
-.chip.fire{border-color:#7a4a30;background:#241a14;color:#f0b48c}
-.chip.warn{border-color:#7a5a2a;background:#241f14;color:#f0cf8c}
-.chip.up{border-color:#2f6a4e;background:#14231c;color:#9fe0c0}
-.chip.down{border-color:#7a3a3a;background:#241616;color:#f0a8a8}
+
+/* in-card status panel (grouped redesign) */
+.spanel{margin:12px 14px 0;background:#10141a;border:1px solid #263041;border-radius:10px;padding:10px 12px 8px}
+.sp-meta{display:flex;flex-wrap:wrap;gap:6px;padding-bottom:8px;border-bottom:1px dashed #263041}
+.sp-pill{font-size:12px;background:#1a2130;border:1px solid #2c3548;border-radius:999px;
+  padding:2px 9px;color:#c3cbdb;line-height:1.6}
+.sp-vitals{display:flex;flex-wrap:wrap;gap:9px 16px;padding:9px 0 3px}
+.sp-sec{display:flex;align-items:flex-start;gap:8px;padding:7px 0;border-top:1px dashed #263041}
+.sp-sec:first-child{border-top:0}
+.sp-lab{flex:none;font-size:11px;color:#7d8698;letter-spacing:1px;width:30px;padding-top:6px}
+.sp-body{flex:1;display:flex;flex-wrap:wrap;gap:6px;min-width:0;align-items:center}
+.prow{display:flex;align-items:center;gap:7px;background:#171d28;border:1px solid #2a3344;
+  border-radius:8px;padding:3px 9px;font-size:12.5px;cursor:pointer}
+.prow:hover{border-color:var(--gold)}
+.prow .nm{font-weight:600;color:var(--text)}
+.prow .stg{font-size:11px;color:var(--dim)}
+.prow .mini-bar{width:54px;height:4px;background:#232a38;border-radius:99px;overflow:hidden;flex:none}
+.prow .mini-bar i{display:block;height:100%;background:linear-gradient(90deg,#e08a8a,#f0b48c)}
+.prow.ally .mini-bar i{background:linear-gradient(90deg,#6f9fe8,#9fc3f0)}
+.ava{width:18px;height:18px;border-radius:50%;display:inline-flex;align-items:center;
+  justify-content:center;font-size:10.5px;color:#fff;font-weight:700;flex:none}
+.ava-g0{background:linear-gradient(135deg,#5a7fb5,#39527a)}
+.ava-g1{background:linear-gradient(135deg,#b56a8f,#7a3956)}
+.ava-g2{background:linear-gradient(135deg,#5aa87f,#2f7a55)}
+.ava-g3{background:linear-gradient(135deg,#b58f5a,#7a5f2f)}
+.ava-g4{background:linear-gradient(135deg,#8f5ab5,#5f2f7a)}
+.ava-g5{background:linear-gradient(135deg,#5ab5ab,#2f7a6f)}
+.ftag{font-size:12px;border-radius:7px;padding:3px 8px;border:1px solid #2c3548;background:#171d28;color:#c3cbdb}
+.ftag.pos{color:#9fe0c0;border-color:#2f6a4e;background:#14231c}
+.ftag.neg{color:#f0a8a8;border-color:#7a3a3a;background:#241616}
+.gtag{font-size:12px;border-radius:7px;padding:3px 8px;background:#1a2130;border:1px solid #2c3548;color:#c3cbdb}
+.gtag.k-skill{border-color:#3a4a63;color:#a9c4ea}
+.gtag.k-inv{border-color:#5a4a2a;color:#e8cf9c}
+.gtag.k-quest{border-color:#4a3a63;color:#c9b8ea}
+.gtag.k-clue{border-color:#2f5a4a;color:#9fd8c2}
+
+/* side lists */
+.side .prow{width:100%}
+.srow{display:flex;align-items:center;gap:8px;padding:6px 7px;border-radius:8px;cursor:pointer;
+  border:1px solid transparent;font-size:12.5px}
+.srow:hover{background:#1a2130;border-color:#2a3344}
+.srow .nm{font-weight:600;color:var(--text)}
+.srow .sub{color:var(--dim);font-size:11.5px}
+.srow .val{margin-left:auto;font-size:11.5px;color:#e8cf9c;flex:none}
+.srow.dim-r{opacity:.5}
+.srow>div{min-width:0}
+
+/* map */
+.map-box{border:1px solid #263041;background:#10141a;border-radius:10px;padding:9px}
+.map-flow{display:flex;flex-wrap:wrap;gap:5px;align-items:center}
+.mreg{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;background:#1a2130;
+  border:1px solid #2c3548;border-radius:8px;padding:4px 7px;cursor:pointer;color:#c3cbdb;font-family:inherit}
+.mreg:hover,.mreg.on{border-color:var(--gold);color:var(--gold2)}
+.mreg .lt{font-weight:800;color:var(--gold)}
+.mreg .sub{font-size:10.5px}
+.mconn{color:#4a5261;font-size:11px}
+.map-locs{margin-top:7px;max-height:180px;overflow-y:auto;display:flex;flex-direction:column;gap:2px}
+.mloc{display:flex;gap:7px;align-items:baseline;font-size:12px;padding:4px 7px;border-radius:7px;
+  cursor:pointer;color:#aeb7c6}
+.mloc:hover{background:#1a2130;color:var(--gold2)}
+.mloc.on{background:#243047;color:var(--gold2)}
+.mloc .no{color:#5c6470;font-size:11px;flex:none;width:20px;text-align:right}
+.mloc .nm2{flex:none}
+.mloc .ds{color:#6a7280;font-size:11px;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:right}
+
+/* clickable NPC names in story */
+.npc-link{color:var(--gold2);cursor:pointer;border-bottom:1px dotted #8a7440}
+.npc-link:hover{background:rgba(217,180,91,.16)}
+
+/* detail drawer */
+.drawer-card{width:min(600px,94vw)}
+.dhead{display:flex;gap:12px;align-items:center;margin:4px 0 6px}
+.dava{width:46px;height:46px;border-radius:13px;display:flex;align-items:center;justify-content:center;
+  font-size:23px;color:#fff;font-weight:700;flex:none}
+.dname{font-size:19px;font-weight:700}
+.dsub{font-size:12.5px;color:var(--dim);margin-top:3px}
+.dlive{margin:10px 0 4px;background:#10141a;border:1px solid #263041;border-radius:10px;padding:9px 12px}
+.dlive .lv-t{display:flex;justify-content:space-between;font-size:12.5px;margin-bottom:6px;color:#c9d2e0}
+.dmeta{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 2px}
+.dcard{font-size:13.5px;line-height:1.9;color:#d5d1c7}
+.dcard ul{padding-left:1.2em;margin:.4em 0}
+.dcard li{margin:.25em 0}
+.dcard ol{padding-left:1.4em;margin:.4em 0}
+.dcard p{margin:.4em 0}
 .story{padding:14px 18px;font-family:"Source Han Serif SC","Noto Serif CJK SC","Songti SC",SimSun,Georgia,serif;
   font-size:16px;line-height:2;letter-spacing:.3px}
 .story p{margin:.55em 0}
@@ -132,10 +238,18 @@ textarea:focus{outline:none;border-color:#3d4a63}
 #toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:#222a38;border:1px solid #3d4a63;
   color:var(--text);padding:10px 18px;border-radius:10px;font-size:13.5px;z-index:60;max-width:86vw;text-align:center;
   box-shadow:0 8px 30px rgba(0,0,0,.5)}
+@media (max-width:1080px){
+  .mob-only{display:inline-flex}
+  .side{position:fixed;top:0;bottom:0;z-index:46;width:min(300px,88vw);
+    box-shadow:0 0 50px rgba(0,0,0,.65);transition:transform .22s ease}
+  .side.left{left:0;transform:translateX(-102%)}
+  .side.right{right:0;transform:translateX(102%)}
+  .side.show{transform:none}
+}
 @media (max-width:640px){
   .story{font-size:15px;padding:12px 13px}
   .choices{padding:12px 13px 6px}
-  .statusbar{margin:10px 10px 0}
+  .spanel{margin:10px 10px 0}
   main.log{padding:12px 8px 6px}
   header{padding:8px 10px}
 }
@@ -180,8 +294,33 @@ textarea:focus{outline:none;border-color:#3d4a63}
   <input type="file" id="fileInUpload" accept=".md,.markdown,.txt" multiple class="hidden">
 </div>
 
-<main class="log" id="logOnline"><div class="wrap" id="wrapOnline"></div></main>
-<main class="log hidden" id="logFile"><div class="wrap" id="wrapFile"></div></main>
+<div class="stage">
+  <aside class="side left" id="sideL">
+    <div class="side-head">👥 人物 <span class="cnt" id="cntPeople"></span></div>
+    <div id="peopleList"><div class="empty-s">开局后显示当前关系</div></div>
+    <div class="side-head">🚩 势力声望</div>
+    <div id="factionList"><div class="empty-s">—</div></div>
+    <div class="side-head">📖 可攻略名册</div>
+    <div id="rosterList"><div class="empty-s">资料加载中…</div></div>
+  </aside>
+  <div class="col">
+    <div class="hud hidden" id="hud"></div>
+    <main class="log" id="logOnline"><div class="wrap" id="wrapOnline"></div></main>
+    <main class="log hidden" id="logFile"><div class="wrap" id="wrapFile"></div></main>
+  </div>
+  <aside class="side right" id="sideR">
+    <div class="side-head">🎒 行囊</div>
+    <div id="invList"><div class="empty-s">—</div></div>
+    <div class="side-head">⚔️ 功法</div>
+    <div id="skillList"><div class="empty-s">—</div></div>
+    <div class="side-head">🧵 线索</div>
+    <div id="clueList"><div class="empty-s">—</div></div>
+    <div class="side-head">📜 目标</div>
+    <div id="questList"><div class="empty-s">—</div></div>
+    <div class="side-head">🗺 地图</div>
+    <div class="map-box" id="mapBox"><div class="empty-s">地图索引加载中…</div></div>
+  </aside>
+</div>
 
 <div class="composer" id="compOnline">
   <div class="inner">
@@ -248,6 +387,15 @@ textarea:focus{outline:none;border-color:#3d4a63}
       <button id="btnWipe" class="btn danger">清空本机数据</button>
       <button id="btnCloseSet" class="btn">关闭</button>
     </div>
+  </div>
+</div>
+
+<div class="panel hidden" id="drawer">
+  <div class="panel-card drawer-card">
+    <div style="display:flex;justify-content:flex-end;margin:-8px -6px 4px 0">
+      <button class="mini" id="drawerClose">✕ 关闭</button>
+    </div>
+    <div id="drawerBody"></div>
   </div>
 </div>
 
@@ -427,28 +575,270 @@ function mdToHtml(src){
         if(rest) out += '<p>'+rest.split('\n').map(inlineMd).join('<br>')+'</p>';
         return;
       }
-      out += '<p>'+lines.map(inlineMd).join('<br>')+'</p>';
+      var ph='', pbuf=[], pmode=null;
+      function flushP(){
+        if(!pbuf.length) return;
+        if(pmode==='ol') ph+='<ol>'+pbuf.map(function(x){ return '<li>'+inlineMd(x)+'</li>'; }).join('')+'</ol>';
+        else ph+='<p>'+pbuf.map(inlineMd).join('<br>')+'</p>';
+        pbuf=[];
+      }
+      lines.forEach(function(l){
+        var mm=l.match(/^\s*(\d+)[.、)]\s+(.+)$/);
+        if((mm?'ol':null)!==pmode){ flushP(); pmode=mm?'ol':null; }
+        pbuf.push(mm?mm[2]:l);
+      });
+      flushP();
+      out += ph;
     });
   });
   return out;
 }
 
-function renderStatus(statusLines){
-  var html='';
-  statusLines.forEach(function(line){
-    var l = line.replace(/^\s*【状态】\s*/,'');
-    var chips = l.split(/[｜|]/).map(function(c){ return c.replace(/\s+/g,' ').trim(); }).filter(Boolean);
-    if(!chips.length) return;
-    html += '<div class="chips">'+chips.map(function(c){
-      var cls='chip';
-      if(/[⚠枯竭]/.test(c)) cls+=' warn';
-      else if(/🔥/.test(c)) cls+=' fire';
-      if(/▲/.test(c)) cls+=' up';
-      else if(/▼/.test(c)) cls+=' down';
-      return '<span class="'+cls+'">'+inlineMd(esc(c))+'</span>';
-    }).join('')+'</div>';
+/* ---------- 状态分类（侧栏 / HUD / 卡内面板共用） ---------- */
+function stripMark(s){ return String(s==null?'':s).replace(/^[❤💕✦💜🧡💋]+️?\s*/,'').trim(); }
+
+function classifyStatus(statusLines){
+  var c={meta:[],vitals:[],res:[],people:[],faction:[],inv:[],skills:[],quest:[],clues:[],other:[]};
+  var chips=[];
+  (statusLines||[]).forEach(function(line){
+    var l=String(line==null?'':line).replace(/^\s*【状态】\s*/,'');
+    l.split(/[｜|]/).forEach(function(x){
+      x=x.replace(/\s+/g,' ').trim(); if(x) chips.push(x);
+    });
   });
-  return html;
+  var prev=null;
+  function vital(chip, re, label, key, cls, lowPct){
+    var m=chip.match(re); if(!m) return false;
+    var val=Number(m[1]), max=Number(m[2]);
+    if(!(max>0)) return false;
+    var pct=Math.round(val/max*100); if(pct<0)pct=0; if(pct>100)pct=100;
+    var cls2=cls+(pct<=lowPct?' low':'');
+    c.vitals.push({key:key,label:label,val:val,max:max,pct:pct,cls:cls2,raw:chip});
+    return true;
+  }
+  chips.forEach(function(chip){
+    var m;
+    if(/地点[:：]/.test(chip)||/行动点/.test(chip)||/年龄/.test(chip)||/第\s*\d+\s*年/.test(chip)){
+      c.meta.push(chip); prev='meta'; return;
+    }
+    if(/修为/.test(chip)&&(m=chip.match(/修为\s*(\d+)\s*[/／]\s*(\d+)/))){
+      var rm=chip.match(/境界[:：]\s*([^（(]+?)(?:\s*（|$)/);
+      var realm=rm?rm[1].trim():'';
+      var val=Number(m[1]), max=Number(m[2]);
+      var pct=max>0?Math.round(val/max*100):0; if(pct<0)pct=0; if(pct>100)pct=100;
+      c.vitals.push({key:'cult',label:(realm?realm+' · ':'')+'修为',val:val,max:max,pct:pct,
+        cls:'cult',raw:chip});
+      prev='vital'; return;
+    }
+    if(vital(chip,/🔥?\s*火种\s*(\d+)\s*[/／]\s*(\d+)/,'🔥 火种','fire','f',25)){ prev='vital'; return; }
+    if(vital(chip,/气血\s*(\d+)\s*[/／]\s*(\d+)/,'气血','hp','',30)){ prev='vital'; return; }
+    if(vital(chip,/灵力\s*(\d+)\s*[/／]\s*(\d+)/,'灵力','mp','',30)){ prev='vital'; return; }
+    var s=stripMark(chip);
+    if((m=s.match(/^([一-龥]{2,6})\s+(\d{1,3})\s*[·・]\s*(\S+)/))){
+      c.people.push({name:m[1],score:Number(m[2]),stage:m[3],kind:'romance',raw:chip});
+      prev='people'; return;
+    }
+    if((m=s.match(/^([一-龥]{2,6})\s*(中立|友善|敌对|冷淡|亲密|警惕|戒备|陌路)\s*([+-＋−]\d+)/))){
+      var sc=Number(m[3].replace('＋','+').replace('−','-'));
+      c.people.push({name:m[1],score:sc,stage:m[2],kind:'ally',raw:chip});
+      prev='people'; return;
+    }
+    if(/阵营|^\s*✗/.test(chip)){ c.faction.push(chip); prev='faction'; return; }
+    if(prev==='faction' && /[+＋−-]\d+/.test(chip) && /[·：:]/.test(chip)){
+      c.faction.push(chip); return;
+    }
+    if(/线索簿|世界标记|线索[:：]|【线索/.test(chip)){ c.clues.push(chip); prev='clues'; return; }
+    if(/目标|任务|委托/.test(chip)){ c.quest.push(chip); prev='quest'; return; }
+    if(/功法|神通|法术|剑诀|心法|秘术|武学/.test(chip)){ c.skills.push(chip); prev='skills'; return; }
+    if(/×\d|背包|储物|妖丹|丹药|符箓|法器/.test(chip)){ c.inv.push(chip); prev='inv'; return; }
+    if(/灵石|属性|灵根|心境|气运|声望|功勋|贡献|威名/.test(chip)){ c.res.push(chip); prev='res'; return; }
+    if(prev==='people'||prev==='faction'||prev==='meta'){ c[prev].push(chip); return; }
+    c.other.push(chip); prev='other';
+  });
+  return c;
+}
+
+/* ---------- 渲染组件 ---------- */
+function avaHtml(name){
+  var g=0, n=String(name||'?');
+  for(var i=0;i<n.length;i++) g=(g+n.charCodeAt(i))%6;
+  return '<span class="ava ava-g'+g+'">'+esc(n.charAt(0))+'</span>';
+}
+function hvHtml(v){
+  return '<div class="hv" title="'+esc(v.raw)+'"><div class="hv-t"><b>'+esc(v.label)+'</b>'+
+    '<span>'+v.val+'/'+v.max+'</span></div>'+
+    '<div class="bar"><i class="'+v.cls+'" style="width:'+v.pct+'%"></i></div></div>';
+}
+function peopleRowHtml(p){
+  var pct = p.kind==='romance'
+    ? Math.max(0,Math.min(100,p.score))
+    : Math.max(0,Math.min(100,p.score+50));
+  var val = p.kind==='romance'
+    ? (p.score+' · '+p.stage)
+    : (p.stage+(p.score>=0?'+':'')+p.score);
+  return '<div class="prow'+(p.kind==='ally'?' ally':'')+'" data-npc="'+esc(p.name)+'">'+
+    avaHtml(p.name)+'<span class="nm">'+esc(p.name)+'</span>'+
+    '<span class="mini-bar"><i style="width:'+pct+'%"></i></span>'+
+    '<span class="stg">'+esc(val)+'</span></div>';
+}
+function factionHtml(chip){
+  return String(chip).split('·').map(function(seg){
+    seg=seg.trim(); if(!seg) return '';
+    var m=seg.match(/([+＋−-])\s*(\d+)\s*$/);
+    var cls='';
+    if(m) cls=(m[1]==='+'||m[1]==='＋')?'pos':'neg';
+    return '<span class="ftag '+cls+'">'+esc(seg)+'</span>';
+  }).join('');
+}
+function pillsHtml(arr, cls){
+  return (arr||[]).map(function(x){
+    return '<span class="gtag '+(cls||'')+'">'+inlineMd(esc(x))+'</span>';
+  }).join('');
+}
+function renderHudHtml(c){
+  var h='';
+  (c.meta||[]).forEach(function(x){ h+='<span class="hmeta">'+inlineMd(esc(x))+'</span>'; });
+  (c.vitals||[]).forEach(function(v){ h+=hvHtml(v); });
+  (c.res||[]).forEach(function(x){ h+='<span class="hres">'+inlineMd(esc(x))+'</span>'; });
+  h+='<span style="flex:1"></span>';
+  h+='<button class="mini mob-only" data-side="l">👥 人物</button>'+
+     '<button class="mini mob-only" data-side="r">🎒 行囊</button>';
+  return h;
+}
+function renderPanelHtml(c){
+  var has=(c.meta.length||c.vitals.length||c.res.length||c.people.length||
+    c.faction.length||c.inv.length||c.skills.length||c.quest.length||c.clues.length||c.other.length);
+  if(!has) return '';
+  function sec(lab, inner){ return inner? '<div class="sp-sec"><span class="sp-lab">'+lab+
+    '</span><div class="sp-body">'+inner+'</div></div>' : ''; }
+  var h='<div class="spanel">';
+  var meta=c.meta.concat(c.res);
+  if(meta.length) h+='<div class="sp-meta">'+meta.map(function(x){
+    return '<span class="sp-pill">'+inlineMd(esc(x))+'</span>'; }).join('')+'</div>';
+  if(c.vitals.length) h+='<div class="sp-vitals">'+c.vitals.map(hvHtml).join('')+'</div>';
+  h+=sec('人物', c.people.map(peopleRowHtml).join(''));
+  h+=sec('势力', c.faction.map(factionHtml).join(''));
+  h+=sec('行囊', pillsHtml(c.inv,'k-inv'));
+  h+=sec('功法', pillsHtml(c.skills,'k-skill'));
+  h+=sec('线索', pillsHtml(c.clues,'k-clue'));
+  h+=sec('目标', pillsHtml(c.quest,'k-quest'));
+  h+=sec('其他', pillsHtml(c.other,''));
+  return h+'</div>';
+}
+function renderSideHtml(c){
+  function list(arr, empty){
+    return arr.length? arr.map(function(x){
+      return '<span class="gtag">'+inlineMd(esc(x))+'</span>'; }).join(' ')
+      : '<div class="empty-s">'+empty+'</div>';
+  }
+  return {
+    people: c.people.length? c.people.map(peopleRowHtml).join('')
+      : '<div class="empty-s">开局后显示当前关系</div>',
+    faction: c.faction.length? c.faction.map(factionHtml).join('')
+      : '<div class="empty-s">—</div>',
+    inv: list(c.inv,'—'), skills: list(c.skills,'—'),
+    clues: list(c.clues,'—'), quest: list(c.quest,'—')
+  };
+}
+
+/* ---------- 仓库资料解析（直连文件，不跑 AI） ---------- */
+function parseRoster(md){
+  var out=[], re=/^\|\s*(\d+)\s*\|\s*\*\*([^*]+)\*\*\s*\|([^|]*)\|([^|]*)\|([^|]*)\|([^|]*)\|([^|]*)\|/gm, m;
+  while((m=re.exec(md))){
+    out.push({no:Number(m[1]), name:m[2].trim(), sect:m[3].trim(), role:m[4].trim(),
+      truth:m[5].replace(/\*/g,'').trim(), ending:m[6].trim(), entry:m[7].trim()});
+  }
+  return out;
+}
+function parseNpcCards(md){
+  var map={}, cur=null, buf=[], lines=String(md).split('\n');
+  function flush(){
+    if(cur) map[cur.name]={no:cur.no, emoji:cur.emoji, name:cur.name, sub:cur.sub,
+      ending:cur.ending, body:buf.join('\n').trim()};
+    cur=null; buf=[];
+  }
+  lines.forEach(function(l){
+    if(/^###\s+/.test(l)){
+      flush();
+      var m=l.match(/^###\s+(\d+)\s+(\S+)\s+([^（(]+)（([^）]+)）(?:【([^】]*)】)?\s*$/);
+      if(m){ cur={no:Number(m[1]), emoji:m[2], name:m[3].trim(), sub:m[4].trim(), ending:m[5]||''}; return; }
+      var m2=l.match(/^###\s+([^（(]+?)（([^）]+)）\s*$/);
+      if(m2 && m2[1].indexOf('模板')<0){ cur={name:m2[1].trim(), sub:m2[2].trim()}; return; }
+      cur=null; return;
+    }
+    if(/^##\s+/.test(l)){ flush(); return; }
+    if(cur) buf.push(l);
+  });
+  flush();
+  return map;
+}
+function parseLocIndex(md){
+  var regions=[], locations=[], text=String(md);
+  var head=text.slice(0, text.indexOf('## 一、')>=0? text.indexOf('## 一、') : text.length);
+  var re=/^\|\s*([A-E])\s+([^|]+?)\s*\|\s*`?(LOCATIONS_[A-E]\.md)`?\s*\|\s*([^|]+?)\s*\|/gm, m;
+  while((m=re.exec(head))){
+    var ranges=m[4].split(/[、,，]/).map(function(s){
+      s=s.trim();
+      var mm=s.match(/^(\d+)\s*[-–~—]\s*(\d+)$/);
+      if(mm) return [Number(mm[1]), Number(mm[2])];
+      if(/^\d+$/.test(s)) return [Number(s), Number(s)];
+      return null;
+    }).filter(Boolean);
+    regions.push({letter:m[1], title:m[2].trim(), file:m[3].trim(), ranges:ranges});
+  }
+  var secStart=text.indexOf('## 一、');
+  var secEnd=text.indexOf('## 十');
+  var sec = secStart>=0? text.slice(secStart, secEnd>secStart?secEnd:text.length) : text;
+  var re2=/^\|\s*(\d+)\s*\|\s*([^|]+?)\s*\|\s*([^|]*?)\s*\|\s*$/gm;
+  while((m=re2.exec(sec))){
+    var no=Number(m[1]), letter='';
+    regions.forEach(function(r){ r.ranges.forEach(function(rg){
+      if(no>=rg[0] && no<=rg[1]) letter=r.letter; }); });
+    locations.push({no:no, name:m[2].replace(/\*/g,'').trim(),
+      desc:m[3].replace(/\*/g,'').trim(), region:letter});
+  }
+  return {regions:regions, locations:locations};
+}
+function parseLocCards(md){
+  var map={}, cur=null, buf=[];
+  function flush(){
+    if(cur) map[cur.no]={no:cur.no, title:cur.title, body:buf.join('\n').trim()};
+    cur=null; buf=[];
+  }
+  String(md).split('\n').forEach(function(l){
+    if(/^###\s+/.test(l)){
+      flush();
+      var m=l.match(/^###\s+(\d+)\s*[.、]\s*(.+)$/);
+      if(m) cur={no:Number(m[1]), title:m[2].trim()};
+      return;
+    }
+    if(/^##\s+/.test(l)){ flush(); return; }
+    if(cur) buf.push(l);
+  });
+  flush();
+  return map;
+}
+
+/* ---------- 正文中人物名 → 可点击超链接 ---------- */
+function linkifyNames(html, names){
+  if(!html || !names || !names.length) return html;
+  var list=names.filter(Boolean).sort(function(a,b){ return b.length-a.length; });
+  if(!list.length) return html;
+  function escRe(s){ return String(s).replace(/[.*+?^${}()|[\]\\]/g,'\\$&'); }
+  var saved=[];
+  var tmp=String(html).replace(/<span class="npc-link"[\s\S]*?<\/span>/g, function(m){
+    saved.push(m); return '\u0003'+(saved.length-1)+'\u0003';
+  });
+  var re=new RegExp('('+list.map(escRe).join('|')+')','g');
+  var parts=tmp.split(/(<[^>]*>)/);
+  for(var i=0;i<parts.length;i++){
+    if(parts[i].charAt(0)==='<') continue;
+    parts[i]=parts[i].replace(re, '\u0001$1\u0002');
+  }
+  var out=parts.join('').replace(/\u0001([^\u0002]+)\u0002/g, function(_, n){
+    return '<span class="npc-link" data-npc="'+esc(n)+'">'+n+'</span>';
+  });
+  return out.replace(/\u0003(\d+)\u0003/g, function(_, i){ return saved[Number(i)]; });
 }
 //==PURE_END==
 
@@ -460,6 +850,13 @@ var fileTurns = [];
 var sysText = null, sysReady = false, sysErr = null;
 var busy = false, curCtl = null;
 var mode = 'on';
+var NPC_NAMES = [];          /* 可点击人物名（含别名） */
+var NPC_INDEX = {};          /* 别名 → 卡名 */
+var roster = [];             /* 名册表（NPCS.md） */
+var docCache = {};           /* 仓库文件缓存 */
+var locIndex = null;         /* 地点索引（LOCATIONS.md） */
+var lastCls = null;          /* 最新状态分类结果 */
+var selRegion = 'A';         /* 地图当前展开区域 */
 
 var SAFETY = ['HARM_CATEGORY_HARASSMENT','HARM_CATEGORY_HATE_SPEECH',
   'HARM_CATEGORY_SEXUALLY_EXPLICIT','HARM_CATEGORY_DANGEROUS_CONTENT']
@@ -497,9 +894,9 @@ function gmHTML(t, i, tag){
     (tag?' <span>'+esc(tag)+'</span>':'')+
     '<span class="ts">'+fmtTime(t.ts)+'</span>'+
     '<button class="mini" data-act="exp" data-i="'+i+'" title="导出本回合作剧文件">💾</button></div>';
-  if(p.preface.length) h += '<div class="preface">'+mdToHtml(p.preface.join('\n'))+'</div>';
-  if(p.status.length) h += '<div class="statusbar">'+renderStatus(p.status)+'</div>';
-  if(p.body.trim()) h += '<div class="story">'+mdToHtml(p.body)+'</div>';
+  if(p.preface.length) h += '<div class="preface">'+linkifyNames(mdToHtml(p.preface.join('\n')), NPC_NAMES)+'</div>';
+  if(p.status.length) h += renderPanelHtml(classifyStatus(p.status));
+  if(p.body.trim()) h += '<div class="story">'+linkifyNames(mdToHtml(p.body), NPC_NAMES)+'</div>';
   if(p.dice.length) h += '<div class="dice">🎲 '+p.dice.map(function(d){
     return mdToHtml(d.replace(/^【掷骰】\s*/,'')); }).join('<br>')+'</div>';
   if(p.choices.length) h += '<div class="choices">'+p.choices.map(function(c,ci){
@@ -539,6 +936,7 @@ function renderOnline(){
   else w.innerHTML = onlineTurns.map(function(t,i){
     return t.t==='u' ? meHTML(t,i) : gmHTML(t,i); }).join('');
   if(near) scrollBot(log);
+  updateChrome();
 }
 function renderFile(){
   var w = $('wrapFile'), log = $('logFile');
@@ -547,6 +945,7 @@ function renderFile(){
   else w.innerHTML = fileTurns.map(function(t,i){
     return t.t==='u' ? meHTML(t,i) : gmHTML(t,i,'剧情文件'); }).join('');
   if(near) scrollBot(log);
+  updateChrome();
 }
 
 /* ================= 游戏文件加载与系统指令 ================= */
@@ -614,7 +1013,9 @@ async function ensureSys(liveEl){
 function prefetch(){
   loadGameFiles().then(function(files){
     sysText = buildSystem(files); sysReady = true;
+    Object.keys(files).forEach(function(n){ if(!docCache[n]) docCache[n]=files[n]; });
     $('netStat').textContent = '· 文件已就绪';
+    if(!roster.length || !locIndex) loadSideData();
   }).catch(function(e){ sysErr = e.message; $('netStat').textContent = '· 文件未就绪'; });
 }
 
@@ -868,6 +1269,215 @@ function fallbackCopy(t){
   ta.remove();
 }
 
+/* ================= 侧栏 / HUD / 资料抽屉（数据直连仓库） ================= */
+function latestStatusTurn(){
+  var arr = (mode==='on') ? onlineTurns : fileTurns;
+  for(var i=arr.length-1;i>=0;i--){
+    if(arr[i].t!=='g') continue;
+    var p=parseTurn(arr[i].text);
+    if(p.status.length) return p.status;
+  }
+  return null;
+}
+function updateChrome(){
+  var st=latestStatusTurn();
+  var hud=$('hud');
+  if(!st){ hud.classList.add('hidden'); lastCls=null; return; }
+  hud.classList.remove('hidden');
+  lastCls=classifyStatus(st);
+  hud.innerHTML=renderHudHtml(lastCls);
+  var side=renderSideHtml(lastCls);
+  $('peopleList').innerHTML=side.people;
+  $('factionList').innerHTML=side.faction;
+  $('invList').innerHTML=side.inv;
+  $('skillList').innerHTML=side.skills;
+  $('clueList').innerHTML=side.clues;
+  $('questList').innerHTML=side.quest;
+  $('cntPeople').textContent = lastCls.people.length? lastCls.people.length+' 位' : '';
+  renderRoster();
+  renderMap();
+}
+function liveOf(name){
+  if(!lastCls) return null;
+  var hit=null;
+  lastCls.people.forEach(function(p){
+    if(p.name===name || name.indexOf(p.name)===0 || p.name.indexOf(name)===0) hit=p;
+  });
+  return hit;
+}
+function renderRoster(){
+  var box=$('rosterList'); if(!box) return;
+  if(!roster.length){ box.innerHTML='<div class="empty-s">名册加载中…（需联网读取 NPCS.md）</div>'; return; }
+  box.innerHTML=roster.map(function(r){
+    var live=liveOf(r.name);
+    var val='';
+    if(live) val = live.kind==='romance'
+      ? (live.score+'·'+live.stage)
+      : (live.stage+(live.score>=0?'+':'')+live.score);
+    return '<div class="srow'+(live?'':' dim-r')+'" data-npc="'+esc(r.name)+'">'+avaHtml(r.name)+
+      '<div><div class="nm">'+esc(r.name)+'</div><div class="sub">'+esc(r.role)+'</div></div>'+
+      (val?'<span class="val">'+esc(val)+'</span>':'')+'</div>';
+  }).join('');
+}
+function normLoc(s){ return String(s||'').replace(/[·・\s（）()【】]/g,''); }
+function currentLocName(){
+  if(!lastCls) return '';
+  var chip=null;
+  lastCls.meta.forEach(function(x){ if(/地点[:：]/.test(x)) chip=x; });
+  if(!chip) return '';
+  return chip.replace(/^.*?地点[:：]\s*/,'').trim();
+}
+function renderMap(){
+  var box=$('mapBox'); if(!box) return;
+  if(!locIndex || !locIndex.regions.length){
+    box.innerHTML='<div class="empty-s">地图索引未加载（需联网读取 LOCATIONS.md）</div>';
+    return;
+  }
+  var cur=currentLocName(), curNo=0;
+  if(cur){
+    var cn=normLoc(cur);
+    locIndex.locations.forEach(function(l){
+      var n=normLoc(l.name);
+      if(n===cn || (cn.length>=2 && n.indexOf(cn)>=0) || (n.length>=2 && cn.indexOf(n)>=0)) curNo=l.no;
+    });
+  }
+  var curObj=null;
+  locIndex.locations.forEach(function(l){ if(l.no===curNo) curObj=l; });
+  var sr = curObj? curObj.region : selRegion;
+  if(!sr) sr='A';
+  selRegion=sr;
+  var flow=locIndex.regions.map(function(r){
+    var short=r.title.split(/[·与]/)[0];
+    var rg=r.ranges.map(function(x){ return x[0]===x[1]? String(x[0]) : x[0]+'-'+x[1]; }).join('、');
+    return '<button class="mreg'+(r.letter===sr?' on':'')+'" data-region="'+r.letter+'">'+
+      '<span class="lt">'+r.letter+'</span>'+esc(short)+
+      ' <span class="sub dim">'+esc(rg)+'</span></button>';
+  }).join('<span class="mconn">→</span>');
+  var locs=locIndex.locations.filter(function(l){ return l.region===sr; }).map(function(l){
+    return '<div class="mloc'+(l.no===curNo?' on':'')+'" data-loc="'+l.no+'" title="'+esc(l.desc)+'">'+
+      '<span class="no">'+l.no+'</span><span class="nm2">'+esc(l.name)+'</span>'+
+      '<span class="ds">'+esc(l.desc)+'</span></div>';
+  }).join('');
+  box.innerHTML='<div class="map-flow">'+flow+'</div><div class="map-locs">'+(locs||'<div class="empty-s">无</div>')+'</div>'+
+    (curObj? '<div class="small dim" style="margin-top:6px">📍 当前：'+esc(curObj.name)+'</div>' : '');
+}
+async function ensureDoc(name){
+  if(docCache[name]) return docCache[name];
+  docCache[name]=await fetchOne(name);
+  return docCache[name];
+}
+async function loadSideData(){
+  try{
+    var md=await ensureDoc('NPCS.md');
+    roster=parseRoster(md);
+    var cards=parseNpcCards(md);
+    docCache._npcCards=cards;
+    var names=[], index={};
+    roster.forEach(function(r){
+      if(names.indexOf(r.name)<0) names.push(r.name);
+      index[r.name]=r.name;
+    });
+    Object.keys(cards).forEach(function(k){
+      if(names.indexOf(k)<0) names.push(k);
+      index[k]=k;
+      if(/长老$/.test(k)){ var a=k.slice(0,-2); names.push(a); index[a]=k; }
+      if(/^执事/.test(k)){ var b=k.slice(2); names.push(b); index[b]=k; }
+    });
+    NPC_NAMES=names; NPC_INDEX=index;
+    renderRoster();
+    renderOnline(); renderFile();
+  }catch(e){ /* 离线时保持占位提示 */ }
+  try{
+    var lm=await ensureDoc('LOCATIONS.md');
+    locIndex=parseLocIndex(lm);
+    renderMap();
+  }catch(e){ /* 离线时保持占位提示 */ }
+}
+function openDrawer(html){
+  $('drawerBody').innerHTML=html;
+  $('drawer').classList.remove('hidden');
+}
+function closeDrawer(){ $('drawer').classList.add('hidden'); }
+async function openNpc(name){
+  openDrawer('<div class="dim">正在读取人物资料…</div>');
+  try{
+    if(!docCache._npcCards){
+      var md=await ensureDoc('NPCS.md');
+      if(!roster.length) roster=parseRoster(md);
+      docCache._npcCards=parseNpcCards(md);
+    }
+    var cards=docCache._npcCards;
+    var key=(NPC_INDEX && NPC_INDEX[name]) || name;
+    var card=cards[key] || cards[name];
+    var r=null;
+    roster.forEach(function(x){ if(x.name===key||x.name===name) r=x; });
+    if(!card && !r){
+      openDrawer('<div class="dim">未找到「'+esc(name)+'」的人物卡</div>');
+      return;
+    }
+    var live=liveOf(name)||liveOf(key);
+    var sub=(card&&card.sub)||(r?(r.sect+' · '+r.role):'');
+    var ending=(card&&card.ending)||(r&&r.ending)||'';
+    var emoji=(card&&card.emoji)||'';
+    var h='<div class="dhead">'+(emoji
+      ? '<div class="dava ava-g'+((name.charCodeAt(0)||0)%6)+'">'+esc(emoji)+'</div>'
+      : '<div class="dava ava-g'+((name.charCodeAt(0)||0)%6)+'">'+avaHtml(name).replace(/^<span class="ava[^"]*">|<\/span>$/g,'')+'</div>')+
+      '<div><div class="dname">'+esc(key)+'</div>'+
+      '<div class="dsub">'+esc(sub)+(ending?' · <span style="color:var(--gold2)">'+esc(ending)+'</span>':'')+'</div></div></div>';
+    if(live){
+      var pct = live.kind==='romance'
+        ? Math.max(0,Math.min(100,live.score))
+        : Math.max(0,Math.min(100,live.score+50));
+      var lv = live.kind==='romance'
+        ? ('好感 '+live.score+' · '+live.stage)
+        : (live.stage+(live.score>=0?'+':'')+live.score);
+      h+='<div class="dlive"><div class="lv-t"><span>📊 当前状态（来自本回合状态栏）</span><b>'+esc(lv)+'</b></div>'+
+        '<div class="bar"><i class="'+(live.kind==='romance'?'f':'cult')+'" style="width:'+pct+'%"></i></div></div>';
+    }
+    var meta=[];
+    if(r){
+      if(r.entry) meta.push('入场：'+r.entry);
+      if(r.truth) meta.push('真相线：'+r.truth);
+      if(r.sect) meta.push('门派：'+r.sect);
+    }
+    if(meta.length) h+='<div class="dmeta">'+meta.map(function(x){
+      return '<span class="ftag">'+esc(x)+'</span>'; }).join('')+'</div>';
+    var body = card && card.body ? mdToHtml(card.body)
+      : (r? '<p class="dim">完整人物卡见仓库 NPCS.md（'+esc(r.sect+' · '+r.role)+'）。</p>' : '');
+    h+='<div class="dcard">'+linkifyNames(body, NPC_NAMES)+'</div>';
+    openDrawer(h);
+  }catch(e){
+    openDrawer('<div class="dim">读取失败：'+esc(e.message||String(e))+'<br>（需联网读取仓库 NPCS.md）</div>');
+  }
+}
+async function openLoc(no){
+  openDrawer('<div class="dim">正在读取地点资料…</div>');
+  try{
+    if(!locIndex){
+      var lm=await ensureDoc('LOCATIONS.md');
+      locIndex=parseLocIndex(lm);
+      renderMap();
+    }
+    var li=null;
+    locIndex.locations.forEach(function(l){ if(l.no===Number(no)) li=l; });
+    if(!li){ openDrawer('<div class="dim">未找到地点 #'+esc(no)+'</div>'); return; }
+    var file='LOCATIONS_'+li.region+'.md';
+    var md=await ensureDoc(file);
+    var key='_cards_'+file;
+    if(!docCache[key]) docCache[key]=parseLocCards(md);
+    var card=docCache[key][li.no];
+    var bodyHtml = card && card.body ? mdToHtml(card.body)
+      : '<p class="dim">'+esc(li.desc||'')+'</p>';
+    openDrawer(
+      '<div class="dhead"><div class="dava ava-g3">'+esc(li.name.charAt(0))+'</div>'+
+      '<div><div class="dname">'+esc(li.name)+'</div>'+
+      '<div class="dsub">'+esc(li.region||'?')+' 区 · 卡 '+li.no+' · '+esc(li.desc||'')+'</div></div></div>'+
+      '<div class="dcard">'+linkifyNames(bodyHtml, NPC_NAMES)+'</div>');
+  }catch(e){
+    openDrawer('<div class="dim">读取失败：'+esc(e.message||String(e))+'<br>（需联网读取区域文件）</div>');
+  }
+}
+
 /* ================= 设置 / 引导 / 事件 ================= */
 function openSet(){
   $('setKey').value = cfg.key;
@@ -921,6 +1531,7 @@ function switchMode(m){
   $('barOnline').classList.toggle('hidden', !on);
   $('barFile').classList.toggle('hidden', on);
   if(on) scrollBot($('logOnline')); else scrollBot($('logFile'));
+  updateChrome();
 }
 
 function bind(){
@@ -937,6 +1548,31 @@ function bind(){
     if(confirm('清空本机全部数据（API Key、会话、设置）？')){ localStorage.clear(); location.reload(); }
   });
   $('setPanel').addEventListener('click', function(e){ if(e.target===$('setPanel')) $('setPanel').classList.add('hidden'); });
+  $('drawerClose').addEventListener('click', closeDrawer);
+  $('drawer').addEventListener('click', function(e){ if(e.target===$('drawer')) closeDrawer(); });
+  document.addEventListener('keydown', function(e){
+    if(e.key==='Escape'){ closeDrawer(); $('setPanel').classList.add('hidden'); }
+  });
+  document.addEventListener('click', function(e){
+    var n=e.target.closest('[data-npc]');
+    if(n){ e.preventDefault(); openNpc(n.dataset.npc); return; }
+    var reg=e.target.closest('[data-region]');
+    if(reg){ selRegion=reg.dataset.region; renderMap(); return; }
+    var loc=e.target.closest('[data-loc]');
+    if(loc){ openLoc(Number(loc.dataset.loc)); return; }
+    var sd=e.target.closest('[data-side]');
+    if(sd){
+      var el=(sd.dataset.side==='l')?$('sideL'):$('sideR');
+      var other=(sd.dataset.side==='l')?$('sideR'):$('sideL');
+      other.classList.remove('show');
+      el.classList.toggle('show');
+      return;
+    }
+    var sideOpen=e.target.closest('.side.show');
+    if(sideOpen && !e.target.closest('[data-npc]') && window.innerWidth<=1080){
+      sideOpen.classList.remove('show');
+    }
+  });
 
   $('sendBtn').addEventListener('click', function(){
     if(busy){ if(curCtl) curCtl.abort(); return; }
@@ -1035,6 +1671,7 @@ function boot(){
   renderOnline(); renderFile();
   switchMode(localStorage.getItem('ylxy_tab')==='fl' ? 'fl' : 'on');
   prefetch();
+  loadSideData();
 }
 boot();
 </script>
