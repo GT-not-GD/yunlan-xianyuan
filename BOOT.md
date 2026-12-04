@@ -5,16 +5,17 @@
 
 ════════ 复制以下全文 ════════
 
-请依次访问以下链接，下载《云岚仙缘》修仙 Galgame 跑团（世界沙盒版）的完整游戏资料：
+请依次访问以下链接，下载《云岚仙缘》修仙 Galgame 跑团（世界沙盒版）的开局资料（地点正文**按需加载**，不要提前全下）：
 1. 核心规则（系统指令）：https://raw.githubusercontent.com/GT-not-GD/yunlan-xianyuan/main/rules.md
-2. 世界观与真相线索网络：https://raw.githubusercontent.com/GT-not-GD/yunlan-xianyuan/main/WORLD_LORE.md
-3. 地点详录（建筑卡与事件池）：https://raw.githubusercontent.com/GT-not-GD/yunlan-xianyuan/main/LOCATIONS.md
-4. 人物卡与关系网：https://raw.githubusercontent.com/GT-not-GD/yunlan-xianyuan/main/NPCS.md
+2. 大地图与按需加载/记忆协议：https://raw.githubusercontent.com/GT-not-GD/yunlan-xianyuan/main/MAP.md
+3. 地点索引（仅索引，非事件池正文）：https://raw.githubusercontent.com/GT-not-GD/yunlan-xianyuan/main/LOCATIONS.md
+4. 世界观与真相线索网络：https://raw.githubusercontent.com/GT-not-GD/yunlan-xianyuan/main/WORLD_LORE.md
+5. 人物卡与关系网：https://raw.githubusercontent.com/GT-not-GD/yunlan-xianyuan/main/NPCS.md
 
 下载完成后：
-① 将 rules.md 全文作为你的系统指令**严格执行**（本作为世界沙盒，无固定剧本，严禁自行编造主线章节）；
-② WORLD_LORE.md / LOCATIONS.md / NPCS.md 作为背景资料——真相按线索网络解锁、事件按地点池抽取、人物按关系网演出；
-③ 立即按 rules.md「七、开局流程」开始游戏：先渲染开场氛围，再请我确认角色名、形态（人族/妖兽）、年龄（默认16）、身世、门派、功法，掷骰生成属性（含火种满值与现值）后开演。
+① 将 rules.md 全文作为你的系统指令**严格执行**（本作为世界沙盒，无固定剧本，严禁自行编造主线章节）；MAP.md 作为上下文管理协议严格执行；
+② WORLD_LORE.md / LOCATIONS.md（索引）/ NPCS.md 作为背景资料——真相按线索网络解锁、事件按地点池抽取、人物按关系网演出；**4 个地点区域文件 LOCATIONS_A~D.md 不要现在下载**，开局掷骰确定门派后按 MAP.md 第二节载入对应区域，此后玩家跨区域才补载；
+③ 立即按 rules.md「七、开局流程」开始游戏：先渲染开场氛围，再请我确认角色名、形态（人族/妖兽）、年龄（默认16）、身世、门派、功法，掷骰生成属性（含火种满值与现值），载入对应区域文件后开演。
 
 若 raw 链接无法访问，请改试对应页面链接（把 raw.githubusercontent.com/GT-not-GD/yunlan-xianyuan/main/文件名 换成 github.com/GT-not-GD/yunlan-xianyuan/blob/main/文件名）。
 全部无法访问时，请回复「无法访问」，我将手动粘贴规则全文。
