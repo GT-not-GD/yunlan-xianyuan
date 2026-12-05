@@ -73,6 +73,10 @@ L0 背景层  .card-bg + .portrait-bg       阵营渐变 + 星点纹理（可换
 | `index.html` | 可交互原型：切角色/拉好感/开关图层/规格辅助线（合并时只搬 `.card` 结构） |
 | `frame-fg.svg` | L2 前景框资产·经典版（750×1050，透明中心） |
 | `frame-fullart.svg` | L2 前景细框·全图版（3px 细金线+角饰，透明中心）**v2 默认** |
+| `styles/s1-ice-crystal.jpg` | 苏凝霜风格试作 S1 冰晶华丽全图（848×1264，背景含装饰性伪符文，非真实文字） |
+| `styles/s2-tarot-gold.jpg` | 苏凝霜风格试作 S2 塔罗金饰（自带画内细边框+伪符文，套卡后会与外框叠加，属该风格特性） |
+| `styles/s3-ink-wash.jpg` | 苏凝霜风格试作 S3 清透国风留白（848×1264） |
+| `styles/s4-moonlit-night.jpg` | 苏凝霜风格试作 S4 暗夜月下（768×1376，竖长，卡窗 cover 裁切） |
 | `bg-ai-frame.png` | AI 生成底图候选 —— 用户两张均未选，**未采用**（文件不存在，原型页已移除该开关） |
 | `SPEC.md` | 本文件 |
 

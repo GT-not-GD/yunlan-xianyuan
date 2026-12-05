@@ -278,6 +278,9 @@
     </div>
     <h3>角色（名册 01–10）</h3>
     <div class="chips" id="charChips"></div>
+    <h3>立绘风格（仅 001 苏凝霜试作 · 同一卡套只换立绘）</h3>
+    <div class="chips" id="styleChips"></div>
+    <p class="note" id="styleNote">切到 001 苏凝霜时生效；其余角色仍是旧立绘占位。</p>
     <h3>好感度（驱动爱心/进度条/里程碑/稀有度/结局名解锁）</h3>
     <div class="slider-row"><span>0</span><input type="range" id="favSlider" min="0" max="100" value="32"><span id="favSliderVal">32</span></div>
     <h3>图层开关</h3>
@@ -321,8 +324,15 @@ var CHARS = [
   {no:"009", name:"檀音",   faction:"fanguo",   role:"行脚沙弥尼",      elem:"木",   elemNote:"灵根演示值·待核定", ending:"青莲愿",   flavor:"人设一句话待填（好感≥10解锁区）"},
   {no:"010", name:"红拂",   faction:"guixu",    role:"万宝楼掌眼",      elem:"金",   elemNote:"灵根演示值·待核定", ending:"慧眼识君", flavor:"人设一句话待填（好感≥10解锁区）"}
 ];
+var STYLES = [
+  {id:"orig", label:"原始01", file:""},
+  {id:"s1", label:"S1 冰晶华丽", file:"styles/s1-ice-crystal.jpg"},
+  {id:"s2", label:"S2 塔罗金饰", file:"styles/s2-tarot-gold.jpg"},
+  {id:"s3", label:"S3 清透国风", file:"styles/s3-ink-wash.jpg"},
+  {id:"s4", label:"S4 暗夜月下", file:"styles/s4-moonlit-night.jpg"}
+];
 var card = document.getElementById("card");
-var cur = 0, fav = 32;
+var cur = 0, fav = 32, styleCur = 0;
 function $(id){return document.getElementById(id)}
 function rarityOf(f){ return f>=80?3 : f>=60?2 : f>=40?1 : 0 }
 function render(){
@@ -335,7 +345,7 @@ function render(){
   $("sectPill").textContent = f.name; $("posText").textContent = c.role;
   $("sectPill2").textContent = f.name; $("posText2").textContent = c.role;
   $("attrBadge").textContent = c.elem; $("elemText").textContent = c.elemNote; $("elemText2").textContent = c.elemNote;
-  $("artImg").src = "../../assets/char/" + c.no + ".jpg";
+  $("artImg").src = (cur===0 && STYLES[styleCur].file) ? STYLES[styleCur].file : "../../assets/char/" + c.no + ".jpg";
   $("footNo").textContent = "No." + c.no + " / 010";
   $("favNum").textContent = fav; $("favBarNum").textContent = fav + "/100";
   $("favBarFill").style.width = fav + "%";
@@ -348,12 +358,23 @@ function render(){
   var r = rarityOf(fav);
   $("rarity").innerHTML = "★".repeat(r) + "<span class='off'>" + "★".repeat(3-r) + "</span>";
   document.querySelectorAll("#charChips button").forEach(function(b,i){ b.classList.toggle("on", i===cur) });
+  if (typeof syncStyleChips === "function") syncStyleChips();
 }
 var chips = $("charChips");
 CHARS.forEach(function(c,i){
   var b = document.createElement("button"); b.textContent = c.no + " " + c.name;
   b.onclick = function(){ cur = i; render() }; chips.appendChild(b);
 });
+var schips = $("styleChips");
+STYLES.forEach(function(st,i){
+  var b = document.createElement("button"); b.textContent = st.label;
+  b.onclick = function(){ styleCur = i; cur = 0; render(); syncStyleChips() };
+  schips.appendChild(b);
+});
+function syncStyleChips(){
+  document.querySelectorAll("#styleChips button").forEach(function(b,i){ b.classList.toggle("on", i===styleCur && cur===0) });
+  $("styleNote").textContent = cur===0 ? ("当前：" + STYLES[styleCur].label + "（styles/" + (STYLES[styleCur].file||"原始") + "）") : "风格试作仅对 001 苏凝霜生效，点任意风格按钮自动切回 001。";
+}
 $("favSlider").oninput = function(e){ fav = +e.target.value; $("favSliderVal").textContent = fav; render() };
 $("tglFullart").onchange = function(e){ card.classList.toggle("fullart", e.target.checked) };
 $("tglFg").onchange = function(e){ card.classList.toggle("hide-fg", !e.target.checked) };
