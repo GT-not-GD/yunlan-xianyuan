@@ -22,7 +22,7 @@
     --f-deep:#2e6b82; --f-mid:#7fb4c7; --f-pale:#e6f3f7; --f-gold:#b8912f;
     --ink:#2b2118; --parchment:#fdf8ec;
   }
-  body{font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif;background:#232733;color:#e8ecf4;min-height:100vh}
+  body{font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif;background:#232733;color:#e8ecf4;min-height:100vh}
   header.top{padding:16px 22px;border-bottom:1px solid #39415a;display:flex;flex-wrap:wrap;gap:8px;align-items:baseline}
   header.top h1{font-size:18px;letter-spacing:1px}
   header.top .sub{font-size:12px;color:#9aa5bd}
@@ -47,7 +47,8 @@
   .card:hover .glare{opacity:.85}
   .card:hover .holo{opacity:.65;animation:holoShift 1.8s ease-in-out infinite alternate}
   @keyframes holoShift{from{background-position:0% 50%}to{background-position:100% 50%}}
-  .glare,.holo{position:absolute;inset:0;border-radius:26px;pointer-events:none;z-index:8;opacity:0;transition:opacity .35s}
+  .glare,.holo{position:absolute;inset:0;border-radius:26px;pointer-events:none;z-index:8;opacity:0;transition:opacity .35s;display:none}
+  .card:hover .glare,.card:hover .holo,.card.hovering .glare,.card.hovering .holo{display:block}
   .glare{background:radial-gradient(circle at var(--mx,50%) var(--my,50%), rgba(255,255,255,.38), rgba(255,255,255,.08) 35%, transparent 62%);mix-blend-mode:overlay}
   .holo{background:linear-gradient(115deg, transparent 20%, rgba(255,64,160,.20) 38%, rgba(64,200,255,.20) 52%, rgba(255,214,64,.20) 66%, transparent 82%);background-size:260% 260%;background-position:var(--mx,50%) var(--my,50%);mix-blend-mode:color-dodge}
   .card.hovering .glare{opacity:1}
@@ -100,20 +101,9 @@
   .nameplate{flex:1;min-width:0;background:linear-gradient(180deg,#fffdf6,var(--parchment));
     border:2px solid var(--f-gold);border-radius:10px;padding:5px 12px 4px;
     box-shadow:0 3px 8px rgba(80,55,10,.18);position:relative}
-  .nameplate .nm{font-family:"Songti SC","STSong","SimSun",serif;font-size:clamp(19px,5.6cqw,27px);
-    font-weight:900;letter-spacing:3px;line-height:1.15;white-space:nowrap;overflow:hidden}
+  .nameplate .nm{font-family:"STKaiti","KaiTi","Kaiti SC","Songti SC","STSong",serif;font-size:clamp(20px,5.8cqw,28px);
+    font-weight:700;letter-spacing:2px;line-height:1.15;white-space:nowrap;overflow:hidden}
   .nameplate .rl{font-size:11px;color:#8a6d3b;letter-spacing:2px}
-  .hp-box{flex:none;text-align:right;margin-top:.6%}
-  .hp-box .fav{display:flex;align-items:center;gap:3px;justify-content:flex-end;
-    font-size:clamp(17px,4.6cqw,23px);font-weight:900;color:#c0392b}
-  .hp-box .fav svg{width:1em;height:1em;fill:#d94f5c;stroke:#a12a38;stroke-width:1.2}
-  .hp-box .fav-lab{font-size:10px;color:#8a6d3b;letter-spacing:2px;font-weight:700}
-  .attr-badge{flex:none;width:clamp(38px,10cqw,50px);height:clamp(38px,10cqw,50px);border-radius:50%;
-    background:radial-gradient(circle at 35% 30%, #fff8e2, var(--f-gold) 55%, #7a5c1a);
-    border:2px solid #fff3cf;box-shadow:0 3px 8px rgba(80,55,10,.35), inset 0 -3px 6px rgba(90,60,5,.45);
-    display:flex;align-items:center;justify-content:center;
-    font-family:"Songti SC","STSong",serif;font-weight:900;font-size:clamp(18px,5cqw,25px);color:#fffdf6;
-    text-shadow:0 1px 2px rgba(60,35,0,.7)}
   /* ---- 立绘窗（经典版）/ 全图层（全图版） ---- */
   .portrait{position:relative;z-index:2;border-radius:12px;overflow:hidden;
     border:3px solid var(--f-gold);box-shadow:inset 0 0 0 2px #fff6dd, inset 0 0 26px rgba(50,35,5,.35), 0 4px 12px rgba(60,40,5,.25);
@@ -137,7 +127,7 @@
     border:2px solid var(--f-gold);border-radius:12px;padding:3.4% 4.4% 3%;
     box-shadow:0 3px 10px rgba(80,55,10,.16);display:flex;flex-direction:column;gap:5px;overflow:hidden}
   .info-sect{display:none;align-items:center;gap:8px}
-  .flavor{font-size:clamp(12px,3.4cqw,14.5px);line-height:1.65;color:#4a3a22;font-style:italic;min-height:3.2em}
+  .flavor{font-family:"STKaiti","KaiTi","Kaiti SC","Songti SC",serif;font-size:clamp(13px,3.7cqw,15.5px);line-height:1.65;color:#4a3a22;min-height:3.2em}
   .flavor .lock{color:#9a8256;font-style:normal;font-size:.92em}
   .divider{height:1.5px;background:linear-gradient(90deg,transparent,var(--f-gold),transparent)}
   .fav-row{display:flex;align-items:center;gap:8px;font-size:11px;font-weight:800;color:#8a6d3b;letter-spacing:1px}
@@ -149,14 +139,14 @@
     border:1.5px solid #cdb877;color:#a68c58;background:#fbf3da}
   .mile.on{background:linear-gradient(180deg,var(--f-mid),var(--f-deep));color:#fff;border-color:var(--f-deep)}
   .ending{display:flex;align-items:center;gap:6px;font-size:12.5px;font-weight:800;color:#6d551f}
-  .ending .val{font-family:"Songti SC",serif;letter-spacing:1px}
+  .ending .val{font-family:"STKaiti","KaiTi","Kaiti SC","Songti SC",serif;letter-spacing:1px}
   .ending.locked{color:#a68c58;font-weight:700;font-size:11.5px}
   .ending svg{width:13px;height:13px;stroke:currentColor;fill:none;stroke-width:2;flex:none}
   /* ---- 页脚 ---- */
   .footer{position:relative;z-index:3;display:flex;align-items:center;gap:8px;padding-top:1%}
   .rarity{color:#c9962e;font-size:15px;letter-spacing:2px;text-shadow:0 1px 0 #fff3cf}
   .rarity .off{color:#d8c690}
-  .footer .brand{font-size:10.5px;font-weight:800;letter-spacing:3px;color:#8a6d3b}
+  .footer .brand{font-family:"STKaiti","KaiTi","Kaiti SC",serif;font-size:12px;font-weight:700;letter-spacing:3px;color:#8a6d3b}
   .footer .no{margin-left:auto;font-size:10.5px;color:#9a8256;font-weight:700}
   svg.fg-frame{position:absolute;inset:0;width:100%;height:100%;z-index:7;pointer-events:none}
   .card.hide-fg svg.fg-frame,.card.hide-fg::before,.card.hide-fg::after{display:none}
@@ -171,24 +161,18 @@
   .card.fullart{display:block;padding:0;background:var(--f-deep)}
   /* 前景框与保留版 frame-fg.svg 对齐：深色粗边 + 米白/金双细线（已删的细金边版不再使用） */
   .card.fullart::before{border:8px solid var(--f-deep);
-    box-shadow:inset 0 0 0 2px #f3e3b3, inset 0 0 0 5px var(--f-gold), inset 0 0 26px rgba(0,0,0,.22)}
+    box-shadow:inset 0 0 0 2px #f3e3b3, inset 0 0 0 5px var(--f-gold)}
   .card.fullart::after{inset:16px;border-color:rgba(184,145,47,.5)}
   .card.fullart .card-bg{display:none}
   .card.fullart .portrait{position:absolute;inset:0;border:none;border-radius:26px;box-shadow:none;z-index:1}
   .card.fullart .portrait::after{display:none}
   .card.fullart .portrait img.art{object-position:center 14%}
   /* 顶部小徽：半透明深底 + 金边，压在立绘上 */
-  .card.fullart .topbar{position:absolute;top:3%;left:4%;right:4%;z-index:5}
+  .card.fullart .topbar{position:absolute;top:4.4%;left:6%;right:6%;z-index:5}
   .card.fullart .no-pill{background:rgba(24,18,8,.62);border:1px solid rgba(243,227,179,.8);backdrop-filter:blur(6px)}
   .card.fullart .nameplate{background:linear-gradient(180deg,rgba(24,18,8,.74),rgba(24,18,8,.56));
     border:1.5px solid rgba(243,227,179,.85);backdrop-filter:blur(6px);color:#fdf6e3;box-shadow:0 3px 10px rgba(0,0,0,.35)}
   .card.fullart .nameplate .rl{color:#e8d5a3}
-  .card.fullart .hp-box{background:rgba(24,18,8,.62);border:1px solid rgba(243,227,179,.7);border-radius:99px;
-    padding:4px 11px 3px;backdrop-filter:blur(6px)}
-  .card.fullart .hp-box .fav{color:#ffb3bc}
-  .card.fullart .hp-box .fav-lab{color:#e8d5a3}
-  .card.fullart .attr-badge{width:clamp(34px,9cqw,44px);height:clamp(34px,9cqw,44px);font-size:clamp(16px,4.4cqw,22px);
-    border:1.5px solid rgba(255,243,207,.9)}
   /* 门派条并入底部信息条顶部 */
   .card.fullart .sect-strip{display:none}
   .card.fullart .info-sect{display:flex}
@@ -196,7 +180,7 @@
   .card.fullart .info-sect .pos{color:#e8d5a3}
   .card.fullart .info-sect .elem-note{margin-left:auto;font-size:10px;color:#cbb887}
   /* 底部毛玻璃信息条：只占底部约 22%，上方留给人物全身 */
-  .card.fullart .info-box{position:absolute;left:4%;right:4%;bottom:5.2%;z-index:5;
+  .card.fullart .info-box{position:absolute;left:6%;right:6%;bottom:6.8%;z-index:5;
     background:linear-gradient(180deg,rgba(22,16,7,.8),rgba(22,16,7,.64));
     border:1.5px solid rgba(243,227,179,.75);backdrop-filter:blur(8px);color:#fdf6e3;
     padding:2.6% 4% 2.4%;box-shadow:0 6px 18px rgba(0,0,0,.4)}
@@ -209,7 +193,7 @@
   .card.fullart .mile.on{background:linear-gradient(180deg,var(--f-mid),var(--f-deep));color:#fff;border-color:rgba(255,243,207,.8)}
   .card.fullart .ending{color:#e8d5a3}
   .card.fullart .ending.locked{color:#cbb887}
-  .card.fullart .footer{position:absolute;left:4%;right:4%;bottom:1.4%;z-index:5;padding-top:0}
+  .card.fullart .footer{position:absolute;left:6%;right:6%;bottom:2.4%;z-index:5;padding-top:0}
   .card.fullart .rarity{text-shadow:0 1px 4px rgba(0,0,0,.8)}
   .card.fullart .footer .brand{color:#fdf6e3;text-shadow:0 1px 4px rgba(0,0,0,.8)}
   .card.fullart .footer .no{color:rgba(255,255,255,.85);text-shadow:0 1px 4px rgba(0,0,0,.8)}
@@ -252,11 +236,6 @@
         <div class="nm" id="charName">苏凝霜</div>
         <div class="rl" id="charRole">云岚宗 · 大师姐·剑修</div>
       </div>
-      <div class="hp-box">
-        <div class="fav"><svg viewBox="0 0 24 24"><path d="M12 21s-7.5-4.9-10-9.3C.4 8.6 2.3 5 5.7 5c2 0 3.4 1.1 4.3 2.4h4C15 6.1 16.3 5 18.3 5c3.4 0 5.3 3.6 3.7 6.7C19.5 16.1 12 21 12 21z" transform="scale(.92) translate(1,0)"/></svg><span id="favNum">32</span></div>
-        <div class="fav-lab">好感度</div>
-      </div>
-      <div class="attr-badge" id="attrBadge" title="灵根属性">冰</div>
     </div>
 
     <div class="portrait">
@@ -310,7 +289,7 @@
     <div class="tz-grid"><i class="tz" data-r="0" data-c="0"></i><i class="tz" data-r="0" data-c="1"></i><i class="tz" data-r="0" data-c="2"></i><i class="tz" data-r="0" data-c="3"></i><i class="tz" data-r="0" data-c="4"></i><i class="tz" data-r="1" data-c="0"></i><i class="tz" data-r="1" data-c="1"></i><i class="tz" data-r="1" data-c="2"></i><i class="tz" data-r="1" data-c="3"></i><i class="tz" data-r="1" data-c="4"></i><i class="tz" data-r="2" data-c="0"></i><i class="tz" data-r="2" data-c="1"></i><i class="tz" data-r="2" data-c="2"></i><i class="tz" data-r="2" data-c="3"></i><i class="tz" data-r="2" data-c="4"></i><i class="tz" data-r="3" data-c="0"></i><i class="tz" data-r="3" data-c="1"></i><i class="tz" data-r="3" data-c="2"></i><i class="tz" data-r="3" data-c="3"></i><i class="tz" data-r="3" data-c="4"></i><i class="tz" data-r="4" data-c="0"></i><i class="tz" data-r="4" data-c="1"></i><i class="tz" data-r="4" data-c="2"></i><i class="tz" data-r="4" data-c="3"></i><i class="tz" data-r="4" data-c="4"></i></div>
     <div class="guides">
       <span class="zone" style="left:5%;top:0.6%">顶栏小徽 0–12%：名牌/好感/属性（半透明）</span>
-      <span class="zone" style="left:5%;top:13%">立绘满版 0–100%（全图模式）/ 立绘窗（经典模式）</span>
+      <span class="zone" style="left:5%;top:13%">立绘满版 0–100%（全图模式，唯一模式）</span>
       <span class="zone" style="left:5%;top:74%">信息条 73–95%：门派/人设/好感条/里程碑/结局名</span>
       <span class="zone" style="left:5%;bottom:0.6%">页脚 95–100%：稀有度/品牌/编号</span>
     </div>
@@ -322,10 +301,6 @@
   <aside class="controls">
     <h2>框架演示控制</h2>
     <p class="note">本面板不属于卡面。切角色 = 数据驱动换卡（名册数据来自 NPCS.md 总表）；拉好感滑杆 = 按铁律12解锁逻辑实时变化；阵营决定卡框配色（Pokémon 属性色逻辑）。</p>
-    <h3>卡面模式</h3>
-    <div class="checks" style="grid-template-columns:1fr">
-      <label class="hero"><input type="checkbox" id="tglFullart" checked> 全图模式（v2 默认 · 高稀有全图，立绘满版）</label>
-    </div>
     <h3>角色（名册 01–10）</h3>
     <div class="chips" id="charChips"></div>
     <h3>立绘风格（仅 001 苏凝霜试作 · 已定版：水彩瀑布崖，其余稿件已删）</h3>
@@ -393,10 +368,10 @@ function render(){
   $("charRole").textContent = f.name + " · " + c.role;
   $("sectPill").textContent = f.name; $("posText").textContent = c.role;
   $("sectPill2").textContent = f.name; $("posText2").textContent = c.role;
-  $("attrBadge").textContent = c.elem; $("elemText").textContent = c.elemNote; $("elemText2").textContent = c.elemNote;
+  $("elemText").textContent = c.elemNote; $("elemText2").textContent = c.elemNote;
   $("artImg").src = (cur===0 && STYLES[styleCur].file) ? STYLES[styleCur].file : "../../assets/char/" + c.no + ".jpg";
   $("footNo").textContent = "No." + c.no + " / 010";
-  $("favNum").textContent = fav; $("favBarNum").textContent = fav + "/100";
+  $("favBarNum").textContent = fav + "/100";
   $("favBarFill").style.width = fav + "%";
   $("flavorText").innerHTML = fav >= 10 ? "「" + c.flavor + "」"
     : "<span class='lock'>🔒 人设（好感 ≥10 解锁）</span>";
@@ -425,7 +400,6 @@ function syncStyleChips(){
   $("styleNote").textContent = cur===0 ? ("当前：" + STYLES[styleCur].label + "（styles/" + (STYLES[styleCur].file||"原始") + "）") : "风格试作仅对 001 苏凝霜生效，点任意风格按钮自动切回 001。";
 }
 $("favSlider").oninput = function(e){ fav = +e.target.value; $("favSliderVal").textContent = fav; render() };
-$("tglFullart").onchange = function(e){ card.classList.toggle("fullart", e.target.checked) };
 $("tglFg").onchange = function(e){ card.classList.toggle("hide-fg", !e.target.checked) };
 $("tglArt").onchange = function(e){ card.classList.toggle("hide-art", !e.target.checked) };
 $("tglUnknown").onchange = function(e){ card.classList.toggle("unknown", e.target.checked); render() };
