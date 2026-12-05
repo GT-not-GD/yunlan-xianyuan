@@ -246,6 +246,17 @@
     transition:left .3s;pointer-events:none;animation:heartbeat 1.4s ease-in-out infinite}
   .fav-tip svg{width:100%;height:100%;display:block;fill:#e0566a;stroke:#fff;stroke-width:1.1;filter:drop-shadow(0 1px 4px rgba(0,0,0,.6))}
   @keyframes heartbeat{0%,100%{transform:translate(-50%,-50%) scale(1)}18%{transform:translate(-50%,-50%) scale(1.22)}36%{transform:translate(-50%,-50%) scale(1)}}
+  /* v7 好感条双方案：A直线旅程线（恢复）/ B分段条，心跳线已弃用 */
+  .card .fav-line{height:6px;background:rgba(255,255,255,.16);box-shadow:inset 0 1px 3px rgba(0,0,0,.4);overflow:hidden}
+  .fav-segs{display:none;align-items:flex-start;gap:10px;margin:2px 0 12px}
+  .card.fav-segs-mode .fav-segs{display:flex}
+  .card.fav-segs-mode .fav-track{display:none}
+  .segs-wrap{flex:1}
+  .segs{display:flex;gap:4px}
+  .fseg{flex:1;height:8px;border-radius:99px;background:rgba(255,255,255,.16);box-shadow:inset 0 1px 3px rgba(0,0,0,.4);overflow:hidden}
+  .fseg i{display:block;height:100%;width:0;background:linear-gradient(90deg,#e88a97,#d94f5c);box-shadow:0 0 8px rgba(217,79,92,.5);transition:width .3s}
+  .segs-labs{display:grid;grid-template-columns:repeat(5,1fr);margin-top:4px}
+  .segs-labs span{text-align:right;font-size:8.5px;color:rgba(255,255,255,.55);text-shadow:0 1px 3px rgba(0,0,0,.7)}
   /* ============ 右侧控制（不属于卡面） ============ */
   .controls{width:min(94vw,340px);background:#2b303f;border:1px solid #414a63;border-radius:16px;padding:18px}
   .controls h2{font-size:14px;letter-spacing:1px;margin-bottom:4px}
@@ -307,19 +318,20 @@
       <p class="flavor" id="flavorText"></p>
       <div class="divider"></div>
       <div class="fav-track">
+        <span class="fav-cap"><svg viewBox="0 0 24 24"><path d="M12 21s-7.5-4.9-10-9.3C.4 8.6 2.3 5 5.7 5c2 0 3.4 1.1 4.3 2.4h4C15 6.1 16.3 5 18.3 5c3.4 0 5.3 3.6 3.7 6.7C19.5 16.1 12 21 12 21z" transform="scale(.92) translate(1,0)"/></svg></span>
         <div class="fav-line">
-          <svg class="fav-svg" viewBox="0 0 300 24" preserveAspectRatio="none" aria-hidden="true">
-            <defs><linearGradient id="favGrad" x1="0" x2="1" y1="0" y2="0">
-              <stop offset="0" stop-color="#e88a97"/><stop offset=".55" stop-color="#e0566a"/><stop offset="1" stop-color="#ff7a59"/>
-            </linearGradient></defs>
-            <path class="fav-base" d="M0 12 H50 l5 -6 7 12 5 -6 H110 l5 -6 7 12 5 -6 H170 l5 -6 7 12 5 -6 H230 l5 -6 7 12 5 -6 H300"/>
-            <path class="fav-prog" id="favProg" stroke="url(#favGrad)" d="M0 12 H50 l5 -6 7 12 5 -6 H110 l5 -6 7 12 5 -6 H170 l5 -6 7 12 5 -6 H230 l5 -6 7 12 5 -6 H300"/>
-          </svg>
+          <div class="fav-fill" id="favBarFill"></div>
           <span class="fdot mile" data-m="20" style="left:20%"></span><span class="fdot-lab" style="left:20%">20</span>
           <span class="fdot mile" data-m="40" style="left:40%"></span><span class="fdot-lab" style="left:40%">40</span>
           <span class="fdot mile" data-m="60" style="left:60%"></span><span class="fdot-lab" style="left:60%">60</span>
           <span class="fdot mile" data-m="80" style="left:80%"></span><span class="fdot-lab" style="left:80%">80</span>
-          <span class="fav-tip" id="favTip"><svg viewBox="0 0 24 24"><path d="M12 21s-7.5-4.9-10-9.3C.4 8.6 2.3 5 5.7 5c2 0 3.4 1.1 4.3 2.4h4C15 6.1 16.3 5 18.3 5c3.4 0 5.3 3.6 3.7 6.7C19.5 16.1 12 21 12 21z" transform="scale(.92) translate(1,0)"/></svg></span>
+        </div>
+      </div>
+      <div class="fav-segs" id="favSegs">
+        <span class="fav-cap"><svg viewBox="0 0 24 24"><path d="M12 21s-7.5-4.9-10-9.3C.4 8.6 2.3 5 5.7 5c2 0 3.4 1.1 4.3 2.4h4C15 6.1 16.3 5 18.3 5c3.4 0 5.3 3.6 3.7 6.7C19.5 16.1 12 21 12 21z" transform="scale(.92) translate(1,0)"/></svg></span>
+        <div class="segs-wrap">
+          <div class="segs"><div class="fseg"><i></i></div><div class="fseg"><i></i></div><div class="fseg"><i></i></div><div class="fseg"><i></i></div><div class="fseg"><i></i></div></div>
+          <div class="segs-labs"><span>20</span><span>40</span><span>60</span><span>80</span><span></span></div>
         </div>
       </div>
       <div class="ending locked" id="endingRow">
@@ -362,6 +374,8 @@
     <h3>立绘风格（仅 001 苏凝霜试作 · 已定版：水彩瀑布崖，其余稿件已删）</h3>
     <div class="chips" id="styleChips"></div>
     <p class="note" id="styleNote">切到 001 苏凝霜时生效；其余角色仍是旧立绘占位。</p>
+    <h3>好感条样式（A/B 二选一对比）</h3>
+    <div class="chips" id="favStyleChips"></div>
     <h3>好感度（驱动爱心/进度条/里程碑/稀有度/结局名解锁）</h3>
     <div class="slider-row"><span>0</span><input type="range" id="favSlider" min="0" max="100" value="32"><span id="favSliderVal">32</span></div>
     <h3>图层开关</h3>
@@ -426,10 +440,11 @@ function render(){
   $("sectPill2").textContent = f.name; $("posText2").textContent = c.role;
   $("elemText").textContent = c.elemNote; $("elemText2").textContent = c.elemNote;
   $("artImg").src = (cur===0 && STYLES[styleCur].file) ? STYLES[styleCur].file : "../../assets/char/" + c.no + ".jpg";
-      var fp = document.getElementById("favProg"), ft = document.getElementById("favTip");
-  if (fp) { var L = (typeof fp.getTotalLength === "function") ? fp.getTotalLength() : 330;
-    fp.style.strokeDasharray = L; fp.style.strokeDashoffset = L * (1 - fav/100); }
-  if (ft) ft.style.left = fav + "%";
+      var fb = document.getElementById("favBarFill");
+  if (fb) fb.style.width = fav + "%";
+  document.querySelectorAll(".fseg i").forEach(function(el,i){
+    el.style.width = Math.max(0, Math.min(100, (fav - i*20) / 20 * 100)) + "%";
+  });
   $("flavorText").innerHTML = fav >= 10 ? "「" + c.flavor + "」"
     : "<span class='lock'>🔒 人设（好感 ≥10 解锁）</span>";
   document.querySelectorAll(".mile").forEach(function(m){ m.classList.toggle("on", fav >= +m.dataset.m) });
@@ -456,6 +471,14 @@ function syncStyleChips(){
   document.querySelectorAll("#styleChips button").forEach(function(b,i){ b.classList.toggle("on", i===styleCur && cur===0) });
   $("styleNote").textContent = cur===0 ? ("当前：" + STYLES[styleCur].label + "（styles/" + (STYLES[styleCur].file||"原始") + "）") : "风格试作仅对 001 苏凝霜生效，点任意风格按钮自动切回 001。";
 }
+["A 直线旅程线","B 分段条"].forEach(function(lab,i){
+  var b=document.createElement("button"); b.textContent=lab; b.classList.toggle("on", i===0);
+  b.onclick=function(){
+    card.classList.toggle("fav-segs-mode", i===1);
+    document.querySelectorAll("#favStyleChips button").forEach(function(x,j){ x.classList.toggle("on", j===i) });
+  };
+  $("favStyleChips").appendChild(b);
+});
 $("favSlider").oninput = function(e){ fav = +e.target.value; $("favSliderVal").textContent = fav; render() };
 $("tglFg").onchange = function(e){ card.classList.toggle("hide-fg", !e.target.checked) };
 $("tglArt").onchange = function(e){ card.classList.toggle("hide-art", !e.target.checked) };
