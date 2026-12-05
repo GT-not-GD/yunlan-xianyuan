@@ -118,19 +118,7 @@ body.npcui-open #stage,body.npcui-open .composer{display:none}
 .gal-hint{position:absolute;bottom:8px;right:26px;font-size:11px;color:rgba(150,160,195,.45);z-index:3;letter-spacing:1px}
 
 /* 图鉴目录（心法/道具） */
-.cat-list{display:flex;flex-direction:column;gap:10px}
-.cat-row{display:flex;gap:12px;align-items:flex-start;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 14px;transition:border-color .2s}
-.cat-row:hover{border-color:var(--accent2)}
-.cat-row .ic{width:38px;height:38px;border-radius:10px;background:var(--panel2);display:flex;align-items:center;justify-content:center;flex:none;color:var(--accent)}
-.cat-row .ic .ico{width:20px;height:20px}
-.cat-nm{font-weight:800;font-size:14px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;color:var(--ink)}
-.cat-tp{font-size:10px;padding:1px 8px;border-radius:99px;font-weight:700;letter-spacing:1px;border:1px solid transparent}
-.tp-yellow{background:rgba(154,164,189,.18);color:#b6bdcf;border-color:rgba(154,164,189,.4)}
-.tp-mystic{background:rgba(125,155,255,.16);color:var(--accent2);border-color:rgba(125,155,255,.4)}
-.tp-earth{background:rgba(167,139,250,.16);color:#c4b5fd;border-color:rgba(167,139,250,.45)}
-.tp-heaven{background:rgba(245,185,78,.16);color:var(--gold);border-color:rgba(245,185,78,.5)}
-.cat-d{font-size:12.5px;color:#c6cbdc;line-height:1.7;margin-top:4px}
-.cat-fit{font-size:11px;color:var(--sub);margin-top:3px;letter-spacing:.5px}
+/* 图鉴目录（心法/道具）样式已随名录删除（Task 28⑥） */
 
 /* ---------------- 布局 ---------------- */
 #stage{max-width:1080px;margin:0 auto;padding:16px 18px 36px}
@@ -299,7 +287,6 @@ button:disabled{opacity:.5;cursor:not-allowed}
 .acc.lk{background:var(--panel2);border-style:dashed;cursor:default}
 .acc.lk b{color:var(--sub);font-weight:600}
 .acc.lk .acc-ic{color:#b6bdcf}
-.lk-gate{margin-left:auto;font-size:12px;color:var(--gold);font-weight:700}
 .lk-lock{background:var(--panel2);border:1px dashed var(--line);border-radius:12px;padding:8px 14px;margin:6px 0;font-size:13px;color:var(--sub)}
 .lk-lock b{color:var(--sub)}
 
@@ -368,11 +355,6 @@ button:disabled{opacity:.5;cursor:not-allowed}
 .sk-tag{display:inline-block;margin-top:4px;font-size:11px;font-weight:700;padding:2px 10px;border-radius:99px;background:var(--panel2);color:var(--sub);border:1px solid var(--line)}
 .sk-tag.ok{background:rgba(56,178,104,.12);color:var(--pos);border-color:rgba(56,178,104,.35)}
 .sk-tag.no{color:var(--neg);background:rgba(224,101,95,.1);border-color:rgba(224,101,95,.3)}
-.eq{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 16px;margin-bottom:8px;box-shadow:var(--sh-s)}
-.eq-slot{font-size:11px;font-weight:800;color:var(--accent);letter-spacing:1px}
-.eq-name{font-weight:800;font-size:14px}
-.eq-stats{font-size:12px;color:var(--sub);font-weight:600}
-.eq-desc{font-size:12px;color:var(--sub)}
 /* 图鉴详情行 */
 .dex{display:grid;grid-template-columns:76px 1fr;gap:4px 10px;font-size:13px}
 .dex-item{display:contents}
@@ -380,16 +362,7 @@ button:disabled{opacity:.5;cursor:not-allowed}
 .dex-v{font-weight:600}
 
 /* ---------------- 地图 ---------------- */
-.mapbox{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;box-shadow:var(--sh-s)}
-.mreg{display:block;width:100%;text-align:left;padding:9px 14px;margin:6px 0;border:1px solid var(--line);background:var(--panel2);font-size:13px;font-weight:700;color:var(--sub);transition:all .25s cubic-bezier(.4,0,.2,1);border-radius:12px}
-.mreg:hover{border-color:var(--accent2);color:var(--accent);transform:translateX(4px)}
-.mreg.on{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;border-color:var(--accent);box-shadow:0 4px 12px rgba(91,124,250,.3)}
-.mnode{display:flex;justify-content:space-between;gap:10px;padding:9px 14px;margin:5px 0;border:1px solid var(--line);border-radius:12px;background:var(--card);font-size:13px;cursor:pointer;transition:all .25s cubic-bezier(.4,0,.2,1);box-shadow:var(--sh-s)}
-.mnode:hover{border-color:var(--accent2);transform:translateX(4px);box-shadow:0 6px 14px rgba(0,0,0,.3)}
-.mnode .t{font-weight:800}
-.mnode .d{color:var(--sub);font-size:12px}
-.mnode .lock{color:var(--sub);font-size:12px}
-.mnode .un{color:var(--accent);font-size:12px;font-weight:700}
+/* ---------------- 地图页（renderMapInner）已移除：地图模组按 Task 28⑤ 删除 ---------------- */
 
 /* ---------------- RPG 面板 ---------------- */
 .rpg{position:fixed;inset:0;z-index:45;background:rgba(40,46,64,.45);backdrop-filter:blur(3px);display:flex;align-items:center;justify-content:center;padding:16px;animation:fade .25s ease}
@@ -462,26 +435,18 @@ button:disabled{opacity:.5;cursor:not-allowed}
 .choice b{color:var(--ink)}
 .dice{display:inline-flex;align-items:center;gap:8px;background:var(--panel2);border:1px solid var(--line);border-radius:99px;padding:4px 14px;font-size:13px;font-weight:700;color:var(--sub);margin:4px 0}
 .dice .roll{display:inline-block;width:18px;height:18px;background:var(--accent);color:#fff;border-radius:6px;text-align:center;line-height:18px;font-size:11px;margin-left:4px;animation:pop .3s cubic-bezier(.2,.8,.2,1)}
-.ds{display:inline-flex;align-items:center;gap:8px;background:var(--panel2);border:1px solid var(--line);border-radius:99px;padding:3px 12px;font-size:12px;font-weight:700;color:var(--sub);margin:3px 6px 3px 0}
-.ds b{color:var(--accent)}
-.ds i{font-style:normal;color:var(--ink)}
-.ds .hit{color:var(--neg)}
+
 /* 场景回合块 */
 .scene-card{background:linear-gradient(135deg,#262b3a,#242939);border:1px solid rgba(142,168,255,.3);border-radius:18px;padding:16px 20px;box-shadow:var(--sh-s);margin-bottom:12px;animation:rise .3s cubic-bezier(.2,.8,.2,1)}
 .scene-card .t-head{border-bottom:2px solid var(--line);padding-bottom:6px}
 .scene-card .live{margin-top:10px}
 .live{background:var(--panel2);border-radius:12px;padding:10px 14px}
-.lt{display:flex;justify-content:space-between;font-size:12px;color:var(--sub);margin-bottom:6px}
-.lt b{color:var(--ink)}
+
 .gm{background:linear-gradient(135deg,#262c3d,#232734);border:1px solid rgba(142,168,255,.32);border-radius:16px;padding:12px 18px;margin:8px 0;box-shadow:var(--sh-s)}
 .gm .n{font-weight:800;color:var(--accent);font-size:13px;letter-spacing:1px}
 .gm .sub{font-size:12px;color:var(--sub)}
 /* 地图流（RPG 地图 tab） */
-.map-flow{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;box-shadow:var(--sh-s)}
-.map-locs{margin-left:6px;padding-left:14px;border-left:2px dashed var(--line)}
-.mconn{width:100%;text-align:left;padding:8px 12px;margin:5px 0;border:1px solid var(--line);border-radius:10px;background:var(--panel2);font-size:13px;font-weight:600;color:var(--sub);transition:all .25s}
-.mconn:hover{border-color:var(--accent2);color:var(--accent);transform:translateX(4px)}
-.mconn .lock{color:#b6bdcf}
+/* 地图流样式已随地图模组移除 */
 .empty-s{font-size:12px;color:#b6bdcf;padding:6px 4px}
 /* 场景模板块 */
 .sp-lab{font-size:11px;font-weight:800;color:var(--accent);letter-spacing:1px}
@@ -506,8 +471,6 @@ button:disabled{opacity:.5;cursor:not-allowed}
 /* 行囊布局辅助 */
 .rpg-list{display:flex;flex-direction:column;gap:8px}
 .rpg-row{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px;font-size:13px;display:flex;justify-content:space-between;gap:10px;box-shadow:var(--sh-s)}
-.equip-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
-.nm2{font-size:11px;color:var(--sub)}
 
 
 /* ---------------- 补充：顶部页签 / HUD 人物条 / 胶囊 ---------------- */
@@ -539,8 +502,6 @@ button:disabled{opacity:.5;cursor:not-allowed}
 /* 详情面板 */
 .spanel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 18px;margin-top:10px;box-shadow:var(--sh-s)}
 .spanel::before{content:'— 地点详情 —';display:block;font-size:11px;font-weight:800;color:var(--accent);letter-spacing:2px;margin-bottom:8px}
-/* 事件值 */
-.ev{font-size:12px;font-weight:700;color:var(--accent);background:rgba(91,124,250,.1);border-radius:99px;padding:1px 9px}
 
 
 /* ---------------- 真实 DOM 结构布局（header/toolbar/stage/composer/panel/rpg-win） ---------------- */
@@ -833,7 +794,6 @@ header{display:flex;align-items:center;gap:16px;flex-wrap:wrap;background:var(--
   .nclose{padding:6px 13px;font-size:12px}
   .nhead{flex-wrap:wrap;gap:10px}
   .nava-big{width:56px;height:56px}
-  .cat-row{padding:10px 12px}
 }
 
 </style>
@@ -897,15 +857,15 @@ header{display:flex;align-items:center;gap:16px;flex-wrap:wrap;background:var(--
   <div class="inner"><div class="onebar">
       
       <button class="qb" data-rpg="bag" title="背包"><svg class="ico" viewBox="0 0 24 24"><path d="M8.5 8.5V6.8a3.5 3.5 0 0 1 7 0v1.7"/><rect x="4.5" y="8.5" width="15" height="11.5" rx="2.5"/><path d="M9 13.2h6"/></svg></button>
-      <button class="qb" data-rpg="skill" title="功法"><svg class="ico" viewBox="0 0 24 24"><path d="M12 3.5l2.2 4.2L12 20.5 9.8 7.7z"/><path d="M8.8 8.2h6.4M12 15.5v2.4"/></svg></button>
-      <button class="qb" data-rpg="equip" title="装备"><svg class="ico" viewBox="0 0 24 24"><path d="M12 3.5l6.8 2.8v5.6c0 4.3-2.8 7.2-6.8 8.6-4-1.4-6.8-4.3-6.8-8.6V6.3z"/></svg></button>
       <button class="qb" data-rpg="dex" title="图鉴"><svg class="ico" viewBox="0 0 24 24"><path d="M12 6.5C10.8 5.3 9 4.6 6.5 4.6A1.6 1.6 0 0 0 5 6.2v12.2c0 .9.7 1.6 1.5 1.6 2.5 0 4.3.7 5.5 1.9 1.2-1.2 3-1.9 5.5-1.9.8 0 1.5-.7 1.5-1.6V6.2c0-.9-.7-1.6-1.5-1.6-2.5 0-4.3.7-5.5 1.9z"/><path d="M12 6.5v13.4"/></svg></button>
-      <button class="qb" data-rpg="map" title="地图"><svg class="ico" viewBox="0 0 24 24"><path d="M9 4.5L3.5 6.5v13L9 17.5l6 2 5.5-2v-13l-5.5 2z"/><path d="M9 4.5v13M15 6.5v13"/></svg></button>
       <span class="ob-sep"></span>
       <div class="chipsrow" id="chips">
-      <button data-cmd="状态">状态</button><button data-cmd="存档">存档</button>
-      <button data-cmd="线索簿">线索簿</button><button data-cmd="世界">世界</button>
-      <button data-cmd="校准">校准</button><button data-cmd="当前卡">当前卡</button>
+      <button data-cmd="状态" title="输出完整状态卡（修为/灵根/气血/火种/声望等）">状态</button>
+      <button data-cmd="存档" title="生成可复制的存档码（云岚存档V4）">存档</button>
+      <button data-cmd="线索簿" title="输出已收集线索一览（链名与已解锁层级）">线索簿</button>
+      <button data-cmd="世界" title="输出当前世界标记与效果（如「灵潮涌动」「秘境将启」）">世界</button>
+      <button data-cmd="校准" title="重新核对并输出完整状态栏">校准</button>
+      <button data-cmd="当前卡" title="重输出当前地点卡的事件池与线索槽全文（不推进剧情）">当前卡</button>
       </div>
     </div>
     
@@ -920,10 +880,7 @@ header{display:flex;align-items:center;gap:16px;flex-wrap:wrap;background:var(--
   <div class="inner">
     <div class="onebar">
       <button class="qb" data-rpg="bag" title="背包"><svg class="ico" viewBox="0 0 24 24"><path d="M8.5 8.5V6.8a3.5 3.5 0 0 1 7 0v1.7"/><rect x="4.5" y="8.5" width="15" height="11.5" rx="2.5"/><path d="M9 13.2h6"/></svg></button>
-      <button class="qb" data-rpg="skill" title="功法"><svg class="ico" viewBox="0 0 24 24"><path d="M12 3.5l2.2 4.2L12 20.5 9.8 7.7z"/><path d="M8.8 8.2h6.4M12 15.5v2.4"/></svg></button>
-      <button class="qb" data-rpg="equip" title="装备"><svg class="ico" viewBox="0 0 24 24"><path d="M12 3.5l6.8 2.8v5.6c0 4.3-2.8 7.2-6.8 8.6-4-1.4-6.8-4.3-6.8-8.6V6.3z"/></svg></button>
       <button class="qb" data-rpg="dex" title="图鉴"><svg class="ico" viewBox="0 0 24 24"><path d="M12 6.5C10.8 5.3 9 4.6 6.5 4.6A1.6 1.6 0 0 0 5 6.2v12.2c0 .9.7 1.6 1.5 1.6 2.5 0 4.3.7 5.5 1.9 1.2-1.2 3-1.9 5.5-1.9.8 0 1.5-.7 1.5-1.6V6.2c0-.9-.7-1.6-1.5-1.6-2.5 0-4.3.7-5.5 1.9z"/><path d="M12 6.5v13.4"/></svg></button>
-      <button class="qb" data-rpg="map" title="地图"><svg class="ico" viewBox="0 0 24 24"><path d="M9 4.5L3.5 6.5v13L9 17.5l6 2 5.5-2v-13l-5.5 2z"/><path d="M9 4.5v13M15 6.5v13"/></svg></button>
     </div>
     <div class="copysrow">
       <textarea id="inFile" placeholder="① 粘贴 AI 输出的剧情文件内容 → 点「渲染剧情」；&#10;② 输入你的行动 → 点「复制行动」，粘回给 AI"></textarea>
@@ -1015,9 +972,6 @@ header{display:flex;align-items:center;gap:16px;flex-wrap:wrap;background:var(--
       <button class="mini" id="rpgClose">✕ 关闭</button></div>
     <div class="rpg-tabs" id="rpgTabs">
       <button data-tab="bag" class="on"><svg class="ico" viewBox="0 0 24 24"><path d="M8.5 8.5V6.8a3.5 3.5 0 0 1 7 0v1.7"/><rect x="4.5" y="8.5" width="15" height="11.5" rx="2.5"/><path d="M9 13.2h6"/></svg> 背包</button>
-      <button data-tab="skill"><svg class="ico" viewBox="0 0 24 24"><path d="M12 3.5l2.2 4.2L12 20.5 9.8 7.7z"/><path d="M8.8 8.2h6.4M12 15.5v2.4"/></svg> 功法</button>
-      <button data-tab="equip"><svg class="ico" viewBox="0 0 24 24"><path d="M12 3.5l6.8 2.8v5.6c0 4.3-2.8 7.2-6.8 8.6-4-1.4-6.8-4.3-6.8-8.6V6.3z"/></svg> 装备</button>
-      <button data-tab="map"><svg class="ico" viewBox="0 0 24 24"><path d="M9 4.5L3.5 6.5v13L9 17.5l6 2 5.5-2v-13l-5.5 2z"/><path d="M9 4.5v13M15 6.5v13"/></svg> 地图</button>
     </div>
     <div class="rpg-body" id="rpgBody"></div>
   </div>
@@ -1622,22 +1576,7 @@ function itemIcon(n){
   if(/囊|袋|包|箱/.test(n)) return 'pouch';
   return 'gift';
 }
-/* 装备 chips → 四槽（武器/衣甲/饰品/法宝） */
-var EQUIP_SLOTS=['武器','衣甲','饰品','法宝'];
-function parseEquipSlots(chips){
-  var slots=EQUIP_SLOTS.map(function(s){ return {slot:s, val:''}; });
-  var extra=[];
-  (chips||[]).forEach(function(chip){
-    var m=String(chip).match(/^装备[:：]\s*(武器|衣甲|护甲|饰品|配饰|法宝|灵器)\s*[:：]?\s*(.*)$/);
-    if(!m){ extra.push(String(chip).replace(/^装备[:：]\s*/,'')); return; }
-    var k=m[1], v=(m[2]||'').replace(/[（(]无[）)]|^无$/,'').trim();
-    if(k==='武器') slots[0].val=v;
-    else if(k==='衣甲'||k==='护甲') slots[1].val=v;
-    else if(k==='饰品'||k==='配饰') slots[2].val=v;
-    else slots[3].val=v;
-  });
-  return {slots:slots, extra:extra};
-}
+/* ---------------- 装备 chips → 四槽（已随装备页并入背包，解析删除） ---------------- */
 //==PURE_END==
 
 /* ================= 配置与存储 ================= */
@@ -1654,7 +1593,6 @@ var roster = [];             /* 名册表（NPCS.md） */
 var docCache = {};           /* 仓库文件缓存 */
 var locIndex = null;         /* 地点索引（LOCATIONS.md） */
 var lastCls = null;          /* 最新状态分类结果 */
-var selRegion = 'A';         /* 地图当前展开区域 */
 
 var SAFETY = ['HARM_CATEGORY_HARASSMENT','HARM_CATEGORY_HATE_SPEECH',
   'HARM_CATEGORY_SEXUALLY_EXPLICIT','HARM_CATEGORY_DANGEROUS_CONTENT']
@@ -1799,7 +1737,8 @@ function buildSystem(files){
     '3. 开局问答阶段（第七节步骤 1）与玩家命令（状态/规则/求助/线索簿/世界/校准/存档/重载/当前卡）照常直接文字回复。\n'+
     '4. 全部区域文件已预载于本指令：无需联网下载、无需按需加载；「重载」「当前卡」等命令直接依据本指令内容重新输出。\n'+
     '5. 铁律 4 的「写入剧情文件」在本客户端由页面自动完成，你只需按第 1～2 条直接输出回合块；其余铁律与规则（每次正文 1500 字以上、无剧本铁律、记忆纪律、内容分级、信息揭示）全部遵循 rules.md。\n'+
-    '6. 【信息揭示·铁律 12】可选行动只写行动本身，禁止「（好感+1）」类数值预告——结果只在结算后的【掷骰】与状态栏 ▲/▼ 揭晓。人物卡字段（人设/雷点/甜点/行踪/里程碑/线索槽/关系网/结局名）与未到访地点的事件池按铁律 12 阈值分级披露，未解锁内容不得主动提及。状态栏含装备字段：装备：武器／衣甲／饰品／法宝 四槽（无则写「无」）。\n';
+    '6. 【信息揭示·铁律 12】可选行动只写行动本身，禁止「（好感+1）」类数值预告——结果只在结算后的【掷骰】与状态栏 ▲/▼ 揭晓。人物卡字段（人设/雷点/甜点/行踪/里程碑/线索槽/关系网/结局名）与未到访地点的事件池按铁律 12 阈值分级披露，未解锁内容不得主动提及。状态栏含装备字段：装备：武器／衣甲／饰品／法宝 四槽（无则写「无」）。\n'+
+    '7. 【行囊＝账本】状态栏行囊字段实时记录本回合创建/获得的道具与装备——未出现在状态栏行囊中的道具不存在，禁止凭空捏造；获得道具时同步写入行囊字段与【获得】行，网页客户端自动计入背包页。\n';
   return s;
 }
 
@@ -1961,6 +1900,11 @@ async function sendAction(text){
     if(/SAFETY|PROHIBITED|RECITATION/.test(res.finish||'')) toast('▲ 输出被策略中止（'+res.finish+'）');
     onlineTurns.push({t:'g', text:res.text, ts:Date.now()});
     saveOnline(); renderOnline();
+    /* 新回合自动全屏放映（仅剧情回合：有正文+可选行动；命令回复不弹） */
+    try{
+      var _gp=parseTurn(res.text);
+      if(_gp.choices.length && String(_gp.body||'').trim()) openGal(res.text);
+    }catch(_e){}
   }catch(e){
     if(e.name==='AbortError'){ toast('已停止'); }
     else{
@@ -2248,40 +2192,6 @@ function currentLocName(){
   if(!chip) return '';
   return chip.replace(/^.*?地点[:：]\s*/,'').trim();
 }
-function renderMapInner(){
-  if(!locIndex || !locIndex.regions.length){
-    return '<div class="empty-s">地图索引未加载（需联网读取 LOCATIONS.md）</div>';
-  }
-  var cur=currentLocName(), curNo=0;
-  if(cur){
-    var cn=normLoc(cur);
-    locIndex.locations.forEach(function(l){
-      var n=normLoc(l.name);
-      if(n===cn || (cn.length>=2 && n.indexOf(cn)>=0) || (n.length>=2 && cn.indexOf(n)>=0)) curNo=l.no;
-    });
-  }
-  var curObj=null;
-  locIndex.locations.forEach(function(l){ if(l.no===curNo) curObj=l; });
-  var sr = curObj? curObj.region : selRegion;
-  if(!sr) sr='A';
-  selRegion=sr;
-  var visited=loadVisited();
-  var flow=locIndex.regions.map(function(r){
-    var short=r.title.split(/[·与]/)[0];
-    var rg=r.ranges.map(function(x){ return x[0]===x[1]? String(x[0]) : x[0]+'-'+x[1]; }).join('、');
-    return '<button class="mreg'+(r.letter===sr?' on':'')+'" data-region="'+r.letter+'">'+
-      '<span class="lt">'+r.letter+'</span>'+esc(short)+
-      ' <span class="sub dim">'+esc(rg)+'</span></button>';
-  }).join('<span class="mconn">→</span>');
-  var locs=locIndex.locations.filter(function(l){ return l.region===sr; }).map(function(l){
-    var seen=locUnlocked(l.name, visited) || l.no===curNo;
-    return '<div class="mloc'+(l.no===curNo?' on':'')+(seen?' vis':'')+'" data-loc="'+l.no+'" title="'+esc(l.desc)+'">'+
-      '<span class="no">'+l.no+'</span><span class="nm2">'+esc(l.name)+'</span>'+
-      '<span class="ds">'+(seen?'✓ ':''+ic('lock')+' ')+esc(l.desc)+'</span></div>';
-  }).join('');
-  return '<div class="map-flow">'+flow+'</div><div class="map-locs">'+(locs||'<div class="empty-s">无</div>')+'</div>'+
-    (curObj? '<div class="small dim" style="margin-top:6px">'+ic('pin')+' 当前：'+esc(curObj.name)+'</div>' : '');
-}
 async function ensureDoc(name){
   if(docCache[name]) return docCache[name];
   var doc=await fetchOne(name);
@@ -2343,9 +2253,7 @@ var NRTABS_CHAR=[
   {p:'plot', ic:'<rect x="3.5" y="5.5" width="17" height="13" rx="2"/><path d="M7.5 5.5v13M16.5 5.5v13M3.5 9.5h4M3.5 14.5h4M16.5 9.5h4M16.5 14.5h4"/>', t:'剧情'}
 ];
 var NRTABS_TOP=[
-  {p:'grid', ic:'<path d="M12 6.5C10.8 5.3 9 4.6 6.5 4.6A1.6 1.6 0 0 0 5 6.2v12.2c0 .9.7 1.6 1.5 1.6 2.5 0 4.3.7 5.5 1.9 1.2-1.2 3-1.9 5.5-1.9.8 0 1.5-.7 1.5-1.6V6.2c0-.9-.7-1.6-1.5-1.6-2.5 0-4.3.7-5.5 1.9z"/><path d="M12 6.5v13.4"/>', t:'角色'},
-  {p:'manual', ic:'<path d="M5.5 4.5h9L19 8.5v11H5.5z"/><path d="M14.5 4.5v4H19"/><path d="M12 11.2l.9 1.9 2 .3-1.5 1.4.4 2-1.8-1-1.8 1 .4-2-1.5-1.4 2-.3z"/>', t:'心法'},
-  {p:'item', ic:'<path d="M8.5 8.5V6.8a3.5 3.5 0 0 1 7 0v1.7"/><rect x="4.5" y="8.5" width="15" height="11.5" rx="2.5"/><path d="M9 13.2h6"/>', t:'道具'}
+  {p:'grid', ic:'<path d="M12 6.5C10.8 5.3 9 4.6 6.5 4.6A1.6 1.6 0 0 0 5 6.2v12.2c0 .9.7 1.6 1.5 1.6 2.5 0 4.3.7 5.5 1.9 1.2-1.2 3-1.9 5.5-1.9.8 0 1.5-.7 1.5-1.6V6.2c0-.9-.7-1.6-1.5-1.6-2.5 0-4.3.7-5.5 1.9z"/><path d="M12 6.5v13.4"/>', t:'角色'}
 ];
 function renderNrtabs(){
   var list=npg.name?NRTABS_CHAR:NRTABS_TOP;
@@ -2357,9 +2265,12 @@ function renderNrtabs(){
 }
 var PORTRAITS_F=['./assets/gacha-f1.png','./assets/gacha-f2.png','./assets/gacha-f3.png'];
 var PORTRAITS_M=['./assets/gacha-m1.png','./assets/gacha-m2.png'];
+var CHAR_PORTRAITS={'苏凝霜':'./assets/char/01.jpg','药灵儿':'./assets/char/02.jpg','纪晚晴':'./assets/char/03.jpg','燕离':'./assets/char/04.jpg','顾知微':'./assets/char/05.jpg','殷无月':'./assets/char/06.jpg','阿箬':'./assets/char/07.jpg','白簌':'./assets/char/08.jpg','檀音':'./assets/char/09.jpg','红拂':'./assets/char/10.jpg'};
 function portraitOf(name){
   var n=String(name||'');
-  var male=/燕离|玄清|王师兄|赵铁柱|长老|师兄|执事|管事|游商|掌门|男修/.test(n);
+  if(CHAR_PORTRAITS[n]) return CHAR_PORTRAITS[n];
+  if(NPC_INDEX[n] && CHAR_PORTRAITS[NPC_INDEX[n]]) return CHAR_PORTRAITS[NPC_INDEX[n]];
+  var male=/玄清|王师兄|赵铁柱|长老|师兄|执事|管事|游商|掌门|男修/.test(n);
   var arr=male?PORTRAITS_M:PORTRAITS_F;
   var h=0; for(var i=0;i<n.length;i++) h=(h*31+n.charCodeAt(i))>>>0;
   return arr[h%arr.length];
@@ -2373,9 +2284,9 @@ function syncScrollLock(){
   document.body.style.overflow = open? 'hidden' : '';
 }
 function closeNpc(){ $('npcui').classList.add('hidden'); document.body.classList.remove('npcui-open'); npg.name=null; syncScrollLock(); }
-function npcLockRow(field,gate){
+function npcLockRow(field){
   return '<div class="acc lk"><span class="acc-ic">'+ic('lock')+'</span>'+
-    '<b>'+esc(field)+'</b><span class="lk-gate">好感 '+gate+' 解锁</span></div>';
+    '<b>'+esc(field)+'</b></div>';
 }
 function npcAccLine(field,text){
   return '<details class="acc"><summary><span class="acc-ic">▶</span>'+
@@ -2400,7 +2311,7 @@ function npcGroupedAcc(card,tier,which){
     }else if(p.type==='lock' && p.field!=='备注'){
       var isS2=NPC_STORY_F.test(p.field), isP2=NPC_PLOT_F.test(p.field);
       var want2 = which==='story' ? !(isP2&&!isS2) : isP2;
-      if(want2) h+=npcLockRow(p.field,p.gate);
+      if(want2) h+=npcLockRow(p.field);
     }
   });
   return h;
@@ -2438,53 +2349,8 @@ function npcInfoHtml(card,r,live,tier){
   if(!base.length&&!live) h+='<div class="empty-s">结识后显示基础资料</div>';
   return h;
 }
-/* ---------- 图鉴目录：心法 / 道具（rules 第九节名录） ---------- */
-var CATALOG_MANUAL=[
-  {n:'引气诀',t:'黄阶下',d:'修炼速度 +5%，入门必修',f:'全灵根'},
-  {n:'吐纳术',t:'黄阶中',d:'灵力回复 +10%',f:'全灵根'},
-  {n:'青云剑诀',t:'玄阶下',d:'剑类伤害 +15%，云岚基础剑法',f:'金 / 全灵根'},
-  {n:'玄冰心法',t:'玄阶中',d:'冰系法术 +20%',f:'水 / 冰灵根'},
-  {n:'烈阳功',t:'玄阶上',d:'火系法术 +20%',f:'火灵根'},
-  {n:'太虚剑典',t:'地阶下',d:'解锁剑阵，需剑意小成',f:'金灵根'},
-  {n:'紫霄雷法',t:'地阶中',d:'雷系法术 +25%，紫霄秘传',f:'雷 / 变异灵根'},
-  {n:'云岚心经',t:'天阶',d:'云岚镇派绝学，需掌门亲传',f:'全灵根'},
-  {n:'混沌剑典',t:'天阶',d:'传说剑典，剑法大成后可悟',f:'全灵根'}
-];
-var CATALOG_ITEM=[
-  {n:'聚气丹',t:'丹药',d:'修为 +30（练气期常用）'},
-  {n:'筑基丹',t:'丹药',d:'筑基判定 +15%'},
-  {n:'回春丹',t:'丹药',d:'气血回复 40%'},
-  {n:'洗髓丹',t:'丹药',d:'灵根资质微调（一生一次）'},
-  {n:'青灵草',t:'材料',d:'炼丹主材，药园常见'},
-  {n:'一阶妖丹',t:'材料',d:'炼丹 / 任务通用'},
-  {n:'玄铁矿',t:'材料',d:'法器锻造主材'},
-  {n:'灵石',t:'货币',d:'通用货币（状态栏记余额）'},
-  {n:'青锋剑',t:'法器',d:'武器 · 剑，云岚制式'},
-  {n:'储物袋',t:'法器',d:'容量 20 格'},
-  {n:'疾行符',t:'符箓',d:'本回合移动速度翻倍'},
-  {n:'护体符',t:'符箓',d:'免疫下一次伤害判定'},
-  {n:'火种精粹',t:'特殊',d:'火种 +10（突破奖励）'},
-  {n:'同心玉佩',t:'特殊',d:'好感信物，同场景好感结算 +2'}
-];
-function catalogHtml(kind){
-  var list=kind==='manual'?CATALOG_MANUAL:CATALOG_ITEM;
-  var title=kind==='manual'?'心法目录':'道具目录';
-  return '<div class="rpg-hint">'+title+' · rules 第九节名录——GM 可按同风格扩展，网页按名自动配图案</div>'+
-    '<div class="cat-list">'+list.map(function(x){
-      var tp='cat-tp';
-      if(/天/.test(x.t)) tp+=' tp-heaven';
-      else if(/地/.test(x.t)) tp+=' tp-earth';
-      else if(/玄/.test(x.t)) tp+=' tp-mystic';
-      else if(/黄/.test(x.t)) tp+=' tp-yellow';
-      return '<div class="cat-row"><span class="ic">'+ic(itemIcon(x.n))+'</span>'+
-        '<div class="cat-m"><div class="cat-nm">'+esc(x.n)+'<span class="'+tp+'">'+esc(x.t)+'</span></div>'+
-        '<div class="cat-d">'+esc(x.d)+'</div>'+
-        (x.f?'<div class="cat-fit">适配 · '+esc(x.f)+'</div>':'')+'</div></div>';
-    }).join('')+'</div>';
-}
+/* ---------- 图鉴目录（角色；原心法/道具名录已删除，见 Task 28⑥） ---------- */
 function npcPageHtml(card,r,live,tier,page){
-  if(page==='manual') return catalogHtml('manual');
-  if(page==='item') return catalogHtml('item');
   if(page==='info') return npcInfoHtml(card,r,live,tier);
   if(page==='story'){
     var h=npcGroupedAcc(card,tier,'story');
@@ -2501,7 +2367,7 @@ function npcPageHtml(card,r,live,tier,page){
       else if(pp.type==='lock'&&pp.field!=='备注') to++;
     });
     prog='<div class="dmeta" style="margin-top:10px"><span class="ftag pos">'+ic('book')+' 图鉴进度 '+un+'/'+totalFix(un,to)+'</span>'+
-      (tier<60?'<span class="ftag">'+ic('lock')+' 结局名 · 好感 60 解锁</span>':'')+'</div>';
+      (tier<60?'<span class="ftag">'+ic('lock')+' 结局名</span>':'')+'</div>';
   }
   var ending=(card&&tier>=60)?((card.ending)||(r&&r.ending)||''):'';
   if(ending) h2='<div class="acc-list"><details class="acc" open><summary><span class="acc-ic">▶</span><b>结局名</b></summary>'+
@@ -2642,9 +2508,9 @@ async function openLoc(no){
   }
 }
 
-/* ================= RPG 快捷面板（背包/功法/装备/图鉴/地图） ================= */
+/* ================= RPG 快捷面板（背包/图鉴） ================= */
 var rpgTab='bag';
-var RPG_TITLES={bag:ic('bag')+' 背包', skill:ic('sword')+' 功法', equip:ic('shield')+' 装备', dex:ic('book')+' 图鉴', map:ic('map')+' 地图'};
+var RPG_TITLES={bag:ic('bag')+' 背包', dex:ic('book')+' 图鉴'};
 function rpgBagHtml(){
   var c=lastCls||classifyStatus([]);
   var items=parseInv(c.inv);
@@ -2656,32 +2522,21 @@ function rpgBagHtml(){
   }).join('');
   var pad=Math.max(0, 16-items.length);
   for(var i=0;i<pad;i++) cells+='<div class="slot empty"></div>';
-  return '<div class="rpg-hint">本回合状态栏中的行囊物品（结算后自动更新）</div>'+
+  var h='<div class="rpg-hint">本回合状态栏中的行囊物品（结算后自动更新）</div>'+
     '<div class="rpg-grid">'+cells+'</div>';
-}
-function rpgSkillHtml(){
-  var c=lastCls||classifyStatus([]);
-  if(!c.skills.length) return '<div class="rpg-hint">尚未习得功法——状态栏出现「功法：…」后在此展示。</div>';
-  return '<div class="rpg-list">'+c.skills.map(function(s){
-    var icn=itemIcon(s);
-    if(/剑|刀|枪|刃/.test(s)) icn='blade';
-    else if(!/经|诀|典|心法|功法|秘籍/.test(icn==='manual'?s:'')) icn=itemIcon(s);
-    return '<div class="rpg-row"><span class="ic">'+ic(icn)+'</span><span>'+inlineMd(esc(s))+'</span></div>';
-  }).join('')+'</div>';
-}
-function rpgEquipHtml(){
-  var c=lastCls||classifyStatus([]);
-  var p=parseEquipSlots(c.equip);
-  var icons=['blade','armor','ring','box'];
-  var cells=p.slots.map(function(s,i){
-    return '<div class="slot eslot'+(s.val?'':' empty')+'">'+
-      '<span class="ic">'+ic(icons[i])+'</span>'+
-      '<span class="nm">'+esc(s.slot)+'</span>'+
-      '<span class="ev">'+(s.val? esc(s.val):'— 空 —')+'</span></div>';
-  }).join('');
-  var extra=p.extra.length? '<div class="rpg-hint">其他：'+p.extra.map(esc).join(' · ')+'</div>' : '';
-  return '<div class="rpg-hint">状态栏「装备：」字段——武器／衣甲／饰品／法宝四槽</div>'+
-    '<div class="rpg-grid equip-grid">'+cells+'</div>'+extra;
+  if(c.skills.length){
+    h+='<div class="rpg-hint">功法</div><div class="rpg-list">'+c.skills.map(function(s){
+      var icn=itemIcon(s);
+      if(/剑|刀|枪|刃/.test(s)) icn='blade';
+      return '<div class="rpg-row"><span class="ic">'+ic(icn)+'</span><span>'+inlineMd(esc(s))+'</span></div>';
+    }).join('')+'</div>';
+  }
+  if(c.equip.length){
+    h+='<div class="rpg-hint">装备</div><div class="rpg-list">'+c.equip.map(function(s){
+      return '<div class="rpg-row"><span class="ic">'+ic(itemIcon(s))+'</span><span>'+inlineMd(esc(s))+'</span></div>';
+    }).join('')+'</div>';
+  }
+  return h;
 }
 function rpgDexHtml(){
   if(!roster.length){
@@ -2723,13 +2578,10 @@ function renderRpg(){
   });
   var html='';
   if(rpgTab==='bag') html=rpgBagHtml();
-  else if(rpgTab==='skill') html=rpgSkillHtml();
-  else if(rpgTab==='equip') html=rpgEquipHtml();
   else if(rpgTab==='dex'){
     html=rpgDexHtml();
     if(!roster.length && !sideLoading) loadSideData();
   }
-  else if(rpgTab==='map') html=renderMapInner();
   $('rpgBody').innerHTML=html;
 }
 function openFullDex(){
@@ -2858,12 +2710,8 @@ function bind(){
     if(!b) return;
     npg.page=b.dataset.npage;
     if(npg.name){ renderNpcUi(); return; }
-    /* 顶层：角色网格 / 心法 / 道具（独立页面，不带角色上下文） */
-    if(npg.page==='grid'||!npg.page){
-      $('nPage').innerHTML=rpgDexHtml();
-    }else{
-      $('nPage').innerHTML=catalogHtml(npg.page==='manual'?'manual':'item');
-    }
+    /* 顶层：角色网格（心法/道具目录已删除，不再有独立页） */
+    $('nPage').innerHTML=rpgDexHtml(); npg.page='grid';
     renderNrtabs();
   });
   $('drawer').addEventListener('click', function(e){ if(e.target===$('drawer')) closeDrawer(); });
@@ -2893,8 +2741,6 @@ function bind(){
     if(rb){ openRpg(rb.dataset.rpg); return; }
     var n=e.target.closest('[data-npc]');
     if(n){ e.preventDefault(); closeRpg(); closeDrawer(); openNpc(n.dataset.npc); return; }
-    var reg=e.target.closest('[data-region]');
-    if(reg){ selRegion=reg.dataset.region; if(!$('rpg').classList.contains('hidden')) renderRpg(); return; }
     var loc=e.target.closest('[data-loc]');
     if(loc){ openLoc(Number(loc.dataset.loc)); return; }
   });
@@ -2963,7 +2809,7 @@ function onWrapClick(e){
   var act = b.dataset.act;
   if(act==='open-set'){ openSet(); return; }
   if(act==='newgame'){ newGame(); return; }
-    if(act==='gal'){ var gi=Number(b.dataset.i); if(onlineTurns[gi]) openGal(onlineTurns[gi].text); return; }
+    if(act==='gal'){ var gi=Number(b.dataset.i); var src=$('logOnline').contains(b)?onlineTurns:fileTurns; if(src[gi]) openGal(src[gi].text); return; }
   if(act==='import'){ $('fileInImport').click(); return; }
   if(act==='exp'){
     var i = Number(b.dataset.i);
