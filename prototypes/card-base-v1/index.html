@@ -199,6 +199,27 @@
   .card.fullart .footer .no{color:rgba(255,255,255,.85);text-shadow:0 1px 4px rgba(0,0,0,.8)}
   .card.fullart svg.fg-frame{opacity:.85}
 
+  /* ===== v4 极简版：去盒子/去胶囊/去面板，文字直接落在立绘上 ===== */
+  .mini-top{color:#fff;text-shadow:0 1px 6px rgba(0,0,0,.65),0 0 3px rgba(0,0,0,.45)}
+  .mini-no{font-size:10px;font-weight:700;letter-spacing:3px;color:rgba(255,255,255,.72)}
+  .mini-name{font-family:"STKaiti","KaiTi","Kaiti SC","Songti SC",serif;font-size:clamp(25px,7.2cqw,33px);line-height:1.2;letter-spacing:2px}
+  .mini-role{font-size:11px;letter-spacing:3px;color:rgba(255,246,220,.92);margin-top:1px}
+  .card.fullart .topbar{justify-content:space-between}
+  .card.fullart .rarity{font-size:13px;letter-spacing:2px;color:#e9c766;text-shadow:0 1px 5px rgba(0,0,0,.7);padding-top:5px}
+  .card.fullart .rarity .off{color:rgba(255,255,255,.38)}
+  .card.fullart .info-box{left:6%;right:6%;bottom:3.2%;background:linear-gradient(180deg,transparent,rgba(12,9,4,.66) 42%);
+    border:none;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;padding:8% 1% 0.5%}
+  .card.fullart .info-sect,.card.fullart .divider,.card.fullart .footer{display:none}
+  .card.fullart .flavor{color:#fdf6e3;min-height:0;font-size:13px;text-shadow:0 1px 5px rgba(0,0,0,.75);margin-bottom:7px}
+  .card.fullart .fav-row span{display:none}
+  .card.fullart .fav-bar{height:3px;border:none;background:rgba(255,255,255,.22)}
+  .card.fullart .miles .lab{display:none}
+  .card.fullart .miles{gap:8px;justify-content:flex-end}
+  .card.fullart .mile{flex:none;width:7px;height:7px;border-radius:50%;padding:0;font-size:0;
+    border:1px solid rgba(255,255,255,.55);background:transparent}
+  .card.fullart .mile.on{background:#f3e3b3;border-color:#f3e3b3}
+  .card.fullart .ending{font-size:11px;color:rgba(255,246,220,.88);text-shadow:0 1px 4px rgba(0,0,0,.7)}
+  .card.fullart .ending svg{width:11px;height:11px}
   /* ============ 右侧控制（不属于卡面） ============ */
   .controls{width:min(94vw,340px);background:#2b303f;border:1px solid #414a63;border-radius:16px;padding:18px}
   .controls h2{font-size:14px;letter-spacing:1px;margin-bottom:4px}
@@ -231,11 +252,12 @@
     <div class="card-bg"></div>
 
     <div class="topbar">
-      <div class="no-pill" id="noPill">No.001</div>
-      <div class="nameplate">
-        <div class="nm" id="charName">苏凝霜</div>
-        <div class="rl" id="charRole">云岚宗 · 大师姐·剑修</div>
+      <div class="mini-top">
+        <div class="mini-no" id="noPill">No.001</div>
+        <div class="mini-name" id="charName">苏凝霜</div>
+        <div class="mini-role" id="charRole">云岚宗 · 大师姐·剑修</div>
       </div>
+      <span class="rarity" id="rarity"></span>
     </div>
 
     <div class="portrait">
@@ -267,11 +289,6 @@
       </div>
     </div>
 
-    <div class="footer">
-      <span class="rarity" id="rarity"></span>
-      <span class="brand">云岚仙缘</span>
-      <span class="no" id="footNo">No.001 / 010</span>
-    </div>
 
     <div class="holo"></div><div class="glare"></div>
     <!-- L2 前景细框角饰（独立版见 frame-fg.svg；全图版建议只留细边） -->
@@ -370,8 +387,7 @@ function render(){
   $("sectPill2").textContent = f.name; $("posText2").textContent = c.role;
   $("elemText").textContent = c.elemNote; $("elemText2").textContent = c.elemNote;
   $("artImg").src = (cur===0 && STYLES[styleCur].file) ? STYLES[styleCur].file : "../../assets/char/" + c.no + ".jpg";
-  $("footNo").textContent = "No." + c.no + " / 010";
-  $("favBarNum").textContent = fav + "/100";
+    $("favBarNum").textContent = fav + "/100";
   $("favBarFill").style.width = fav + "%";
   $("flavorText").innerHTML = fav >= 10 ? "「" + c.flavor + "」"
     : "<span class='lock'>🔒 人设（好感 ≥10 解锁）</span>";
