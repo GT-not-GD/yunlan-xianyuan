@@ -53,11 +53,9 @@
   .card.hovering .glare{opacity:1}
   .card.hovering .holo{opacity:.6}
   .card.no-holo .holo,.card.no-holo .glare{display:none}
-  @media (prefers-reduced-motion: reduce){.glare,.holo{display:none}}
   /* 纯CSS倾斜分区（5x5）：JS被吞时靠 :has() 驱动，JS可用时内联transform优先 */
   .tz-grid{position:absolute;inset:0;z-index:6;display:grid;grid-template-columns:repeat(5,1fr);grid-template-rows:repeat(5,1fr);border-radius:26px}
   .tz{pointer-events:auto}
-  @media (prefers-reduced-motion: no-preference){
   .card:has(.tz[data-r="0"][data-c="0"]:hover){transform:perspective(1000px) rotateX(9.0deg) rotateY(-12deg) scale(1.02)}
   .card:has(.tz[data-r="0"][data-c="1"]:hover){transform:perspective(1000px) rotateX(9.0deg) rotateY(-6deg) scale(1.02)}
   .card:has(.tz[data-r="0"][data-c="2"]:hover){transform:perspective(1000px) rotateX(9.0deg) rotateY(0deg) scale(1.02)}
@@ -83,7 +81,6 @@
   .card:has(.tz[data-r="4"][data-c="2"]:hover){transform:perspective(1000px) rotateX(-9.0deg) rotateY(0deg) scale(1.02)}
   .card:has(.tz[data-r="4"][data-c="3"]:hover){transform:perspective(1000px) rotateX(-9.0deg) rotateY(6deg) scale(1.02)}
   .card:has(.tz[data-r="4"][data-c="4"]:hover){transform:perspective(1000px) rotateX(-9.0deg) rotateY(12deg) scale(1.02)}
-  }
   .card-bg{position:absolute;inset:0;pointer-events:none;z-index:0;
     background:
       radial-gradient(ellipse 90% 34% at 50% 8%, var(--f-mid) 0%, transparent 70%),
@@ -348,7 +345,8 @@
       <b>全图版</b> 立绘满版 100%，框只剩 3px 细金边 + 角饰；信息条半透明压底<br>
       <b>属性位</b> 右上金徽 = 灵根（凝霜·冰 / 灵儿·火木有据，其余为演示值待核定）<br>
       <b>稀有度</b> 好感 40/60/80 → ★/★★/★★★（提案，待主AI定）<br>
-      <b>合并点</b> 替换 index.html 图鉴卡 .dex-art 区 + 全屏角色页立绘区
+      <b>合并点</b> 替换 index.html 图鉴卡 .dex-art 区 + 全屏角色页立绘区<br>
+      <b>倾斜调试</b> <span id="tiltDebug">未触发（JS未运行 / 未hover / 开关关闭）</span>
     </div>
   </aside>
 </div>
@@ -432,11 +430,13 @@ $("tglArt").onchange = function(e){ card.classList.toggle("hide-art", !e.target.
 $("tglUnknown").onchange = function(e){ card.classList.toggle("unknown", e.target.checked); render() };
 $("tglGuides").onchange = function(e){ card.classList.toggle("show-guides", e.target.checked) };
 /* ============ hover 3D 鉴赏（倾斜跟随 + 光泽/全息层由 --mx/--my 驱动） ============ */
-var tiltOK = !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+var tiltOK = true; /* 不再受prefers-reduced-motion门控（演示效果以开关为准）；旧写法在缺matchMedia的环境会抛错中断整段脚本 */
 var tx=0, ty=0, cx=0, cy=0, tiltRaf=null;
 function tiltLoop(){
   cx += (tx-cx)*.14; cy += (ty-cy)*.14;
   card.style.transform = "rotateX("+cy.toFixed(2)+"deg) rotateY("+cx.toFixed(2)+"deg) scale(1.03)";
+  var dbg = document.getElementById("tiltDebug");
+  if (dbg) dbg.textContent = "JS运行中 rotateX(" + cy.toFixed(1) + "deg) rotateY(" + cx.toFixed(1) + "deg)";
   if (card.classList.contains("hovering")) { tiltRaf = requestAnimationFrame(tiltLoop); }
   else { tiltRaf = null; }
 }
