@@ -223,6 +223,18 @@
   .card.fullart .mile.on{background:#f3e3b3;border-color:#f3e3b3}
   .card.fullart .ending{font-size:11px;color:rgba(255,246,220,.88);text-shadow:0 1px 4px rgba(0,0,0,.7)}
   .card.fullart .ending svg{width:11px;height:11px}
+  /* v5 好感旅程线：标签+渐变轨道+里程碑嵌点+点位数字 */
+  .fav-track{display:flex;align-items:center;gap:10px;margin:2px 0 12px}
+  .fav-cap{display:flex;align-items:center;gap:4px;font-size:11px;letter-spacing:2px;color:rgba(255,246,220,.92);text-shadow:0 1px 4px rgba(0,0,0,.75);flex:none}
+  .fav-cap svg{width:12px;height:12px;fill:#e0566a;stroke:rgba(255,255,255,.65);stroke-width:1}
+  .fav-cap b{font-size:14px;color:#ffb3bc;letter-spacing:0}
+  .fav-line{position:relative;flex:1;height:6px;border-radius:99px;background:rgba(255,255,255,.16);box-shadow:inset 0 1px 3px rgba(0,0,0,.4)}
+  .fav-fill{height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,#e88a97,#d94f5c);box-shadow:0 0 8px rgba(217,79,92,.5);transition:width .3s;position:relative}
+  .fav-fill::after{content:"";position:absolute;right:-4px;top:50%;transform:translateY(-50%);width:9px;height:9px;border-radius:50%;background:#fff;border:2px solid #d94f5c;box-shadow:0 0 7px rgba(255,255,255,.85)}
+  .fdot{position:absolute;top:50%;transform:translate(-50%,-50%);width:9px;height:9px;border-radius:50%;
+    border:1.5px solid rgba(255,255,255,.65);background:rgba(20,16,10,.4);transition:all .3s}
+  .fdot.on{background:#f3e3b3;border-color:#f3e3b3;box-shadow:0 0 7px rgba(243,227,179,.85)}
+  .fdot-lab{position:absolute;top:calc(100% + 4px);transform:translateX(-50%);font-size:8.5px;color:rgba(255,255,255,.55);text-shadow:0 1px 3px rgba(0,0,0,.7)}
   /* ============ 右侧控制（不属于卡面） ============ */
   .controls{width:min(94vw,340px);background:#2b303f;border:1px solid #414a63;border-radius:16px;padding:18px}
   .controls h2{font-size:14px;letter-spacing:1px;margin-bottom:4px}
@@ -283,9 +295,15 @@
       </div>
       <p class="flavor" id="flavorText"></p>
       <div class="divider"></div>
-      <div class="fav-row"><span>好感</span><div class="fav-bar"><i id="favBarFill"></i></div><span id="favBarNum">32/100</span></div>
-      <div class="miles"><span class="lab">里程碑</span>
-        <span class="mile" data-m="20">20 · 初遇</span><span class="mile" data-m="40">40 · 心动</span><span class="mile" data-m="60">60 · 定情</span><span class="mile" data-m="80">80 · 结局</span>
+      <div class="fav-track">
+        <span class="fav-cap"><svg viewBox="0 0 24 24"><path d="M12 21s-7.5-4.9-10-9.3C.4 8.6 2.3 5 5.7 5c2 0 3.4 1.1 4.3 2.4h4C15 6.1 16.3 5 18.3 5c3.4 0 5.3 3.6 3.7 6.7C19.5 16.1 12 21 12 21z" transform="scale(.92) translate(1,0)"/></svg>好感 <b id="favNumInline">32</b></span>
+        <div class="fav-line">
+          <div class="fav-fill" id="favBarFill"></div>
+          <span class="fdot mile" data-m="20" style="left:20%"></span><span class="fdot-lab" style="left:20%">20</span>
+          <span class="fdot mile" data-m="40" style="left:40%"></span><span class="fdot-lab" style="left:40%">40</span>
+          <span class="fdot mile" data-m="60" style="left:60%"></span><span class="fdot-lab" style="left:60%">60</span>
+          <span class="fdot mile" data-m="80" style="left:80%"></span><span class="fdot-lab" style="left:80%">80</span>
+        </div>
       </div>
       <div class="ending locked" id="endingRow">
         <svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
@@ -391,7 +409,7 @@ function render(){
   $("sectPill2").textContent = f.name; $("posText2").textContent = c.role;
   $("elemText").textContent = c.elemNote; $("elemText2").textContent = c.elemNote;
   $("artImg").src = (cur===0 && STYLES[styleCur].file) ? STYLES[styleCur].file : "../../assets/char/" + c.no + ".jpg";
-    $("favBarNum").textContent = fav + "/100";
+    $("favNumInline").textContent = fav;
   $("favBarFill").style.width = fav + "%";
   $("flavorText").innerHTML = fav >= 10 ? "「" + c.flavor + "」"
     : "<span class='lock'>🔒 人设（好感 ≥10 解锁）</span>";
