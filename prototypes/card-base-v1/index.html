@@ -235,6 +235,17 @@
     border:1.5px solid rgba(255,255,255,.65);background:rgba(20,16,10,.4);transition:all .3s}
   .fdot.on{background:#f3e3b3;border-color:#f3e3b3;box-shadow:0 0 7px rgba(243,227,179,.85)}
   .fdot-lab{position:absolute;top:calc(100% + 4px);transform:translateX(-50%);font-size:8.5px;color:rgba(255,255,255,.55);text-shadow:0 1px 3px rgba(0,0,0,.7)}
+  /* v6 心跳线：波形轨道 + 沿线移动的♥（带跳动） */
+  .fav-track{margin:4px 0 16px}
+  .fav-line{height:26px;background:none;box-shadow:none;overflow:visible}
+  .fav-svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+  .fav-base{fill:none;stroke:rgba(255,255,255,.22);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+  .fav-prog{fill:none;stroke-width:2.6;stroke-linejoin:round;stroke-linecap:round;
+    filter:drop-shadow(0 0 4px rgba(224,86,106,.65));transition:stroke-dashoffset .3s}
+  .fav-tip{position:absolute;top:50%;left:32%;transform:translate(-50%,-50%);width:16px;height:16px;
+    transition:left .3s;pointer-events:none;animation:heartbeat 1.4s ease-in-out infinite}
+  .fav-tip svg{width:100%;height:100%;display:block;fill:#e0566a;stroke:#fff;stroke-width:1.1;filter:drop-shadow(0 1px 4px rgba(0,0,0,.6))}
+  @keyframes heartbeat{0%,100%{transform:translate(-50%,-50%) scale(1)}18%{transform:translate(-50%,-50%) scale(1.22)}36%{transform:translate(-50%,-50%) scale(1)}}
   /* ============ 右侧控制（不属于卡面） ============ */
   .controls{width:min(94vw,340px);background:#2b303f;border:1px solid #414a63;border-radius:16px;padding:18px}
   .controls h2{font-size:14px;letter-spacing:1px;margin-bottom:4px}
@@ -296,13 +307,19 @@
       <p class="flavor" id="flavorText"></p>
       <div class="divider"></div>
       <div class="fav-track">
-        <span class="fav-cap"><svg viewBox="0 0 24 24"><path d="M12 21s-7.5-4.9-10-9.3C.4 8.6 2.3 5 5.7 5c2 0 3.4 1.1 4.3 2.4h4C15 6.1 16.3 5 18.3 5c3.4 0 5.3 3.6 3.7 6.7C19.5 16.1 12 21 12 21z" transform="scale(.92) translate(1,0)"/></svg></span>
         <div class="fav-line">
-          <div class="fav-fill" id="favBarFill"></div>
+          <svg class="fav-svg" viewBox="0 0 300 24" preserveAspectRatio="none" aria-hidden="true">
+            <defs><linearGradient id="favGrad" x1="0" x2="1" y1="0" y2="0">
+              <stop offset="0" stop-color="#e88a97"/><stop offset=".55" stop-color="#e0566a"/><stop offset="1" stop-color="#ff7a59"/>
+            </linearGradient></defs>
+            <path class="fav-base" d="M0 12 H50 l5 -6 7 12 5 -6 H110 l5 -6 7 12 5 -6 H170 l5 -6 7 12 5 -6 H230 l5 -6 7 12 5 -6 H300"/>
+            <path class="fav-prog" id="favProg" stroke="url(#favGrad)" d="M0 12 H50 l5 -6 7 12 5 -6 H110 l5 -6 7 12 5 -6 H170 l5 -6 7 12 5 -6 H230 l5 -6 7 12 5 -6 H300"/>
+          </svg>
           <span class="fdot mile" data-m="20" style="left:20%"></span><span class="fdot-lab" style="left:20%">20</span>
           <span class="fdot mile" data-m="40" style="left:40%"></span><span class="fdot-lab" style="left:40%">40</span>
           <span class="fdot mile" data-m="60" style="left:60%"></span><span class="fdot-lab" style="left:60%">60</span>
           <span class="fdot mile" data-m="80" style="left:80%"></span><span class="fdot-lab" style="left:80%">80</span>
+          <span class="fav-tip" id="favTip"><svg viewBox="0 0 24 24"><path d="M12 21s-7.5-4.9-10-9.3C.4 8.6 2.3 5 5.7 5c2 0 3.4 1.1 4.3 2.4h4C15 6.1 16.3 5 18.3 5c3.4 0 5.3 3.6 3.7 6.7C19.5 16.1 12 21 12 21z" transform="scale(.92) translate(1,0)"/></svg></span>
         </div>
       </div>
       <div class="ending locked" id="endingRow">
@@ -409,7 +426,10 @@ function render(){
   $("sectPill2").textContent = f.name; $("posText2").textContent = c.role;
   $("elemText").textContent = c.elemNote; $("elemText2").textContent = c.elemNote;
   $("artImg").src = (cur===0 && STYLES[styleCur].file) ? STYLES[styleCur].file : "../../assets/char/" + c.no + ".jpg";
-      $("favBarFill").style.width = fav + "%";
+      var fp = document.getElementById("favProg"), ft = document.getElementById("favTip");
+  if (fp) { var L = (typeof fp.getTotalLength === "function") ? fp.getTotalLength() : 330;
+    fp.style.strokeDasharray = L; fp.style.strokeDashoffset = L * (1 - fav/100); }
+  if (ft) ft.style.left = fav + "%";
   $("flavorText").innerHTML = fav >= 10 ? "「" + c.flavor + "」"
     : "<span class='lock'>🔒 人设（好感 ≥10 解锁）</span>";
   document.querySelectorAll(".mile").forEach(function(m){ m.classList.toggle("on", fav >= +m.dataset.m) });
