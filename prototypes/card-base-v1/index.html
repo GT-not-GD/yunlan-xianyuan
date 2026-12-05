@@ -296,7 +296,7 @@
       <p class="flavor" id="flavorText"></p>
       <div class="divider"></div>
       <div class="fav-track">
-        <span class="fav-cap"><svg viewBox="0 0 24 24"><path d="M12 21s-7.5-4.9-10-9.3C.4 8.6 2.3 5 5.7 5c2 0 3.4 1.1 4.3 2.4h4C15 6.1 16.3 5 18.3 5c3.4 0 5.3 3.6 3.7 6.7C19.5 16.1 12 21 12 21z" transform="scale(.92) translate(1,0)"/></svg><b id="favNumInline">32</b></span>
+        <span class="fav-cap"><svg viewBox="0 0 24 24"><path d="M12 21s-7.5-4.9-10-9.3C.4 8.6 2.3 5 5.7 5c2 0 3.4 1.1 4.3 2.4h4C15 6.1 16.3 5 18.3 5c3.4 0 5.3 3.6 3.7 6.7C19.5 16.1 12 21 12 21z" transform="scale(.92) translate(1,0)"/></svg></span>
         <div class="fav-line">
           <div class="fav-fill" id="favBarFill"></div>
           <span class="fdot mile" data-m="20" style="left:20%"></span><span class="fdot-lab" style="left:20%">20</span>
@@ -409,8 +409,7 @@ function render(){
   $("sectPill2").textContent = f.name; $("posText2").textContent = c.role;
   $("elemText").textContent = c.elemNote; $("elemText2").textContent = c.elemNote;
   $("artImg").src = (cur===0 && STYLES[styleCur].file) ? STYLES[styleCur].file : "../../assets/char/" + c.no + ".jpg";
-    $("favNumInline").textContent = fav;
-  $("favBarFill").style.width = fav + "%";
+      $("favBarFill").style.width = fav + "%";
   $("flavorText").innerHTML = fav >= 10 ? "「" + c.flavor + "」"
     : "<span class='lock'>🔒 人设（好感 ≥10 解锁）</span>";
   document.querySelectorAll(".mile").forEach(function(m){ m.classList.toggle("on", fav >= +m.dataset.m) });
