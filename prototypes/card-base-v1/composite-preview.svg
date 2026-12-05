@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- 合成预览（生成文件）：定版立绘 s5c-beauty-b.jpg 满版 + frame-fg.svg 外框叠加，750×1050 -->
+<!-- 合成预览（生成文件）：定版立绘 su-ningshuang-watercolor-5x7.jpg 满版 + frame-fg.svg 外框叠加，750×1050 -->
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 750 1050" width="750" height="1050">
-  <image href="styles/s5c-beauty-b.jpg" x="0" y="0" width="750" height="1050" preserveAspectRatio="xMidYMid slice"/>
+  <image href="styles/su-ningshuang-watercolor-5x7.jpg" x="0" y="0" width="750" height="1050" preserveAspectRatio="xMidYMid slice"/>
 <!-- 外粗边（颜色由生成脚本按阵营替换 #2e6b82）与金色双细线 -->
   <rect x="6" y="6" width="738" height="1038" rx="26" fill="none" stroke="#2e6b82" stroke-width="12"/>
   <rect x="16" y="16" width="718" height="1018" rx="20" fill="none" stroke="#f3e3b3" stroke-width="3"/>
