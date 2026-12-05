@@ -1024,6 +1024,16 @@ header{display:flex;align-items:center;gap:16px;flex-wrap:wrap;background:var(--
 function $(id){ return document.getElementById(id); }
 /* ---------- 手绘 SVG 图标库（替代全部 UI emoji） ---------- */
 var ICONS={
+talisman:'<rect x="7" y="3" width="10" height="16" rx="1.5"/><path d="M12 6.5v7M9.5 9h5M9.5 12.5h5M12 16.5v2.5M10.5 19.5h3"/><path d="M9 19.5L7.5 22M15 19.5L16.5 22"/>',
+orb:'<circle cx="12" cy="12" r="7.5"/><circle cx="12" cy="12" r="3.2"/><path d="M8.6 8.2a4.6 4.6 0 0 1 3.2-1.6"/>',
+crystal:'<path d="M12 3l6 6-6 12L6 9z"/><path d="M6 9h12M12 3v18"/>',
+gem:'<path d="M6 4h12l3 5-9 11L3 9z"/><path d="M3 9h18M9 4l-1.5 5L12 20M15 4l1.5 5L12 20"/>',
+elixir:'<circle cx="12" cy="13" r="6"/><path d="M12 4.5v3M9.5 6l1 1.8M14.5 6l-1 1.8"/><path d="M9.6 12.4a3 3 0 0 1 2.2-2.4"/>',
+gourd:'<path d="M12 4.5c1.8 0 2.8 1.4 2.2 3-.4 1-1.2 1.5-1.2 2.2 0 1.4 2.6 2.4 2.6 5.3A4.6 4.6 0 0 1 12 20.5a4.6 4.6 0 0 1-3.6-5.5c0-2.9 2.6-3.9 2.6-5.3 0-.7-.8-1.2-1.2-2.2-.6-1.6.4-3 2.2-3z"/><path d="M10 14.5h4"/>',
+cauldron:'<path d="M5.5 10.5h13a0 0 0 0 1 0 0 6.5 6.5 0 0 1-6.5 6.5 6.5 6.5 0 0 1-6.5-6.5z"/><path d="M5.5 10.5C5.5 7.5 8.5 5.5 12 5.5s6.5 2 6.5 5"/><path d="M10.5 5.5V4.2h3v1.3"/><path d="M7 17l-1.5 3M17 17l1.5 3M12 17v3"/><path d="M4 9.5h16"/>',
+manual:'<path d="M5.5 4.5h9L19 8.5v11H5.5z"/><path d="M14.5 4.5v4H19"/><path d="M12 11.2l.9 1.9 2 .3-1.5 1.4.4 2-1.8-1-1.8 1 .4-2-1.5-1.4 2-.3z"/>',
+jade:'<circle cx="12" cy="9.5" r="5"/><circle cx="12" cy="9.5" r="2"/><path d="M12 14.5v3M10 17.5h4M12 17.5l-1.5 3M12 17.5l1.5 3"/>',
+wand:'<path d="M6 19L16.5 6.5"/><path d="M17.5 4.5l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7z"/><path d="M6 19l-1.5 1.5M7.5 16.5L5 17M9 15l-1.2 2"/>',
 dice:'<rect x="4" y="4" width="16" height="16" rx="3.5"/><circle cx="9" cy="9" r="1.3" fill="currentColor" stroke="none"/><circle cx="15" cy="15" r="1.3" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.3" fill="currentColor" stroke="none"/>',
 folder:'<path d="M3 7.5A2.5 2.5 0 0 1 5.5 5H9l2.2 2.6H18.5A2.5 2.5 0 0 1 21 10.1v6.4A2.5 2.5 0 0 1 18.5 19h-13A2.5 2.5 0 0 1 3 16.5z"/>',
 export:'<path d="M12 15V4m0 0L8 8m4-4l4 4"/><path d="M4 15v3.5A1.5 1.5 0 0 0 5.5 20h13a1.5 1.5 0 0 0 1.5-1.5V15"/>',
@@ -1260,7 +1270,7 @@ function mdToHtml(src){
 function stripMark(s){ return String(s==null?'':s).replace(/^[❤💕✦💜🧡💋]+️?\s*/,'').trim(); }
 
 function classifyStatus(statusLines){
-  var c={meta:[],vitals:[],res:[],people:[],faction:[],inv:[],skills:[],quest:[],clues:[],equip:[],other:[]};
+  var c={meta:[],vitals:[],res:[],people:[],faction:[],inv:[],skills:[],quest:[],clues:[],equip:[],gain:[],other:[]};
   var chips=[];
   (statusLines||[]).forEach(function(line){
     var l=String(line==null?'':line).replace(/^\s*【状态】\s*/,'');
@@ -1312,6 +1322,11 @@ function classifyStatus(statusLines){
     if(/^装备[:：]/.test(chip)){ c.equip.push(chip); prev='equip'; return; }
     if(/线索簿|世界标记|线索[:：]|【线索/.test(chip)){ c.clues.push(chip); prev='clues'; return; }
     if(/目标|任务|委托/.test(chip)){ c.quest.push(chip); prev='quest'; return; }
+    if(/^【?获得】?\s*/.test(chip)){
+      var g=chip.replace(/^【?获得】?\s*/,'').trim();
+      if(g) c.gain.push(g);
+      prev='gain'; return;
+    }
     if(/功法|神通|法术|剑诀|心法|秘术|武学/.test(chip)){ c.skills.push(chip); prev='skills'; return; }
     if(/×\d|背包|储物|妖丹|丹药|符箓|法器/.test(chip)){ c.inv.push(chip); prev='inv'; return; }
     if(/灵石|属性|灵根|心境|气运|声望|功勋|贡献|威名/.test(chip)){ c.res.push(chip); prev='res'; return; }
@@ -1355,7 +1370,8 @@ function factionHtml(chip){
 }
 function pillsHtml(arr, cls){
   return (arr||[]).map(function(x){
-    return '<span class="gtag '+(cls||'')+'">'+inlineMd(esc(x))+'</span>';
+    var pre=(cls==='k-inv')? ic(itemIcon(x)) : '';
+    return '<span class="gtag '+(cls||'')+'">'+pre+inlineMd(esc(x))+'</span>';
   }).join('');
 }
 function renderHudHtml(c){
@@ -1379,6 +1395,7 @@ function renderPanelHtml(c){
   if(c.vitals.length) h+='<div class="sp-vitals">'+c.vitals.map(hvHtml).join('')+'</div>';
   h+=sec('人物', c.people.map(peopleRowHtml).join(''));
   h+=sec('势力', c.faction.map(factionHtml).join(''));
+  if(c.gain&&c.gain.length) h+=sec('本次获得', pillsHtml(c.gain,'k-inv'));
   h+=sec('行囊', pillsHtml(c.inv,'k-inv'));
   h+=sec('装备', pillsHtml(c.equip,'k-equip'));
   h+=sec('功法', pillsHtml(c.skills,'k-skill'));
@@ -1571,14 +1588,21 @@ function parseInv(chips){
   return out;
 }
 function itemIcon(n){
-  if(/妖丹/.test(n)) return 'flask';
-  if(/丹|药|露|丸/.test(n)) return 'pill';
-  if(/符|箓|绢/.test(n)) return 'scroll';
-  if(/剑|刀|枪|刃|器|锤/.test(n)) return 'blade';
-  if(/灵石|钱|银|晶/.test(n)) return 'coin';
+  if(/妖丹|内丹|灵珠/.test(n)) return 'orb';
+  if(/金丹|筑基丹|洗髓丹|精粹/.test(n)) return 'elixir';
+  if(/丹|药|露|丸/.test(n)) return 'elixir';
+  if(/符|箓|绢/.test(n)) return 'talisman';
+  if(/葫芦|葫/.test(n)) return 'gourd';
+  if(/炉|鼎/.test(n)) return 'cauldron';
+  if(/剑|刀|枪|刃|刃|锤/.test(n)) return 'blade';
+  if(/玄铁|矿|晶石|铁砂/.test(n)) return 'crystal';
+  if(/灵石|钱|银/.test(n)) return 'gem';
   if(/衣|甲|袍|衫|靴|冠/.test(n)) return 'armor';
-  if(/玉|佩|簪|镯|饰|珠/.test(n)) return 'ring';
-  if(/书|卷|册|图|简|经/.test(n)) return 'book';
+  if(/佩|簪|镯|饰|珠/.test(n)) return 'ring';
+  if(/玉/.test(n)) return 'jade';
+  if(/经|诀|典|心法|功法|秘籍|神通|秘术|武学/.test(n)) return 'manual';
+  if(/书|卷|册|图|简/.test(n)) return 'book';
+  if(/杖|幡|拂尘/.test(n)) return 'wand';
   if(/草|花|芝|果|叶|材/.test(n)) return 'herb';
   if(/囊|袋|包|箱/.test(n)) return 'pouch';
   return 'gift';
@@ -2558,7 +2582,10 @@ function rpgSkillHtml(){
   var c=lastCls||classifyStatus([]);
   if(!c.skills.length) return '<div class="rpg-hint">尚未习得功法——状态栏出现「功法：…」后在此展示。</div>';
   return '<div class="rpg-list">'+c.skills.map(function(s){
-    return '<div class="rpg-row"><span class="ic"><svg class="ico" viewBox="0 0 24 24"><path d="M12 3.5l2.2 4.2L12 20.5 9.8 7.7z"/><path d="M8.8 8.2h6.4M12 15.5v2.4"/></svg></span><span>'+inlineMd(esc(s))+'</span></div>';
+    var icn=itemIcon(s);
+    if(/剑|刀|枪|刃/.test(s)) icn='blade';
+    else if(!/经|诀|典|心法|功法|秘籍/.test(icn==='manual'?s:'')) icn=itemIcon(s);
+    return '<div class="rpg-row"><span class="ic">'+ic(icn)+'</span><span>'+inlineMd(esc(s))+'</span></div>';
   }).join('')+'</div>';
 }
 function rpgEquipHtml(){
