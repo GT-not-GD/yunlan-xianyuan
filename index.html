@@ -987,13 +987,7 @@ header{display:flex;align-items:center;gap:16px;flex-wrap:wrap;background:var(--
       <div class="nhead" id="nHead"></div>
       <div class="npage" id="nPage"></div>
     </div>
-    <div class="nrtabs" id="nRTabs">
-      <button data-npage="info" class="on"><span class="rt-ic"><svg class="ico" viewBox="0 0 24 24"><rect x="5.5" y="5" width="13" height="15.5" rx="2"/><path d="M9 5V4.2A1.2 1.2 0 0 1 10.2 3h3.6A1.2 1.2 0 0 1 15 4.2V5"/><path d="M8.5 10.5h7M8.5 14.5h4.5"/></svg></span><i>信息</i></button>
-      <button data-npage="story"><span class="rt-ic"><svg class="ico" viewBox="0 0 24 24"><path d="M12 6.5C10.8 5.3 9 4.6 6.5 4.6A1.6 1.6 0 0 0 5 6.2v12.2c0 .9.7 1.6 1.5 1.6 2.5 0 4.3.7 5.5 1.9 1.2-1.2 3-1.9 5.5-1.9.8 0 1.5-.7 1.5-1.6V6.2c0-.9-.7-1.6-1.5-1.6-2.5 0-4.3.7-5.5 1.9z"/><path d="M12 6.5v13.4"/></svg></span><i>资料</i></button>
-      <button data-npage="plot"><span class="rt-ic"><svg class="ico" viewBox="0 0 24 24"><rect x="3.5" y="5.5" width="17" height="13" rx="2"/><path d="M7.5 5.5v13M16.5 5.5v13M3.5 9.5h4M3.5 14.5h4M16.5 9.5h4M16.5 14.5h4"/></svg></span><i>剧情</i></button>
-      <button data-npage="manual"><span class="rt-ic"><svg class="ico" viewBox="0 0 24 24"><path d="M5.5 4.5h9L19 8.5v11H5.5z"/><path d="M14.5 4.5v4H19"/><path d="M12 11.2l.9 1.9 2 .3-1.5 1.4.4 2-1.8-1-1.8 1 .4-2-1.5-1.4 2-.3z"/></svg></span><i>心法</i></button>
-      <button data-npage="item"><span class="rt-ic"><svg class="ico" viewBox="0 0 24 24"><path d="M8.5 8.5V6.8a3.5 3.5 0 0 1 7 0v1.7"/><rect x="4.5" y="8.5" width="15" height="11.5" rx="2.5"/><path d="M9 13.2h6"/></svg></span><i>道具</i></button>
-    </div>
+    <div class="nrtabs" id="nRTabs"></div>
   </div>
   <button class="nclose" id="nClose" title="返回">← 返回</button>
 </div>
@@ -2299,7 +2293,7 @@ function refreshSidePanels(){
   if(!$('rpg').classList.contains('hidden') && rpgTab==='dex') renderRpg();
   if(!$('npcui').classList.contains('hidden')){
     if(npg.name) renderNpcUi();
-    else if(!npg.page){ $('nRoster').innerHTML=nRosterHtml(null); $('nPage').innerHTML=rpgDexHtml(); }
+    else if(npg.page==='grid'||!npg.page){ $('nRoster').innerHTML=nRosterHtml(null); $('nPage').innerHTML=rpgDexHtml(); }
   }
 }
 var sideLoading=false, sideLoadFailed=false;
@@ -2342,7 +2336,25 @@ function openDrawer(html){
 }
 function closeDrawer(){ $('drawer').classList.add('hidden'); syncScrollLock(); }
 /* ================= 全屏人物界面（模仿手游角色页） ================= */
-var npg={name:null,page:'info'};
+var npg={name:null,page:'grid'};
+var NRTABS_CHAR=[
+  {p:'info', ic:'<rect x="5.5" y="5.5" width="13" height="15" rx="2"/><path d="M9 5.5V4.5A1.2 1.2 0 0 1 10.2 3.3h3.6A1.2 1.2 0 0 1 15 4.5v1"/><path d="M8.5 10.5h7M8.5 14h4.5"/>', t:'信息'},
+  {p:'story', ic:'<path d="M12 6.5C10.8 5.3 9 4.6 6.5 4.6A1.6 1.6 0 0 0 5 6.2v12.2c0 .9.7 1.6 1.5 1.6 2.5 0 4.3.7 5.5 1.9 1.2-1.2 3-1.9 5.5-1.9.8 0 1.5-.7 1.5-1.6V6.2c0-.9-.7-1.6-1.5-1.6-2.5 0-4.3.7-5.5 1.9z"/><path d="M12 6.5v13.4"/>', t:'资料'},
+  {p:'plot', ic:'<rect x="3.5" y="5.5" width="17" height="13" rx="2"/><path d="M7.5 5.5v13M16.5 5.5v13M3.5 9.5h4M3.5 14.5h4M16.5 9.5h4M16.5 14.5h4"/>', t:'剧情'}
+];
+var NRTABS_TOP=[
+  {p:'grid', ic:'<path d="M12 6.5C10.8 5.3 9 4.6 6.5 4.6A1.6 1.6 0 0 0 5 6.2v12.2c0 .9.7 1.6 1.5 1.6 2.5 0 4.3.7 5.5 1.9 1.2-1.2 3-1.9 5.5-1.9.8 0 1.5-.7 1.5-1.6V6.2c0-.9-.7-1.6-1.5-1.6-2.5 0-4.3.7-5.5 1.9z"/><path d="M12 6.5v13.4"/>', t:'角色'},
+  {p:'manual', ic:'<path d="M5.5 4.5h9L19 8.5v11H5.5z"/><path d="M14.5 4.5v4H19"/><path d="M12 11.2l.9 1.9 2 .3-1.5 1.4.4 2-1.8-1-1.8 1 .4-2-1.5-1.4 2-.3z"/>', t:'心法'},
+  {p:'item', ic:'<path d="M8.5 8.5V6.8a3.5 3.5 0 0 1 7 0v1.7"/><rect x="4.5" y="8.5" width="15" height="11.5" rx="2.5"/><path d="M9 13.2h6"/>', t:'道具'}
+];
+function renderNrtabs(){
+  var list=npg.name?NRTABS_CHAR:NRTABS_TOP;
+  var cur=npg.name?npg.page:(npg.page||'grid');
+  $('nRTabs').innerHTML=list.map(function(x){
+    return '<button data-npage="'+x.p+'" class="'+(x.p===cur?'on':'')+'">'+
+      '<span class="rt-ic"><svg class="ico" viewBox="0 0 24 24">'+x.ic+'</svg></span><i>'+x.t+'</i></button>';
+  }).join('');
+}
 var PORTRAITS_F=['./assets/gacha-f1.png','./assets/gacha-f2.png','./assets/gacha-f3.png'];
 var PORTRAITS_M=['./assets/gacha-m1.png','./assets/gacha-m2.png'];
 function portraitOf(name){
@@ -2556,9 +2568,7 @@ function renderNpcUi(){
   /* 分页内容 */
   $('nPage').innerHTML=npcPageHtml(card,r,live,tier,npg.page);
   /* 竖 tab 高亮 */
-  Array.prototype.forEach.call($('nRTabs').children,function(b){
-    b.classList.toggle('on', b.dataset.npage===npg.page);
-  });
+  renderNrtabs();
   $('npcui').classList.remove('hidden'); document.body.classList.add('npcui-open');
   syncScrollLock();
 }
@@ -2580,7 +2590,8 @@ async function openNpc(name){
       $('nPage').innerHTML='<div class="dim" style="padding:30px 10px">未找到「'+esc(name)+'」的人物卡</div>';
       return;
     }
-    npg.name=key;
+    npg.name=key; npg.page='info';
+    renderNrtabs();
     renderNpcUi();
   }catch(e){
     $('nPage').innerHTML='<div class="dim" style="padding:30px 10px">读取失败：'+esc(e.message||String(e))+
@@ -2723,11 +2734,11 @@ function renderRpg(){
 }
 function openFullDex(){
   $('npcui').classList.remove('hidden'); document.body.classList.add('npcui-open');
-  npg.name=null; npg.page='';
+  npg.name=null; npg.page='grid';
   if(!roster.length && !sideLoading) loadSideData();
   $('nRoster').innerHTML=nRosterHtml(null);
   $('nPage').innerHTML=rpgDexHtml();
-  Array.prototype.forEach.call($('nRTabs').children,function(b){ b.classList.remove('on'); });
+  renderNrtabs();
   syncScrollLock();
 }
 function openRpg(tab){
@@ -2822,7 +2833,16 @@ function bind(){
     if(el._sbT) clearTimeout(el._sbT);
     el._sbT=setTimeout(function(){ el.classList.remove('sb-on'); }, 1200);
   }, true);
-  $('nClose').addEventListener('click', closeNpc);
+  $('nClose').addEventListener('click', function(){
+    if(npg.name){
+      npg.name=null; npg.page='grid';
+      $('nRoster').innerHTML=nRosterHtml(null);
+      $('nPage').innerHTML=rpgDexHtml();
+      renderNrtabs();
+      return;
+    }
+    closeNpc();
+  });
   $('npcui').addEventListener('click', function(e){
     var ib=e.target.closest('[data-intel]'); if(!ib) return;
     var nm=ib.getAttribute('data-intel')||''; var ik='ylxy_intel_'+nm;
@@ -2837,7 +2857,14 @@ function bind(){
     var b=e.target.closest('button[data-npage]');
     if(!b) return;
     npg.page=b.dataset.npage;
-    if(npg.name) renderNpcUi();
+    if(npg.name){ renderNpcUi(); return; }
+    /* 顶层：角色网格 / 心法 / 道具（独立页面，不带角色上下文） */
+    if(npg.page==='grid'||!npg.page){
+      $('nPage').innerHTML=rpgDexHtml();
+    }else{
+      $('nPage').innerHTML=catalogHtml(npg.page==='manual'?'manual':'item');
+    }
+    renderNrtabs();
   });
   $('drawer').addEventListener('click', function(e){ if(e.target===$('drawer')) closeDrawer(); });
   $('galStage').addEventListener('click', galAdvance);
