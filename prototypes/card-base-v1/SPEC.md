@@ -72,8 +72,8 @@ L0 背景层  .card-bg + .portrait-bg       阵营渐变 + 星点纹理（可换
 | 文件 | 用途 |
 |---|---|
 | `index.html` | 可交互原型：切角色/拉好感/开关图层/规格辅助线（合并时只搬 `.card` 结构） |
+| `composite-preview.svg` / `composite-preview.html` | 合成预览：定版立绘满版 + frame-fg.svg 外框叠加（750×1050），`frame-fullart.svg` 已按用户要求删除 |
 | `frame-fg.svg` | L2 前景框资产·经典版（750×1050，透明中心） |
-| `frame-fullart.svg` | L2 前景细框·全图版（3px 细金线+角饰，透明中心）**v2 默认** |
 | `styles/s5c-beauty-b.jpg` | 苏凝霜 W1 **定版稿**（瀑布崖，横剑构图，白靴；水彩原版与美化A 已按用户要求删除） |
 | `bg-ai-frame.png` | AI 生成底图候选 —— 用户两张均未选，**未采用**（文件不存在，原型页已移除该开关） |
 | `SPEC.md` | 本文件 |
