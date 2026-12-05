@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>云岚仙缘 · 5:7 全图卡牌底座原型 v2（副AI副本 · 待审核）</title>
+<!--
+  ============================================================
+  卡牌底座原型 v2 —— 副 AI 隔离副本，不被 index.html 引用。
+  v2 修订（用户反馈）：框框做少一点，突出人物 —— 改为 TCG 高稀有「全图卡」：
+    立绘满版铺满 5:7 整卡，只留细金边；名牌/属性/好感缩成顶部小徽；
+    门派/人设/里程碑/结局名压成底部半透明毛玻璃信息条。
+  经典边框版（v1）保留为「全图模式」关闭时的对比态，两套共用同一数据逻辑。
+  尺寸铁律：5 : 7（设计基准 750×1050，见 SPEC.md）。
+  三层：L0 背景(阵营渐变) / L1 立绘(全图时满版) / L2 前景细边框+角饰。
+  审核合并时只需把 .card 的结构搬进 index.html 的 .dex-card / 全屏角色界面。
+  ============================================================
+-->
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  :root{
+    --f-deep:#2e6b82; --f-mid:#7fb4c7; --f-pale:#e6f3f7; --f-gold:#b8912f;
+    --ink:#2b2118; --parchment:#fdf8ec;
+  }
+  body{font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif;background:#232733;color:#e8ecf4;min-height:100vh}
+  header.top{padding:16px 22px;border-bottom:1px solid #39415a;display:flex;flex-wrap:wrap;gap:8px;align-items:baseline}
+  header.top h1{font-size:18px;letter-spacing:1px}
+  header.top .sub{font-size:12px;color:#9aa5bd}
+  .wrap{display:flex;gap:26px;justify-content:center;align-items:flex-start;padding:26px 18px 40px;flex-wrap:wrap}
+  /* ============ 卡体：5:7（经典边框版为默认排版，全图版用 .fullart 覆盖） ============ */
+  .card{
+    position:relative; width:min(92vw,470px); aspect-ratio:5/7; flex:none;
+    border-radius:26px; padding:4.6% 5% 4.2%;
+    display:grid; grid-template-rows:11.5% 35% 6.5% 1fr 8%;
+    color:var(--ink);
+    box-shadow:0 24px 60px rgba(0,0,0,.55), 0 4px 14px rgba(0,0,0,.4);
+    background:linear-gradient(160deg, var(--f-pale) 0%, #fffdf6 42%, var(--f-pale) 100%);
+    overflow:hidden; transition:background .4s;
+  }
+  .card-bg{position:absolute;inset:0;pointer-events:none;z-index:0;
+    background:
+      radial-gradient(ellipse 90% 34% at 50% 8%, var(--f-mid) 0%, transparent 70%),
+      radial-gradient(ellipse 70% 26% at 50% 96%, var(--f-mid) 0%, transparent 72%),
+      repeating-linear-gradient(0deg, transparent 0 34px, rgba(120,90,40,.05) 34px 35px);
+    opacity:.55}
+  /* 外框（经典版粗边；全图版覆盖为细边） */
+  .card::before{content:"";position:absolute;inset:0;border-radius:26px;pointer-events:none;z-index:6;
+    border:9px solid var(--f-deep);
+    box-shadow:inset 0 0 0 2px #f3e3b3, inset 0 0 0 5px var(--f-gold), inset 0 0 22px rgba(60,40,10,.18)}
+  .card::after{content:"";position:absolute;inset:14px;border-radius:18px;pointer-events:none;z-index:6;
+    border:1.5px solid rgba(184,145,47,.55)}
+  /* ---- 顶栏：名牌 + 好感(HP位) + 属性徽章 ---- */
+  .topbar{position:relative;z-index:3;display:flex;align-items:flex-start;gap:8px}
+  .no-pill{flex:none;margin-top:1.2%;background:var(--f-deep);color:#fff;font-size:11px;font-weight:800;
+    letter-spacing:.5px;padding:4px 8px;border-radius:99px;border:1.5px solid #f3e3b3;box-shadow:0 2px 6px rgba(0,0,0,.25)}
+  .nameplate{flex:1;min-width:0;background:linear-gradient(180deg,#fffdf6,var(--parchment));
+    border:2px solid var(--f-gold);border-radius:10px;padding:5px 12px 4px;
+    box-shadow:0 3px 8px rgba(80,55,10,.18);position:relative}
+  .nameplate .nm{font-family:"Songti SC","STSong","SimSun",serif;font-size:clamp(19px,5.6cqw,27px);
+    font-weight:900;letter-spacing:3px;line-height:1.15;white-space:nowrap;overflow:hidden}
+  .nameplate .rl{font-size:11px;color:#8a6d3b;letter-spacing:2px}
+  .hp-box{flex:none;text-align:right;margin-top:.6%}
+  .hp-box .fav{display:flex;align-items:center;gap:3px;justify-content:flex-end;
+    font-size:clamp(17px,4.6cqw,23px);font-weight:900;color:#c0392b}
+  .hp-box .fav svg{width:1em;height:1em;fill:#d94f5c;stroke:#a12a38;stroke-width:1.2}
+  .hp-box .fav-lab{font-size:10px;color:#8a6d3b;letter-spacing:2px;font-weight:700}
+  .attr-badge{flex:none;width:clamp(38px,10cqw,50px);height:clamp(38px,10cqw,50px);border-radius:50%;
+    background:radial-gradient(circle at 35% 30%, #fff8e2, var(--f-gold) 55%, #7a5c1a);
+    border:2px solid #fff3cf;box-shadow:0 3px 8px rgba(80,55,10,.35), inset 0 -3px 6px rgba(90,60,5,.45);
+    display:flex;align-items:center;justify-content:center;
+    font-family:"Songti SC","STSong",serif;font-weight:900;font-size:clamp(18px,5cqw,25px);color:#fffdf6;
+    text-shadow:0 1px 2px rgba(60,35,0,.7)}
+  /* ---- 立绘窗（经典版）/ 全图层（全图版） ---- */
+  .portrait{position:relative;z-index:2;border-radius:12px;overflow:hidden;
+    border:3px solid var(--f-gold);box-shadow:inset 0 0 0 2px #fff6dd, inset 0 0 26px rgba(50,35,5,.35), 0 4px 12px rgba(60,40,5,.25);
+    background:linear-gradient(180deg,var(--f-mid),var(--f-pale) 70%)}
+  .portrait img.art{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 16%}
+  .card.hide-art .portrait img.art{display:none}
+  .portrait .silhouette{position:absolute;inset:0;display:none;align-items:center;justify-content:center;
+    font-family:"Songti SC",serif;font-size:64px;color:rgba(70,55,25,.35)}
+  .card.unknown .portrait .silhouette{display:flex}
+  .card.unknown .portrait img.art{display:none}
+  .portrait::after{content:"";position:absolute;left:50%;bottom:5%;transform:translateX(-50%);
+    width:62%;height:13%;border-radius:50%;background:radial-gradient(ellipse,rgba(255,252,240,.75),transparent 70%)}
+  /* ---- 门派条（经典版） ---- */
+  .sect-strip{position:relative;z-index:3;display:flex;align-items:center;gap:8px;padding-top:2%}
+  .sect-pill{background:var(--f-deep);color:#fdf6e3;font-size:12px;font-weight:800;letter-spacing:2px;
+    padding:3px 12px;border-radius:99px;border:1.5px solid #f3e3b3;box-shadow:0 2px 6px rgba(0,0,0,.22)}
+  .sect-strip .pos{font-size:12.5px;color:#6d551f;font-weight:700;letter-spacing:1px}
+  .sect-strip .elem-note{margin-left:auto;font-size:10px;color:#9a8256}
+  /* ---- 信息框（经典版完整框 / 全图版底部毛玻璃条） ---- */
+  .info-box{position:relative;z-index:3;background:linear-gradient(180deg,#fffdf7,var(--parchment));
+    border:2px solid var(--f-gold);border-radius:12px;padding:3.4% 4.4% 3%;
+    box-shadow:0 3px 10px rgba(80,55,10,.16);display:flex;flex-direction:column;gap:5px;overflow:hidden}
+  .info-sect{display:none;align-items:center;gap:8px}
+  .flavor{font-size:clamp(12px,3.4cqw,14.5px);line-height:1.65;color:#4a3a22;font-style:italic;min-height:3.2em}
+  .flavor .lock{color:#9a8256;font-style:normal;font-size:.92em}
+  .divider{height:1.5px;background:linear-gradient(90deg,transparent,var(--f-gold),transparent)}
+  .fav-row{display:flex;align-items:center;gap:8px;font-size:11px;font-weight:800;color:#8a6d3b;letter-spacing:1px}
+  .fav-bar{flex:1;height:9px;border-radius:99px;background:#eadfc2;border:1px solid #cdb877;overflow:hidden}
+  .fav-bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#e88a97,#d94f5c);border-radius:99px;transition:width .3s}
+  .miles{display:flex;gap:6px;align-items:center}
+  .miles .lab{font-size:11px;font-weight:800;color:#8a6d3b;letter-spacing:1px;flex:none}
+  .mile{flex:1;text-align:center;font-size:11px;font-weight:800;padding:3px 0;border-radius:6px;
+    border:1.5px solid #cdb877;color:#a68c58;background:#fbf3da}
+  .mile.on{background:linear-gradient(180deg,var(--f-mid),var(--f-deep));color:#fff;border-color:var(--f-deep)}
+  .ending{display:flex;align-items:center;gap:6px;font-size:12.5px;font-weight:800;color:#6d551f}
+  .ending .val{font-family:"Songti SC",serif;letter-spacing:1px}
+  .ending.locked{color:#a68c58;font-weight:700;font-size:11.5px}
+  .ending svg{width:13px;height:13px;stroke:currentColor;fill:none;stroke-width:2;flex:none}
+  /* ---- 页脚 ---- */
+  .footer{position:relative;z-index:3;display:flex;align-items:center;gap:8px;padding-top:1%}
+  .rarity{color:#c9962e;font-size:15px;letter-spacing:2px;text-shadow:0 1px 0 #fff3cf}
+  .rarity .off{color:#d8c690}
+  .footer .brand{font-size:10.5px;font-weight:800;letter-spacing:3px;color:#8a6d3b}
+  .footer .no{margin-left:auto;font-size:10.5px;color:#9a8256;font-weight:700}
+  svg.fg-frame{position:absolute;inset:0;width:100%;height:100%;z-index:7;pointer-events:none}
+  .card.hide-fg svg.fg-frame,.card.hide-fg::before,.card.hide-fg::after{display:none}
+  .guides{position:absolute;inset:0;z-index:9;pointer-events:none;display:none}
+  .card.show-guides .guides{display:block}
+  .guides .zone{position:absolute;border:1.5px dashed #ff2d78;color:#ff2d78;font-size:10px;font-weight:800;
+    background:rgba(255,45,120,.07);padding:1px 4px;border-radius:3px}
+
+  /* ================================================================
+     ★ 全图模式（v2 默认）：立绘满版，框退化为细边 + 顶部小徽 + 底部信息条
+     ================================================================ */
+  .card.fullart{display:block;padding:0;background:var(--f-deep)}
+  .card.fullart::before{border:3px solid var(--f-gold);
+    box-shadow:inset 0 0 0 1px rgba(255,243,207,.85), inset 0 0 34px rgba(0,0,0,.28)}
+  .card.fullart::after{inset:7px;border-color:rgba(255,243,207,.4)}
+  .card.fullart .card-bg{display:none}
+  .card.fullart .portrait{position:absolute;inset:0;border:none;border-radius:26px;box-shadow:none;z-index:1}
+  .card.fullart .portrait::after{display:none}
+  .card.fullart .portrait img.art{object-position:center 14%}
+  /* 顶部小徽：半透明深底 + 金边，压在立绘上 */
+  .card.fullart .topbar{position:absolute;top:3%;left:4%;right:4%;z-index:5}
+  .card.fullart .no-pill{background:rgba(24,18,8,.62);border:1px solid rgba(243,227,179,.8);backdrop-filter:blur(6px)}
+  .card.fullart .nameplate{background:linear-gradient(180deg,rgba(24,18,8,.74),rgba(24,18,8,.56));
+    border:1.5px solid rgba(243,227,179,.85);backdrop-filter:blur(6px);color:#fdf6e3;box-shadow:0 3px 10px rgba(0,0,0,.35)}
+  .card.fullart .nameplate .rl{color:#e8d5a3}
+  .card.fullart .hp-box{background:rgba(24,18,8,.62);border:1px solid rgba(243,227,179,.7);border-radius:99px;
+    padding:4px 11px 3px;backdrop-filter:blur(6px)}
+  .card.fullart .hp-box .fav{color:#ffb3bc}
+  .card.fullart .hp-box .fav-lab{color:#e8d5a3}
+  .card.fullart .attr-badge{width:clamp(34px,9cqw,44px);height:clamp(34px,9cqw,44px);font-size:clamp(16px,4.4cqw,22px);
+    border:1.5px solid rgba(255,243,207,.9)}
+  /* 门派条并入底部信息条顶部 */
+  .card.fullart .sect-strip{display:none}
+  .card.fullart .info-sect{display:flex}
+  .card.fullart .info-sect .sect-pill{background:var(--f-deep);border-color:rgba(243,227,179,.85)}
+  .card.fullart .info-sect .pos{color:#e8d5a3}
+  .card.fullart .info-sect .elem-note{margin-left:auto;font-size:10px;color:#cbb887}
+  /* 底部毛玻璃信息条：只占底部约 22%，上方留给人物全身 */
+  .card.fullart .info-box{position:absolute;left:4%;right:4%;bottom:5.2%;z-index:5;
+    background:linear-gradient(180deg,rgba(22,16,7,.8),rgba(22,16,7,.64));
+    border:1.5px solid rgba(243,227,179,.75);backdrop-filter:blur(8px);color:#fdf6e3;
+    padding:2.6% 4% 2.4%;box-shadow:0 6px 18px rgba(0,0,0,.4)}
+  .card.fullart .flavor{color:#f3e9cf;min-height:2.6em}
+  .card.fullart .flavor .lock{color:#cbb887}
+  .card.fullart .fav-row{color:#e8d5a3}
+  .card.fullart .fav-bar{background:rgba(255,255,255,.16);border-color:rgba(243,227,179,.5)}
+  .card.fullart .miles .lab{color:#e8d5a3}
+  .card.fullart .mile{background:rgba(255,255,255,.08);border-color:rgba(243,227,179,.5);color:#cbb887}
+  .card.fullart .mile.on{background:linear-gradient(180deg,var(--f-mid),var(--f-deep));color:#fff;border-color:rgba(255,243,207,.8)}
+  .card.fullart .ending{color:#e8d5a3}
+  .card.fullart .ending.locked{color:#cbb887}
+  .card.fullart .footer{position:absolute;left:4%;right:4%;bottom:1.4%;z-index:5;padding-top:0}
+  .card.fullart .rarity{text-shadow:0 1px 4px rgba(0,0,0,.8)}
+  .card.fullart .footer .brand{color:#fdf6e3;text-shadow:0 1px 4px rgba(0,0,0,.8)}
+  .card.fullart .footer .no{color:rgba(255,255,255,.85);text-shadow:0 1px 4px rgba(0,0,0,.8)}
+  .card.fullart svg.fg-frame{opacity:.85}
+
+  /* ============ 右侧控制（不属于卡面） ============ */
+  .controls{width:min(94vw,340px);background:#2b303f;border:1px solid #414a63;border-radius:16px;padding:18px}
+  .controls h2{font-size:14px;letter-spacing:1px;margin-bottom:4px}
+  .controls .note{font-size:11.5px;color:#9aa5bd;line-height:1.7;margin-bottom:14px}
+  .controls h3{font-size:11px;letter-spacing:2px;color:#8fa3cc;margin:14px 0 8px}
+  .chips{display:flex;flex-wrap:wrap;gap:6px}
+  .chips button{background:#363e55;color:#dbe3f5;border:1px solid #4a5570;border-radius:99px;
+    padding:5px 11px;font-size:12px;cursor:pointer;transition:all .2s}
+  .chips button:hover{border-color:#8fa3cc}
+  .chips button.on{background:#5b7fd4;border-color:#9db8f5;color:#fff;font-weight:800}
+  .slider-row{display:flex;align-items:center;gap:10px;font-size:12px}
+  .slider-row input[type=range]{flex:1;accent-color:#d94f5c}
+  .checks{display:grid;grid-template-columns:1fr 1fr;gap:7px;font-size:12.5px}
+  .checks label{display:flex;gap:6px;align-items:center;cursor:pointer;background:#363e55;border:1px solid #4a5570;border-radius:9px;padding:7px 9px}
+  .checks input{accent-color:#5b7fd4}
+  .checks label.hero{background:#4a3a5e;border-color:#8b6fc9;color:#f0e6ff;font-weight:800}
+  .spec-mini{font-size:11.5px;line-height:1.9;color:#b9c4dc;background:#232733;border:1px solid #39415a;border-radius:10px;padding:10px 12px;margin-top:16px}
+  .spec-mini b{color:#f3e3b3}
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>云岚仙缘 · 5:7 全图卡牌底座原型 v2</h1>
+  <span class="sub">副AI隔离副本（prototypes/card-base-v1/）· 不影响主代码 · 待主AI审核合并 · 默认全图高稀有式（关「全图模式」看 v1 经典框）</span>
+</header>
+<div class="wrap">
+  <!-- ================= 卡面（合并时搬这一块） ================= -->
+  <div class="card fullart" id="card" style="container-type:inline-size">
+    <div class="card-bg"></div>
+
+    <div class="topbar">
+      <div class="no-pill" id="noPill">No.001</div>
+      <div class="nameplate">
+        <div class="nm" id="charName">苏凝霜</div>
+        <div class="rl" id="charRole">云岚宗 · 大师姐·剑修</div>
+      </div>
+      <div class="hp-box">
+        <div class="fav"><svg viewBox="0 0 24 24"><path d="M12 21s-7.5-4.9-10-9.3C.4 8.6 2.3 5 5.7 5c2 0 3.4 1.1 4.3 2.4h4C15 6.1 16.3 5 18.3 5c3.4 0 5.3 3.6 3.7 6.7C19.5 16.1 12 21 12 21z" transform="scale(.92) translate(1,0)"/></svg><span id="favNum">32</span></div>
+        <div class="fav-lab">好感度</div>
+      </div>
+      <div class="attr-badge" id="attrBadge" title="灵根属性">冰</div>
+    </div>
+
+    <div class="portrait">
+      <img class="art" id="artImg" src="../../assets/char/01.jpg" alt="角色立绘（占位）">
+      <div class="silhouette">？</div>
+    </div>
+
+    <div class="sect-strip">
+      <span class="sect-pill" id="sectPill">云岚宗</span>
+      <span class="pos" id="posText">大师姐·剑修</span>
+      <span class="elem-note">灵根 · <span id="elemText">冰</span></span>
+    </div>
+
+    <div class="info-box">
+      <div class="info-sect">
+        <span class="sect-pill" id="sectPill2">云岚宗</span>
+        <span class="pos" id="posText2">大师姐·剑修</span>
+        <span class="elem-note">灵根 · <span id="elemText2">冰</span></span>
+      </div>
+      <p class="flavor" id="flavorText"></p>
+      <div class="divider"></div>
+      <div class="fav-row"><span>好感</span><div class="fav-bar"><i id="favBarFill"></i></div><span id="favBarNum">32/100</span></div>
+      <div class="miles"><span class="lab">里程碑</span>
+        <span class="mile" data-m="20">20 · 初遇</span><span class="mile" data-m="40">40 · 心动</span><span class="mile" data-m="60">60 · 定情</span><span class="mile" data-m="80">80 · 结局</span>
+      </div>
+      <div class="ending locked" id="endingRow">
+        <svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+        <span class="val" id="endingText">专属结局名（好感 60 解锁）</span>
+      </div>
+    </div>
+
+    <div class="footer">
+      <span class="rarity" id="rarity"></span>
+      <span class="brand">云岚仙缘</span>
+      <span class="no" id="footNo">No.001 / 010</span>
+    </div>
+
+    <!-- L2 前景细框角饰（独立版见 frame-fg.svg；全图版建议只留细边） -->
+    <svg class="fg-frame" viewBox="0 0 750 1050" preserveAspectRatio="none" aria-hidden="true">
+      <g fill="#b8912f" stroke="#fff3cf" stroke-width="1.5">
+        <path d="M38 12 l5 14 14 5 -14 5 -5 14 -5 -14 -14 -5 14 -5z"/>
+        <path d="M712 12 l5 14 14 5 -14 5 -5 14 -5 -14 -14 -5 14 -5z"/>
+        <path d="M38 1000 l5 14 14 5 -14 5 -5 14 -5 -14 -14 -5 14 -5z"/>
+        <path d="M712 1000 l5 14 14 5 -14 5 -5 14 -5 -14 -14 -5 14 -5z"/>
+        <circle cx="375" cy="26" r="7"/>
+        <path d="M375 8 l4 10 10 4 -10 4 -4 10 -4 -10 -10 -4 10 -4z"/>
+      </g>
+    </svg>
+
+    <div class="guides">
+      <span class="zone" style="left:5%;top:0.6%">顶栏小徽 0–12%：名牌/好感/属性（半透明）</span>
+      <span class="zone" style="left:5%;top:13%">立绘满版 0–100%（全图模式）/ 立绘窗（经典模式）</span>
+      <span class="zone" style="left:5%;top:74%">信息条 73–95%：门派/人设/好感条/里程碑/结局名</span>
+      <span class="zone" style="left:5%;bottom:0.6%">页脚 95–100%：稀有度/品牌/编号</span>
+    </div>
+  </div>
+
+  <!-- ================= 控制面板（仅原型演示用，合并时丢弃） ================= -->
+  <aside class="controls">
+    <h2>框架演示控制</h2>
+    <p class="note">本面板不属于卡面。切角色 = 数据驱动换卡（名册数据来自 NPCS.md 总表）；拉好感滑杆 = 按铁律12解锁逻辑实时变化；阵营决定卡框配色（Pokémon 属性色逻辑）。</p>
+    <h3>卡面模式</h3>
+    <div class="checks" style="grid-template-columns:1fr">
+      <label class="hero"><input type="checkbox" id="tglFullart" checked> 全图模式（v2 默认 · 高稀有全图，立绘满版）</label>
+    </div>
+    <h3>角色（名册 01–10）</h3>
+    <div class="chips" id="charChips"></div>
+    <h3>好感度（驱动爱心/进度条/里程碑/稀有度/结局名解锁）</h3>
+    <div class="slider-row"><span>0</span><input type="range" id="favSlider" min="0" max="100" value="32"><span id="favSliderVal">32</span></div>
+    <h3>图层开关</h3>
+    <div class="checks">
+      <label><input type="checkbox" id="tglFg" checked> 前景细边框</label>
+      <label><input type="checkbox" id="tglArt" checked> 立绘</label>
+      <label><input type="checkbox" id="tglUnknown"> 未谋面剪影</label>
+      <label><input type="checkbox" id="tglGuides"> 规格辅助线</label>
+    </div>
+    <div class="spec-mini">
+      <b>尺寸</b> 5:7（750×1050 基准）<br>
+      <b>全图版</b> 立绘满版 100%，框只剩 3px 细金边 + 角饰；信息条半透明压底<br>
+      <b>属性位</b> 右上金徽 = 灵根（凝霜·冰 / 灵儿·火木有据，其余为演示值待核定）<br>
+      <b>稀有度</b> 好感 40/60/80 → ★/★★/★★★（提案，待主AI定）<br>
+      <b>合并点</b> 替换 index.html 图鉴卡 .dex-art 区 + 全屏角色页立绘区
+    </div>
+  </aside>
+</div>
+
+<script>
+/* 数据：姓名/门派/定位/结局名 = NPCS.md 总表（有据）；灵根仅 01/02 有据，其余 char 为演示值 */
+var FACTIONS = {
+  yunlan:  {name:"云岚宗",   deep:"#2e6b82", mid:"#7fb4c7", pale:"#e6f3f7", gold:"#b8912f"},
+  zixiao:  {name:"紫霄剑宗", deep:"#4b3a8f", mid:"#8b7fd4", pale:"#ece9fb", gold:"#c9a227"},
+  tianheng:{name:"天衡学宫", deep:"#7a5a1e", mid:"#d4a94e", pale:"#f7eed3", gold:"#8a6d2f"},
+  xuemo:   {name:"血魔宫",   deep:"#6e1423", mid:"#b03050", pale:"#f9e3e8", gold:"#d4a94e"},
+  wangu:   {name:"万蛊教",   deep:"#24512e", mid:"#5da85f", pale:"#e2f2df", gold:"#b8912f"},
+  yaoting: {name:"妖庭",     deep:"#5a4632", mid:"#c9a86a", pale:"#f6efe3", gold:"#8a6d2f"},
+  fanguo:  {name:"大梵佛国", deep:"#7a4a22", mid:"#d9904b", pale:"#faecd9", gold:"#b8912f"},
+  guixu:   {name:"归墟商会", deep:"#14524a", mid:"#3fa08a", pale:"#dff3ee", gold:"#c9a227"}
+};
+var CHARS = [
+  {no:"001", name:"苏凝霜", faction:"yunlan",   role:"大师姐·剑修",      elem:"冰",   elemNote:"冰灵根（NPCS有据）", ending:"霜月之约", flavor:"白衣胜雪，冰蓝眼眸，佩「霜华剑」。外冷内热，言简意赅。（NPCS 人设）"},
+  {no:"002", name:"药灵儿", faction:"yunlan",   role:"丹殿小师妹",      elem:"火",   elemNote:"火/木灵根（NPCS有据）", ending:"灵药情深", flavor:"人设一句话待填（好感≥10解锁区）"},
+  {no:"003", name:"纪晚晴", faction:"yunlan",   role:"观星台记录者",    elem:"星",   elemNote:"灵根演示值·待核定", ending:"星轨之约", flavor:"人设一句话待填（好感≥10解锁区）"},
+  {no:"004", name:"燕离",   faction:"zixiao",   role:"首座弟子·剑冢守徒", elem:"雷",   elemNote:"灵根演示值·待核定", ending:"剑鸣之约", flavor:"人设一句话待填（好感≥10解锁区）"},
+  {no:"005", name:"顾知微", faction:"tianheng", role:"禁书楼守夜人",    elem:"金",   elemNote:"灵根演示值·待核定", ending:"灯下知微", flavor:"人设一句话待填（好感≥10解锁区）"},
+  {no:"006", name:"殷无月", faction:"xuemo",    role:"圣女",            elem:"火",   elemNote:"灵根演示值·待核定", ending:"熟果之约", flavor:"人设一句话待填（好感≥10解锁区）"},
+  {no:"007", name:"阿箬",   faction:"wangu",    role:"蛊女",            elem:"毒",   elemNote:"毒=变异灵根（规则有据·归属演示）", ending:"蛊心之约", flavor:"人设一句话待填（好感≥10解锁区）"},
+  {no:"008", name:"白簌",   faction:"yaoting",  role:"守鼎人·白狐化形", elem:"冰",   elemNote:"灵根演示值·待核定", ending:"衔灯之约", flavor:"人设一句话待填（好感≥10解锁区）"},
+  {no:"009", name:"檀音",   faction:"fanguo",   role:"行脚沙弥尼",      elem:"木",   elemNote:"灵根演示值·待核定", ending:"青莲愿",   flavor:"人设一句话待填（好感≥10解锁区）"},
+  {no:"010", name:"红拂",   faction:"guixu",    role:"万宝楼掌眼",      elem:"金",   elemNote:"灵根演示值·待核定", ending:"慧眼识君", flavor:"人设一句话待填（好感≥10解锁区）"}
+];
+var card = document.getElementById("card");
+var cur = 0, fav = 32;
+function $(id){return document.getElementById(id)}
+function rarityOf(f){ return f>=80?3 : f>=60?2 : f>=40?1 : 0 }
+function render(){
+  var c = CHARS[cur], f = FACTIONS[c.faction];
+  card.style.setProperty("--f-deep", f.deep); card.style.setProperty("--f-mid", f.mid);
+  card.style.setProperty("--f-pale", f.pale); card.style.setProperty("--f-gold", f.gold);
+  $("noPill").textContent = "No." + c.no;
+  $("charName").textContent = card.classList.contains("unknown") ? "？？？" : c.name;
+  $("charRole").textContent = f.name + " · " + c.role;
+  $("sectPill").textContent = f.name; $("posText").textContent = c.role;
+  $("sectPill2").textContent = f.name; $("posText2").textContent = c.role;
+  $("attrBadge").textContent = c.elem; $("elemText").textContent = c.elemNote; $("elemText2").textContent = c.elemNote;
+  $("artImg").src = "../../assets/char/" + c.no + ".jpg";
+  $("footNo").textContent = "No." + c.no + " / 010";
+  $("favNum").textContent = fav; $("favBarNum").textContent = fav + "/100";
+  $("favBarFill").style.width = fav + "%";
+  $("flavorText").innerHTML = fav >= 10 ? "「" + c.flavor + "」"
+    : "<span class='lock'>🔒 人设（好感 ≥10 解锁）</span>";
+  document.querySelectorAll(".mile").forEach(function(m){ m.classList.toggle("on", fav >= +m.dataset.m) });
+  var er = $("endingRow");
+  if (fav >= 60){ er.classList.remove("locked"); $("endingText").textContent = "专属结局名【" + c.ending + "】"; er.querySelector("svg").style.display="none"; }
+  else { er.classList.add("locked"); $("endingText").textContent = "专属结局名（好感 60 解锁）"; er.querySelector("svg").style.display=""; }
+  var r = rarityOf(fav);
+  $("rarity").innerHTML = "★".repeat(r) + "<span class='off'>" + "★".repeat(3-r) + "</span>";
+  document.querySelectorAll("#charChips button").forEach(function(b,i){ b.classList.toggle("on", i===cur) });
+}
+var chips = $("charChips");
+CHARS.forEach(function(c,i){
+  var b = document.createElement("button"); b.textContent = c.no + " " + c.name;
+  b.onclick = function(){ cur = i; render() }; chips.appendChild(b);
+});
+$("favSlider").oninput = function(e){ fav = +e.target.value; $("favSliderVal").textContent = fav; render() };
+$("tglFullart").onchange = function(e){ card.classList.toggle("fullart", e.target.checked) };
+$("tglFg").onchange = function(e){ card.classList.toggle("hide-fg", !e.target.checked) };
+$("tglArt").onchange = function(e){ card.classList.toggle("hide-art", !e.target.checked) };
+$("tglUnknown").onchange = function(e){ card.classList.toggle("unknown", e.target.checked); render() };
+$("tglGuides").onchange = function(e){ card.classList.toggle("show-guides", e.target.checked) };
+render();
+</script>
+</body>
+</html>

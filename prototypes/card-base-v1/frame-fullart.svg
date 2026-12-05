@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  全图版前景细框（L2）· 750×1050（5:7）· 透明中心（立绘满版透出）
+  只剩 3px 细金线 + 内侧 1px 米白线 + 四角星芒，符合「框框做少一点，突出人物」。
+  经典粗框版见 frame-fg.svg。金色 #b8912f 可由生成脚本按阵营替换。
+-->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 750 1050" width="750" height="1050">
+  <rect x="2.5" y="2.5" width="745" height="1045" rx="24" fill="none" stroke="#b8912f" stroke-width="5"/>
+  <rect x="8" y="8" width="734" height="1034" rx="20" fill="none" stroke="#fff3cf" stroke-width="1.5" opacity="0.8"/>
+  <g fill="#b8912f" stroke="#fff3cf" stroke-width="1.5" opacity="0.9">
+    <path d="M38 12 l5 14 14 5 -14 5 -5 14 -5 -14 -14 -5 14 -5z"/>
+    <path d="M712 12 l5 14 14 5 -14 5 -5 14 -5 -14 -14 -5 14 -5z"/>
+    <path d="M38 1000 l5 14 14 5 -14 5 -5 14 -5 -14 -14 -5 14 -5z"/>
+    <path d="M712 1000 l5 14 14 5 -14 5 -5 14 -5 -14 -14 -5 14 -5z"/>
+  </g>
+</svg>
