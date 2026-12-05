@@ -41,6 +41,12 @@
   .card-scene{perspective:1200px;flex:none}
   .card{transform-style:preserve-3d;will-change:transform}
   .card.tilting{transition:transform .65s cubic-bezier(.2,.8,.3,1)}
+  /* 纯CSS兜底：JS被预览窗格吞掉鼠标事件时，hover至少放大+全息流动（JS内联transform优先，不冲突） */
+  .card-scene .card{transition:transform .25s ease-out}
+  .card-scene:hover .card{transform:scale(1.02)}
+  .card:hover .glare{opacity:.85}
+  .card:hover .holo{opacity:.65;animation:holoShift 1.8s ease-in-out infinite alternate}
+  @keyframes holoShift{from{background-position:0% 50%}to{background-position:100% 50%}}
   .glare,.holo{position:absolute;inset:0;border-radius:26px;pointer-events:none;z-index:8;opacity:0;transition:opacity .35s}
   .glare{background:radial-gradient(circle at var(--mx,50%) var(--my,50%), rgba(255,255,255,.38), rgba(255,255,255,.08) 35%, transparent 62%);mix-blend-mode:overlay}
   .holo{background:linear-gradient(115deg, transparent 20%, rgba(255,64,160,.20) 38%, rgba(64,200,255,.20) 52%, rgba(255,214,64,.20) 66%, transparent 82%);background-size:260% 260%;background-position:var(--mx,50%) var(--my,50%);mix-blend-mode:color-dodge}
@@ -405,19 +411,24 @@ function tiltLoop(){
 }
 function tiltReset(){
   card.classList.remove("hovering"); card.classList.add("tilting");
-  tx=0; ty=0; cx=0; cy=0; card.style.transform="";
+  tx=0; ty=0; cx=0; cy=0; card.style.transition=""; card.style.transform="";
 }
-card.addEventListener("pointermove", function(e){
+function onCardMove(e){
   if (!tiltOK || !$("tglTilt").checked) return;
   var r = card.getBoundingClientRect();
   var px = (e.clientX-r.left)/r.width, py = (e.clientY-r.top)/r.height;
   tx = (px-.5)*20; ty = (.5-py)*16;
   card.style.setProperty("--mx", (px*100)+"%");
   card.style.setProperty("--my", (py*100)+"%");
+  card.style.transition = "none";
   card.classList.add("hovering"); card.classList.remove("tilting");
   if (!tiltRaf) tiltRaf = requestAnimationFrame(tiltLoop);
-});
+}
+card.addEventListener("pointermove", onCardMove);
+card.addEventListener("mousemove", onCardMove);
+card.addEventListener("pointerenter", function(){ card.classList.add("hovering") });
 card.addEventListener("pointerleave", tiltReset);
+card.addEventListener("mouseleave", tiltReset);
 $("tglTilt").onchange = function(e){
   card.classList.toggle("no-holo", !e.target.checked);
   if (!e.target.checked) tiltReset();
