@@ -134,3 +134,22 @@ grep -c "21禁" rules.md WORLD_LORE.md
   - ㉜ **全屏人物界面（模仿手游角色页 · Task 12）**：openNpc 从抽屉改为**全屏 `#npcui`**——左上「角色 CHARACTER」胶囊、左缘圆形头像列（编号角标＋锁定灰剪影＋点按切换，走 data-npc 委托）、中央大幅立绘（`drop-shadow`＋入场动画）＋花形好感徽章（`ceil(score/10)` 等级＋`score/50`）、右侧白卡＋右缘深色竖分页（信息/资料/剧情，`writing-mode:vertical-rl`）。**信息页=实时情报**：`lastCls.vitals` 进度条（修为/气血/灵力/火种）、`parseEquipSlots` **当前衣着四槽**、meta/res/功法胶囊、好感条、基础资料（入场≥40/真相线≥60）；资料/剧情页按字段正则（`NPC_STORY_F`/`NPC_PLOT_F`）把 `filterCardBody` 结果**分组为折叠条目**（story=人设身世喜好雷点，plot=行踪里程碑线索关系结局，未匹配默认 story），剧情页含结局名（details 默认展开）与图鉴进度；updateChrome 状态刷新时联动重渲。立绘扩为 5 张轮换（`portraitOf` 名字哈希取模）：`f/f2/f3/m/m2`——f2/f3/m2 为本轮 `generate_image` 模仿用户给的 Azur Promilia/碧蓝航线参考图创作（黑底参考图经 fuzz 抠底有瑕疵弃用，改为创作）。Esc 优先关闭、返回按钮、`closeDrawer` 联动；移动端 roster 变底部横条、卡+竖 tab 底部并排。CSS 477/477 配平、class/id 全覆盖、88/88 断言全过。
   - ㉝ **扭蛋风立绘重制 + UI 排版重设计（Task 13 · 修跑版）**：① 用户反馈整体 UI 有严重 bug（图鉴跑版等）并给出 Azur Promilia 扭蛋立绘参考（900×660，周围大留白）→ **立绘全部重制**为扭蛋风：`generate_image` ×5（`gacha-{f1,f2,f3,m1,m2}.jpg`，纯白底、角色居中 60%、边带白度实测 0.97–0.99），旧 `portrait-*` 5 张删除，`portraitOf` 轮换数组更新。② 图鉴从圆形头像改**全身收藏卡**：`.dex-art` 148px 白底区 `object-fit:contain` 贴底＋编号角标＋名字＋进度胶囊，移动端 132px。③ 全屏立绘融合：白色径向光台 `::before` ＋ `mix-blend-mode:multiply`（白底隐形融入场景渐变）；头像圆裁 `object-position:center 14%` 聚焦头肩。④ 排版防御：`syncScrollLock` 统一管理抽屉/RPG/全屏页/设置面板的 body 滚动锁（10 处调用）、`.npage/.rpg-body/.acc-body` 加 `min-width:0`+`overflow-wrap:anywhere`、`.nslot span` 省略号约束、移动端 dex 列宽适配。CSS 479/479 配平、class/id 全覆盖、88/88 断言全过。
   - ㉞ **固定视口布局 + 会话菜单 + 全量 SVG 图标 + gacha 背板立绘（Task 14）**：① 用户反馈输入框要拖很远、图鉴却固定顶部很怪 → body 改 `display:flex;column;overflow:hidden` 固定视口：header `flex:none`、`#stage`（补 id）`flex:1;overflow-y:auto` 独立滚动、composer `flex:none` 常驻底部；`scrollBot`/`near`×2 重定向到 stage。② 顶部工具栏（新游戏/导入/导出/清空 + 文件模式三键）收进 header 右侧「⋯ 更多」`#morePop` 下拉（`.menu-pop` 复用、btnMore toggle + 外点关闭），`barOnline/barFile` id 保留 → 绑定与 switchMode 零改。③ **UI emoji 全清**：内置 `ICONS` 手绘 SVG 库（dice/folder/export/trash/globe/doc/gear/bag/sword/shield/book/map/clipboard/film/heart/signal/dress/badge/lock/pin/save/check/cross/warn/search/moon/gamepad/flask/pill/scroll/blade/coin/armor/ring/herb/pouch/gift/box/dots 等 40+ 枚）+ `ic()` helper + `.ico` 线性样式；HTML 静态位与 JS 模板位全量替换，toast 文本前缀改 ✓/✗/▲（textContent 安全），`itemIcon` 返回图标名、`RPG_TITLES`/装备四槽/骰子/锁定/分节标题全部 SVG 化；favicon 换月牙 SVG；仅保留内容处理正则（stripMark 爱心集、🔥火种、🎒前缀）。④ 立绘按「夸张背景+外圈空白」再生成 5 张：装饰背板（法阵/花瓣/飘带/光效）紧贴角色、画布外圈纯白（边带白度 0.96–1.0 实测）。CSS 490/490 配平、class/id 全覆盖、88/88 断言全过。
+
+---
+
+## 后续计划 · 网页战斗系统（暂缓，待启动）
+
+> 2026-12-05 登记：用户决定游戏系统部分**先不实施**，记录于此待后续启动。
+
+**已完成的准备**：
+- `DESIGN_COMBAT.md` 数值设计草案 v1（物品 25 件 / 心法 9 本战斗属性、掉落 5 组、商店表、合成表、结算摘要接口、平衡自查表）——**状态：草案待审**，4 个待确认点见文末（读条机制 / 耐久 / 商店节奏 / 数值基准）
+- 架构已定：**网页=系统层（数据+随机内置），AI=叙事层，接口=结构化摘要异步回传**（AI 照单承认不改数值）
+
+**实施路线（P1→P3，等启动指令）**：
+- P1 战斗面板：GM 输出 `【战斗】` 结构化块 → 网页 HP 条/行动按钮/掷骰演出，行动回传 GM（rules 小改）
+- P2 背包 build 化：网格占格、相邻协同高亮、心法 3 槽（DESIGN_COMBAT §3–§5）
+- P3 离线自动战斗：Backpack 式演算 + 掉落 roll + 商店 + 摘要导出（§6–§10）
+- 外部依赖：用户提供**游戏包**（Backpack Battles 类）→ 拆引擎出「可抄机制清单」，校准节奏
+
+**变更记录**
+- 2026-12-05：登记网页战斗系统计划（P1–P3 + DESIGN_COMBAT 草案状态 + 游戏包依赖）；转入「完善游戏设定」工作。
