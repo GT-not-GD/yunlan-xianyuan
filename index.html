@@ -117,6 +117,21 @@ body.npcui-open #stage,body.npcui-open .composer{display:none}
 @keyframes bob{50%{transform:translateY(5px)}}
 .gal-hint{position:absolute;bottom:8px;right:26px;font-size:11px;color:rgba(150,160,195,.45);z-index:3;letter-spacing:1px}
 
+/* 图鉴目录（心法/道具） */
+.cat-list{display:flex;flex-direction:column;gap:10px}
+.cat-row{display:flex;gap:12px;align-items:flex-start;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 14px;transition:border-color .2s}
+.cat-row:hover{border-color:var(--accent2)}
+.cat-row .ic{width:38px;height:38px;border-radius:10px;background:var(--panel2);display:flex;align-items:center;justify-content:center;flex:none;color:var(--accent)}
+.cat-row .ic .ico{width:20px;height:20px}
+.cat-nm{font-weight:800;font-size:14px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;color:var(--ink)}
+.cat-tp{font-size:10px;padding:1px 8px;border-radius:99px;font-weight:700;letter-spacing:1px;border:1px solid transparent}
+.tp-yellow{background:rgba(154,164,189,.18);color:#b6bdcf;border-color:rgba(154,164,189,.4)}
+.tp-mystic{background:rgba(125,155,255,.16);color:var(--accent2);border-color:rgba(125,155,255,.4)}
+.tp-earth{background:rgba(167,139,250,.16);color:#c4b5fd;border-color:rgba(167,139,250,.45)}
+.tp-heaven{background:rgba(245,185,78,.16);color:var(--gold);border-color:rgba(245,185,78,.5)}
+.cat-d{font-size:12.5px;color:#c6cbdc;line-height:1.7;margin-top:4px}
+.cat-fit{font-size:11px;color:var(--sub);margin-top:3px;letter-spacing:.5px}
+
 /* ---------------- 布局 ---------------- */
 #stage{max-width:1080px;margin:0 auto;padding:16px 18px 36px}
 .col{max-width:840px;margin:0 auto}
@@ -797,23 +812,28 @@ header{display:flex;align-items:center;gap:16px;flex-wrap:wrap;background:var(--
   .nroster{
     left:0;right:0;top:auto;bottom:0;width:auto;height:74px;
     flex-direction:row;gap:8px;padding:8px 12px;
-    background:rgba(255,255,255,.92);border-radius:18px 18px 0 0;
-    box-shadow:0 -6px 20px rgba(0,0,0,.3);overflow-x:auto;overflow-y:hidden;
+    background:rgba(24,28,40,.97);border-top:1px solid rgba(140,160,255,.25);
+    border-radius:18px 18px 0 0;
+    box-shadow:0 -8px 24px rgba(0,0,0,.55);overflow-x:auto;overflow-y:hidden;
   }
   .nava{width:50px;height:50px}
-  .nart{left:8px;right:8px;top:54px;bottom:86px}
-  .nart img{max-height:44vh}
+  .nart{left:8px;right:8px;top:46px;bottom:calc(92px + 44%)}
+  .nart img{max-height:100%}
   .nflower{width:70px;height:70px;right:4px;bottom:8px}
   .nflower b{font-size:20px}
   .nside{
-    left:8px;right:8px;top:auto;bottom:86px;height:44%;width:auto;
+    left:8px;right:8px;top:auto;bottom:92px;height:44%;width:auto;
     flex-direction:row-reverse;
   }
   .ncard{border-radius:18px 0 0 18px;padding:14px 14px 18px}
   .nrtabs{width:52px;border-radius:0 18px 18px 0;padding:6px 0}
-  .nrtabs button{padding:10px 2px}
+  .nrtabs button{padding:9px 2px}
   .nrtabs button i{letter-spacing:2px;font-size:11px}
   .nslots{grid-template-columns:1fr}
+  .nclose{padding:6px 13px;font-size:12px}
+  .nhead{flex-wrap:wrap;gap:10px}
+  .nava-big{width:56px;height:56px}
+  .cat-row{padding:10px 12px}
 }
 
 </style>
@@ -971,6 +991,8 @@ header{display:flex;align-items:center;gap:16px;flex-wrap:wrap;background:var(--
       <button data-npage="info" class="on"><span class="rt-ic"><svg class="ico" viewBox="0 0 24 24"><rect x="5.5" y="5" width="13" height="15.5" rx="2"/><path d="M9 5V4.2A1.2 1.2 0 0 1 10.2 3h3.6A1.2 1.2 0 0 1 15 4.2V5"/><path d="M8.5 10.5h7M8.5 14.5h4.5"/></svg></span><i>信息</i></button>
       <button data-npage="story"><span class="rt-ic"><svg class="ico" viewBox="0 0 24 24"><path d="M12 6.5C10.8 5.3 9 4.6 6.5 4.6A1.6 1.6 0 0 0 5 6.2v12.2c0 .9.7 1.6 1.5 1.6 2.5 0 4.3.7 5.5 1.9 1.2-1.2 3-1.9 5.5-1.9.8 0 1.5-.7 1.5-1.6V6.2c0-.9-.7-1.6-1.5-1.6-2.5 0-4.3.7-5.5 1.9z"/><path d="M12 6.5v13.4"/></svg></span><i>资料</i></button>
       <button data-npage="plot"><span class="rt-ic"><svg class="ico" viewBox="0 0 24 24"><rect x="3.5" y="5.5" width="17" height="13" rx="2"/><path d="M7.5 5.5v13M16.5 5.5v13M3.5 9.5h4M3.5 14.5h4M16.5 9.5h4M16.5 14.5h4"/></svg></span><i>剧情</i></button>
+      <button data-npage="manual"><span class="rt-ic"><svg class="ico" viewBox="0 0 24 24"><path d="M5.5 4.5h9L19 8.5v11H5.5z"/><path d="M14.5 4.5v4H19"/><path d="M12 11.2l.9 1.9 2 .3-1.5 1.4.4 2-1.8-1-1.8 1 .4-2-1.5-1.4 2-.3z"/></svg></span><i>心法</i></button>
+      <button data-npage="item"><span class="rt-ic"><svg class="ico" viewBox="0 0 24 24"><path d="M8.5 8.5V6.8a3.5 3.5 0 0 1 7 0v1.7"/><rect x="4.5" y="8.5" width="15" height="11.5" rx="2.5"/><path d="M9 13.2h6"/></svg></span><i>道具</i></button>
     </div>
   </div>
   <button class="nclose" id="nClose" title="返回">← 返回</button>
@@ -2402,7 +2424,53 @@ function npcInfoHtml(card,r,live,tier){
   if(!base.length&&!live) h+='<div class="empty-s">结识后显示基础资料</div>';
   return h;
 }
+/* ---------- 图鉴目录：心法 / 道具（rules 第九节名录） ---------- */
+var CATALOG_MANUAL=[
+  {n:'引气诀',t:'黄阶下',d:'修炼速度 +5%，入门必修',f:'全灵根'},
+  {n:'吐纳术',t:'黄阶中',d:'灵力回复 +10%',f:'全灵根'},
+  {n:'青云剑诀',t:'玄阶下',d:'剑类伤害 +15%，云岚基础剑法',f:'金 / 全灵根'},
+  {n:'玄冰心法',t:'玄阶中',d:'冰系法术 +20%',f:'水 / 冰灵根'},
+  {n:'烈阳功',t:'玄阶上',d:'火系法术 +20%',f:'火灵根'},
+  {n:'太虚剑典',t:'地阶下',d:'解锁剑阵，需剑意小成',f:'金灵根'},
+  {n:'紫霄雷法',t:'地阶中',d:'雷系法术 +25%，紫霄秘传',f:'雷 / 变异灵根'},
+  {n:'云岚心经',t:'天阶',d:'云岚镇派绝学，需掌门亲传',f:'全灵根'},
+  {n:'混沌剑典',t:'天阶',d:'传说剑典，剑法大成后可悟',f:'全灵根'}
+];
+var CATALOG_ITEM=[
+  {n:'聚气丹',t:'丹药',d:'修为 +30（练气期常用）'},
+  {n:'筑基丹',t:'丹药',d:'筑基判定 +15%'},
+  {n:'回春丹',t:'丹药',d:'气血回复 40%'},
+  {n:'洗髓丹',t:'丹药',d:'灵根资质微调（一生一次）'},
+  {n:'青灵草',t:'材料',d:'炼丹主材，药园常见'},
+  {n:'一阶妖丹',t:'材料',d:'炼丹 / 任务通用'},
+  {n:'玄铁矿',t:'材料',d:'法器锻造主材'},
+  {n:'灵石',t:'货币',d:'通用货币（状态栏记余额）'},
+  {n:'青锋剑',t:'法器',d:'武器 · 剑，云岚制式'},
+  {n:'储物袋',t:'法器',d:'容量 20 格'},
+  {n:'疾行符',t:'符箓',d:'本回合移动速度翻倍'},
+  {n:'护体符',t:'符箓',d:'免疫下一次伤害判定'},
+  {n:'火种精粹',t:'特殊',d:'火种 +10（突破奖励）'},
+  {n:'同心玉佩',t:'特殊',d:'好感信物，同场景好感结算 +2'}
+];
+function catalogHtml(kind){
+  var list=kind==='manual'?CATALOG_MANUAL:CATALOG_ITEM;
+  var title=kind==='manual'?'心法目录':'道具目录';
+  return '<div class="rpg-hint">'+title+' · rules 第九节名录——GM 可按同风格扩展，网页按名自动配图案</div>'+
+    '<div class="cat-list">'+list.map(function(x){
+      var tp='cat-tp';
+      if(/天/.test(x.t)) tp+=' tp-heaven';
+      else if(/地/.test(x.t)) tp+=' tp-earth';
+      else if(/玄/.test(x.t)) tp+=' tp-mystic';
+      else if(/黄/.test(x.t)) tp+=' tp-yellow';
+      return '<div class="cat-row"><span class="ic">'+ic(itemIcon(x.n))+'</span>'+
+        '<div class="cat-m"><div class="cat-nm">'+esc(x.n)+'<span class="'+tp+'">'+esc(x.t)+'</span></div>'+
+        '<div class="cat-d">'+esc(x.d)+'</div>'+
+        (x.f?'<div class="cat-fit">适配 · '+esc(x.f)+'</div>':'')+'</div></div>';
+    }).join('')+'</div>';
+}
 function npcPageHtml(card,r,live,tier,page){
+  if(page==='manual') return catalogHtml('manual');
+  if(page==='item') return catalogHtml('item');
   if(page==='info') return npcInfoHtml(card,r,live,tier);
   if(page==='story'){
     var h=npcGroupedAcc(card,tier,'story');
