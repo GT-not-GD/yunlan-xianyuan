@@ -54,6 +54,36 @@
   .card.hovering .holo{opacity:.6}
   .card.no-holo .holo,.card.no-holo .glare{display:none}
   @media (prefers-reduced-motion: reduce){.glare,.holo{display:none}}
+  /* 纯CSS倾斜分区（5x5）：JS被吞时靠 :has() 驱动，JS可用时内联transform优先 */
+  .tz-grid{position:absolute;inset:0;z-index:6;display:grid;grid-template-columns:repeat(5,1fr);grid-template-rows:repeat(5,1fr);border-radius:26px}
+  .tz{pointer-events:auto}
+  @media (prefers-reduced-motion: no-preference){
+  .card:has(.tz[data-r="0"][data-c="0"]:hover){transform:perspective(1000px) rotateX(9.0deg) rotateY(-12deg) scale(1.02)}
+  .card:has(.tz[data-r="0"][data-c="1"]:hover){transform:perspective(1000px) rotateX(9.0deg) rotateY(-6deg) scale(1.02)}
+  .card:has(.tz[data-r="0"][data-c="2"]:hover){transform:perspective(1000px) rotateX(9.0deg) rotateY(0deg) scale(1.02)}
+  .card:has(.tz[data-r="0"][data-c="3"]:hover){transform:perspective(1000px) rotateX(9.0deg) rotateY(6deg) scale(1.02)}
+  .card:has(.tz[data-r="0"][data-c="4"]:hover){transform:perspective(1000px) rotateX(9.0deg) rotateY(12deg) scale(1.02)}
+  .card:has(.tz[data-r="1"][data-c="0"]:hover){transform:perspective(1000px) rotateX(4.5deg) rotateY(-12deg) scale(1.02)}
+  .card:has(.tz[data-r="1"][data-c="1"]:hover){transform:perspective(1000px) rotateX(4.5deg) rotateY(-6deg) scale(1.02)}
+  .card:has(.tz[data-r="1"][data-c="2"]:hover){transform:perspective(1000px) rotateX(4.5deg) rotateY(0deg) scale(1.02)}
+  .card:has(.tz[data-r="1"][data-c="3"]:hover){transform:perspective(1000px) rotateX(4.5deg) rotateY(6deg) scale(1.02)}
+  .card:has(.tz[data-r="1"][data-c="4"]:hover){transform:perspective(1000px) rotateX(4.5deg) rotateY(12deg) scale(1.02)}
+  .card:has(.tz[data-r="2"][data-c="0"]:hover){transform:perspective(1000px) rotateX(0.0deg) rotateY(-12deg) scale(1.02)}
+  .card:has(.tz[data-r="2"][data-c="1"]:hover){transform:perspective(1000px) rotateX(0.0deg) rotateY(-6deg) scale(1.02)}
+  .card:has(.tz[data-r="2"][data-c="2"]:hover){transform:perspective(1000px) rotateX(0.0deg) rotateY(0deg) scale(1.02)}
+  .card:has(.tz[data-r="2"][data-c="3"]:hover){transform:perspective(1000px) rotateX(0.0deg) rotateY(6deg) scale(1.02)}
+  .card:has(.tz[data-r="2"][data-c="4"]:hover){transform:perspective(1000px) rotateX(0.0deg) rotateY(12deg) scale(1.02)}
+  .card:has(.tz[data-r="3"][data-c="0"]:hover){transform:perspective(1000px) rotateX(-4.5deg) rotateY(-12deg) scale(1.02)}
+  .card:has(.tz[data-r="3"][data-c="1"]:hover){transform:perspective(1000px) rotateX(-4.5deg) rotateY(-6deg) scale(1.02)}
+  .card:has(.tz[data-r="3"][data-c="2"]:hover){transform:perspective(1000px) rotateX(-4.5deg) rotateY(0deg) scale(1.02)}
+  .card:has(.tz[data-r="3"][data-c="3"]:hover){transform:perspective(1000px) rotateX(-4.5deg) rotateY(6deg) scale(1.02)}
+  .card:has(.tz[data-r="3"][data-c="4"]:hover){transform:perspective(1000px) rotateX(-4.5deg) rotateY(12deg) scale(1.02)}
+  .card:has(.tz[data-r="4"][data-c="0"]:hover){transform:perspective(1000px) rotateX(-9.0deg) rotateY(-12deg) scale(1.02)}
+  .card:has(.tz[data-r="4"][data-c="1"]:hover){transform:perspective(1000px) rotateX(-9.0deg) rotateY(-6deg) scale(1.02)}
+  .card:has(.tz[data-r="4"][data-c="2"]:hover){transform:perspective(1000px) rotateX(-9.0deg) rotateY(0deg) scale(1.02)}
+  .card:has(.tz[data-r="4"][data-c="3"]:hover){transform:perspective(1000px) rotateX(-9.0deg) rotateY(6deg) scale(1.02)}
+  .card:has(.tz[data-r="4"][data-c="4"]:hover){transform:perspective(1000px) rotateX(-9.0deg) rotateY(12deg) scale(1.02)}
+  }
   .card-bg{position:absolute;inset:0;pointer-events:none;z-index:0;
     background:
       radial-gradient(ellipse 90% 34% at 50% 8%, var(--f-mid) 0%, transparent 70%),
@@ -279,6 +309,7 @@
       </g>
     </svg>
 
+    <div class="tz-grid"><i class="tz" data-r="0" data-c="0"></i><i class="tz" data-r="0" data-c="1"></i><i class="tz" data-r="0" data-c="2"></i><i class="tz" data-r="0" data-c="3"></i><i class="tz" data-r="0" data-c="4"></i><i class="tz" data-r="1" data-c="0"></i><i class="tz" data-r="1" data-c="1"></i><i class="tz" data-r="1" data-c="2"></i><i class="tz" data-r="1" data-c="3"></i><i class="tz" data-r="1" data-c="4"></i><i class="tz" data-r="2" data-c="0"></i><i class="tz" data-r="2" data-c="1"></i><i class="tz" data-r="2" data-c="2"></i><i class="tz" data-r="2" data-c="3"></i><i class="tz" data-r="2" data-c="4"></i><i class="tz" data-r="3" data-c="0"></i><i class="tz" data-r="3" data-c="1"></i><i class="tz" data-r="3" data-c="2"></i><i class="tz" data-r="3" data-c="3"></i><i class="tz" data-r="3" data-c="4"></i><i class="tz" data-r="4" data-c="0"></i><i class="tz" data-r="4" data-c="1"></i><i class="tz" data-r="4" data-c="2"></i><i class="tz" data-r="4" data-c="3"></i><i class="tz" data-r="4" data-c="4"></i></div>
     <div class="guides">
       <span class="zone" style="left:5%;top:0.6%">顶栏小徽 0–12%：名牌/好感/属性（半透明）</span>
       <span class="zone" style="left:5%;top:13%">立绘满版 0–100%（全图模式）/ 立绘窗（经典模式）</span>
