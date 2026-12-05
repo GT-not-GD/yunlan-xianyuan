@@ -73,7 +73,11 @@ L0 背景层  .card-bg + .portrait-bg       阵营渐变 + 星点纹理（可换
 | `index.html` | 可交互原型：切角色/拉好感/开关图层/规格辅助线（合并时只搬 `.card` 结构） |
 | `frame-fg.svg` | L2 前景框资产·经典版（750×1050，透明中心） |
 | `frame-fullart.svg` | L2 前景细框·全图版（3px 细金线+角饰，透明中心）**v2 默认** |
-| `styles/s1-ice-crystal.jpg` | 苏凝霜风格试作 S1 冰晶华丽全图（848×1264，背景含装饰性伪符文，非真实文字） |
+| `styles/s5-watercolor.jpg` | 苏凝霜风格试作 W1 水彩手绘（纸纹/水痕，文字人设无参考图生成；脚穿黑靴为生成瑕疵，定版需修） |
+| `styles/s6-gouache.jpg` | 苏凝霜风格试作 W2 厚涂油彩（可见堆积笔触、强明暗） |
+| `styles/s7-engraving.jpg` | 苏凝霜风格试作 W3 版画蚀刻（棕墨排线+天体圆盘，无伪文字；画面自带细内框线） |
+| `styles/s8-flat-vector.jpg` | 苏凝霜风格试作 W4 扁平矢量海报（几何色块+risograph颗粒；脚部边缘有碎块瑕疵，信息条可遮） |
+| `styles/s1-ice-crystal.jpg` | 苏凝霜风格试作 S1 冰晶华丽全图 —— **已淘汰**（用户评：与 S2–S4 同为动漫插画，仅换配色/背景，非不同画风） |
 | `styles/s2-tarot-gold.jpg` | 苏凝霜风格试作 S2 塔罗金饰（自带画内细边框+伪符文，套卡后会与外框叠加，属该风格特性） |
 | `styles/s3-ink-wash.jpg` | 苏凝霜风格试作 S3 清透国风留白（848×1264） |
 | `styles/s4-moonlit-night.jpg` | 苏凝霜风格试作 S4 暗夜月下（768×1376，竖长，卡窗 cover 裁切） |
