@@ -169,9 +169,10 @@
      ★ 全图模式（v2 默认）：立绘满版，框退化为细边 + 顶部小徽 + 底部信息条
      ================================================================ */
   .card.fullart{display:block;padding:0;background:var(--f-deep)}
-  .card.fullart::before{border:3px solid var(--f-gold);
-    box-shadow:inset 0 0 0 1px rgba(255,243,207,.85), inset 0 0 34px rgba(0,0,0,.28)}
-  .card.fullart::after{inset:7px;border-color:rgba(255,243,207,.4)}
+  /* 前景框与保留版 frame-fg.svg 对齐：深色粗边 + 米白/金双细线（已删的细金边版不再使用） */
+  .card.fullart::before{border:8px solid var(--f-deep);
+    box-shadow:inset 0 0 0 2px #f3e3b3, inset 0 0 0 5px var(--f-gold), inset 0 0 26px rgba(0,0,0,.22)}
+  .card.fullart::after{inset:16px;border-color:rgba(184,145,47,.5)}
   .card.fullart .card-bg{display:none}
   .card.fullart .portrait{position:absolute;inset:0;border:none;border-radius:26px;box-shadow:none;z-index:1}
   .card.fullart .portrait::after{display:none}
@@ -335,7 +336,7 @@
     <h3>图层开关</h3>
     <div class="checks">
       <label><input type="checkbox" id="tglTilt" checked> hover 3D鉴赏</label>
-      <label><input type="checkbox" id="tglFg" checked> 前景细边框</label>
+      <label><input type="checkbox" id="tglFg" checked> 前景边框(frame-fg版)</label>
       <label><input type="checkbox" id="tglArt" checked> 立绘</label>
       <label><input type="checkbox" id="tglUnknown"> 未谋面剪影</label>
       <label><input type="checkbox" id="tglGuides"> 规格辅助线</label>

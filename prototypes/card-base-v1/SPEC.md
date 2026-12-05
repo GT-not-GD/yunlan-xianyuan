@@ -68,6 +68,7 @@ L0 背景层  .card-bg + .portrait-bg       阵营渐变 + 星点纹理（可换
 - 立绘占位：现行 `assets/char/01–10.jpg`（旧风格，仅验证融合，待重绘替换）。
 
 ## 5.5 hover 鉴赏效果（原型页已实现）
+> 前景边框已统一为保留版 `frame-fg.svg`（深色粗边+双金线+四角星+顶部中央星），已删的 `frame-fullart.svg` 细金边版在原型页内也不再使用。
 > 注：工作台预览窗格疑似拦截 JS 鼠标监听（CSS hover 生效但 JS 倾斜不动），故另加纯 CSS 分区倾斜兜底：卡面 5×5 隐形格 + `:has()` 按格方向 rotate（JS 可用时内联 transform 优先接管，平滑跟随）。
 ## 5.5 hover 鉴赏效果（原型页已实现）
 鼠标在卡上移动：3D 倾斜跟随（rotateX/Y ±10°级 + 微放大，rAF 平滑）、径向光泽扫过（overlay）、全息彩虹膜（color-dodge，随光标位置移位）；移开 0.65s 缓动回正。右侧「hover 3D鉴赏」开关可关，`prefers-reduced-motion` 自动禁用。合并时整段搬运 `.glare/.holo` + 末尾脚本即可，与经典/全图模式共用。
