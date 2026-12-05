@@ -37,6 +37,17 @@
     background:linear-gradient(160deg, var(--f-pale) 0%, #fffdf6 42%, var(--f-pale) 100%);
     overflow:hidden; transition:background .4s;
   }
+  /* hover 3D 鉴赏：父级透视 + 卡身 preserve-3d（JS 驱动 rotateX/Y） */
+  .card-scene{perspective:1200px;flex:none}
+  .card{transform-style:preserve-3d;will-change:transform}
+  .card.tilting{transition:transform .65s cubic-bezier(.2,.8,.3,1)}
+  .glare,.holo{position:absolute;inset:0;border-radius:26px;pointer-events:none;z-index:8;opacity:0;transition:opacity .35s}
+  .glare{background:radial-gradient(circle at var(--mx,50%) var(--my,50%), rgba(255,255,255,.38), rgba(255,255,255,.08) 35%, transparent 62%);mix-blend-mode:overlay}
+  .holo{background:linear-gradient(115deg, transparent 20%, rgba(255,64,160,.20) 38%, rgba(64,200,255,.20) 52%, rgba(255,214,64,.20) 66%, transparent 82%);background-size:260% 260%;background-position:var(--mx,50%) var(--my,50%);mix-blend-mode:color-dodge}
+  .card.hovering .glare{opacity:1}
+  .card.hovering .holo{opacity:.6}
+  .card.no-holo .holo,.card.no-holo .glare{display:none}
+  @media (prefers-reduced-motion: reduce){.glare,.holo{display:none}}
   .card-bg{position:absolute;inset:0;pointer-events:none;z-index:0;
     background:
       radial-gradient(ellipse 90% 34% at 50% 8%, var(--f-mid) 0%, transparent 70%),
@@ -197,6 +208,7 @@
 </header>
 <div class="wrap">
   <!-- ================= 卡面（合并时搬这一块） ================= -->
+  <div class="card-scene">
   <div class="card fullart" id="card" style="container-type:inline-size">
     <div class="card-bg"></div>
 
@@ -248,6 +260,7 @@
       <span class="no" id="footNo">No.001 / 010</span>
     </div>
 
+    <div class="holo"></div><div class="glare"></div>
     <!-- L2 前景细框角饰（独立版见 frame-fg.svg；全图版建议只留细边） -->
     <svg class="fg-frame" viewBox="0 0 750 1050" preserveAspectRatio="none" aria-hidden="true">
       <g fill="#b8912f" stroke="#fff3cf" stroke-width="1.5">
@@ -268,6 +281,8 @@
     </div>
   </div>
 
+  </div><!-- /.card-scene -->
+
   <!-- ================= 控制面板（仅原型演示用，合并时丢弃） ================= -->
   <aside class="controls">
     <h2>框架演示控制</h2>
@@ -285,6 +300,7 @@
     <div class="slider-row"><span>0</span><input type="range" id="favSlider" min="0" max="100" value="32"><span id="favSliderVal">32</span></div>
     <h3>图层开关</h3>
     <div class="checks">
+      <label><input type="checkbox" id="tglTilt" checked> hover 3D鉴赏</label>
       <label><input type="checkbox" id="tglFg" checked> 前景细边框</label>
       <label><input type="checkbox" id="tglArt" checked> 立绘</label>
       <label><input type="checkbox" id="tglUnknown"> 未谋面剪影</label>
@@ -378,6 +394,34 @@ $("tglFg").onchange = function(e){ card.classList.toggle("hide-fg", !e.target.ch
 $("tglArt").onchange = function(e){ card.classList.toggle("hide-art", !e.target.checked) };
 $("tglUnknown").onchange = function(e){ card.classList.toggle("unknown", e.target.checked); render() };
 $("tglGuides").onchange = function(e){ card.classList.toggle("show-guides", e.target.checked) };
+/* ============ hover 3D 鉴赏（倾斜跟随 + 光泽/全息层由 --mx/--my 驱动） ============ */
+var tiltOK = !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+var tx=0, ty=0, cx=0, cy=0, tiltRaf=null;
+function tiltLoop(){
+  cx += (tx-cx)*.14; cy += (ty-cy)*.14;
+  card.style.transform = "rotateX("+cy.toFixed(2)+"deg) rotateY("+cx.toFixed(2)+"deg) scale(1.03)";
+  if (card.classList.contains("hovering")) { tiltRaf = requestAnimationFrame(tiltLoop); }
+  else { tiltRaf = null; }
+}
+function tiltReset(){
+  card.classList.remove("hovering"); card.classList.add("tilting");
+  tx=0; ty=0; cx=0; cy=0; card.style.transform="";
+}
+card.addEventListener("pointermove", function(e){
+  if (!tiltOK || !$("tglTilt").checked) return;
+  var r = card.getBoundingClientRect();
+  var px = (e.clientX-r.left)/r.width, py = (e.clientY-r.top)/r.height;
+  tx = (px-.5)*20; ty = (.5-py)*16;
+  card.style.setProperty("--mx", (px*100)+"%");
+  card.style.setProperty("--my", (py*100)+"%");
+  card.classList.add("hovering"); card.classList.remove("tilting");
+  if (!tiltRaf) tiltRaf = requestAnimationFrame(tiltLoop);
+});
+card.addEventListener("pointerleave", tiltReset);
+$("tglTilt").onchange = function(e){
+  card.classList.toggle("no-holo", !e.target.checked);
+  if (!e.target.checked) tiltReset();
+};
 render();
 </script>
 </body>
