@@ -195,8 +195,8 @@ button:disabled{opacity:.5;cursor:not-allowed}
 .qb:hover .ico{color:var(--accent)}
 .qb:active{transform:scale(.93)}
 .ob-sep{width:1px;height:20px;background:var(--line);flex:none;margin:0 3px}
-.onebar .chipsrow{display:flex;gap:6px;margin:0;flex:none}
-.onebar .chipsrow button{padding:5px 11px;font-size:12px;white-space:nowrap;border-radius:99px}
+.onebar .chipsrow{display:flex;gap:5px;margin:0;flex:none}
+.onebar .chipsrow button{padding:3px 9px;font-size:11px;white-space:nowrap;border-radius:99px}
 .qb[disabled]{opacity:.5;cursor:not-allowed;transform:none}
 .composer textarea{
   width:100%; min-height:104px; resize:vertical; padding:14px 16px;
@@ -314,40 +314,6 @@ button:disabled{opacity:.5;cursor:not-allowed}
 .slot .qty.q-dim{color:#b6bdcf}
 .slot .item-sub{font-size:10px;color:var(--sub)}
 /* 图鉴 · 扭蛋全身收藏卡 */
-.dex-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(124px,1fr));gap:12px}
-.dex-card{
-  position:relative; background:var(--card); border:2px solid var(--line); border-radius:16px;
-  padding:10px 8px 12px; display:flex; flex-direction:column; align-items:center; gap:7px;
-  cursor:pointer; transition:all .28s cubic-bezier(.2,.8,.2,1); box-shadow:var(--sh-s);
-  overflow:hidden;
-}
-.dex-card:hover{transform:translateY(-5px);border-color:var(--accent2);box-shadow:0 12px 26px rgba(0,0,0,.35)}
-.dex-art{
-  width:100%; height:148px; border-radius:10px; overflow:hidden; position:relative;
-  background:linear-gradient(180deg,#eef1f8 0%,#dfe5f2 100%);
-  display:flex; align-items:flex-end; justify-content:center;
-  box-shadow:inset 0 0 0 1px rgba(255,255,255,.12);
-}
-.dex-art img{
-  position:absolute; inset:0; width:100%; height:100%;
-  object-fit:contain; object-position:center bottom; padding:4px;
-}
-.dex-letter{
-  font-size:44px;font-weight:900;color:rgba(91,124,250,.4);
-  align-self:center;margin-bottom:30px;
-}
-.dex-no{
-  position:absolute; top:7px; left:7px; z-index:2; font-size:10px; font-weight:800;
-  background:var(--accent); color:#fff; border-radius:99px; padding:1px 7px;
-  box-shadow:0 2px 6px rgba(91,124,250,.4);
-}
-.dex-name{font-size:12.5px;font-weight:800;line-height:1.3;text-align:center;word-break:break-all}
-.dex-prog{font-size:10px;font-weight:700;color:var(--accent);background:rgba(91,124,250,.1);border-radius:99px;padding:1px 8px}
-.dex-card.lock{opacity:.7;cursor:pointer}
-.dex-card.lock .dex-art{filter:grayscale(1) brightness(1.05)}
-.dex-card.lock .dex-no{background:#b6bdcf}
-.dex-card.lock .dex-prog{color:var(--sub);background:var(--panel2)}
-/* 功法 */
 .sk{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 16px;margin-bottom:8px;box-shadow:var(--sh-s);transition:all .25s}
 .sk:hover{border-color:var(--accent2);transform:translateX(4px)}
 .sk-name{font-weight:800;font-size:14px}
@@ -355,12 +321,6 @@ button:disabled{opacity:.5;cursor:not-allowed}
 .sk-tag{display:inline-block;margin-top:4px;font-size:11px;font-weight:700;padding:2px 10px;border-radius:99px;background:var(--panel2);color:var(--sub);border:1px solid var(--line)}
 .sk-tag.ok{background:rgba(56,178,104,.12);color:var(--pos);border-color:rgba(56,178,104,.35)}
 .sk-tag.no{color:var(--neg);background:rgba(224,101,95,.1);border-color:rgba(224,101,95,.3)}
-/* 图鉴详情行 */
-.dex{display:grid;grid-template-columns:76px 1fr;gap:4px 10px;font-size:13px}
-.dex-item{display:contents}
-.dex-k{color:var(--sub)}
-.dex-v{font-weight:600}
-
 /* ---------------- 地图 ---------------- */
 /* ---------------- 地图页（renderMapInner）已移除：地图模组按 Task 28⑤ 删除 ---------------- */
 
@@ -396,8 +356,6 @@ button:disabled{opacity:.5;cursor:not-allowed}
   .npc-art{width:100%;min-height:220px}
   .rpg-box{padding:14px 12px 18px}
   .rpg-grid{grid-template-columns:repeat(auto-fill,minmax(100px,1fr))}
-  .dex-grid{grid-template-columns:repeat(auto-fill,minmax(118px,1fr))}
-  .dex-art{height:132px}
   .dhead{flex-direction:column;text-align:center}
   .dava{margin:0 auto}
   .dmeta{justify-content:center}
@@ -530,7 +488,7 @@ header{display:flex;align-items:center;gap:16px;flex-wrap:wrap;background:var(--
 .qbtn .ic{font-size:15px}
 .qbtn:hover{border-color:var(--accent2);color:var(--accent);transform:translateY(-2px);box-shadow:0 6px 14px rgba(0,0,0,.3)}
 .chipsrow{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
-.chipsrow button{padding:6px 13px;border:1px solid var(--line);background:var(--card);font-size:12px;font-weight:600;color:var(--sub);transition:all .25s;border-radius:99px}
+.chipsrow button{padding:4px 10px;border:1px solid var(--line);background:var(--card);font-size:11px;font-weight:600;color:var(--sub);transition:all .25s;border-radius:99px}
 .chipsrow button:hover{border-color:var(--accent2);color:var(--accent);transform:translateY(-2px);box-shadow:var(--sh-s)}
 .chipsrow button.on{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;border-color:var(--accent)}
 .inputrow{display:flex;gap:10px;align-items:flex-end}
@@ -860,12 +818,10 @@ header{display:flex;align-items:center;gap:16px;flex-wrap:wrap;background:var(--
       <button class="qb" data-rpg="dex" title="图鉴"><svg class="ico" viewBox="0 0 24 24"><path d="M12 6.5C10.8 5.3 9 4.6 6.5 4.6A1.6 1.6 0 0 0 5 6.2v12.2c0 .9.7 1.6 1.5 1.6 2.5 0 4.3.7 5.5 1.9 1.2-1.2 3-1.9 5.5-1.9.8 0 1.5-.7 1.5-1.6V6.2c0-.9-.7-1.6-1.5-1.6-2.5 0-4.3.7-5.5 1.9z"/><path d="M12 6.5v13.4"/></svg></button>
       <span class="ob-sep"></span>
       <div class="chipsrow" id="chips">
-      <button data-cmd="状态" title="输出完整状态卡（修为/灵根/气血/火种/声望等）">状态</button>
+      <button data-cmd="状态" title="输出完整状态卡（修为/灵根/气血/火种/声望等，含重新核对）">状态</button>
       <button data-cmd="存档" title="生成可复制的存档码（云岚存档V4）">存档</button>
       <button data-cmd="线索簿" title="输出已收集线索一览（链名与已解锁层级）">线索簿</button>
       <button data-cmd="世界" title="输出当前世界标记与效果（如「灵潮涌动」「秘境将启」）">世界</button>
-      <button data-cmd="校准" title="重新核对并输出完整状态栏">校准</button>
-      <button data-cmd="当前卡" title="重输出当前地点卡的事件池与线索槽全文（不推进剧情）">当前卡</button>
       </div>
     </div>
     
@@ -2200,10 +2156,9 @@ async function ensureDoc(name){
   return doc;
 }
 function refreshSidePanels(){
-  if(!$('rpg').classList.contains('hidden') && rpgTab==='dex') renderRpg();
   if(!$('npcui').classList.contains('hidden')){
-    if(npg.name) renderNpcUi();
-    else if(npg.page==='grid'||!npg.page){ $('nRoster').innerHTML=nRosterHtml(null); $('nPage').innerHTML=rpgDexHtml(); }
+    if(roster.length){ if(!npg.name) npg.name=dexDefaultName(); renderNpcUi(); }
+    else{ $('nRoster').innerHTML=''; $('nPage').innerHTML=dexWaitHtml(); $('nRTabs').innerHTML=''; }
   }
 }
 var sideLoading=false, sideLoadFailed=false;
@@ -2246,20 +2201,16 @@ function openDrawer(html){
 }
 function closeDrawer(){ $('drawer').classList.add('hidden'); syncScrollLock(); }
 /* ================= 全屏人物界面（模仿手游角色页） ================= */
-var npg={name:null,page:'grid'};
+var npg={name:null,page:'info'};
 var NRTABS_CHAR=[
   {p:'info', ic:'<rect x="5.5" y="5.5" width="13" height="15" rx="2"/><path d="M9 5.5V4.5A1.2 1.2 0 0 1 10.2 3.3h3.6A1.2 1.2 0 0 1 15 4.5v1"/><path d="M8.5 10.5h7M8.5 14h4.5"/>', t:'信息'},
   {p:'story', ic:'<path d="M12 6.5C10.8 5.3 9 4.6 6.5 4.6A1.6 1.6 0 0 0 5 6.2v12.2c0 .9.7 1.6 1.5 1.6 2.5 0 4.3.7 5.5 1.9 1.2-1.2 3-1.9 5.5-1.9.8 0 1.5-.7 1.5-1.6V6.2c0-.9-.7-1.6-1.5-1.6-2.5 0-4.3.7-5.5 1.9z"/><path d="M12 6.5v13.4"/>', t:'资料'},
   {p:'plot', ic:'<rect x="3.5" y="5.5" width="17" height="13" rx="2"/><path d="M7.5 5.5v13M16.5 5.5v13M3.5 9.5h4M3.5 14.5h4M16.5 9.5h4M16.5 14.5h4"/>', t:'剧情'}
 ];
-var NRTABS_TOP=[
-  {p:'grid', ic:'<path d="M12 6.5C10.8 5.3 9 4.6 6.5 4.6A1.6 1.6 0 0 0 5 6.2v12.2c0 .9.7 1.6 1.5 1.6 2.5 0 4.3.7 5.5 1.9 1.2-1.2 3-1.9 5.5-1.9.8 0 1.5-.7 1.5-1.6V6.2c0-.9-.7-1.6-1.5-1.6-2.5 0-4.3.7-5.5 1.9z"/><path d="M12 6.5v13.4"/>', t:'角色'}
-];
 function renderNrtabs(){
-  var list=npg.name?NRTABS_CHAR:NRTABS_TOP;
-  var cur=npg.name?npg.page:(npg.page||'grid');
-  $('nRTabs').innerHTML=list.map(function(x){
-    return '<button data-npage="'+x.p+'" class="'+(x.p===cur?'on':'')+'">'+
+  if(!npg.name){ $('nRTabs').innerHTML=''; return; }
+  $('nRTabs').innerHTML=NRTABS_CHAR.map(function(x){
+    return '<button data-npage="'+x.p+'" class="'+(x.p===npg.page?'on':'')+'">'+
       '<span class="rt-ic"><svg class="ico" viewBox="0 0 24 24">'+x.ic+'</svg></span><i>'+x.t+'</i></button>';
   }).join('');
 }
@@ -2283,7 +2234,7 @@ function syncScrollLock(){
     !$('gal').classList.contains('hidden');
   document.body.style.overflow = open? 'hidden' : '';
 }
-function closeNpc(){ $('npcui').classList.add('hidden'); document.body.classList.remove('npcui-open'); npg.name=null; syncScrollLock(); }
+function closeNpc(){ $('npcui').classList.add('hidden'); document.body.classList.remove('npcui-open'); syncScrollLock(); }
 function npcLockRow(field){
   return '<div class="acc lk"><span class="acc-ic">'+ic('lock')+'</span>'+
     '<b>'+esc(field)+'</b></div>';
@@ -2510,7 +2461,7 @@ async function openLoc(no){
 
 /* ================= RPG 快捷面板（背包/图鉴） ================= */
 var rpgTab='bag';
-var RPG_TITLES={bag:ic('bag')+' 背包', dex:ic('book')+' 图鉴'};
+var RPG_TITLES={bag:ic('bag')+' 背包'};
 function rpgBagHtml(){
   var c=lastCls||classifyStatus([]);
   var items=parseInv(c.inv);
@@ -2538,59 +2489,37 @@ function rpgBagHtml(){
   }
   return h;
 }
-function rpgDexHtml(){
-  if(!roster.length){
-    if(sideLoadFailed) return '<div class="rpg-hint">读取 NPCS.md 失败（网络受限）——稍后重开本页将自动重试。</div>';
-    return '<div class="rpg-hint">名册加载中…（读取 NPCS.md）</div>';
-  }
-  var cards=docCache._npcCards||{};
-  return '<div class="rpg-hint">已谋面角色随好感提升逐级揭示资料（铁律 12）；点击卡片打开全屏角色页。</div>'+
-    '<div class="dex-grid">'+roster.map(function(r,i){
-      var live=liveOf(r.name);
-      var tier=npcTierOf(live);
-      var prog='—';
-      if(tier>=0){
-        var parts=filterCardBody((cards[r.name]||{}).body||'', tier);
-        var un=0, to=0;
-        parts.forEach(function(p){
-          if(p.type==='line'){un++;to++;}
-          else if(p.type==='lock' && p.field!=='备注') to++;
-        });
-        prog=to? (un+'/'+to) : '已识';
-      }
-      var no=('0'+(i+1)).slice(-2);
-      var art=portraitOf(r.name);
-      var img = tier<0
-        ? '<span class="dex-letter">？</span>'
-        : '<img src="'+art+'" alt="" onerror="this.style.display=\'none\';this.nextElementSibling.style.display=\'flex\'">'+
-          '<span class="dex-letter" style="display:none">'+esc(r.name.charAt(0))+'</span>';
-      return '<div class="dex-card'+(tier<0?' lock':'')+'" data-npc="'+esc(r.name)+'" title="'+esc(r.name)+'">'+
-        '<span class="dex-no">'+no+'</span>'+
-        '<div class="dex-art">'+img+'</div>'+
-        '<div class="dex-name">'+(tier<0?'？？？':esc(r.name))+'</div>'+
-        '<div class="dex-prog">'+(tier<0?'未谋面':esc(prog))+'</div></div>';
-    }).join('')+'</div>';
-}
 function renderRpg(){
   $('rpgTitle').innerHTML=RPG_TITLES[rpgTab]||'RPG';
   Array.prototype.forEach.call($('rpgTabs').children, function(b){
     b.classList.toggle('on', b.dataset.tab===rpgTab);
   });
-  var html='';
-  if(rpgTab==='bag') html=rpgBagHtml();
-  else if(rpgTab==='dex'){
-    html=rpgDexHtml();
-    if(!roster.length && !sideLoading) loadSideData();
-  }
-  $('rpgBody').innerHTML=html;
+  $('rpgBody').innerHTML=rpgBagHtml();
+}
+function dexWaitHtml(){
+  if(sideLoadFailed) return '<div class="rpg-hint">读取 NPCS.md 失败（网络受限）——稍后重开本页将自动重试。</div>';
+  return '<div class="rpg-hint">名册加载中…（读取 NPCS.md）</div>';
+}
+function dexDefaultName(){
+  /* 默认直进：首选首位已谋面角色，否则首位 */
+  var i, r;
+  for(i=0;i<roster.length;i++){ r=roster[i]; if(npcTierOf(liveOf(r.name))>=0) return r.name; }
+  return roster.length?roster[0].name:null;
 }
 function openFullDex(){
   $('npcui').classList.remove('hidden'); document.body.classList.add('npcui-open');
-  npg.name=null; npg.page='grid';
   if(!roster.length && !sideLoading) loadSideData();
-  $('nRoster').innerHTML=nRosterHtml(null);
-  $('nPage').innerHTML=rpgDexHtml();
-  renderNrtabs();
+  if(!roster.length){
+    $('nRoster').innerHTML=''; $('nRTabs').innerHTML='';
+    $('nPage').innerHTML=dexWaitHtml();
+    syncScrollLock();
+    return;
+  }
+  /* 已有上次浏览角色则回到它，否则直进默认角色详情 */
+  var keep=false;
+  if(npg.name) roster.forEach(function(x){ if(x.name===npg.name) keep=true; });
+  if(!keep){ npg.name=dexDefaultName(); npg.page='info'; }
+  renderNpcUi();
   syncScrollLock();
 }
 function openRpg(tab){
@@ -2685,16 +2614,7 @@ function bind(){
     if(el._sbT) clearTimeout(el._sbT);
     el._sbT=setTimeout(function(){ el.classList.remove('sb-on'); }, 1200);
   }, true);
-  $('nClose').addEventListener('click', function(){
-    if(npg.name){
-      npg.name=null; npg.page='grid';
-      $('nRoster').innerHTML=nRosterHtml(null);
-      $('nPage').innerHTML=rpgDexHtml();
-      renderNrtabs();
-      return;
-    }
-    closeNpc();
-  });
+  $('nClose').addEventListener('click', function(){ closeNpc(); });
   $('npcui').addEventListener('click', function(e){
     var ib=e.target.closest('[data-intel]'); if(!ib) return;
     var nm=ib.getAttribute('data-intel')||''; var ik='ylxy_intel_'+nm;
@@ -2707,12 +2627,9 @@ function bind(){
   });
   $('nRTabs').addEventListener('click', function(e){
     var b=e.target.closest('button[data-npage]');
-    if(!b) return;
+    if(!b || !npg.name) return;
     npg.page=b.dataset.npage;
-    if(npg.name){ renderNpcUi(); return; }
-    /* 顶层：角色网格（心法/道具目录已删除，不再有独立页） */
-    $('nPage').innerHTML=rpgDexHtml(); npg.page='grid';
-    renderNrtabs();
+    renderNpcUi();
   });
   $('drawer').addEventListener('click', function(e){ if(e.target===$('drawer')) closeDrawer(); });
   $('galStage').addEventListener('click', galAdvance);
