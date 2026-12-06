@@ -170,17 +170,6 @@ button:disabled{opacity:.5;cursor:not-allowed}
   border-radius:20px; padding:22px 26px; box-shadow:var(--sh); margin-top:6px;
 }
 .narr-card p{white-space:pre-wrap;line-height:2;color:#d4d9e8;font-size:15px}
-.chips{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 4px}
-.chip{
-  padding:7px 14px; border:1px solid var(--line); background:var(--card);
-  font-size:13px; transition:all .25s cubic-bezier(.4,0,.2,1); box-shadow:var(--sh-s);
-}
-.chip:hover:not(:disabled){border-color:var(--accent2);color:var(--accent);transform:translateY(-2px);box-shadow:0 6px 16px rgba(0,0,0,.3)}
-.chip.on{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;border-color:var(--accent)}
-.chip.gold{border-color:rgba(240,169,59,.6);color:var(--gold)}
-.chip.gold:hover:not(:disabled){background:rgba(240,169,59,.12)}
-.chip:disabled{opacity:.45}
-.chip.pos{color:var(--pos)} .chip.neg{color:var(--neg)}
 
 /* ---------------- composer ---------------- */
 .composer{margin:18px 0}
@@ -313,14 +302,6 @@ button:disabled{opacity:.5;cursor:not-allowed}
 .slot .qty{font-size:11px;color:var(--sub);font-weight:700}
 .slot .qty.q-dim{color:#b6bdcf}
 .slot .item-sub{font-size:10px;color:var(--sub)}
-/* 图鉴 · 扭蛋全身收藏卡 */
-.sk{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 16px;margin-bottom:8px;box-shadow:var(--sh-s);transition:all .25s}
-.sk:hover{border-color:var(--accent2);transform:translateX(4px)}
-.sk-name{font-weight:800;font-size:14px}
-.sk-need{font-size:12px;color:var(--sub)}
-.sk-tag{display:inline-block;margin-top:4px;font-size:11px;font-weight:700;padding:2px 10px;border-radius:99px;background:var(--panel2);color:var(--sub);border:1px solid var(--line)}
-.sk-tag.ok{background:rgba(56,178,104,.12);color:var(--pos);border-color:rgba(56,178,104,.35)}
-.sk-tag.no{color:var(--neg);background:rgba(224,101,95,.1);border-color:rgba(224,101,95,.3)}
 /* ---------------- 地图 ---------------- */
 /* ---------------- 地图页（renderMapInner）已移除：地图模组按 Task 28⑤ 删除 ---------------- */
 
@@ -335,13 +316,6 @@ button:disabled{opacity:.5;cursor:not-allowed}
 .rpg-box::-webkit-scrollbar-thumb{background:#d5dbe8;border-radius:99px}
 .rpg-close{position:absolute;top:14px;right:16px;z-index:2;padding:5px 13px;border:1px solid var(--line);background:var(--panel2);font-size:13px;font-weight:700;color:var(--sub);transition:all .25s}
 .rpg-close:hover{border-color:var(--neg);color:var(--neg);transform:rotate(90deg)}
-.rpg-tabs{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 14px;padding-bottom:12px;border-bottom:2px solid var(--line)}
-.rpg-tab{padding:8px 18px;border:1px solid var(--line);background:var(--panel2);font-size:13px;font-weight:700;color:var(--sub);transition:all .25s cubic-bezier(.4,0,.2,1);border-radius:99px}
-.rpg-tab:hover{border-color:var(--accent2);color:var(--accent);transform:translateY(-2px)}
-.rpg-tab.on{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;border-color:var(--accent);box-shadow:0 6px 14px rgba(91,124,250,.32)}
-.rpg-tools{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
-.rpg-tools button{padding:6px 12px;border:1px solid var(--line);background:var(--panel2);font-size:12px;font-weight:600;color:var(--sub);transition:all .25s}
-.rpg-tools button:hover{border-color:var(--accent2);color:var(--accent)}
 
 /* ---------------- 移动端 ---------------- */
 @media(max-width:680px){
@@ -878,7 +852,7 @@ header{display:flex;align-items:center;gap:16px;flex-wrap:wrap;background:var(--
     <div class="small dim">仅调整 API 层安全阈值；内容仍受 Google 政策与 Key 配置约束。</div>
 
     <div class="small dim" style="margin-top:16px;line-height:1.8">
-      游戏文件（rules 等 10 个 .md）从本页同源自动加载——GitHub Pages 即规则源，热更新即时生效。<br>
+      游戏文件（rules 等 11 个 .md）从本页同源自动加载——GitHub Pages 即规则源，热更新即时生效。<br>
       Key / 会话只存 localStorage，不上传任何第三方。
     </div>
 
@@ -970,7 +944,6 @@ bag:'<path d="M8.5 8.5V6.8a3.5 3.5 0 0 1 7 0v1.7"/><rect x="4.5" y="8.5" width="
 sword:'<path d="M12 3.5l2.2 4.2L12 20.5 9.8 7.7z"/><path d="M8.8 8.2h6.4M12 15.5v2.4"/>',
 shield:'<path d="M12 3.5l6.8 2.8v5.6c0 4.3-2.8 7.2-6.8 8.6-4-1.4-6.8-4.3-6.8-8.6V6.3z"/>',
 book:'<path d="M12 6.5C10.8 5.3 9 4.6 6.5 4.6A1.6 1.6 0 0 0 5 6.2v12.2c0 .9.7 1.6 1.5 1.6 2.5 0 4.3.7 5.5 1.9 1.2-1.2 3-1.9 5.5-1.9.8 0 1.5-.7 1.5-1.6V6.2c0-.9-.7-1.6-1.5-1.6-2.5 0-4.3.7-5.5 1.9z"/><path d="M12 6.5v13.4"/>',
-map:'<path d="M9 4.5L3.5 6.5v13L9 17.5l6 2 5.5-2v-13l-5.5 2z"/><path d="M9 4.5v13M15 6.5v13"/>',
 clipboard:'<rect x="5.5" y="5" width="13" height="15.5" rx="2"/><path d="M9 5V4.2A1.2 1.2 0 0 1 10.2 3h3.6A1.2 1.2 0 0 1 15 4.2V5"/><path d="M8.5 10.5h7M8.5 14.5h4.5"/>',
 film:'<rect x="3.5" y="5.5" width="17" height="13" rx="2"/><path d="M7.5 5.5v13M16.5 5.5v13M3.5 9.5h4M3.5 14.5h4M16.5 9.5h4M16.5 14.5h4"/>',
 heart:'<path d="M12 19.5s-6.8-4.2-6.8-9.6A3.9 3.9 0 0 1 12 7.6a3.9 3.9 0 0 1 6.8 2.3c0 5.4-6.8 9.6-6.8 9.6z"/>',
@@ -1643,7 +1616,7 @@ function renderFile(){
 }
 
 /* ================= 游戏文件加载与系统指令 ================= */
-var FILE_NAMES = ['rules.md','MAP.md','LOCATIONS.md','WORLD_LORE.md','NPCS.md',
+var FILE_NAMES = ['rules.md','MAP.md','LOCATIONS.md','WORLD_LORE.md','NPCS.md','ROMANCE_MILESTONES.md',
   'LOCATIONS_A.md','LOCATIONS_B.md','LOCATIONS_C.md','LOCATIONS_D.md','LOCATIONS_E.md'];
 
 async function fetchOne(name){
@@ -1691,7 +1664,7 @@ function buildSystem(files){
     '1. 本回合身处浏览器网页客户端：直接输出回合块本身——以【状态】开头的状态栏 → 一行分隔线（十个 ─）→ 剧情正文 → 一行分隔线 →【掷骰】（如有判定才写）→【可选行动】（3～5 条，用 1️⃣2️⃣3️⃣ 编号）。\n'+
     '2. 禁止输出「文件输出完成」状态表、禁止输出文件名、禁止用代码块整体包裹回合块、禁止在回合块之外附加解释或寒暄——本客户端会自动渲染，并可一键导出为剧情文件。\n'+
     '3. 开局问答阶段（第七节步骤 1）与玩家命令（状态/规则/求助/线索簿/世界/校准/存档/重载/当前卡）照常直接文字回复。\n'+
-    '4. 全部区域文件已预载于本指令：无需联网下载、无需按需加载；「重载」「当前卡」等命令直接依据本指令内容重新输出。\n'+
+    '4. 全部区域文件与感情线里程碑事件表（ROMANCE_MILESTONES.md）已预载于本指令：无需联网下载、无需按需加载；「重载」「当前卡」等命令直接依据本指令内容重新输出。\n'+
     '5. 铁律 4 的「写入剧情文件」在本客户端由页面自动完成，你只需按第 1～2 条直接输出回合块；其余铁律与规则（每次正文 1500 字以上、无剧本铁律、记忆纪律、内容分级、信息揭示）全部遵循 rules.md。\n'+
     '6. 【信息揭示·铁律 12】可选行动只写行动本身，禁止「（好感+1）」类数值预告——结果只在结算后的【掷骰】与状态栏 ▲/▼ 揭晓。人物卡字段（人设/雷点/甜点/行踪/里程碑/线索槽/关系网/结局名）与未到访地点的事件池按铁律 12 阈值分级披露，未解锁内容不得主动提及。状态栏含装备字段：装备：武器／衣甲／饰品／法宝 四槽（无则写「无」）。\n'+
     '7. 【行囊＝账本】状态栏行囊字段实时记录本回合创建/获得的道具与装备——未出现在状态栏行囊中的道具不存在，禁止凭空捏造；获得道具时同步写入行囊字段与【获得】行，网页客户端自动计入背包页。\n'+

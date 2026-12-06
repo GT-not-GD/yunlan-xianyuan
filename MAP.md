@@ -22,7 +22,7 @@
 
 ## 二、分层加载规则（核心）
 
-1. **开局必载（5 件套）**：`rules.md`（引擎）＋ `MAP.md`（本文件）＋ `LOCATIONS.md`（索引）＋ `NPCS.md`（名册人物）＋ `WORLD_LORE.md`（世界观与线索链）。
+1. **开局必载（6 件套）**：`rules.md`（引擎）＋ `MAP.md`（本文件）＋ `LOCATIONS.md`（索引）＋ `NPCS.md`（名册人物）＋ `WORLD_LORE.md`（世界观与线索链）＋ `ROMANCE_MILESTONES.md`（感情线里程碑事件表）。
 2. **区域文件按需载入**：开局后立刻按所选门派/形态载入对应区域文件（`LOCATIONS.md` 第〇节表）；此后**玩家踏入新区域、或隐藏区域解锁时**，才下载该区域文件。
 3. **索引态纪律**：未载入的区域，GM 手里只有一句话索引——**只能用于**：判断能不能去（距离/入场条件）、渲染远景氛围、决定是否触发加载；**不得使用**其事件池条目、线索槽细节，**不得凭印象编造**。
 4. **建筑/宗门内部同样分层**：人在山门广场 ≠ 熟悉问剑台与剑冢细节；进入具体建筑才以该卡为准。同区域内切换地点无需重新下载（区域文件已在上下文）。
@@ -45,6 +45,7 @@
 | E 区 | https://raw.githubusercontent.com/GT-not-GD/yunlan-xianyuan/main/LOCATIONS_E.md |
 | 人物 | https://raw.githubusercontent.com/GT-not-GD/yunlan-xianyuan/main/NPCS.md |
 | 世界观与线索 | https://raw.githubusercontent.com/GT-not-GD/yunlan-xianyuan/main/WORLD_LORE.md |
+| 感情线里程碑 | https://raw.githubusercontent.com/GT-not-GD/yunlan-xianyuan/main/ROMANCE_MILESTONES.md |
 
 （页面链接：把 `raw.githubusercontent.com/GT-not-GD/yunlan-xianyuan/main/` 换成 `github.com/GT-not-GD/yunlan-xianyuan/blob/main/`）
 
