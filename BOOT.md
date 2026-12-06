@@ -8,7 +8,7 @@
 请依次访问以下链接，下载《云岚仙缘》修仙 Galgame 跑团（世界沙盒版）的开局资料（地点正文**按需加载**，不要提前全下）：
 1. 核心规则（系统指令）：https://raw.githubusercontent.com/GT-not-GD/yunlan-xianyuan/main/rules.md
 2. 大地图与按需加载/记忆协议：https://raw.githubusercontent.com/GT-not-GD/yunlan-xianyuan/main/MAP.md
-3. 地点索引（仅索引，非事件池正文）：https://raw.githubusercontent.com/GT-not-GD/yunlan-xianyuan/main/LOCATIONS.md
+3. 地点索引（仅索引，非事件素材）：https://raw.githubusercontent.com/GT-not-GD/yunlan-xianyuan/main/LOCATIONS.md
 4. 世界观与真相线索网络：https://raw.githubusercontent.com/GT-not-GD/yunlan-xianyuan/main/WORLD_LORE.md
 5. 人物卡与关系网：https://raw.githubusercontent.com/GT-not-GD/yunlan-xianyuan/main/NPCS.md
 6. 感情线里程碑事件表（好感 20/40/60/80 专属事件）：https://raw.githubusercontent.com/GT-not-GD/yunlan-xianyuan/main/ROMANCE_MILESTONES.md
