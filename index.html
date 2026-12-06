@@ -617,12 +617,13 @@ header{display:flex;align-items:center;gap:16px;flex-wrap:wrap;background:var(--
 .nart .card3d{
   position:relative;width:100%;aspect-ratio:5/7;--thick:6px;
   transform-style:preserve-3d;cursor:grab;touch-action:none;
-  transition:transform .25s ease-out;
+  /* 不设 CSS transform 过渡（Task 34 三轮）：所有旋转一律 rAF 驱动，
+     防止任何「transform 补间」在状态切换时补出一段反向动画 */
   /* 卡框色变量：JS 按门派/角色覆盖，默认云岚；--ink/--parchment 挂卡作用域（主线 :root 同名变量是浅色 UI 色，禁覆盖） */
   --f-deep:#2e6b82;--f-mid:#7fb4c7;--f-pale:#e6f3f7;--f-gold:#b8912f;
   --ink:#2b2118;--parchment:#fdf8ec;
 }
-.nart .card3d.tilting{transition:transform .65s cubic-bezier(.2,.8,.3,1)}
+.nart .card3d.tilting{ /* 过渡已移除（旋转只走 rAF）；空规则保留选择器与 CSS 基线 */ }
 .nart .card3d.dragging{cursor:grabbing}
 /* 正面 face：尺寸由 .card3d 提供；整张 face 统一 backface-hidden（侧面/卡背各自声明） */
 .tcard{
@@ -3277,6 +3278,49 @@ function boot(){
   prefetch();
   loadSideData();
 }
+/* ---- TC 调试（Task 34 三轮）：URL 带 ?tcdbg=1 时悬浮记录 #tc3d 每次
+   transform 写入的值与来源调用栈，抓「反向补间」写入者；无参数零开销 ---- */
+(function(){
+  if(!/[?&]tcdbg=1/.test(location.search)) return;
+  var hooked=false, log=[], prev='';
+  var ov=null;
+  function hook(){
+    var el=document.getElementById('tc3d');
+    if(!el||hooked) return;
+    hooked=true;
+    ov=document.createElement('div');
+    ov.style.cssText='position:fixed;left:6px;bottom:6px;z-index:99999;background:rgba(0,0,0,.9);'
+      +'color:#7cff9a;font:10px/1.5 monospace;padding:6px 9px;max-width:74vw;white-space:pre-wrap;'
+      +'pointer-events:none;border:1px solid #2f6b3f;border-radius:6px';
+    document.body.appendChild(ov);
+    var d=Object.getOwnPropertyDescriptor(CSSStyleDeclaration.prototype,'transform');
+    if(!d||!d.set) return;
+    Object.defineProperty(el.style,'transform',{
+      configurable:true,
+      get:function(){ return d.get.call(this); },
+      set:function(v){
+        var m=/rotateY\((-?[\d.]+)deg\)/.exec(v);
+        var a=m?parseFloat(m[1]):null;
+        var pm=/rotateY\((-?[\d.]+)deg\)/.exec(prev);
+        var pa=pm?parseFloat(pm[1]):null;
+        var flag='';
+        if(a!=null&&pa!=null&&a<pa-1) flag='  <<<<<< 反向/回退';
+        var st=(new Error().stack||'').split('\n').slice(2,5).join(' < ');
+        log.push(Math.round(performance.now())+'ms  Y:'+(pa==null?'∅':pa)+' → '+(a==null?'∅':a)+flag+'\n     '+st);
+        while(log.length>18) log.shift();
+        ov.textContent='tc3d transform 写入日志（?tcdbg=1）\n'+log.join('\n');
+        prev=v;
+        d.set.call(this,v);
+      }
+    });
+    log.push('--- hook ok '+Math.round(performance.now())+'ms ---');
+  }
+  hook();
+  var n=0, t=setInterval(function(){
+    hook();
+    if(hooked||++n>150) clearInterval(t);
+  },200);
+})();
 boot();
 </script>
 </body>
