@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>云岚仙缘 · 5:7 全图卡牌底座原型 v2（副AI副本 · 待审核）</title>
+<!--
+  ============================================================
+  卡牌底座原型 v2 —— 副 AI 隔离副本，不被 index.html 引用。
+  v2 修订（用户反馈）：框框做少一点，突出人物 —— 改为 TCG 高稀有「全图卡」：
+    立绘满版铺满 5:7 整卡，只留细金边；名牌/属性/好感缩成顶部小徽；
+    门派/人设/里程碑/结局名压成底部半透明毛玻璃信息条。
+  经典边框版（v1）保留为「全图模式」关闭时的对比态，两套共用同一数据逻辑。
+  尺寸铁律：5 : 7（设计基准 750×1050，见 SPEC.md）。
+  三层：L0 背景(阵营渐变) / L1 立绘(全图时满版) / L2 前景细边框+角饰。
+  审核合并时只需把 .card 的结构搬进 index.html 的 .dex-card / 全屏角色界面。
+  ============================================================
+-->
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  :root{
+    --f-deep:#2e6b82; --f-mid:#7fb4c7; --f-pale:#e6f3f7; --f-gold:#b8912f;
+    --ink:#2b2118; --parchment:#fdf8ec;
+  }
+  body{font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif;background:#232733;color:#e8ecf4;min-height:100vh}
+  header.top{padding:16px 22px;border-bottom:1px solid #39415a;display:flex;flex-wrap:wrap;gap:8px;align-items:baseline}
+  header.top h1{font-size:18px;letter-spacing:1px}
+  header.top .sub{font-size:12px;color:#9aa5bd}
+  .wrap{display:flex;gap:26px;justify-content:center;align-items:flex-start;padding:26px 18px 40px;flex-wrap:wrap}
+  /* ============ 卡体：5:7（经典边框版为默认排版，全图版用 .fullart 覆盖） ============ */
+  .card{ /* 正面face：3D模型的前面，尺寸由 .card3d 提供；自身不再是 preserve-3d 父级，可正常 overflow:hidden 裁圆角 */
+    position:absolute; inset:0;
+    border-radius:26px; padding:4.6% 5% 4.2%;
+    display:grid; grid-template-rows:11.5% 35% 6.5% 1fr 8%;
+    color:var(--ink);
+    box-shadow:0 24px 60px rgba(0,0,0,.55), 0 4px 14px rgba(0,0,0,.4);
+    background:linear-gradient(160deg, var(--f-pale) 0%, #fffdf6 42%, var(--f-pale) 100%);
+    overflow:hidden; transition:background .4s;
+    transform:translateZ(calc(var(--thick)/2));
+    backface-visibility:hidden; -webkit-backface-visibility:hidden;
+  }
+  /* hover 3D 鉴赏：父级透视 + 卡身 preserve-3d（JS 驱动 rotateX/Y） */
+  .card-scene-wrap{container-type:inline-size;flex:none;width:min(92vw,470px)} /* cqw容器只放在最外层包围盒：containment若落在preserve-3d元素或透视层上会压平3D；必须显式定宽——inline-size containment会让shrink-to-fit按空内容算宽、包围盒塌成0、卡牌溢出遮挡右侧面板 */
+  .card-scene{perspective:1400px;flex:none}
+  .card3d{position:relative;width:min(92vw,470px);aspect-ratio:5/7;flex:none;--thick:6px;transform-style:preserve-3d;cursor:grab;touch-action:none} /* 3D模型本体（六面体）：只负责尺寸+preserve-3d+JS转动，自身不带背景/圆角/阴影/overflow/contain/filter等任何分组属性 */
+  /* 3D翻面：卡背层 rotateY(180deg)+backface隐藏；翻转时正面子层自动隐藏（JS 在 tilt 的 rotateY 上叠加 flip 角） */
+  /* 正面子元素不再逐个 backface-hidden（旧规则误伤侧面且干扰3D），改由整张正面 face 统一隐藏；侧面/卡背各自声明 */
+  .card-back{position:absolute;inset:0;border-radius:26px;overflow:hidden;transform:rotateY(180deg) translateZ(calc(var(--thick)/2));backface-visibility:hidden;-webkit-backface-visibility:hidden;pointer-events:none}
+  .card-back img{width:100%;height:100%;object-fit:cover;display:block}
+  /* 卡身侧面（3D模型四条侧边face）：与正面(+3px)、卡背(-3px)共同组成闭合六面体，厚6px；侧转90°时朝向镜头的一侧显示为完整厚带而非一条线 */
+  .card-side{position:absolute;pointer-events:none;backface-visibility:hidden;-webkit-backface-visibility:hidden;box-shadow:inset 0 0 8px rgba(0,0,0,.55)}
+  .card-side-lr{background:#2e2a22;background:repeating-linear-gradient(90deg,rgba(255,255,255,.10) 0 1px,rgba(0,0,0,.20) 1px 3px),linear-gradient(90deg,color-mix(in srgb,var(--f-deep),#000 45%),var(--f-deep) 48%,color-mix(in srgb,var(--f-deep),var(--f-gold) 35%) 56%,color-mix(in srgb,var(--f-deep),#000 35%))} /* 侧边与正面边框同阵营色（--f-deep 由 JS 同步到 .card3d），不再用金棕色免得与边框打架 */
+  .card-side-tb{background:#2e2a22;background:repeating-linear-gradient(0deg,rgba(255,255,255,.10) 0 1px,rgba(0,0,0,.20) 1px 3px),linear-gradient(180deg,color-mix(in srgb,var(--f-deep),#000 45%),var(--f-deep) 48%,color-mix(in srgb,var(--f-deep),var(--f-gold) 35%) 56%,color-mix(in srgb,var(--f-deep),#000 35%))}
+  .card-side-left{left:calc(var(--thick)/-2);width:var(--thick);top:26px;bottom:26px;transform:rotateY(-90deg)}
+  .card-side-right{right:calc(var(--thick)/-2);width:var(--thick);top:26px;bottom:26px;transform:rotateY(90deg)}
+  .card-side-top{top:calc(var(--thick)/-2);height:var(--thick);left:26px;right:26px;transform:rotateX(90deg)}
+  .card-side-bottom{bottom:calc(var(--thick)/-2);height:var(--thick);left:26px;right:26px;transform:rotateX(-90deg)}
+  .card-corner{position:absolute;pointer-events:none;backface-visibility:hidden;-webkit-backface-visibility:hidden;background:#2e2a22;background:repeating-linear-gradient(90deg,rgba(255,255,255,.10) 0 1px,rgba(0,0,0,.20) 1px 3px),linear-gradient(90deg,color-mix(in srgb,var(--f-deep),#000 45%),var(--f-deep) 48%,color-mix(in srgb,var(--f-deep),var(--f-gold) 35%) 56%,color-mix(in srgb,var(--f-deep),#000 35%));box-shadow:inset 0 0 8px rgba(0,0,0,.55)} /* 四角圆弧面：每角3片facet拼半径26px圆弧，与正面/卡背圆角弧及侧面切点严丝合缝（内联style定位，right/bottom锚点随卡宽自适应） */
+  .card-back::after{content:"";position:absolute;inset:0;border-radius:26px;box-shadow:inset 0 0 0 3px rgba(212,175,55,.5),inset 0 0 44px rgba(0,0,0,.38);pointer-events:none}
+  #flipBtn{margin-top:8px;padding:6px 14px;cursor:pointer}
+  .card{cursor:grab;touch-action:none}
+  .card,.card *,.card3d,.card3d *{user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+  .card img,.card3d img{-webkit-user-drag:none}
+  .card3d.dragging{cursor:grabbing}
+  .card3d.tilting{transition:transform .65s cubic-bezier(.2,.8,.3,1)}
+  /* 纯CSS兜底：JS被预览窗格吞掉鼠标事件时，hover至少放大+全息流动（JS内联transform优先，不冲突） */
+  .card3d{transition:transform .25s ease-out}
+  /* 已删除全部 CSS hover transform（旧 .card-scene:hover .card 与 tz-grid :has() 分区倾斜）：它们会与 JS 转动/卡背角度打架，是 hover 时卡背闪失的嫌疑源；转动与放大全部由 JS 写 .card3d 内联 transform 承担 */
+  .card:hover .glare{opacity:.85}
+  .card:hover .holo{opacity:.65;animation:holoShift 1.8s ease-in-out infinite alternate}
+  @keyframes holoShift{from{background-position:0% 50%}to{background-position:100% 50%}}
+  .glare,.holo{position:absolute;inset:0;border-radius:26px;pointer-events:none;z-index:8;opacity:0;transition:opacity .35s;display:none}
+  .card:hover .glare,.card:hover .holo,.card3d.hovering .glare,.card3d.hovering .holo{display:block}
+  .glare{background:radial-gradient(circle at var(--mx,50%) var(--my,50%), rgba(255,255,255,.38), rgba(255,255,255,.08) 35%, transparent 62%);mix-blend-mode:overlay}
+  .holo{background:linear-gradient(115deg, transparent 20%, rgba(255,64,160,.20) 38%, rgba(64,200,255,.20) 52%, rgba(255,214,64,.20) 66%, transparent 82%);background-size:260% 260%;background-position:var(--mx,50%) var(--my,50%);mix-blend-mode:color-dodge}
+  .card3d.hovering .glare{opacity:1}
+  .card3d.hovering .holo{opacity:.6}
+  .card3d.no-holo .holo,.card3d.no-holo .glare{display:none}
+  .card-bg{position:absolute;inset:0;border-radius:26px;overflow:hidden;pointer-events:none;z-index:0;
+    background:
+      radial-gradient(ellipse 90% 34% at 50% 8%, var(--f-mid) 0%, transparent 70%),
+      radial-gradient(ellipse 70% 26% at 50% 96%, var(--f-mid) 0%, transparent 72%),
+      repeating-linear-gradient(0deg, transparent 0 34px, rgba(120,90,40,.05) 34px 35px);
+    opacity:.55}
+  /* 外框（经典版粗边；全图版覆盖为细边） */
+  .card::before{content:"";position:absolute;inset:0;border-radius:26px;pointer-events:none;z-index:6;
+    border:9px solid var(--f-deep);
+    box-shadow:inset 0 0 0 2px #f3e3b3, inset 0 0 0 5px var(--f-gold), inset 0 0 22px rgba(60,40,10,.18)}
+  .card::after{content:"";position:absolute;inset:14px;border-radius:18px;pointer-events:none;z-index:6;
+    border:1.5px solid rgba(184,145,47,.55)}
+  /* ---- 顶栏：名牌 + 好感(HP位) + 属性徽章 ---- */
+  .topbar{position:relative;z-index:3;display:flex;align-items:flex-start;gap:8px}
+  .no-pill{flex:none;margin-top:1.2%;background:var(--f-deep);color:#fff;font-size:11px;font-weight:800;
+    letter-spacing:.5px;padding:4px 8px;border-radius:99px;border:1.5px solid #f3e3b3;box-shadow:0 2px 6px rgba(0,0,0,.25)}
+  .nameplate{flex:1;min-width:0;background:linear-gradient(180deg,#fffdf6,var(--parchment));
+    border:2px solid var(--f-gold);border-radius:10px;padding:5px 12px 4px;
+    box-shadow:0 3px 8px rgba(80,55,10,.18);position:relative}
+  .nameplate .nm{font-family:"STKaiti","KaiTi","Kaiti SC","Songti SC","STSong",serif;font-size:clamp(20px,5.8cqw,28px);
+    font-weight:700;letter-spacing:2px;line-height:1.15;white-space:nowrap;overflow:hidden}
+  .nameplate .rl{font-size:11px;color:#8a6d3b;letter-spacing:2px}
+  /* ---- 立绘窗（经典版）/ 全图层（全图版） ---- */
+  .portrait{position:relative;z-index:2;border-radius:12px;overflow:hidden;
+    border:3px solid var(--f-gold);box-shadow:inset 0 0 0 2px #fff6dd, inset 0 0 26px rgba(50,35,5,.35), 0 4px 12px rgba(60,40,5,.25);
+    background:linear-gradient(180deg,var(--f-mid),var(--f-pale) 70%)}
+  .portrait img.art{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 16%}
+  .card.hide-art .portrait img.art{display:none}
+  .portrait .silhouette{position:absolute;inset:0;display:none;align-items:center;justify-content:center;
+    font-family:"Songti SC",serif;font-size:64px;color:rgba(70,55,25,.35)}
+  .card.unknown .portrait .silhouette{display:flex}
+  .card.unknown .portrait img.art{display:none}
+  .portrait::after{content:"";position:absolute;left:50%;bottom:5%;transform:translateX(-50%);
+    width:62%;height:13%;border-radius:50%;background:radial-gradient(ellipse,rgba(255,252,240,.75),transparent 70%)}
+  /* ---- 门派条（经典版） ---- */
+  .sect-strip{position:relative;z-index:3;display:flex;align-items:center;gap:8px;padding-top:2%}
+  .sect-pill{background:var(--f-deep);color:#fdf6e3;font-size:12px;font-weight:800;letter-spacing:2px;
+    padding:3px 12px;border-radius:99px;border:1.5px solid #f3e3b3;box-shadow:0 2px 6px rgba(0,0,0,.22)}
+  .sect-strip .pos{font-size:12.5px;color:#6d551f;font-weight:700;letter-spacing:1px}
+  .sect-strip .elem-note{margin-left:auto;font-size:10px;color:#9a8256}
+  /* ---- 信息框（经典版完整框 / 全图版底部毛玻璃条） ---- */
+  .info-box{position:relative;z-index:3;background:linear-gradient(180deg,#fffdf7,var(--parchment));
+    border:2px solid var(--f-gold);border-radius:12px;padding:3.4% 4.4% 3%;
+    box-shadow:0 3px 10px rgba(80,55,10,.16);display:flex;flex-direction:column;gap:5px;overflow:hidden}
+  .info-sect{display:none;align-items:center;gap:8px}
+  .flavor{font-family:"STKaiti","KaiTi","Kaiti SC","Songti SC",serif;font-size:clamp(13px,3.7cqw,15.5px);line-height:1.65;color:#4a3a22;min-height:3.2em}
+  .flavor .lock{color:#9a8256;font-style:normal;font-size:.92em}
+  .divider{height:1.5px;background:linear-gradient(90deg,transparent,var(--f-gold),transparent)}
+  .fav-row{display:flex;align-items:center;gap:8px;font-size:11px;font-weight:800;color:#8a6d3b;letter-spacing:1px}
+  .fav-bar{flex:1;height:9px;border-radius:99px;background:#eadfc2;border:1px solid #cdb877;overflow:hidden}
+  .fav-bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#e88a97,#d94f5c);border-radius:99px;transition:width .3s}
+  .miles{display:flex;gap:6px;align-items:center}
+  .miles .lab{font-size:11px;font-weight:800;color:#8a6d3b;letter-spacing:1px;flex:none}
+  .mile{flex:1;text-align:center;font-size:11px;font-weight:800;padding:3px 0;border-radius:6px;
+    border:1.5px solid #cdb877;color:#a68c58;background:#fbf3da}
+  .mile.on{background:linear-gradient(180deg,var(--f-mid),var(--f-deep));color:#fff;border-color:var(--f-deep)}
+  .ending{display:flex;align-items:center;gap:6px;font-size:12.5px;font-weight:800;color:#6d551f}
+  .ending .val{font-family:"STKaiti","KaiTi","Kaiti SC","Songti SC",serif;letter-spacing:1px}
+  .ending.locked{color:#a68c58;font-weight:700;font-size:11.5px}
+  .ending svg{width:13px;height:13px;stroke:currentColor;fill:none;stroke-width:2;flex:none}
+  /* ---- 页脚 ---- */
+  .footer{position:relative;z-index:3;display:flex;align-items:center;gap:8px;padding-top:1%}
+  .rarity{color:#c9962e;font-size:15px;letter-spacing:2px;text-shadow:0 1px 0 #fff3cf}
+  .rarity .off{color:#d8c690}
+  .footer .brand{font-family:"STKaiti","KaiTi","Kaiti SC",serif;font-size:12px;font-weight:700;letter-spacing:3px;color:#8a6d3b}
+  .footer .no{margin-left:auto;font-size:10.5px;color:#9a8256;font-weight:700}
+  svg.fg-frame{position:absolute;inset:0;width:100%;height:100%;z-index:7;pointer-events:none}
+  .card.hide-fg svg.fg-frame,.card.hide-fg::before,.card.hide-fg::after{display:none}
+  .guides{position:absolute;inset:0;z-index:9;pointer-events:none;display:none}
+  .card.show-guides .guides{display:block}
+  .guides .zone{position:absolute;border:1.5px dashed #ff2d78;color:#ff2d78;font-size:10px;font-weight:800;
+    background:rgba(255,45,120,.07);padding:1px 4px;border-radius:3px}
+
+  /* ================================================================
+     ★ 全图模式（v2 默认）：立绘满版，框退化为细边 + 顶部小徽 + 底部信息条
+     ================================================================ */
+  .card.fullart{display:block;padding:0;background:var(--f-deep)}
+  /* 前景框与保留版 frame-fg.svg 对齐：深色粗边 + 米白/金双细线（已删的细金边版不再使用） */
+  .card.fullart::before{border:8px solid var(--f-deep);
+    box-shadow:inset 0 0 0 2px #f3e3b3, inset 0 0 0 5px var(--f-gold)}
+  .card.fullart::after{inset:16px;border-color:rgba(184,145,47,.5)}
+  .card.fullart .card-bg{display:none}
+  .card.fullart .portrait{position:absolute;inset:0;border:none;border-radius:26px;box-shadow:none;z-index:1}
+  .card.fullart .portrait::after{display:none}
+  .card.fullart .portrait img.art{object-position:center 14%}
+  /* 顶部小徽：半透明深底 + 金边，压在立绘上 */
+  .card.fullart .topbar{position:absolute;top:4.4%;left:6%;right:6%;z-index:5}
+  .card.fullart .no-pill{background:rgba(24,18,8,.62);border:1px solid rgba(243,227,179,.8);backdrop-filter:blur(6px)}
+  .card.fullart .nameplate{background:linear-gradient(180deg,rgba(24,18,8,.74),rgba(24,18,8,.56));
+    border:1.5px solid rgba(243,227,179,.85);backdrop-filter:blur(6px);color:#fdf6e3;box-shadow:0 3px 10px rgba(0,0,0,.35)}
+  .card.fullart .nameplate .rl{color:#e8d5a3}
+  /* 门派条并入底部信息条顶部 */
+  .card.fullart .sect-strip{display:none}
+  .card.fullart .info-sect{display:flex}
+  .card.fullart .info-sect .sect-pill{background:var(--f-deep);border-color:rgba(243,227,179,.85)}
+  .card.fullart .info-sect .pos{color:#e8d5a3}
+  .card.fullart .info-sect .elem-note{margin-left:auto;font-size:10px;color:#cbb887}
+  /* 底部毛玻璃信息条：只占底部约 22%，上方留给人物全身 */
+  .card.fullart .info-box{position:absolute;left:6%;right:6%;bottom:6.8%;z-index:5;
+    background:linear-gradient(180deg,rgba(22,16,7,.8),rgba(22,16,7,.64));
+    border:1.5px solid rgba(243,227,179,.75);backdrop-filter:blur(8px);color:#fdf6e3;
+    padding:2.6% 4% 2.4%;box-shadow:0 6px 18px rgba(0,0,0,.4)}
+  .card.fullart .flavor{color:#f3e9cf;min-height:2.6em}
+  .card.fullart .flavor .lock{color:#cbb887}
+  .card.fullart .fav-row{color:#e8d5a3}
+  .card.fullart .fav-bar{background:rgba(255,255,255,.16);border-color:rgba(243,227,179,.5)}
+  .card.fullart .miles .lab{color:#e8d5a3}
+  .card.fullart .mile{background:rgba(255,255,255,.08);border-color:rgba(243,227,179,.5);color:#cbb887}
+  .card.fullart .mile.on{background:linear-gradient(180deg,var(--f-mid),var(--f-deep));color:#fff;border-color:rgba(255,243,207,.8)}
+  .card.fullart .ending{color:#e8d5a3}
+  .card.fullart .ending.locked{color:#cbb887}
+  .card.fullart .footer{position:absolute;left:6%;right:6%;bottom:2.4%;z-index:5;padding-top:0}
+  .card.fullart .rarity{text-shadow:0 1px 4px rgba(0,0,0,.8)}
+  .card.fullart .footer .brand{color:#fdf6e3;text-shadow:0 1px 4px rgba(0,0,0,.8)}
+  .card.fullart .footer .no{color:rgba(255,255,255,.85);text-shadow:0 1px 4px rgba(0,0,0,.8)}
+  .card.fullart svg.fg-frame{opacity:.85}
+
+  /* ===== v4 极简版：去盒子/去胶囊/去面板，文字直接落在立绘上 ===== */
+  .scrim-top{position:absolute;top:0;left:0;right:0;height:23%;z-index:4;pointer-events:none;border-radius:26px 26px 0 0;
+    background:linear-gradient(180deg,rgba(8,10,16,.50),rgba(8,10,16,.16) 55%,transparent)}
+  .mini-top{color:#fff;text-shadow:0 1px 8px rgba(0,0,0,.85),0 0 4px rgba(0,0,0,.6)}
+  .mini-no{font-size:10px;font-weight:700;letter-spacing:3px;color:rgba(255,255,255,.72)}
+  .mini-name{font-family:"STKaiti","KaiTi","Kaiti SC","Songti SC",serif;font-size:clamp(25px,7.2cqw,33px);line-height:1.2;letter-spacing:2px}
+  .mini-role{font-size:11px;letter-spacing:3px;color:rgba(255,246,220,.92);margin-top:1px}
+  .card.fullart .topbar{justify-content:space-between}
+  .card.fullart .rarity{font-size:13px;letter-spacing:2px;color:#e9c766;text-shadow:0 1px 5px rgba(0,0,0,.7);padding-top:5px}
+  .card.fullart .rarity .off{color:rgba(255,255,255,.38)}
+  .card.fullart .info-box{left:6%;right:6%;bottom:3.2%;background:linear-gradient(180deg,transparent,rgba(12,9,4,.66) 42%);
+    border:none;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;padding:8% 1% 0.5%}
+  .card.fullart .info-sect,.card.fullart .divider,.card.fullart .footer{display:none}
+  .card.fullart .flavor{color:#fdf6e3;min-height:0;font-size:13px;text-shadow:0 1px 5px rgba(0,0,0,.75);margin-bottom:7px}
+  .card.fullart .fav-row{gap:8px}
+  .card.fullart .fav-row span{display:inline;font-size:10px;letter-spacing:2px;color:rgba(255,246,220,.92);text-shadow:0 1px 4px rgba(0,0,0,.75)}
+  .card.fullart .fav-bar{height:3px;border:none;background:rgba(255,255,255,.22)}
+  .card.fullart .miles .lab{display:none}
+  .card.fullart .miles{gap:8px;justify-content:flex-end}
+  .card.fullart .mile{flex:none;width:7px;height:7px;border-radius:50%;padding:0;font-size:0;
+    border:1px solid rgba(255,255,255,.55);background:transparent}
+  .card.fullart .mile.on{background:#f3e3b3;border-color:#f3e3b3}
+  .card.fullart .ending{font-size:11px;color:rgba(255,246,220,.88);text-shadow:0 1px 4px rgba(0,0,0,.7)}
+  .card.fullart .ending svg{width:11px;height:11px}
+  /* v5 好感旅程线：标签+渐变轨道+里程碑嵌点+点位数字 */
+  .fav-track{display:flex;align-items:center;gap:10px;margin:2px 0 12px}
+  .fav-cap{display:flex;align-items:center;gap:4px;font-size:11px;letter-spacing:2px;color:rgba(255,246,220,.92);text-shadow:0 1px 4px rgba(0,0,0,.75);flex:none}
+  .fav-cap svg{width:12px;height:12px;fill:#e0566a;stroke:rgba(255,255,255,.65);stroke-width:1}
+  .fav-cap b{font-size:14px;color:#ffb3bc;letter-spacing:0}
+  .fav-line{position:relative;flex:1;height:6px;border-radius:99px;background:rgba(255,255,255,.16);box-shadow:inset 0 1px 3px rgba(0,0,0,.4)}
+  .fav-fill{height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,#e88a97,#d94f5c);box-shadow:0 0 8px rgba(217,79,92,.5);transition:width .3s;position:relative}
+  .fav-fill::after{content:"";position:absolute;right:-4px;top:50%;transform:translateY(-50%);width:9px;height:9px;border-radius:50%;background:#fff;border:2px solid #d94f5c;box-shadow:0 0 7px rgba(255,255,255,.85)}
+  .fdot{position:absolute;top:50%;transform:translate(-50%,-50%);width:9px;height:9px;border-radius:50%;
+    border:1.5px solid rgba(255,255,255,.65);background:rgba(20,16,10,.4);transition:all .3s}
+  .fdot.on{background:#f3e3b3;border-color:#f3e3b3;box-shadow:0 0 7px rgba(243,227,179,.85)}
+  .fdot-lab{position:absolute;top:calc(100% + 4px);transform:translateX(-50%);font-size:8.5px;color:rgba(255,255,255,.55);text-shadow:0 1px 3px rgba(0,0,0,.7)}
+  /* v6 心跳线：波形轨道 + 沿线移动的♥（带跳动） */
+  .fav-track{margin:4px 0 16px}
+  .fav-line{height:26px;background:none;box-shadow:none;overflow:visible}
+  .fav-svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+  .fav-base{fill:none;stroke:rgba(255,255,255,.22);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+  .fav-prog{fill:none;stroke-width:2.6;stroke-linejoin:round;stroke-linecap:round;
+    filter:drop-shadow(0 0 4px rgba(224,86,106,.65));transition:stroke-dashoffset .3s}
+  .fav-tip{position:absolute;top:50%;left:32%;transform:translate(-50%,-50%);width:16px;height:16px;
+    transition:left .3s;pointer-events:none;animation:heartbeat 1.4s ease-in-out infinite}
+  .fav-tip svg{width:100%;height:100%;display:block;fill:#e0566a;stroke:#fff;stroke-width:1.1;filter:drop-shadow(0 1px 4px rgba(0,0,0,.6))}
+  @keyframes heartbeat{0%,100%{transform:translate(-50%,-50%) scale(1)}18%{transform:translate(-50%,-50%) scale(1.22)}36%{transform:translate(-50%,-50%) scale(1)}}
+  /* v7 好感条双方案：A直线旅程线（恢复）/ B分段条，心跳线已弃用 */
+  .card .fav-line{height:6px;background:rgba(255,255,255,.16);box-shadow:inset 0 1px 3px rgba(0,0,0,.4);overflow:hidden}
+  .fav-segs{display:none;align-items:center;gap:8px;margin:2px 0 12px}
+  .card.fav-segs-mode .fav-segs{display:flex}
+  .card.fav-segs-mode .fav-track{display:none}
+  .segs-wrap{flex:1}
+  .segs{display:flex;gap:4px}
+  .fseg{flex:1;height:6px;border-radius:99px;background:rgba(255,255,255,.16);box-shadow:inset 0 1px 3px rgba(0,0,0,.4);overflow:hidden;position:relative}
+  .fav-num-r{flex:none;font-size:10px;color:rgba(255,246,220,.85);text-shadow:0 1px 3px rgba(0,0,0,.7)}
+  .fseg i{display:block;height:100%;width:0;background:linear-gradient(90deg,#e88a97,#d94f5c);box-shadow:0 0 8px rgba(217,79,92,.5);transition:width .3s}
+  .segs-labs{display:grid;grid-template-columns:repeat(5,1fr);margin-top:4px}
+  .segs-labs span{text-align:right;font-size:8.5px;color:rgba(255,255,255,.55);text-shadow:0 1px 3px rgba(0,0,0,.7)}
+  /* v8 好感条三方案：A细线移动♥ / B菱形宝石 / C心形填充 */
+  .scheme{display:none;margin:4px 0 14px}
+  .scheme-a1{display:block}
+  .sa-line{position:relative;height:3px;border-radius:99px;background:rgba(255,255,255,.18);margin:8px 2px 16px}
+  .sa-fill{display:block;height:100%;width:32%;border-radius:99px;background:linear-gradient(90deg,#e88a97,#e0566a);transition:width .3s}
+  .mtick{position:absolute;top:50%;transform:translate(-50%,-50%);width:2px;height:9px;border-radius:2px;background:rgba(255,255,255,.45)}
+  .mtick.on{background:#f3e3b3;box-shadow:0 0 5px rgba(243,227,179,.8)}
+  .sa-lab{position:absolute;top:calc(100% + 5px);transform:translateX(-50%);font-size:8.5px;color:rgba(255,255,255,.55);text-shadow:0 1px 3px rgba(0,0,0,.7)}
+  .sa-heart{position:absolute;top:50%;left:32%;transform:translate(-50%,-50%);width:15px;height:15px;transition:left .3s;pointer-events:none}
+  .sa-heart svg{width:100%;height:100%;display:block;fill:#e0566a;stroke:#fff;stroke-width:1.1;filter:drop-shadow(0 1px 4px rgba(0,0,0,.6))}
+  .scheme-a1 .sa-line{margin:8px 18px 16px}
+  /* ============ 右侧控制（不属于卡面） ============ */
+  .controls{width:min(94vw,340px);background:#2b303f;border:1px solid #414a63;border-radius:16px;padding:18px}
+  .controls h2{font-size:14px;letter-spacing:1px;margin-bottom:4px}
+  .controls .note{font-size:11.5px;color:#9aa5bd;line-height:1.7;margin-bottom:14px}
+  .controls h3{font-size:11px;letter-spacing:2px;color:#8fa3cc;margin:14px 0 8px}
+  .chips{display:flex;flex-wrap:wrap;gap:6px}
+  .chips button{background:#363e55;color:#dbe3f5;border:1px solid #4a5570;border-radius:99px;
+    padding:5px 11px;font-size:12px;cursor:pointer;transition:all .2s}
+  .chips button:hover{border-color:#8fa3cc}
+  .chips button.on{background:#5b7fd4;border-color:#9db8f5;color:#fff;font-weight:800}
+  .slider-row{display:flex;align-items:center;gap:10px;font-size:12px}
+  .slider-row input[type=range]{flex:1;accent-color:#d94f5c}
+  .checks{display:grid;grid-template-columns:1fr 1fr;gap:7px;font-size:12.5px}
+  .checks label{display:flex;gap:6px;align-items:center;cursor:pointer;background:#363e55;border:1px solid #4a5570;border-radius:9px;padding:7px 9px}
+  .checks input{accent-color:#5b7fd4}
+  .checks label.hero{background:#4a3a5e;border-color:#8b6fc9;color:#f0e6ff;font-weight:800}
+  .spec-mini{font-size:11.5px;line-height:1.9;color:#b9c4dc;background:#232733;border:1px solid #39415a;border-radius:10px;padding:10px 12px;margin-top:16px}
+  .spec-mini b{color:#f3e3b3}
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>云岚仙缘 · 5:7 全图卡牌底座原型 v2</h1>
+  <span class="sub">副AI隔离副本（prototypes/card-base-v1/）· 不影响主代码 · 待主AI审核合并 · 默认全图高稀有式（关「全图模式」看 v1 经典框）</span>
+</header>
+<div class="wrap">
+  <!-- ================= 卡面（合并时搬这一块） ================= -->
+  <div class="card-scene-wrap">
+  <div class="card-scene">
+  <div class="card3d" id="card3d">
+  <div class="card fullart face-front" id="card">
+    <div class="card-bg"></div>
+
+    <div class="scrim-top"></div>
+    <div class="topbar">
+      <div class="mini-top">
+        <div class="mini-no" id="noPill">No.001</div>
+        <div class="mini-name" id="charName">苏凝霜</div>
+        <div class="mini-role" id="charRole">云岚宗 · 大师姐·剑修</div>
+      </div>
+      <span class="rarity" id="rarity"></span>
+    </div>
+
+    <div class="portrait">
+      <img class="art" id="artImg" src="../../assets/char/01.jpg" alt="角色立绘（占位）">
+      <div class="silhouette">？</div>
+    </div>
+
+    <div class="sect-strip">
+      <span class="sect-pill" id="sectPill">云岚宗</span>
+      <span class="pos" id="posText">大师姐·剑修</span>
+      <span class="elem-note">灵根 · <span id="elemText">冰</span></span>
+    </div>
+
+    <div class="info-box">
+      <div class="info-sect">
+        <span class="sect-pill" id="sectPill2">云岚宗</span>
+        <span class="pos" id="posText2">大师姐·剑修</span>
+        <span class="elem-note">灵根 · <span id="elemText2">冰</span></span>
+      </div>
+      <p class="flavor" id="flavorText"></p>
+      <div class="divider"></div>
+      <div class="scheme scheme-a1"><div class="sa-line"><i class="sa-fill"></i><span class="mtick" data-m="20" style="left:20%"></span><span class="sa-lab" style="left:20%">20</span><span class="mtick" data-m="40" style="left:40%"></span><span class="sa-lab" style="left:40%">40</span><span class="mtick" data-m="60" style="left:60%"></span><span class="sa-lab" style="left:60%">60</span><span class="mtick" data-m="80" style="left:80%"></span><span class="sa-lab" style="left:80%">80</span><span class="sa-heart"><svg viewBox="0 0 24 24"><path d="M12 21s-7.5-4.9-10-9.3C.4 8.6 2.3 5 5.7 5c2 0 3.4 1.1 4.3 2.4h4C15 6.1 16.3 5 18.3 5c3.4 0 5.3 3.6 3.7 6.7C19.5 16.1 12 21 12 21z" transform="scale(.92) translate(1,0)"/></svg></span></div></div><div class="ending locked" id="endingRow">
+        <svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+        <span class="val" id="endingText">专属结局名（好感 60 解锁）</span>
+      </div>
+    </div>
+
+
+    <div class="holo"></div><div class="glare"></div>
+    <!-- L2 前景细框角饰（独立版见 frame-fg.svg；全图版建议只留细边） -->
+    <svg class="fg-frame" viewBox="0 0 750 1050" preserveAspectRatio="none" aria-hidden="true">
+      <g fill="#b8912f" stroke="#fff3cf" stroke-width="1.5">
+        <path d="M38 12 l5 14 14 5 -14 5 -5 14 -5 -14 -14 -5 14 -5z"/>
+        <path d="M712 12 l5 14 14 5 -14 5 -5 14 -5 -14 -14 -5 14 -5z"/>
+        <path d="M38 1000 l5 14 14 5 -14 5 -5 14 -5 -14 -14 -5 14 -5z"/>
+        <path d="M712 1000 l5 14 14 5 -14 5 -5 14 -5 -14 -14 -5 14 -5z"/>
+        <circle cx="375" cy="26" r="7"/>
+        <path d="M375 8 l4 10 10 4 -10 4 -4 10 -4 -10 -10 -4 10 -4z"/>
+      </g>
+    </svg>
+
+    <div class="guides">
+      <span class="zone" style="left:5%;top:0.6%">顶栏小徽 0–12%：名牌/好感/属性（半透明）</span>
+      <span class="zone" style="left:5%;top:13%">立绘满版 0–100%（全图模式，唯一模式）</span>
+      <span class="zone" style="left:5%;top:74%">信息条 73–95%：门派/人设/好感条/里程碑/结局名</span>
+      <span class="zone" style="left:5%;bottom:0.6%">页脚 95–100%：稀有度/品牌/编号</span>
+    </div>
+  </div><!-- /.face-front 正面 -->
+    <div class="card-side card-side-lr card-side-left"></div><div class="card-side card-side-lr card-side-right"></div><div class="card-side card-side-tb card-side-top"></div><div class="card-side card-side-tb card-side-bottom"></div>
+    <div class="card-corner" style="left:calc(1.74px - var(--thick)/2);top:12.27px;transform:rotateZ(195deg) rotateY(90deg);width:var(--thick);height:14.46px"></div>
+    <div class="card-corner" style="left:calc(8.24px - var(--thick)/2);top:1.01px;transform:rotateZ(225deg) rotateY(90deg);width:var(--thick);height:14.46px"></div>
+    <div class="card-corner" style="left:calc(19.50px - var(--thick)/2);top:-5.49px;transform:rotateZ(255deg) rotateY(90deg);width:var(--thick);height:14.46px"></div>
+    <div class="card-corner" style="right:calc(19.50px - var(--thick)/2);top:-5.49px;transform:rotateZ(285deg) rotateY(90deg);width:var(--thick);height:14.46px"></div>
+    <div class="card-corner" style="right:calc(8.24px - var(--thick)/2);top:1.01px;transform:rotateZ(315deg) rotateY(90deg);width:var(--thick);height:14.46px"></div>
+    <div class="card-corner" style="right:calc(1.74px - var(--thick)/2);top:12.27px;transform:rotateZ(345deg) rotateY(90deg);width:var(--thick);height:14.46px"></div>
+    <div class="card-corner" style="right:calc(1.74px - var(--thick)/2);bottom:12.27px;transform:rotateZ(15deg) rotateY(90deg);width:var(--thick);height:14.46px"></div>
+    <div class="card-corner" style="right:calc(8.24px - var(--thick)/2);bottom:1.01px;transform:rotateZ(45deg) rotateY(90deg);width:var(--thick);height:14.46px"></div>
+    <div class="card-corner" style="right:calc(19.50px - var(--thick)/2);bottom:-5.49px;transform:rotateZ(75deg) rotateY(90deg);width:var(--thick);height:14.46px"></div>
+    <div class="card-corner" style="left:calc(19.50px - var(--thick)/2);bottom:-5.49px;transform:rotateZ(105deg) rotateY(90deg);width:var(--thick);height:14.46px"></div>
+    <div class="card-corner" style="left:calc(8.24px - var(--thick)/2);bottom:1.01px;transform:rotateZ(135deg) rotateY(90deg);width:var(--thick);height:14.46px"></div>
+    <div class="card-corner" style="left:calc(1.74px - var(--thick)/2);bottom:12.27px;transform:rotateZ(165deg) rotateY(90deg);width:var(--thick);height:14.46px"></div>
+    <div class="card-back" aria-hidden="true"><img src="card-back-c-final.jpg" alt="卡背（藏青星月剑）"></div>
+  </div><!-- /.card3d 3D模型本体 -->
+  </div><!-- /.card-scene -->
+  </div><!-- /.card-scene-wrap -->
+
+  <!-- ================= 控制面板（仅原型演示用，合并时丢弃） ================= -->
+  <aside class="controls">
+    <h2>框架演示控制</h2>
+    <p class="note">本面板不属于卡面。切角色 = 数据驱动换卡（名册数据来自 NPCS.md 总表）；拉好感滑杆 = 按铁律12解锁逻辑实时变化；阵营决定卡框配色（Pokémon 属性色逻辑）。</p>
+    <h3>角色（名册 01–10）</h3>
+    <div class="chips" id="charChips"></div>
+    <h3>立绘风格（仅 001 苏凝霜试作 · 已定版：水彩瀑布崖，其余稿件已删）</h3>
+    <div class="chips" id="styleChips"></div>
+    <p class="note" id="styleNote">切到 001 苏凝霜时生效；其余角色仍是旧立绘占位。</p>
+    <h3>好感度（驱动爱心/进度条/里程碑/稀有度/结局名解锁）</h3>
+    <div class="slider-row"><span>0</span><input type="range" id="favSlider" min="0" max="100" value="32"><span id="favSliderVal">32</span></div>
+    <h3>图层开关</h3>
+    <div class="checks">
+      <label><input type="checkbox" id="tglTilt" checked> hover 3D鉴赏</label>
+      <label><input type="checkbox" id="tglFg" checked> 前景边框(frame-fg版)</label>
+      <label><input type="checkbox" id="tglArt" checked> 立绘</label>
+      <label><input type="checkbox" id="tglUnknown"> 未谋面剪影</label>
+      <label><input type="checkbox" id="tglGuides"> 规格辅助线</label>
+      <button type="button" id="flipBtn">翻转卡面（正面 ↔ 卡背）</button>
+    </div>
+    <div class="spec-mini">
+      <b>尺寸</b> 5:7（750×1050 基准）<br>
+      <b>全图版</b> 立绘满版 100%，框只剩 3px 细金边 + 角饰；信息条半透明压底<br>
+      <b>属性位</b> 右上金徽 = 灵根（凝霜·冰 / 灵儿·火木有据，其余为演示值待核定）<br>
+      <b>稀有度</b> 好感 40/60/80 → ★/★★/★★★（提案，待主AI定）<br>
+      <b>合并点</b> 替换 index.html 图鉴卡 .dex-art 区 + 全屏角色页立绘区<br>
+      <b>倾斜调试</b> <span id="tiltDebug">未触发（JS未运行 / 未hover / 开关关闭）</span>
+    </div>
+  </aside>
+</div>
+
+<script>
+/* 数据：姓名/门派/定位/结局名 = NPCS.md 总表（有据）；灵根仅 01/02 有据，其余 char 为演示值 */
+var FACTIONS = {
+  yunlan:  {name:"云岚宗",   deep:"#2e6b82", mid:"#7fb4c7", pale:"#e6f3f7", gold:"#b8912f"},
+  zixiao:  {name:"紫霄剑宗", deep:"#4b3a8f", mid:"#8b7fd4", pale:"#ece9fb", gold:"#c9a227"},
+  tianheng:{name:"天衡学宫", deep:"#7a5a1e", mid:"#d4a94e", pale:"#f7eed3", gold:"#8a6d2f"},
+  xuemo:   {name:"血魔宫",   deep:"#6e1423", mid:"#b03050", pale:"#f9e3e8", gold:"#d4a94e"},
+  wangu:   {name:"万蛊教",   deep:"#24512e", mid:"#5da85f", pale:"#e2f2df", gold:"#b8912f"},
+  yaoting: {name:"妖庭",     deep:"#5a4632", mid:"#c9a86a", pale:"#f6efe3", gold:"#8a6d2f"},
+  fanguo:  {name:"大梵佛国", deep:"#7a4a22", mid:"#d9904b", pale:"#faecd9", gold:"#b8912f"},
+  guixu:   {name:"归墟商会", deep:"#14524a", mid:"#3fa08a", pale:"#dff3ee", gold:"#c9a227"}
+};
+var CHARS = [
+  {no:"001", name:"苏凝霜", faction:"yunlan",   role:"大师姐·剑修",      elem:"冰",   elemNote:"冰灵根（NPCS有据）", ending:"霜月之约", flavor:"白衣胜雪，冰蓝眼眸，佩「霜华剑」。外冷内热，言简意赅。（NPCS 人设）"},
+  {no:"002", name:"药灵儿", faction:"yunlan",   role:"丹殿小师妹",      elem:"火",   elemNote:"火/木灵根（NPCS有据）", ending:"灵药情深", flavor:"人设一句话待填（好感≥10解锁区）"},
+  {no:"003", name:"纪晚晴", faction:"yunlan",   role:"观星台记录者",    elem:"星",   elemNote:"灵根演示值·待核定", ending:"星轨之约", flavor:"人设一句话待填（好感≥10解锁区）"},
+  {no:"004", name:"燕离",   faction:"zixiao",   role:"首座弟子·剑冢守徒", elem:"雷",   elemNote:"灵根演示值·待核定", ending:"剑鸣之约", flavor:"人设一句话待填（好感≥10解锁区）"},
+  {no:"005", name:"顾知微", faction:"tianheng", role:"禁书楼守夜人",    elem:"金",   elemNote:"灵根演示值·待核定", ending:"灯下知微", flavor:"人设一句话待填（好感≥10解锁区）"},
+  {no:"006", name:"殷无月", faction:"xuemo",    role:"圣女",            elem:"火",   elemNote:"灵根演示值·待核定", ending:"熟果之约", flavor:"人设一句话待填（好感≥10解锁区）"},
+  {no:"007", name:"阿箬",   faction:"wangu",    role:"蛊女",            elem:"毒",   elemNote:"毒=变异灵根（规则有据·归属演示）", ending:"蛊心之约", flavor:"人设一句话待填（好感≥10解锁区）"},
+  {no:"008", name:"白簌",   faction:"yaoting",  role:"守鼎人·白狐化形", elem:"冰",   elemNote:"灵根演示值·待核定", ending:"衔灯之约", flavor:"人设一句话待填（好感≥10解锁区）"},
+  {no:"009", name:"檀音",   faction:"fanguo",   role:"行脚沙弥尼",      elem:"木",   elemNote:"灵根演示值·待核定", ending:"青莲愿",   flavor:"人设一句话待填（好感≥10解锁区）"},
+  {no:"010", name:"红拂",   faction:"guixu",    role:"万宝楼掌眼",      elem:"金",   elemNote:"灵根演示值·待核定", ending:"慧眼识君", flavor:"人设一句话待填（好感≥10解锁区）"}
+];
+var STYLES = [
+  {id:"orig", label:"原始01", file:""},
+  {id:"s5c", label:"定版 · 水彩瀑布崖", file:"styles/su-ningshuang-watercolor-5x7.jpg"}
+];
+var FINAL_ART = {0:"styles/su-ningshuang-watercolor-5x7.jpg", 1:"styles/yao-linger-watercolor-5x7.jpg", 2:"styles/ji-wanqing-watercolor-5x7.jpg", 3:"styles/yan-li-watercolor-5x7.jpg"};
+var FRAME_DEEP = {0:"#5d7488", 1:"#a36771", 2:"#41496c"}; /* 前景外框深色按各角色定版立绘基调（取画面高饱和色块平均后加深）：0苏凝霜冰蓝灰 / 1药灵儿玫瑰粉 / 2纪晚晴藏青靛；3燕离沿用阵营紫 #4b3a8f（合紫发+剑冢夜景，用户已确认）不覆盖 */
+var card = document.getElementById("card"); /* 正面face（hide-*类切换/CSS变量用） */
+var card3d = document.getElementById("card3d"); /* 3D模型本体：JS 只转动它 */
+var cur = 0, fav = 32, styleCur = 0;
+function $(id){return document.getElementById(id)}
+function rarityOf(f){ return f>=80?3 : f>=60?2 : f>=40?1 : 0 }
+function render(){
+  var c = CHARS[cur], f = FACTIONS[c.faction];
+  var frameDeep = FRAME_DEEP[cur] || f.deep; /* 外框深色优先按角色立绘基调，无覆盖时用阵营色 */
+  card.style.setProperty("--f-deep", frameDeep); card.style.setProperty("--f-mid", f.mid);
+  card.style.setProperty("--f-pale", f.pale); card.style.setProperty("--f-gold", f.gold);
+  card3d.style.setProperty("--f-deep", frameDeep); card3d.style.setProperty("--f-mid", f.mid); /* 同步到模型本体：侧边/角面与正面边框同色 */
+  card3d.style.setProperty("--f-pale", f.pale); card3d.style.setProperty("--f-gold", f.gold);
+  $("noPill").textContent = "No." + c.no;
+  $("charName").textContent = card.classList.contains("unknown") ? "？？？" : c.name;
+  $("charRole").textContent = f.name + " · " + c.role;
+  $("sectPill").textContent = f.name; $("posText").textContent = c.role;
+  $("sectPill2").textContent = f.name; $("posText2").textContent = c.role;
+  $("elemText").textContent = c.elemNote; $("elemText2").textContent = c.elemNote;
+  $("artImg").src = (styleCur===1 && FINAL_ART[cur]) ? FINAL_ART[cur] : "../../assets/char/" + c.no + ".jpg";
+      document.querySelectorAll(".sa-fill,.sc-fill").forEach(function(el){ el.style.width = fav + "%"; });
+  document.querySelectorAll(".sa-heart").forEach(function(el){ el.style.left = fav + "%"; });
+  $("flavorText").innerHTML = fav >= 10 ? "「" + c.flavor + "」"
+    : "<span class='lock'>🔒 人设（好感 ≥10 解锁）</span>";
+  document.querySelectorAll(".mile,.mtick,.mdot").forEach(function(m){ m.classList.toggle("on", fav >= +m.dataset.m) });
+  var er = $("endingRow");
+  if (fav >= 60){ er.classList.remove("locked"); $("endingText").textContent = "专属结局名【" + c.ending + "】"; er.querySelector("svg").style.display="none"; }
+  else { er.classList.add("locked"); $("endingText").textContent = "专属结局名（好感 60 解锁）"; er.querySelector("svg").style.display=""; }
+  var r = rarityOf(fav);
+  $("rarity").innerHTML = "★".repeat(r) + "<span class='off'>" + "★".repeat(3-r) + "</span>";
+  document.querySelectorAll("#charChips button").forEach(function(b,i){ b.classList.toggle("on", i===cur) });
+  if (typeof syncStyleChips === "function") syncStyleChips();
+}
+var chips = $("charChips");
+CHARS.forEach(function(c,i){
+  var b = document.createElement("button"); b.textContent = c.no + " " + c.name;
+  b.onclick = function(){ cur = i; render() }; chips.appendChild(b);
+});
+var schips = $("styleChips");
+STYLES.forEach(function(st,i){
+  var b = document.createElement("button"); b.textContent = st.label;
+  b.onclick = function(){ styleCur = i; render(); syncStyleChips() };
+  schips.appendChild(b);
+});
+function syncStyleChips(){
+  document.querySelectorAll("#styleChips button").forEach(function(b,i){ b.classList.toggle("on", i===styleCur && cur===0) });
+  $("styleNote").textContent = STYLES[styleCur].label + " · " + (FINAL_ART[cur] || "该角色定版未生成（显示原始立绘）");
+}
+$("favSlider").oninput = function(e){ fav = +e.target.value; $("favSliderVal").textContent = fav; render() };
+$("tglFg").onchange = function(e){ card.classList.toggle("hide-fg", !e.target.checked) };
+$("tglArt").onchange = function(e){ card.classList.toggle("hide-art", !e.target.checked) };
+$("tglUnknown").onchange = function(e){ card.classList.toggle("unknown", e.target.checked); render() };
+$("tglGuides").onchange = function(e){ card.classList.toggle("show-guides", e.target.checked) };
+/* ============ hover 3D 鉴赏（倾斜跟随 + 光泽/全息层由 --mx/--my 驱动） ============ */
+var tiltOK = true; /* 不再受prefers-reduced-motion门控（演示效果以开关为准）；旧写法在缺matchMedia的环境会抛错中断整段脚本 */
+var tx=0, ty=0, cx=0, cy=0, tiltRaf=null;
+var rotX=0, rotY=0, snapX=null, snapY=null, dragging=false, lastPX=0, lastPY=0; /* 按住拖拽转动：rotY 任意角(180=背面/0=正面)，松手吸附到最近的 180 倍数；rotX 限幅 ±75 */
+function tiltLoop(){
+  cx += (tx-cx)*.14; cy += (ty-cy)*.14;
+  var useX, useY;
+  if (dragging){ useX=rotX; useY=rotY; }
+  else {
+    if (snapY!==null){
+      rotX += (snapX-rotX)*.14; rotY += (snapY-rotY)*.14;
+      if (Math.abs(snapY-rotY)<.1 && Math.abs(snapX-rotX)<.1){ rotX=snapX; rotY=snapY; snapX=snapY=null; }
+    }
+    useX=rotX+cx; useY=rotY+cy;
+  }
+  card3d.style.transform = "rotateX("+useX.toFixed(2)+"deg) rotateY("+useY.toFixed(2)+"deg) scale("+(dragging?1.02:1.03)+")";
+  var dbg = document.getElementById("tiltDebug");
+  if (dbg) dbg.textContent = "JS运行中 rotateX(" + useX.toFixed(1) + "deg) rotateY(" + useY.toFixed(1) + "deg) " + (dragging ? "拖拽中" : "flip(" + Math.round(rotY) + ")");
+  if (card3d.classList.contains("hovering") || dragging || snapY!==null) { tiltRaf = requestAnimationFrame(tiltLoop); }
+  else { tiltRaf = null; card3d.style.transform = (rotX||rotY) ? ("rotateX("+rotX.toFixed(2)+"deg) rotateY("+rotY.toFixed(2)+"deg)") : ""; }
+}
+function tiltReset(){
+  if (dragging || snapY!==null){ card3d.classList.remove("hovering"); return; }
+  card3d.classList.remove("hovering"); card3d.classList.add("tilting");
+  tx=0; ty=0; cx=0; cy=0; card3d.style.transition=""; card3d.style.transform = (rotX||rotY) ? ("rotateX("+rotX.toFixed(2)+"deg) rotateY("+rotY.toFixed(2)+"deg)") : "";
+}
+function flipCard(){ /* 面板按钮快捷翻面：动画到下一个面（180 的下一倍数） */
+  snapY = Math.round(rotY/180)*180 + 180; snapX = 0;
+  card3d.classList.remove("tilting"); card3d.style.transition="none";
+  if (!tiltRaf) tiltRaf = requestAnimationFrame(tiltLoop);
+}
+function onCardDown(e){
+  if (e.button!==undefined && e.button>0) return;
+  e.preventDefault(); /* 按住拖拽时阻止文本选择/图片拖影（配合 CSS user-select:none） */
+  dragging=true; snapX=snapY=null; lastPX=e.clientX; lastPY=e.clientY;
+  card3d.classList.add("dragging"); card3d.classList.remove("tilting"); card3d.style.transition="none";
+  try{ if (card3d.setPointerCapture) card3d.setPointerCapture(e.pointerId); }catch(_){}
+  if (!tiltRaf) tiltRaf = requestAnimationFrame(tiltLoop);
+}
+function onCardUp(){
+  if (!dragging) return;
+  dragging=false; card3d.classList.remove("dragging");
+  snapY = Math.round(rotY/180)*180; snapX = 0;
+  card3d.classList.remove("tilting"); card3d.style.transition="none";
+  if (!tiltRaf) tiltRaf = requestAnimationFrame(tiltLoop);
+}
+function onCardMove(e){
+  if (dragging){
+    rotY += (e.clientX-lastPX)*.5;
+    rotX += (e.clientY-lastPY)*.35; if (rotX>75) rotX=75; if (rotX<-75) rotX=-75;
+    lastPX=e.clientX; lastPY=e.clientY;
+    if (!tiltRaf) tiltRaf = requestAnimationFrame(tiltLoop);
+    return;
+  }
+  if (!tiltOK || !$("tglTilt").checked) return;
+  var r = card3d.getBoundingClientRect();
+  var px = (e.clientX-r.left)/r.width, py = (e.clientY-r.top)/r.height;
+  tx = (px-.5)*20; ty = (.5-py)*16;
+  card.style.setProperty("--mx", (px*100)+"%");
+  card.style.setProperty("--my", (py*100)+"%");
+  card3d.style.transition = "none";
+  card3d.classList.add("hovering"); card3d.classList.remove("tilting");
+  if (!tiltRaf) tiltRaf = requestAnimationFrame(tiltLoop);
+}
+card3d.addEventListener("pointermove", onCardMove);
+card3d.addEventListener("mousemove", onCardMove);
+card3d.addEventListener("pointerenter", function(){ card3d.classList.add("hovering") });
+card3d.addEventListener("pointerleave", tiltReset);
+card3d.addEventListener("mouseleave", tiltReset);
+$("tglTilt").onchange = function(e){
+  card3d.classList.toggle("no-holo", !e.target.checked);
+  if (!e.target.checked) tiltReset();
+};
+card3d.addEventListener("pointerdown", onCardDown);
+card3d.addEventListener("pointerup", onCardUp);
+card3d.addEventListener("pointercancel", onCardUp);
+card3d.addEventListener("selectstart", function(e){ e.preventDefault(); });
+card3d.addEventListener("dragstart", function(e){ e.preventDefault(); });
+if ($("flipBtn")) $("flipBtn").onclick = flipCard;
+render();
+</script>
+</body>
+</html>
