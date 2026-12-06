@@ -253,7 +253,9 @@
   .card.fav-segs-mode .fav-track{display:none}
   .segs-wrap{flex:1}
   .segs{display:flex;gap:4px}
-  .fseg{flex:1;height:8px;border-radius:99px;background:rgba(255,255,255,.16);box-shadow:inset 0 1px 3px rgba(0,0,0,.4);overflow:hidden}
+  .fseg{flex:1;height:22px;border-radius:99px;background:rgba(255,255,255,.14);border:1px solid rgba(243,227,179,.35);box-shadow:inset 0 1px 3px rgba(0,0,0,.4);overflow:hidden;position:relative}
+  .fseg b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;letter-spacing:1px;color:rgba(255,246,220,.85);text-shadow:0 1px 3px rgba(0,0,0,.65);transition:color .3s}
+  .fseg.full b{color:#fff;text-shadow:0 1px 4px rgba(120,20,30,.8)}
   .fseg i{display:block;height:100%;width:0;background:linear-gradient(90deg,#e88a97,#d94f5c);box-shadow:0 0 8px rgba(217,79,92,.5);transition:width .3s}
   .segs-labs{display:grid;grid-template-columns:repeat(5,1fr);margin-top:4px}
   .segs-labs span{text-align:right;font-size:8.5px;color:rgba(255,255,255,.55);text-shadow:0 1px 3px rgba(0,0,0,.7)}
@@ -285,7 +287,7 @@
 <div class="wrap">
   <!-- ================= 卡面（合并时搬这一块） ================= -->
   <div class="card-scene">
-  <div class="card fullart" id="card" style="container-type:inline-size">
+  <div class="card fullart fav-segs-mode" id="card" style="container-type:inline-size">
     <div class="card-bg"></div>
 
     <div class="scrim-top"></div>
@@ -330,8 +332,7 @@
       <div class="fav-segs" id="favSegs">
         <span class="fav-cap"><svg viewBox="0 0 24 24"><path d="M12 21s-7.5-4.9-10-9.3C.4 8.6 2.3 5 5.7 5c2 0 3.4 1.1 4.3 2.4h4C15 6.1 16.3 5 18.3 5c3.4 0 5.3 3.6 3.7 6.7C19.5 16.1 12 21 12 21z" transform="scale(.92) translate(1,0)"/></svg></span>
         <div class="segs-wrap">
-          <div class="segs"><div class="fseg"><i></i></div><div class="fseg"><i></i></div><div class="fseg"><i></i></div><div class="fseg"><i></i></div><div class="fseg"><i></i></div></div>
-          <div class="segs-labs"><span>20</span><span>40</span><span>60</span><span>80</span><span></span></div>
+          <div class="segs"><div class="fseg"><i></i><b>20</b></div><div class="fseg"><i></i><b>40</b></div><div class="fseg"><i></i><b>60</b></div><div class="fseg"><i></i><b>80</b></div></div>
         </div>
       </div>
       <div class="ending locked" id="endingRow">
@@ -444,6 +445,7 @@ function render(){
   if (fb) fb.style.width = fav + "%";
   document.querySelectorAll(".fseg i").forEach(function(el,i){
     el.style.width = Math.max(0, Math.min(100, (fav - i*20) / 20 * 100)) + "%";
+    el.parentElement.classList.toggle("full", fav >= (i+1)*20);
   });
   $("flavorText").innerHTML = fav >= 10 ? "「" + c.flavor + "」"
     : "<span class='lock'>🔒 人设（好感 ≥10 解锁）</span>";
@@ -472,7 +474,7 @@ function syncStyleChips(){
   $("styleNote").textContent = cur===0 ? ("当前：" + STYLES[styleCur].label + "（styles/" + (STYLES[styleCur].file||"原始") + "）") : "风格试作仅对 001 苏凝霜生效，点任意风格按钮自动切回 001。";
 }
 ["A 直线旅程线","B 分段条"].forEach(function(lab,i){
-  var b=document.createElement("button"); b.textContent=lab; b.classList.toggle("on", i===0);
+  var b=document.createElement("button"); b.textContent=lab; b.classList.toggle("on", i===1);
   b.onclick=function(){
     card.classList.toggle("fav-segs-mode", i===1);
     document.querySelectorAll("#favStyleChips button").forEach(function(x,j){ x.classList.toggle("on", j===i) });
