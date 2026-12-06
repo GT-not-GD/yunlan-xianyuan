@@ -279,6 +279,32 @@
   .checks label{display:flex;gap:6px;align-items:center;cursor:pointer;background:#363e55;border:1px solid #4a5570;border-radius:9px;padding:7px 9px}
   .checks input{accent-color:#5b7fd4}
   .checks label.hero{background:#4a3a5e;border-color:#8b6fc9;color:#f0e6ff;font-weight:800}
+  .checks label.disabled{opacity:.42;cursor:not-allowed}
+  .chips button.cg-btn{background:#4a3a5e;border-color:#8b6fc9;color:#f0e6ff}
+  .chips button.cg-btn:hover{border-color:#c6a8ff}
+  .chips button.cg-btn.on{background:#7b52c9;border-color:#e4d3ff;color:#fff;font-weight:800}
+  .cg-empty{font-size:11.5px;color:#8e9ab3;line-height:1.6}
+  .cg-empty button{margin-left:4px;background:none;border:none;color:#c7aefc;text-decoration:underline;cursor:pointer;font-size:11.5px;padding:0}
+  /* ============ 特殊 CG 展示舞台（精确 16:9 横幅） ============ */
+  .hidden{display:none !important}
+  .cg-stage-wrap{flex:none;width:min(94vw,840px)}
+  .cg-stage{position:relative;width:100%;aspect-ratio:16/9;border-radius:18px;overflow:hidden;
+    border:2px solid var(--f-gold,#b8912f);
+    box-shadow:0 24px 60px rgba(0,0,0,.55), 0 0 0 4px var(--f-deep,#a36771), 0 4px 14px rgba(0,0,0,.4);
+    background:#171a24}
+  .cg-stage img{width:100%;height:100%;object-fit:cover;display:block}
+  .cg-stage .cg-hud-top,.cg-stage .cg-hud-bot{position:absolute;left:0;right:0;pointer-events:none;transition:opacity .25s}
+  .cg-stage .cg-hud-top{top:0;padding:14px 18px;display:flex;justify-content:space-between;align-items:center;
+    background:linear-gradient(180deg,rgba(12,10,16,.55),transparent)}
+  .cg-badge{font-size:11px;font-weight:700;letter-spacing:2px;color:#fdf6e3;
+    background:rgba(74,58,94,.78);border:1px solid rgba(233,199,102,.65);border-radius:99px;padding:3px 11px;backdrop-filter:blur(4px)}
+  .cg-dim{font-size:11px;letter-spacing:1.5px;color:rgba(255,246,220,.85);text-shadow:0 1px 4px rgba(0,0,0,.8)}
+  .cg-stage .cg-hud-bot{bottom:0;padding:28px 20px 14px;display:flex;justify-content:space-between;align-items:flex-end;
+    background:linear-gradient(0deg,rgba(12,10,16,.68),transparent)}
+  .cg-title{font-family:"STKaiti","KaiTi","Kaiti SC","Songti SC",serif;font-size:24px;letter-spacing:2px;color:#fff;text-shadow:0 1px 8px rgba(0,0,0,.85)}
+  .cg-sub{font-size:12px;letter-spacing:2px;color:rgba(255,246,220,.9);text-shadow:0 1px 5px rgba(0,0,0,.85)}
+  .cg-stage.hide-hud .cg-hud-top,.cg-stage.hide-hud .cg-hud-bot{opacity:0}
+  .cg-stage.hide-hud{border-color:transparent;box-shadow:0 24px 60px rgba(0,0,0,.55)}
   .spec-mini{font-size:11.5px;line-height:1.9;color:#b9c4dc;background:#232733;border:1px solid #39415a;border-radius:10px;padding:10px 12px;margin-top:16px}
   .spec-mini b{color:#f3e3b3}
 </style>
@@ -290,7 +316,7 @@
 </header>
 <div class="wrap">
   <!-- ================= 卡面（合并时搬这一块） ================= -->
-  <div class="card-scene-wrap">
+  <div class="card-scene-wrap" id="cardSceneWrap">
   <div class="card-scene">
   <div class="card3d" id="card3d">
   <div class="card fullart face-front" id="card">
@@ -370,37 +396,55 @@
   </div><!-- /.card-scene -->
   </div><!-- /.card-scene-wrap -->
 
+  <!-- ================= 特殊 CG 展示舞台（16:9 横幅） ================= -->
+  <div class="cg-stage-wrap hidden" id="cgStageWrap">
+    <div class="cg-stage" id="cgStage">
+      <img id="cgImg" src="" alt="角色特殊 CG（16:9）">
+      <div class="cg-hud-top">
+        <span class="cg-badge">特殊 CG · 16:9</span>
+        <span class="cg-dim" id="cgDim">1920×1080</span>
+      </div>
+      <div class="cg-hud-bot">
+        <div>
+          <div class="cg-title" id="cgTitle">药灵儿</div>
+          <div class="cg-sub" id="cgSub">第一人称 POV 接吻</div>
+        </div>
+      </div>
+    </div>
+  </div><!-- /.cg-stage-wrap -->
+
   <!-- ================= 控制面板（仅原型演示用，合并时丢弃） ================= -->
   <aside class="controls">
     <h2>框架演示控制</h2>
     <p class="note">本面板不属于卡面。切角色 = 数据驱动换卡（名册数据来自 NPCS.md 总表）；拉好感滑杆 = 按铁律12解锁逻辑实时变化；阵营决定卡框配色（Pokémon 属性色逻辑）。</p>
     <h3>角色（名册 01–10）</h3>
     <div class="chips" id="charChips"></div>
-    <h3>立绘卡面（无对应档位自动回退上一档）</h3>
+    <h3>立绘卡面（5:7 · 同人同装仅 2 卡）</h3>
     <div class="chips" id="tierChips">
       <button type="button" data-tier="1" class="on">第一卡·全身定版</button>
-      <button type="button" data-tier="2">第二卡·大头特写</button>
-      <button type="button" data-tier="3">第三卡·POV接吻</button>
+      <button type="button" data-tier="2">第二卡·头部特写</button>
     </div>
+    <h3>特殊 CG（16:9 · 其余动作/剧情图）</h3>
+    <div class="chips" id="cgChips"></div>
     <h3>好感度（驱动爱心/进度条/里程碑/稀有度/结局名解锁）</h3>
     <div class="slider-row"><span>0</span><input type="range" id="favSlider" min="0" max="100" value="32"><span id="favSliderVal">32</span></div>
     <h3>图层开关</h3>
     <div class="checks">
       <label><input type="checkbox" id="tglTilt" checked> hover 3D鉴赏</label>
-      <label><input type="checkbox" id="tglFg" checked> 前景边框(frame-fg版)</label>
+      <label><input type="checkbox" id="tglFg" checked> 前景边框/CG角标</label>
       <label><input type="checkbox" id="tglArt" checked> 立绘</label>
       <label><input type="checkbox" id="tglUnknown"> 未谋面剪影</label>
-      <label><input type="checkbox" id="tglAlt"> 第二卡·大头特写</label>
-      <label class="hero"><input type="checkbox" id="tglCard3"> 第三卡·POV接吻</label>
+      <label><input type="checkbox" id="tglAlt"> 第二卡·头部特写</label>
+      <label class="hero" id="tglCgLabel"><input type="checkbox" id="tglCg"> 特殊 CG（16:9）</label>
       <label><input type="checkbox" id="tglGuides"> 规格辅助线</label>
       <button type="button" id="flipBtn">翻转卡面（正面 ↔ 卡背）</button>
     </div>
     <div class="spec-mini">
-      <b>尺寸</b> 5:7（750×1050 基准）<br>
+      <b>尺寸</b> 卡牌 5:7（同人同装仅 2 张：全身 + 头部特写）；特殊 CG <b>16:9</b>（其余动作/剧情图）<br>
       <b>全图版</b> 立绘满版 100%，框只剩 3px 细金边 + 角饰；信息条半透明压底<br>
       <b>属性位</b> 右上金徽 = 灵根（凝霜·冰 / 灵儿·火木有据，其余为演示值待核定）<br>
       <b>稀有度</b> 好感 40/60/80 → ★/★★/★★★（提案，待主AI定）<br>
-      <b>合并点</b> 替换 index.html 图鉴卡 .dex-art 区 + 全屏角色页立绘区<br>
+      <b>合并点</b> 替换 index.html 图鉴卡 .dex-art 区 + 全屏角色页立绘区 + 特殊CG鉴赏位<br>
       <b>倾斜调试</b> <span id="tiltDebug">未触发（JS未运行 / 未hover / 开关关闭）</span>
     </div>
   </aside>
@@ -431,38 +475,90 @@ var CHARS = [
   {no:"010", name:"红拂",   faction:"guixu",    role:"万宝楼掌眼",      elem:"金",   elemNote:"灵根演示值·待核定", ending:"慧眼识君", flavor:"人设一句话待填（好感≥10解锁区）"}
 ];
 var FINAL_ART = {0:"styles/su-ningshuang-watercolor-5x7.jpg", 1:"styles/yao-linger-watercolor-5x7.jpg", 2:"styles/ji-wanqing-watercolor-5x7.jpg", 3:"styles/yan-li-watercolor-5x7.jpg", 4:"styles/gu-zhiwei-watercolor-5x7.jpg", 5:"styles/yin-wuyue-watercolor-5x7.jpg", 6:"styles/a-ruo-watercolor-5x7.jpg", 7:"styles/bai-su-watercolor-5x7.jpg"};
-/* 备选立绘：副AI新增的「第二卡」大头特写与「第三卡」POV亲密特写（1500×2100 精确5:7满版）；按档位切换显示，未定义时自动逐级回退上一档 */
+/* 第二卡·头部特写（同人同装仅 2 张 5:7 卡牌：第一卡全身定版 + 第二卡头部特写；未定义时回退第一卡） */
 var ALT_ART = {0:"styles/su-ningshuang-card2-5x7.jpg", 1:"styles/yao-linger-card2-5x7.jpg", 2:"styles/ji-wanqing-card2-5x7.jpg", 3:"styles/yan-li-card2-5x7.jpg", 4:"styles/gu-zhiwei-card2-5x7.jpg", 5:"styles/yin-wuyue-card2-5x7.jpg"};
-var CARD3_ART = {1:"styles/yao-linger-card3-5x7.jpg"};
+/* 特殊 CG（精确 16:9 横幅满版）：其余动作/剧情图统一归入此表，按角色支持多张扩展 */
+var SPECIAL_CGS = {
+  1: [{id:"kiss", title:"第一人称 POV 接吻", src:"styles/yao-linger-cg-kiss-16x9.jpg", dim:"1920×1080"}]
+};
 var FRAME_DEEP = {0:"#5d7488", 1:"#a36771", 2:"#41496c", 4:"#2c5245", 5:"#6b3234", 6:"#26524d"}; /* 前景外框深色按各角色定版立绘基调（取画面高饱和色块平均后加深）：0苏凝霜冰蓝灰 / 1药灵儿玫瑰粉 / 2纪晚晴藏青靛；3燕离沿用阵营紫 #4b3a8f（合紫发+剑冢夜景，用户已确认）不覆盖；4顾知微墨绿 #2c5245（合墨绿襦裙+禁书楼夜灯）；5殷无月血红 #6b3234（合猩红圣女装+彼岸花海）；6阿箬孔雀青绿 #26524d（合孔雀青苗绣彩裙+药雾竹林）；7白簌沿用妖庭狐金深棕 #5a4632（与画面金桂暖金加深值 #584932 高度一致）不覆盖 */
 var card = document.getElementById("card"); /* 正面face（hide-*类切换/CSS变量用） */
 var card3d = document.getElementById("card3d"); /* 3D模型本体：JS 只转动它 */
-var cur = 7, fav = 32, artTier = 1; /* 默认展示 008 白簌 最新「第一卡·全身定版」（可切换 001–010 及第二卡/第三卡） */
+var cur = 0, fav = 32, artTier = 1, activeCg = -1; /* 默认展示 001 苏凝霜 最新「第一卡·全身定版」（activeCg >= 0 时切入 16:9 特殊 CG 舞台） */
 function $(id){return document.getElementById(id)}
 function rarityOf(f){ return f>=80?3 : f>=60?2 : f>=40?1 : 0 }
 function setArtTier(t){
   artTier = t;
-  if ($("tglAlt")) $("tglAlt").checked = (t >= 2);
-  if ($("tglCard3")) $("tglCard3").checked = (t === 3);
-  document.querySelectorAll("#tierChips button").forEach(function(b){ b.classList.toggle("on", +b.dataset.tier === t) });
+  activeCg = -1;
   render();
+}
+function openSpecialCg(charIdx, cgIdx){
+  if (typeof charIdx === "number") cur = charIdx;
+  var list = SPECIAL_CGS[cur] || [];
+  activeCg = (cgIdx >= 0 && cgIdx < list.length) ? cgIdx : -1;
+  render();
+}
+function renderCgChips(){
+  var box = $("cgChips");
+  if (!box) return;
+  box.innerHTML = "";
+  var list = SPECIAL_CGS[cur] || [];
+  if (!list.length){
+    var p = document.createElement("span");
+    p.className = "cg-empty";
+    p.appendChild(document.createTextNode("当前角色暂无特殊 CG"));
+    var jump = document.createElement("button");
+    jump.type = "button";
+    jump.textContent = "查看 002 药灵儿 CG →";
+    jump.onclick = function(){ openSpecialCg(1, 0); };
+    p.appendChild(jump);
+    box.appendChild(p);
+    return;
+  }
+  list.forEach(function(item, idx){
+    var b = document.createElement("button");
+    b.type = "button";
+    b.className = "cg-btn" + (activeCg === idx ? " on" : "");
+    b.textContent = "CG" + (idx + 1) + " · " + item.title;
+    b.onclick = function(){ activeCg = (activeCg === idx ? -1 : idx); render(); };
+    box.appendChild(b);
+  });
 }
 function render(){
   var c = CHARS[cur], f = FACTIONS[c.faction];
   var frameDeep = FRAME_DEEP[cur] || f.deep; /* 外框深色优先按角色立绘基调，无覆盖时用阵营色 */
+  var cgList = SPECIAL_CGS[cur] || [];
+  if (activeCg >= cgList.length) activeCg = -1;
+  var showingCg = (activeCg >= 0);
+
   card.style.setProperty("--f-deep", frameDeep); card.style.setProperty("--f-mid", f.mid);
   card.style.setProperty("--f-pale", f.pale); card.style.setProperty("--f-gold", f.gold);
   card3d.style.setProperty("--f-deep", frameDeep); card3d.style.setProperty("--f-mid", f.mid); /* 同步到模型本体：侧边/角面与正面边框同色 */
   card3d.style.setProperty("--f-pale", f.pale); card3d.style.setProperty("--f-gold", f.gold);
+  if ($("cgStage")){
+    $("cgStage").style.setProperty("--f-deep", frameDeep);
+    $("cgStage").style.setProperty("--f-gold", f.gold);
+  }
+  if ($("cardSceneWrap")) $("cardSceneWrap").classList.toggle("hidden", showingCg);
+  if ($("cgStageWrap")) $("cgStageWrap").classList.toggle("hidden", !showingCg);
+
+  if (showingCg){
+    var cg = cgList[activeCg];
+    $("cgImg").src = cg.src;
+    $("cgImg").alt = c.name + " 特殊 CG · " + cg.title;
+    $("cgTitle").textContent = "No." + c.no + " " + c.name;
+    $("cgSub").textContent = cg.title + " · " + f.name;
+    $("cgDim").textContent = cg.dim + " (16:9)";
+  }
+
   $("noPill").textContent = "No." + c.no;
   $("charName").textContent = card.classList.contains("unknown") ? "？？？" : c.name;
   $("charRole").textContent = f.name + " · " + c.role;
   $("sectPill").textContent = f.name; $("posText").textContent = c.role;
   $("sectPill2").textContent = f.name; $("posText2").textContent = c.role;
   $("elemText").textContent = c.elemNote; $("elemText2").textContent = c.elemNote;
-  var artSrc = (artTier >= 3 && CARD3_ART[cur]) ? CARD3_ART[cur]
-    : ((artTier >= 2 && ALT_ART[cur]) ? ALT_ART[cur] : (FINAL_ART[cur] || ("../../assets/char/" + c.no + ".jpg")));
-  $("artImg").src = artSrc; /* 按档位取图：第三卡 → 第二卡 → 第一卡定版水彩 → 原占位图 */
+  var artSrc = (artTier >= 2 && ALT_ART[cur]) ? ALT_ART[cur] : (FINAL_ART[cur] || ("../../assets/char/" + c.no + ".jpg"));
+  $("artImg").src = artSrc; /* 仅两档 5:7 卡牌：第二卡头部特写 → 第一卡全身定版 → 原占位图 */
       document.querySelectorAll(".sa-fill,.sc-fill").forEach(function(el){ el.style.width = fav + "%"; });
   document.querySelectorAll(".sa-heart").forEach(function(el){ el.style.left = fav + "%"; });
   $("flavorText").innerHTML = fav >= 10 ? "「" + c.flavor + "」"
@@ -474,19 +570,35 @@ function render(){
   var r = rarityOf(fav);
   $("rarity").innerHTML = "★".repeat(r) + "<span class='off'>" + "★".repeat(3-r) + "</span>";
   document.querySelectorAll("#charChips button").forEach(function(b,i){ b.classList.toggle("on", i===cur) });
+  document.querySelectorAll("#tierChips button").forEach(function(b){ b.classList.toggle("on", !showingCg && +b.dataset.tier === artTier) });
+  if ($("tglAlt")) $("tglAlt").checked = (!showingCg && artTier === 2);
+  if ($("tglCg")){
+    $("tglCg").disabled = !cgList.length;
+    $("tglCg").checked = showingCg;
+    if ($("tglCgLabel")) $("tglCgLabel").classList.toggle("disabled", !cgList.length);
+  }
+  renderCgChips();
 }
 var chips = $("charChips");
 CHARS.forEach(function(c,i){
-  var b = document.createElement("button"); b.textContent = c.no + " " + c.name;
-  b.onclick = function(){ cur = i; render() }; chips.appendChild(b);
+  var b = document.createElement("button");
+  var hasCg = SPECIAL_CGS[i] && SPECIAL_CGS[i].length;
+  b.textContent = c.no + " " + c.name + (hasCg ? " ★CG" : "");
+  b.onclick = function(){ cur = i; activeCg = -1; render() }; chips.appendChild(b);
 });
 $("favSlider").oninput = function(e){ fav = +e.target.value; $("favSliderVal").textContent = fav; render() };
-$("tglFg").onchange = function(e){ card.classList.toggle("hide-fg", !e.target.checked) };
+$("tglFg").onchange = function(e){
+  card.classList.toggle("hide-fg", !e.target.checked);
+  if ($("cgStage")) $("cgStage").classList.toggle("hide-hud", !e.target.checked);
+};
 $("tglArt").onchange = function(e){ card.classList.toggle("hide-art", !e.target.checked) };
 $("tglUnknown").onchange = function(e){ card.classList.toggle("unknown", e.target.checked); render() };
 $("tglGuides").onchange = function(e){ card.classList.toggle("show-guides", e.target.checked) };
 $("tglAlt").onchange = function(e){ setArtTier(e.target.checked ? 2 : 1) };
-$("tglCard3").onchange = function(e){ setArtTier(e.target.checked ? 3 : ($("tglAlt").checked ? 2 : 1)) };
+$("tglCg").onchange = function(e){
+  if (e.target.checked && SPECIAL_CGS[cur] && SPECIAL_CGS[cur].length) openSpecialCg(cur, 0);
+  else { activeCg = -1; render(); }
+};
 document.querySelectorAll("#tierChips button").forEach(function(b){
   b.onclick = function(){ setArtTier(+b.dataset.tier) };
 });
