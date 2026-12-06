@@ -83,7 +83,7 @@ L0 背景层  .card-bg + .portrait-bg       阵营渐变 + 星点纹理（可换
 | `index.html` | 可交互原型：切角色/拉好感/开关图层/规格辅助线（合并时只搬 `.card` 结构） |
 | `frame-fg.svg` | L2 前景框资产·经典版（750×1050，透明中心） |
 | `styles/su-ningshuang-watercolor-5x7.jpg` | 苏凝霜 W1 **定版稿**（瀑布崖，横剑构图，白靴；水彩原版与美化A 已按用户要求删除） |
-| `styles/yao-linger-watercolor-5x7.jpg` | 药灵儿定版（水彩丹房，1050×1470，裁纸白边后精确5:7；候选A/B稿已删） |
+| `styles/yao-linger-watercolor-5x7.jpg` | 药灵儿定版（16岁樱粉药铺少女：樱粉侧麻花辫+粉白花草长裙+花篮灯笼，1050×1470 精确5:7；用户拍板跳脱原双丸子头橙襦裙设定，新造型覆盖原概念，合并时待主AI同步 NPCS.md；三稿候选已删） |
 | `bg-ai-frame.png` | AI 生成底图候选 —— 用户两张均未选，**未采用**（文件不存在，原型页已移除该开关） |
 | `SPEC.md` | 本文件 |
 
