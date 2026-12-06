@@ -38,18 +38,18 @@
     overflow:visible; transition:background .4s; /* overflow:hidden 会强制 preserve-3d 变平、卡背子层无法翻转显示，圆角裁剪改由各满版图层自身 border-radius+overflow 承担 */
   }
   /* hover 3D 鉴赏：父级透视 + 卡身 preserve-3d（JS 驱动 rotateX/Y） */
-  .card-scene{perspective:1200px;flex:none}
+  .card-scene{perspective:1200px;flex:none;container-type:inline-size} /* cqw容器移到场景层：卡身上的containment会让preserve-3d变平、卡背/侧边不显示 */
   .card{transform-style:preserve-3d} /* 去掉 will-change:transform：它同为分组属性，会强制 preserve-3d 变平 */
   /* 3D翻面：卡背层 rotateY(180deg)+backface隐藏；翻转时正面子层自动隐藏（JS 在 tilt 的 rotateY 上叠加 flip 角） */
   .card>*:not(.card-back){backface-visibility:hidden;-webkit-backface-visibility:hidden}
-  .card-back{position:absolute;inset:0;border-radius:26px;overflow:hidden;transform:rotateY(180deg) translateZ(14px);backface-visibility:hidden;-webkit-backface-visibility:hidden;pointer-events:none;z-index:20}
+  .card-back{position:absolute;inset:0;border-radius:26px;overflow:hidden;transform:rotateY(180deg) translateZ(36px);backface-visibility:hidden;-webkit-backface-visibility:hidden;pointer-events:none;z-index:20}
   .card-back img{width:100%;height:100%;object-fit:cover;display:block}
-  /* 加厚卡身v2（不动正面子层，避免破坏已验证的卡背显示）：卡背层后移14px，四边金属分层纸边侧面从正面边缘向后连接 */
+  /* 加厚卡身v3（不动正面子层）：卡背层后移36px，四边金属分层纸边侧面从正面边缘向后连接，侧转90°时可见36px厚侧面带而非一条线 */
   .card-edge{position:absolute;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(255,240,200,.16) 0 1px,rgba(0,0,0,.22) 1px 3px),linear-gradient(180deg,#241a0e,#7a5c26 48%,#e3bc62 56%,#332612);box-shadow:inset 0 0 6px rgba(0,0,0,.65)}
-  .card-edge-top{left:16px;right:16px;top:-7px;height:14px;transform:translateZ(-7px) rotateX(90deg)}
-  .card-edge-bottom{left:16px;right:16px;bottom:-7px;height:14px;transform:translateZ(-7px) rotateX(-90deg)}
-  .card-edge-left{left:-7px;top:16px;bottom:16px;width:14px;transform:translateZ(-7px) rotateY(-90deg);background:repeating-linear-gradient(90deg,rgba(255,240,200,.16) 0 1px,rgba(0,0,0,.22) 1px 3px),linear-gradient(90deg,#241a0e,#7a5c26 48%,#e3bc62 56%,#332612)}
-  .card-edge-right{right:-7px;top:16px;bottom:16px;width:14px;transform:translateZ(-7px) rotateY(90deg);background:repeating-linear-gradient(90deg,rgba(255,240,200,.16) 0 1px,rgba(0,0,0,.22) 1px 3px),linear-gradient(90deg,#332612,#e3bc62 44%,#7a5c26 55%,#241a0e)}
+  .card-edge-top{left:16px;right:16px;top:-18px;height:36px;transform:translateZ(-18px) rotateX(90deg)}
+  .card-edge-bottom{left:16px;right:16px;bottom:-18px;height:36px;transform:translateZ(-18px) rotateX(-90deg)}
+  .card-edge-left{left:-18px;top:16px;bottom:16px;width:36px;transform:translateZ(-18px) rotateY(-90deg);background:repeating-linear-gradient(90deg,rgba(255,240,200,.16) 0 1px,rgba(0,0,0,.22) 1px 3px),linear-gradient(90deg,#241a0e,#7a5c26 48%,#e3bc62 56%,#332612)}
+  .card-edge-right{right:-18px;top:16px;bottom:16px;width:36px;transform:translateZ(-18px) rotateY(90deg);background:repeating-linear-gradient(90deg,rgba(255,240,200,.16) 0 1px,rgba(0,0,0,.22) 1px 3px),linear-gradient(90deg,#332612,#e3bc62 44%,#7a5c26 55%,#241a0e)}
   .card-back::after{content:"";position:absolute;inset:0;border-radius:26px;box-shadow:inset 0 0 0 3px rgba(212,175,55,.5),inset 0 0 44px rgba(0,0,0,.38);pointer-events:none}
   #flipBtn{margin-top:8px;padding:6px 14px;cursor:pointer}
   .card{cursor:grab;touch-action:none}
@@ -59,7 +59,7 @@
   .card.tilting{transition:transform .65s cubic-bezier(.2,.8,.3,1)}
   /* 纯CSS兜底：JS被预览窗格吞掉鼠标事件时，hover至少放大+全息流动（JS内联transform优先，不冲突） */
   .card-scene .card{transition:transform .25s ease-out}
-  .card-scene:hover .card{transform:scale(1.02)}
+  /* 已删除 .card-scene:hover .card{transform:scale}：它与 JS 拖拽/翻面 transform 冲突，hover 时会顶掉卡背角度造成闪失；放大由 JS scale 承担 */
   .card:hover .glare{opacity:.85}
   .card:hover .holo{opacity:.65;animation:holoShift 1.8s ease-in-out infinite alternate}
   @keyframes holoShift{from{background-position:0% 50%}to{background-position:100% 50%}}
@@ -313,7 +313,7 @@
 <div class="wrap">
   <!-- ================= 卡面（合并时搬这一块） ================= -->
   <div class="card-scene">
-  <div class="card fullart" id="card" style="container-type:inline-size">
+  <div class="card fullart" id="card">
     <div class="card-bg"></div>
 
     <div class="scrim-top"></div>
