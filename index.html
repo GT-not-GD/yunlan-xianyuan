@@ -741,10 +741,7 @@ svg.fg-frame{position:absolute;inset:0;width:100%;height:100%;z-index:7;pointer-
 .sa-heart svg{width:100%;height:100%;display:block;fill:#e0566a;stroke:#fff;stroke-width:1.1;filter:drop-shadow(0 1px 4px rgba(0,0,0,.6))}
 .scheme-a1 .sa-line{margin:8px 18px 16px}
 /* ===== Task 34：多卡圆点 + CG 入口 + CG 灯箱 + 资料一句一条 ===== */
-.tc-dots{position:absolute;right:9px;top:50%;transform:translateY(-50%);z-index:9;display:flex;flex-direction:column;gap:5px;pointer-events:auto}
-.tc-dots .tcd{width:16px;height:16px;display:flex;align-items:center;justify-content:center;padding:0;border:none;background:none;cursor:pointer}
-.tc-dots .tcd::after{content:'';width:6px;height:6px;border-radius:99px;background:rgba(255,255,255,.5);box-shadow:0 1px 3px rgba(0,0,0,.55);transition:all .2s}
-.tc-dots .tcd.on::after{height:15px;background:rgba(243,227,179,.95)}
+/* 多卡圆点已停用（二轮反馈：点击卡面翻转换卡），DOM 位保留 hidden */
 .nart .cg-btn{position:absolute;right:8px;bottom:8px;z-index:6;background:rgba(24,28,40,.72);border-color:rgba(243,227,179,.5);color:#f3e9cf;backdrop-filter:blur(4px);font-size:11px;padding:4px 9px;letter-spacing:2px}
 /* CG 灯箱（人物页 CG 入口） */
 .cglb{position:fixed;inset:0;z-index:120;display:flex;align-items:center;justify-content:center}
@@ -1033,7 +1030,7 @@ svg.fg-frame{position:absolute;inset:0;width:100%;height:100%;z-index:7;pointer-
               </div>
             </div>
             <div class="holo"></div><div class="glare"></div>
-            <div class="tc-dots" id="tcDots"></div>
+            <div class="tc-dots" id="tcDots" hidden></div><!-- 圆点停用：点击卡面直接翻转换卡（Task 34 二轮） -->
             <svg class="fg-frame" viewBox="0 0 750 1050" preserveAspectRatio="none" aria-hidden="true">
               <g fill="#b8912f" stroke="#fff3cf" stroke-width="1.5">
                 <path d="M38 12 l5 14 14 5 -14 5 -5 14 -5 -14 -14 -5 14 -5z"/>
@@ -2434,7 +2431,7 @@ function cgOpen(){
     stage.style.display='none'; $('cglbThumbs').innerHTML='';
     empty.style.display='flex'; empty.innerHTML=ic('lock')+' 未谋面——结识后解锁 CG';
   }else{
-    CG_LIST=cardsOf(key).slice(1); /* 第 1 张是名册主卡，其后为 CG */
+    CG_LIST=cardsOf(key).slice(2); /* 卡1=全身、卡2=大头特写（卡面切换）；第 3 卡起＝特殊动作，预定放大入 CG */
     if(!CG_LIST.length){
       stage.style.display='none'; $('cglbThumbs').innerHTML='';
       empty.style.display='flex'; empty.innerHTML='该角色暂无 CG——立绘扩充中';
@@ -2675,6 +2672,11 @@ function tcPreload(key){
 function tcSpin(key,r,tier,card){
   var el=$('tc3d'); if(!el){ tcApply(key,r,tier,card); return; }
   tcPreload(key);
+  tcRotate(function(){ tcApply(key,r,tier,card); });
+}
+/* 整卡单圈旋转（Task 34 二轮：只转一圈、落回正面；背面朝观众时执行 swap 一次） */
+function tcRotate(swapFn){
+  var el=$('tc3d'); if(!el) return false;
   if(TC_SPIN&&TC_SPIN_RAF){ cancelAnimationFrame(TC_SPIN_RAF); TC_SPIN_RAF=null; }
   if(TC_RAF){ cancelAnimationFrame(TC_RAF); TC_RAF=null; }
   var from=(TC_DRAG||TC_SNAPY!==null)?0:(((TC_RY%360)+360)%360); /* 起始角：常为 0 正面 / 180 背面 */
@@ -2683,8 +2685,8 @@ function tcSpin(key,r,tier,card){
   TC_TX=TC_TY=TC_CX=TC_CY=0; TC_RX=TC_RY=0;
   el.classList.remove('hovering'); el.classList.remove('tilting'); el.classList.remove('dragging');
   el.style.transition='none';
-  var target=from+720; if(target%360!==0) target=from+540; /* 落点必为正面：0→+720（2圈）、180→+540 */
-  var swapped=false, t0=null, DUR=950;
+  var target=Math.ceil((from+0.01)/360)*360; /* 落回正面的最小旋转：正面起＝整圈 360、背面起＝翻面 180 */
+  var swapped=false, t0=null, DUR=850;
   function step(ts){
     if(!TC_SPIN) return;
     if(t0===null) t0=ts;
@@ -2692,7 +2694,7 @@ function tcSpin(key,r,tier,card){
     var e=t<.5? 4*t*t*t : 1-Math.pow(-2*t+2,3)/2; /* easeInOutCubic */
     var ang=from+(target-from)*e;
     el.style.transform='rotateY('+ang.toFixed(2)+'deg)';
-    if(!swapped && (((ang%360)+360)%360)>=179.5){ swapped=true; tcApply(key,r,tier,card); } /* 背面朝观众时静默换新角色 */
+    if(!swapped && (((ang%360)+360)%360)>=179.5){ swapped=true; swapFn(); } /* 背面朝观众时静默切换 */
     if(t<1){ TC_SPIN_RAF=requestAnimationFrame(step); }
     else{
       TC_SPIN=false; TC_SPIN_RAF=null;
@@ -2702,6 +2704,7 @@ function tcSpin(key,r,tier,card){
     }
   }
   TC_SPIN_RAF=requestAnimationFrame(step);
+  return true;
 }
 function tcApply(key,r,tier,card){
   var face=$('tcFace'), el=$('tc3d'); if(!face||!el) return;
@@ -2725,15 +2728,7 @@ function tcApply(key,r,tier,card){
     if(src){ img.src=src; } else { img.removeAttribute('src'); }
     img.style.display='';
   }
-  /* 多卡圆点：>1 卡才显、未谋面隐藏（点选在 tcBind 绑定） */
-  var dt=$('tcDots');
-  if(dt){
-    if(!unknown&&list.length>1){
-      var dsh='';
-      for(var di=0;di<list.length;di++) dsh+='<button type="button" class="tcd'+(di===TC_IDX?' on':'')+'" data-i="'+di+'" title="第'+(di+1)+'张卡"></button>';
-      dt.innerHTML=dsh;
-    }else dt.innerHTML='';
-  }
+  /* 多卡圆点已停用（二轮反馈：点击卡面翻转换卡）；TC_IDX 仍由 tcFlip 切换 1↔2 */
   /* 人设首句（tier≥10 显，锁定行不显门槛数字） */
   var fl='';
   if(tier<10){ fl='<span class="lock">'+ic('lock')+' 人设</span>'; }
@@ -2789,9 +2784,15 @@ function tcReset(){ /* pointerleave：松开 hover 倾斜，保留翻转角 */
   TC_TX=0; TC_TY=0; TC_CX=0; TC_CY=0; el.style.transition='';
   el.style.transform=(TC_RX||TC_RY)?('rotateX('+TC_RX.toFixed(2)+'deg) rotateY('+TC_RY.toFixed(2)+'deg)'):'';
 }
-function tcFlip(){ /* 翻到下一个面（180 的下一倍数）：点击卡面 */
+function tcFlip(){ /* 点击卡面：多卡→翻转一圈切换 卡1↔卡2；单卡/未谋面→翻到卡背 */
   if(TC_SPIN) return;
   var el=$('tc3d'); if(!el) return;
+  var a=TC_LASTARGS;
+  if(a&&a[2]>=0&&cardsOf(a[0]).length>1){
+    var next=TC_IDX?0:1;
+    tcRotate(function(){ TC_IDX=next; tcApply(a[0],a[1],a[2],a[3]); });
+    return;
+  }
   TC_SNAPY=Math.round(TC_RY/180)*180+180; TC_SNAPX=0;
   el.classList.remove('tilting'); el.style.transition='none';
   if(!TC_RAF) TC_RAF=requestAnimationFrame(tcLoop);
@@ -2799,7 +2800,6 @@ function tcFlip(){ /* 翻到下一个面（180 的下一倍数）：点击卡面
 function tcDown(e){
   if(e.button!==undefined&&e.button>0) return;
   if(TC_SPIN) return;
-  if(e.target&&e.target.closest&&e.target.closest('.tc-dots')) return; /* 圆点点选不触发拖拽/翻转 */
   e.preventDefault(); /* 拖拽时阻止文本选择/图片拖影（配合 CSS user-select:none） */
   TC_DRAG=true; TC_SNAPX=TC_SNAPY=null;
   TC_LX=e.clientX; TC_LY=e.clientY; TC_DX=e.clientX; TC_DY=e.clientY;
@@ -2846,7 +2846,8 @@ function tcStop(){ /* 关页/换角色：停循环、停旋转、清态、回正
   TC_DRAG=false; TC_SNAPX=TC_SNAPY=null;
   TC_TX=TC_TY=TC_CX=TC_CY=0; TC_RX=TC_RY=0;
   var el=$('tc3d');
-  if(el){ el.classList.remove('hovering'); el.classList.remove('tilting'); el.classList.remove('dragging'); el.style.transition=''; el.style.transform=''; }
+  if(el){ el.classList.remove('hovering'); el.classList.remove('tilting'); el.classList.remove('dragging');
+    el.style.transition='none'; el.style.transform=''; el.style.transition=''; } /* 先掐过渡再清 transform：防 .25s 基础过渡把回正补成一段反向动画 */
 }
 (function tcBind(){
   var el=$('tc3d'); if(!el) return;
@@ -2857,15 +2858,6 @@ function tcStop(){ /* 关页/换角色：停循环、停旋转、清态、回正
   el.addEventListener('pointerleave',tcReset);
   el.addEventListener('selectstart',function(e){ e.preventDefault(); });
   el.addEventListener('dragstart',function(e){ e.preventDefault(); });
-  var dt=$('tcDots'); /* 多卡圆点切换（Task 34②） */
-  if(dt) dt.addEventListener('click',function(e){
-    if(TC_SPIN) return;
-    var b=e.target&&e.target.closest?e.target.closest('.tcd'):null; if(!b) return;
-    var i=Number(b.getAttribute('data-i'));
-    if(isNaN(i)||i===TC_IDX) return;
-    TC_IDX=i;
-    if(TC_LASTARGS) tcApply(TC_LASTARGS[0],TC_LASTARGS[1],TC_LASTARGS[2],TC_LASTARGS[3]);
-  });
 })();
 function renderNpcUi(){
   var name=npg.name; if(!name) return;
