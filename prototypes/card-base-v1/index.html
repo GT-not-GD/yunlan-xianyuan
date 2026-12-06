@@ -28,76 +28,53 @@
   header.top .sub{font-size:12px;color:#9aa5bd}
   .wrap{display:flex;gap:26px;justify-content:center;align-items:flex-start;padding:26px 18px 40px;flex-wrap:wrap}
   /* ============ 卡体：5:7（经典边框版为默认排版，全图版用 .fullart 覆盖） ============ */
-  .card{
-    position:relative; width:min(92vw,470px); aspect-ratio:5/7; flex:none;
+  .card{ /* 正面face：3D模型的前面，尺寸由 .card3d 提供；自身不再是 preserve-3d 父级，可正常 overflow:hidden 裁圆角 */
+    position:absolute; inset:0;
     border-radius:26px; padding:4.6% 5% 4.2%;
     display:grid; grid-template-rows:11.5% 35% 6.5% 1fr 8%;
     color:var(--ink);
     box-shadow:0 24px 60px rgba(0,0,0,.55), 0 4px 14px rgba(0,0,0,.4);
     background:linear-gradient(160deg, var(--f-pale) 0%, #fffdf6 42%, var(--f-pale) 100%);
-    overflow:visible; transition:background .4s; /* overflow:hidden 会强制 preserve-3d 变平、卡背子层无法翻转显示，圆角裁剪改由各满版图层自身 border-radius+overflow 承担 */
+    overflow:hidden; transition:background .4s;
+    transform:translateZ(calc(var(--thick)/2));
+    backface-visibility:hidden; -webkit-backface-visibility:hidden;
   }
   /* hover 3D 鉴赏：父级透视 + 卡身 preserve-3d（JS 驱动 rotateX/Y） */
-  .card-scene{perspective:1200px;flex:none;container-type:inline-size} /* cqw容器移到场景层：卡身上的containment会让preserve-3d变平、卡背/侧边不显示 */
-  .card{transform-style:preserve-3d} /* 去掉 will-change:transform：它同为分组属性，会强制 preserve-3d 变平 */
+  .card-scene-wrap{container-type:inline-size;flex:none} /* cqw容器只放在最外层包围盒：containment若落在preserve-3d元素或透视层上会压平3D */
+  .card-scene{perspective:1400px;flex:none}
+  .card3d{position:relative;width:min(92vw,470px);aspect-ratio:5/7;flex:none;--thick:40px;transform-style:preserve-3d;cursor:grab;touch-action:none} /* 3D模型本体（六面体）：只负责尺寸+preserve-3d+JS转动，自身不带背景/圆角/阴影/overflow/contain/filter等任何分组属性 */
   /* 3D翻面：卡背层 rotateY(180deg)+backface隐藏；翻转时正面子层自动隐藏（JS 在 tilt 的 rotateY 上叠加 flip 角） */
-  .card>*:not(.card-back){backface-visibility:hidden;-webkit-backface-visibility:hidden}
-  .card-back{position:absolute;inset:0;border-radius:26px;overflow:hidden;transform:rotateY(180deg) translateZ(36px);backface-visibility:hidden;-webkit-backface-visibility:hidden;pointer-events:none;z-index:20}
+  /* 正面子元素不再逐个 backface-hidden（旧规则误伤侧面且干扰3D），改由整张正面 face 统一隐藏；侧面/卡背各自声明 */
+  .card-back{position:absolute;inset:0;border-radius:26px;overflow:hidden;transform:rotateY(180deg) translateZ(calc(var(--thick)/2));backface-visibility:hidden;-webkit-backface-visibility:hidden;pointer-events:none}
   .card-back img{width:100%;height:100%;object-fit:cover;display:block}
-  /* 加厚卡身v3（不动正面子层）：卡背层后移36px，四边金属分层纸边侧面从正面边缘向后连接，侧转90°时可见36px厚侧面带而非一条线 */
-  .card-edge{position:absolute;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(255,240,200,.16) 0 1px,rgba(0,0,0,.22) 1px 3px),linear-gradient(180deg,#241a0e,#7a5c26 48%,#e3bc62 56%,#332612);box-shadow:inset 0 0 6px rgba(0,0,0,.65)}
-  .card-edge-top{left:16px;right:16px;top:-18px;height:36px;transform:translateZ(-18px) rotateX(90deg)}
-  .card-edge-bottom{left:16px;right:16px;bottom:-18px;height:36px;transform:translateZ(-18px) rotateX(-90deg)}
-  .card-edge-left{left:-18px;top:16px;bottom:16px;width:36px;transform:translateZ(-18px) rotateY(-90deg);background:repeating-linear-gradient(90deg,rgba(255,240,200,.16) 0 1px,rgba(0,0,0,.22) 1px 3px),linear-gradient(90deg,#241a0e,#7a5c26 48%,#e3bc62 56%,#332612)}
-  .card-edge-right{right:-18px;top:16px;bottom:16px;width:36px;transform:translateZ(-18px) rotateY(90deg);background:repeating-linear-gradient(90deg,rgba(255,240,200,.16) 0 1px,rgba(0,0,0,.22) 1px 3px),linear-gradient(90deg,#332612,#e3bc62 44%,#7a5c26 55%,#241a0e)}
+  /* 卡身侧面（3D模型四条侧边face）：与正面(+20px)、卡背(-20px)共同组成闭合六面体，厚40px；侧转90°时朝向镜头的一侧显示为完整厚带而非一条线 */
+  .card-side{position:absolute;pointer-events:none;backface-visibility:hidden;-webkit-backface-visibility:hidden;box-shadow:inset 0 0 8px rgba(0,0,0,.55)}
+  .card-side-lr{background:repeating-linear-gradient(90deg,rgba(255,240,200,.18) 0 1px,rgba(0,0,0,.28) 1px 3px),linear-gradient(90deg,#241a0e,#7a5c26 48%,#e3bc62 56%,#332612)}
+  .card-side-tb{background:repeating-linear-gradient(0deg,rgba(255,240,200,.18) 0 1px,rgba(0,0,0,.28) 1px 3px),linear-gradient(180deg,#241a0e,#7a5c26 48%,#e3bc62 56%,#332612)}
+  .card-side-left{left:calc(var(--thick)/-2);width:var(--thick);top:26px;bottom:26px;transform:rotateY(-90deg)}
+  .card-side-right{right:calc(var(--thick)/-2);width:var(--thick);top:26px;bottom:26px;transform:rotateY(90deg)}
+  .card-side-top{top:calc(var(--thick)/-2);height:var(--thick);left:26px;right:26px;transform:rotateX(90deg)}
+  .card-side-bottom{bottom:calc(var(--thick)/-2);height:var(--thick);left:26px;right:26px;transform:rotateX(-90deg)}
   .card-back::after{content:"";position:absolute;inset:0;border-radius:26px;box-shadow:inset 0 0 0 3px rgba(212,175,55,.5),inset 0 0 44px rgba(0,0,0,.38);pointer-events:none}
   #flipBtn{margin-top:8px;padding:6px 14px;cursor:pointer}
   .card{cursor:grab;touch-action:none}
-  .card,.card *{user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
-  .card img{-webkit-user-drag:none}
-  .card.dragging{cursor:grabbing}
-  .card.tilting{transition:transform .65s cubic-bezier(.2,.8,.3,1)}
+  .card,.card *,.card3d,.card3d *{user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+  .card img,.card3d img{-webkit-user-drag:none}
+  .card3d.dragging{cursor:grabbing}
+  .card3d.tilting{transition:transform .65s cubic-bezier(.2,.8,.3,1)}
   /* 纯CSS兜底：JS被预览窗格吞掉鼠标事件时，hover至少放大+全息流动（JS内联transform优先，不冲突） */
-  .card-scene .card{transition:transform .25s ease-out}
-  /* 已删除 .card-scene:hover .card{transform:scale}：它与 JS 拖拽/翻面 transform 冲突，hover 时会顶掉卡背角度造成闪失；放大由 JS scale 承担 */
+  .card3d{transition:transform .25s ease-out}
+  /* 已删除全部 CSS hover transform（旧 .card-scene:hover .card 与 tz-grid :has() 分区倾斜）：它们会与 JS 转动/卡背角度打架，是 hover 时卡背闪失的嫌疑源；转动与放大全部由 JS 写 .card3d 内联 transform 承担 */
   .card:hover .glare{opacity:.85}
   .card:hover .holo{opacity:.65;animation:holoShift 1.8s ease-in-out infinite alternate}
   @keyframes holoShift{from{background-position:0% 50%}to{background-position:100% 50%}}
   .glare,.holo{position:absolute;inset:0;border-radius:26px;pointer-events:none;z-index:8;opacity:0;transition:opacity .35s;display:none}
-  .card:hover .glare,.card:hover .holo,.card.hovering .glare,.card.hovering .holo{display:block}
+  .card:hover .glare,.card:hover .holo,.card3d.hovering .glare,.card3d.hovering .holo{display:block}
   .glare{background:radial-gradient(circle at var(--mx,50%) var(--my,50%), rgba(255,255,255,.38), rgba(255,255,255,.08) 35%, transparent 62%);mix-blend-mode:overlay}
   .holo{background:linear-gradient(115deg, transparent 20%, rgba(255,64,160,.20) 38%, rgba(64,200,255,.20) 52%, rgba(255,214,64,.20) 66%, transparent 82%);background-size:260% 260%;background-position:var(--mx,50%) var(--my,50%);mix-blend-mode:color-dodge}
-  .card.hovering .glare{opacity:1}
-  .card.hovering .holo{opacity:.6}
-  .card.no-holo .holo,.card.no-holo .glare{display:none}
-  /* 纯CSS倾斜分区（5x5）：JS被吞时靠 :has() 驱动，JS可用时内联transform优先 */
-  .tz-grid{position:absolute;inset:0;z-index:6;display:grid;grid-template-columns:repeat(5,1fr);grid-template-rows:repeat(5,1fr);border-radius:26px}
-  .tz{pointer-events:auto}
-  .card:has(.tz[data-r="0"][data-c="0"]:hover){transform:perspective(1000px) rotateX(9.0deg) rotateY(-12deg) scale(1.02)}
-  .card:has(.tz[data-r="0"][data-c="1"]:hover){transform:perspective(1000px) rotateX(9.0deg) rotateY(-6deg) scale(1.02)}
-  .card:has(.tz[data-r="0"][data-c="2"]:hover){transform:perspective(1000px) rotateX(9.0deg) rotateY(0deg) scale(1.02)}
-  .card:has(.tz[data-r="0"][data-c="3"]:hover){transform:perspective(1000px) rotateX(9.0deg) rotateY(6deg) scale(1.02)}
-  .card:has(.tz[data-r="0"][data-c="4"]:hover){transform:perspective(1000px) rotateX(9.0deg) rotateY(12deg) scale(1.02)}
-  .card:has(.tz[data-r="1"][data-c="0"]:hover){transform:perspective(1000px) rotateX(4.5deg) rotateY(-12deg) scale(1.02)}
-  .card:has(.tz[data-r="1"][data-c="1"]:hover){transform:perspective(1000px) rotateX(4.5deg) rotateY(-6deg) scale(1.02)}
-  .card:has(.tz[data-r="1"][data-c="2"]:hover){transform:perspective(1000px) rotateX(4.5deg) rotateY(0deg) scale(1.02)}
-  .card:has(.tz[data-r="1"][data-c="3"]:hover){transform:perspective(1000px) rotateX(4.5deg) rotateY(6deg) scale(1.02)}
-  .card:has(.tz[data-r="1"][data-c="4"]:hover){transform:perspective(1000px) rotateX(4.5deg) rotateY(12deg) scale(1.02)}
-  .card:has(.tz[data-r="2"][data-c="0"]:hover){transform:perspective(1000px) rotateX(0.0deg) rotateY(-12deg) scale(1.02)}
-  .card:has(.tz[data-r="2"][data-c="1"]:hover){transform:perspective(1000px) rotateX(0.0deg) rotateY(-6deg) scale(1.02)}
-  .card:has(.tz[data-r="2"][data-c="2"]:hover){transform:perspective(1000px) rotateX(0.0deg) rotateY(0deg) scale(1.02)}
-  .card:has(.tz[data-r="2"][data-c="3"]:hover){transform:perspective(1000px) rotateX(0.0deg) rotateY(6deg) scale(1.02)}
-  .card:has(.tz[data-r="2"][data-c="4"]:hover){transform:perspective(1000px) rotateX(0.0deg) rotateY(12deg) scale(1.02)}
-  .card:has(.tz[data-r="3"][data-c="0"]:hover){transform:perspective(1000px) rotateX(-4.5deg) rotateY(-12deg) scale(1.02)}
-  .card:has(.tz[data-r="3"][data-c="1"]:hover){transform:perspective(1000px) rotateX(-4.5deg) rotateY(-6deg) scale(1.02)}
-  .card:has(.tz[data-r="3"][data-c="2"]:hover){transform:perspective(1000px) rotateX(-4.5deg) rotateY(0deg) scale(1.02)}
-  .card:has(.tz[data-r="3"][data-c="3"]:hover){transform:perspective(1000px) rotateX(-4.5deg) rotateY(6deg) scale(1.02)}
-  .card:has(.tz[data-r="3"][data-c="4"]:hover){transform:perspective(1000px) rotateX(-4.5deg) rotateY(12deg) scale(1.02)}
-  .card:has(.tz[data-r="4"][data-c="0"]:hover){transform:perspective(1000px) rotateX(-9.0deg) rotateY(-12deg) scale(1.02)}
-  .card:has(.tz[data-r="4"][data-c="1"]:hover){transform:perspective(1000px) rotateX(-9.0deg) rotateY(-6deg) scale(1.02)}
-  .card:has(.tz[data-r="4"][data-c="2"]:hover){transform:perspective(1000px) rotateX(-9.0deg) rotateY(0deg) scale(1.02)}
-  .card:has(.tz[data-r="4"][data-c="3"]:hover){transform:perspective(1000px) rotateX(-9.0deg) rotateY(6deg) scale(1.02)}
-  .card:has(.tz[data-r="4"][data-c="4"]:hover){transform:perspective(1000px) rotateX(-9.0deg) rotateY(12deg) scale(1.02)}
+  .card3d.hovering .glare{opacity:1}
+  .card3d.hovering .holo{opacity:.6}
+  .card3d.no-holo .holo,.card3d.no-holo .glare{display:none}
   .card-bg{position:absolute;inset:0;border-radius:26px;overflow:hidden;pointer-events:none;z-index:0;
     background:
       radial-gradient(ellipse 90% 34% at 50% 8%, var(--f-mid) 0%, transparent 70%),
@@ -312,8 +289,10 @@
 </header>
 <div class="wrap">
   <!-- ================= 卡面（合并时搬这一块） ================= -->
+  <div class="card-scene-wrap">
   <div class="card-scene">
-  <div class="card fullart" id="card">
+  <div class="card3d" id="card3d">
+  <div class="card fullart face-front" id="card">
     <div class="card-bg"></div>
 
     <div class="scrim-top"></div>
@@ -365,18 +344,18 @@
       </g>
     </svg>
 
-    <div class="tz-grid"><i class="tz" data-r="0" data-c="0"></i><i class="tz" data-r="0" data-c="1"></i><i class="tz" data-r="0" data-c="2"></i><i class="tz" data-r="0" data-c="3"></i><i class="tz" data-r="0" data-c="4"></i><i class="tz" data-r="1" data-c="0"></i><i class="tz" data-r="1" data-c="1"></i><i class="tz" data-r="1" data-c="2"></i><i class="tz" data-r="1" data-c="3"></i><i class="tz" data-r="1" data-c="4"></i><i class="tz" data-r="2" data-c="0"></i><i class="tz" data-r="2" data-c="1"></i><i class="tz" data-r="2" data-c="2"></i><i class="tz" data-r="2" data-c="3"></i><i class="tz" data-r="2" data-c="4"></i><i class="tz" data-r="3" data-c="0"></i><i class="tz" data-r="3" data-c="1"></i><i class="tz" data-r="3" data-c="2"></i><i class="tz" data-r="3" data-c="3"></i><i class="tz" data-r="3" data-c="4"></i><i class="tz" data-r="4" data-c="0"></i><i class="tz" data-r="4" data-c="1"></i><i class="tz" data-r="4" data-c="2"></i><i class="tz" data-r="4" data-c="3"></i><i class="tz" data-r="4" data-c="4"></i></div>
     <div class="guides">
       <span class="zone" style="left:5%;top:0.6%">顶栏小徽 0–12%：名牌/好感/属性（半透明）</span>
       <span class="zone" style="left:5%;top:13%">立绘满版 0–100%（全图模式，唯一模式）</span>
       <span class="zone" style="left:5%;top:74%">信息条 73–95%：门派/人设/好感条/里程碑/结局名</span>
       <span class="zone" style="left:5%;bottom:0.6%">页脚 95–100%：稀有度/品牌/编号</span>
     </div>
-    <div class="card-edge card-edge-top"></div><div class="card-edge card-edge-bottom"></div><div class="card-edge card-edge-left"></div><div class="card-edge card-edge-right"></div>
+  </div><!-- /.face-front 正面 -->
+    <div class="card-side card-side-lr card-side-left"></div><div class="card-side card-side-lr card-side-right"></div><div class="card-side card-side-tb card-side-top"></div><div class="card-side card-side-tb card-side-bottom"></div>
     <div class="card-back" aria-hidden="true"><img src="card-back-c-final.jpg" alt="卡背（藏青星月剑）"></div>
-  </div>
-
+  </div><!-- /.card3d 3D模型本体 -->
   </div><!-- /.card-scene -->
+  </div><!-- /.card-scene-wrap -->
 
   <!-- ================= 控制面板（仅原型演示用，合并时丢弃） ================= -->
   <aside class="controls">
@@ -438,7 +417,8 @@ var STYLES = [
   {id:"s5c", label:"定版 · 水彩瀑布崖", file:"styles/su-ningshuang-watercolor-5x7.jpg"}
 ];
 var FINAL_ART = {0:"styles/su-ningshuang-watercolor-5x7.jpg", 1:"styles/yao-linger-watercolor-5x7.jpg", 2:"styles/ji-wanqing-watercolor-5x7.jpg", 3:"styles/yan-li-watercolor-5x7.jpg"};
-var card = document.getElementById("card");
+var card = document.getElementById("card"); /* 正面face（hide-*类切换/CSS变量用） */
+var card3d = document.getElementById("card3d"); /* 3D模型本体：JS 只转动它 */
 var cur = 0, fav = 32, styleCur = 0;
 function $(id){return document.getElementById(id)}
 function rarityOf(f){ return f>=80?3 : f>=60?2 : f>=40?1 : 0 }
@@ -501,35 +481,35 @@ function tiltLoop(){
     }
     useX=rotX+cx; useY=rotY+cy;
   }
-  card.style.transform = "rotateX("+useX.toFixed(2)+"deg) rotateY("+useY.toFixed(2)+"deg) scale("+(dragging?1.02:1.03)+")";
+  card3d.style.transform = "rotateX("+useX.toFixed(2)+"deg) rotateY("+useY.toFixed(2)+"deg) scale("+(dragging?1.02:1.03)+")";
   var dbg = document.getElementById("tiltDebug");
   if (dbg) dbg.textContent = "JS运行中 rotateX(" + useX.toFixed(1) + "deg) rotateY(" + useY.toFixed(1) + "deg) " + (dragging ? "拖拽中" : "flip(" + Math.round(rotY) + ")");
-  if (card.classList.contains("hovering") || dragging || snapY!==null) { tiltRaf = requestAnimationFrame(tiltLoop); }
-  else { tiltRaf = null; card.style.transform = (rotX||rotY) ? ("rotateX("+rotX.toFixed(2)+"deg) rotateY("+rotY.toFixed(2)+"deg)") : ""; }
+  if (card3d.classList.contains("hovering") || dragging || snapY!==null) { tiltRaf = requestAnimationFrame(tiltLoop); }
+  else { tiltRaf = null; card3d.style.transform = (rotX||rotY) ? ("rotateX("+rotX.toFixed(2)+"deg) rotateY("+rotY.toFixed(2)+"deg)") : ""; }
 }
 function tiltReset(){
-  if (dragging || snapY!==null){ card.classList.remove("hovering"); return; }
-  card.classList.remove("hovering"); card.classList.add("tilting");
-  tx=0; ty=0; cx=0; cy=0; card.style.transition=""; card.style.transform = (rotX||rotY) ? ("rotateX("+rotX.toFixed(2)+"deg) rotateY("+rotY.toFixed(2)+"deg)") : "";
+  if (dragging || snapY!==null){ card3d.classList.remove("hovering"); return; }
+  card3d.classList.remove("hovering"); card3d.classList.add("tilting");
+  tx=0; ty=0; cx=0; cy=0; card3d.style.transition=""; card3d.style.transform = (rotX||rotY) ? ("rotateX("+rotX.toFixed(2)+"deg) rotateY("+rotY.toFixed(2)+"deg)") : "";
 }
 function flipCard(){ /* 面板按钮快捷翻面：动画到下一个面（180 的下一倍数） */
   snapY = Math.round(rotY/180)*180 + 180; snapX = 0;
-  card.classList.remove("tilting"); card.style.transition="none";
+  card3d.classList.remove("tilting"); card3d.style.transition="none";
   if (!tiltRaf) tiltRaf = requestAnimationFrame(tiltLoop);
 }
 function onCardDown(e){
   if (e.button!==undefined && e.button>0) return;
   e.preventDefault(); /* 按住拖拽时阻止文本选择/图片拖影（配合 CSS user-select:none） */
   dragging=true; snapX=snapY=null; lastPX=e.clientX; lastPY=e.clientY;
-  card.classList.add("dragging"); card.classList.remove("tilting"); card.style.transition="none";
-  try{ if (card.setPointerCapture) card.setPointerCapture(e.pointerId); }catch(_){}
+  card3d.classList.add("dragging"); card3d.classList.remove("tilting"); card3d.style.transition="none";
+  try{ if (card3d.setPointerCapture) card3d.setPointerCapture(e.pointerId); }catch(_){}
   if (!tiltRaf) tiltRaf = requestAnimationFrame(tiltLoop);
 }
 function onCardUp(){
   if (!dragging) return;
-  dragging=false; card.classList.remove("dragging");
+  dragging=false; card3d.classList.remove("dragging");
   snapY = Math.round(rotY/180)*180; snapX = 0;
-  card.classList.remove("tilting"); card.style.transition="none";
+  card3d.classList.remove("tilting"); card3d.style.transition="none";
   if (!tiltRaf) tiltRaf = requestAnimationFrame(tiltLoop);
 }
 function onCardMove(e){
@@ -541,29 +521,29 @@ function onCardMove(e){
     return;
   }
   if (!tiltOK || !$("tglTilt").checked) return;
-  var r = card.getBoundingClientRect();
+  var r = card3d.getBoundingClientRect();
   var px = (e.clientX-r.left)/r.width, py = (e.clientY-r.top)/r.height;
   tx = (px-.5)*20; ty = (.5-py)*16;
   card.style.setProperty("--mx", (px*100)+"%");
   card.style.setProperty("--my", (py*100)+"%");
-  card.style.transition = "none";
-  card.classList.add("hovering"); card.classList.remove("tilting");
+  card3d.style.transition = "none";
+  card3d.classList.add("hovering"); card3d.classList.remove("tilting");
   if (!tiltRaf) tiltRaf = requestAnimationFrame(tiltLoop);
 }
-card.addEventListener("pointermove", onCardMove);
-card.addEventListener("mousemove", onCardMove);
-card.addEventListener("pointerenter", function(){ card.classList.add("hovering") });
-card.addEventListener("pointerleave", tiltReset);
-card.addEventListener("mouseleave", tiltReset);
+card3d.addEventListener("pointermove", onCardMove);
+card3d.addEventListener("mousemove", onCardMove);
+card3d.addEventListener("pointerenter", function(){ card3d.classList.add("hovering") });
+card3d.addEventListener("pointerleave", tiltReset);
+card3d.addEventListener("mouseleave", tiltReset);
 $("tglTilt").onchange = function(e){
-  card.classList.toggle("no-holo", !e.target.checked);
+  card3d.classList.toggle("no-holo", !e.target.checked);
   if (!e.target.checked) tiltReset();
 };
-card.addEventListener("pointerdown", onCardDown);
-card.addEventListener("pointerup", onCardUp);
-card.addEventListener("pointercancel", onCardUp);
-card.addEventListener("selectstart", function(e){ e.preventDefault(); });
-card.addEventListener("dragstart", function(e){ e.preventDefault(); });
+card3d.addEventListener("pointerdown", onCardDown);
+card3d.addEventListener("pointerup", onCardUp);
+card3d.addEventListener("pointercancel", onCardUp);
+card3d.addEventListener("selectstart", function(e){ e.preventDefault(); });
+card3d.addEventListener("dragstart", function(e){ e.preventDefault(); });
 if ($("flipBtn")) $("flipBtn").onclick = flipCard;
 render();
 </script>
