@@ -430,14 +430,14 @@ var CHARS = [
   {no:"009", name:"檀音",   faction:"fanguo",   role:"行脚沙弥尼",      elem:"木",   elemNote:"灵根演示值·待核定", ending:"青莲愿",   flavor:"人设一句话待填（好感≥10解锁区）"},
   {no:"010", name:"红拂",   faction:"guixu",    role:"万宝楼掌眼",      elem:"金",   elemNote:"灵根演示值·待核定", ending:"慧眼识君", flavor:"人设一句话待填（好感≥10解锁区）"}
 ];
-var FINAL_ART = {0:"styles/su-ningshuang-watercolor-5x7.jpg", 1:"styles/yao-linger-watercolor-5x7.jpg", 2:"styles/ji-wanqing-watercolor-5x7.jpg", 3:"styles/yan-li-watercolor-5x7.jpg", 4:"styles/gu-zhiwei-watercolor-5x7.jpg", 5:"styles/yin-wuyue-watercolor-5x7.jpg", 6:"styles/a-ruo-watercolor-5x7.jpg"};
+var FINAL_ART = {0:"styles/su-ningshuang-watercolor-5x7.jpg", 1:"styles/yao-linger-watercolor-5x7.jpg", 2:"styles/ji-wanqing-watercolor-5x7.jpg", 3:"styles/yan-li-watercolor-5x7.jpg", 4:"styles/gu-zhiwei-watercolor-5x7.jpg", 5:"styles/yin-wuyue-watercolor-5x7.jpg", 6:"styles/a-ruo-watercolor-5x7.jpg", 7:"styles/bai-su-watercolor-5x7.jpg"};
 /* 备选立绘：副AI新增的「第二卡」大头特写与「第三卡」POV亲密特写（1500×2100 精确5:7满版）；按档位切换显示，未定义时自动逐级回退上一档 */
 var ALT_ART = {0:"styles/su-ningshuang-card2-5x7.jpg", 1:"styles/yao-linger-card2-5x7.jpg", 2:"styles/ji-wanqing-card2-5x7.jpg", 3:"styles/yan-li-card2-5x7.jpg", 4:"styles/gu-zhiwei-card2-5x7.jpg", 5:"styles/yin-wuyue-card2-5x7.jpg"};
 var CARD3_ART = {1:"styles/yao-linger-card3-5x7.jpg"};
-var FRAME_DEEP = {0:"#5d7488", 1:"#a36771", 2:"#41496c", 4:"#2c5245", 5:"#6b3234", 6:"#26524d"}; /* 前景外框深色按各角色定版立绘基调（取画面高饱和色块平均后加深）：0苏凝霜冰蓝灰 / 1药灵儿玫瑰粉 / 2纪晚晴藏青靛；3燕离沿用阵营紫 #4b3a8f（合紫发+剑冢夜景，用户已确认）不覆盖；4顾知微墨绿 #2c5245（合墨绿襦裙+禁书楼夜灯）；5殷无月血红 #6b3234（合猩红圣女装+彼岸花海）；6阿箬孔雀青绿 #26524d（合孔雀青苗绣彩裙+药雾竹林） */
+var FRAME_DEEP = {0:"#5d7488", 1:"#a36771", 2:"#41496c", 4:"#2c5245", 5:"#6b3234", 6:"#26524d"}; /* 前景外框深色按各角色定版立绘基调（取画面高饱和色块平均后加深）：0苏凝霜冰蓝灰 / 1药灵儿玫瑰粉 / 2纪晚晴藏青靛；3燕离沿用阵营紫 #4b3a8f（合紫发+剑冢夜景，用户已确认）不覆盖；4顾知微墨绿 #2c5245（合墨绿襦裙+禁书楼夜灯）；5殷无月血红 #6b3234（合猩红圣女装+彼岸花海）；6阿箬孔雀青绿 #26524d（合孔雀青苗绣彩裙+药雾竹林）；7白簌沿用妖庭狐金深棕 #5a4632（与画面金桂暖金加深值 #584932 高度一致）不覆盖 */
 var card = document.getElementById("card"); /* 正面face（hide-*类切换/CSS变量用） */
 var card3d = document.getElementById("card3d"); /* 3D模型本体：JS 只转动它 */
-var cur = 6, fav = 32, artTier = 1; /* 默认展示 007 阿箬 最新「第一卡·全身定版」（可切换 001–010 及第二卡/第三卡） */
+var cur = 7, fav = 32, artTier = 1; /* 默认展示 008 白簌 最新「第一卡·全身定版」（可切换 001–010 及第二卡/第三卡） */
 function $(id){return document.getElementById(id)}
 function rarityOf(f){ return f>=80?3 : f>=60?2 : f>=40?1 : 0 }
 function setArtTier(t){
