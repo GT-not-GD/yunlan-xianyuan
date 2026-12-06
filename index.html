@@ -2403,7 +2403,7 @@ function portraitOf(name){
   return arr[h%arr.length];
 }
 /* 同角色多卡（Task 34②）：第1张＝名册主卡，其后为第2/3卡（兼作 CG 源） */
-var CHAR_CARDS={'苏凝霜':['./assets/char/01.jpg','./assets/char/01b.jpg'],'药灵儿':['./assets/char/02.jpg','./assets/char/02b.jpg','./assets/char/02c.jpg'],'纪晚晴':['./assets/char/03.jpg','./assets/char/03b.jpg'],'燕离':['./assets/char/04.jpg','./assets/char/04b.jpg'],'顾知微':['./assets/char/05.jpg','./assets/char/05b.jpg'],'殷无月':['./assets/char/06.jpg','./assets/char/06b.jpg']};
+var CHAR_CARDS={'苏凝霜':['./assets/char/01.jpg','./assets/char/01b.jpg'],'药灵儿':['./assets/char/02.jpg','./assets/char/02b.jpg','./assets/char/02c.jpg'],'纪晚晴':['./assets/char/03.jpg','./assets/char/03b.jpg'],'燕离':['./assets/char/04.jpg','./assets/char/04b.jpg'],'顾知微':['./assets/char/05.jpg','./assets/char/05b.jpg'],'殷无月':['./assets/char/06.jpg','./assets/char/06b.jpg'],'阿箬':['./assets/char/07.jpg','./assets/char/07b.jpg'],'白簌':['./assets/char/08.jpg','./assets/char/08b.jpg']};
 function cardsOf(name){
   var n=String(name||'');
   if(CHAR_CARDS[n]) return CHAR_CARDS[n];
@@ -2642,7 +2642,7 @@ var TC_FACTIONS={
   '大梵佛国':{deep:'#7a4a22',mid:'#d9904b',pale:'#faecd9',gold:'#b8912f'},
   '归墟商会':{deep:'#14524a',mid:'#3fa08a',pale:'#dff3ee',gold:'#c9a227'}
 };
-var TC_FRAME_DEEP={'苏凝霜':'#5d7488','药灵儿':'#a36771','纪晚晴':'#41496c'}; /* 外框深色按定版立绘基调；燕离沿用紫霄 #4b3a8f 不覆盖 */
+var TC_FRAME_DEEP={'苏凝霜':'#5d7488','药灵儿':'#a36771','纪晚晴':'#41496c','顾知微':'#2c5245','殷无月':'#6b3234','阿箬':'#26524d','檀音':'#4f676c'}; /* 外框深色按定版立绘基调（SPEC §7）；燕离沿用紫霄 #4b3a8f、白簌沿用妖庭 #5a4632 不覆盖 */
 var TC_DEFAULT_F={deep:'#4a5568',mid:'#8b95a8',pale:'#eef1f6',gold:'#b8912f'};
 function tcFactionOf(sect){
   if(!sect) return TC_DEFAULT_F;
