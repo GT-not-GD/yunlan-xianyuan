@@ -33,7 +33,7 @@
     border-radius:26px; padding:4.6% 5% 4.2%;
     display:grid; grid-template-rows:11.5% 35% 6.5% 1fr 8%;
     color:var(--ink);
-    box-shadow:0 24px 60px rgba(0,0,0,.55), 0 4px 14px rgba(0,0,0,.4);
+    box-shadow:0 34px 80px rgba(0,0,0,.68), 0 10px 26px rgba(0,0,0,.52);
     background:linear-gradient(160deg, var(--f-pale) 0%, #fffdf6 42%, var(--f-pale) 100%);
     overflow:visible; transition:background .4s; /* overflow:hidden 会强制 preserve-3d 变平、卡背子层无法翻转显示，圆角裁剪改由各满版图层自身 border-radius+overflow 承担 */
   }
@@ -42,8 +42,16 @@
   .card{transform-style:preserve-3d} /* 去掉 will-change:transform：它同为分组属性，会强制 preserve-3d 变平 */
   /* 3D翻面：卡背层 rotateY(180deg)+backface隐藏；翻转时正面子层自动隐藏（JS 在 tilt 的 rotateY 上叠加 flip 角） */
   .card>*:not(.card-back){backface-visibility:hidden;-webkit-backface-visibility:hidden}
-  .card-back{position:absolute;inset:0;border-radius:26px;overflow:hidden;transform:rotateY(180deg);backface-visibility:hidden;-webkit-backface-visibility:hidden;pointer-events:none;z-index:20}
+  .card-back{position:absolute;inset:0;border-radius:26px;overflow:hidden;transform:rotateY(180deg) translateZ(8px);backface-visibility:hidden;-webkit-backface-visibility:hidden;pointer-events:none;z-index:20}
   .card-back img{width:100%;height:100%;object-fit:cover;display:block}
+  /* 加厚卡身16px：正面子层+伪元素框前移8px、卡背层后移8px、四边金属纸边侧面连接，旋转到侧面时能看到厚度与分层纸芯 */
+  .card>*:not(.card-back):not(.card-edge),.card::before,.card::after{transform:translateZ(8px)}
+  .card-edge{position:absolute;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(255,240,200,.16) 0 1px,rgba(0,0,0,.22) 1px 3px),linear-gradient(180deg,#241a0e,#7a5c26 48%,#e3bc62 56%,#332612);box-shadow:inset 0 0 6px rgba(0,0,0,.65)}
+  .card-edge-top{left:16px;right:16px;top:0;height:16px;transform:rotateX(90deg) translateZ(8px)}
+  .card-edge-bottom{left:16px;right:16px;bottom:0;height:16px;transform:rotateX(-90deg) translateZ(8px)}
+  .card-edge-left{left:0;top:16px;bottom:16px;width:16px;transform:rotateY(-90deg) translateZ(8px);background:repeating-linear-gradient(90deg,rgba(255,240,200,.16) 0 1px,rgba(0,0,0,.22) 1px 3px),linear-gradient(90deg,#241a0e,#7a5c26 48%,#e3bc62 56%,#332612)}
+  .card-edge-right{right:0;top:16px;bottom:16px;width:16px;transform:rotateY(90deg) translateZ(8px);background:repeating-linear-gradient(90deg,rgba(255,240,200,.16) 0 1px,rgba(0,0,0,.22) 1px 3px),linear-gradient(90deg,#332612,#e3bc62 44%,#7a5c26 55%,#241a0e)}
+  .card-back::after{content:"";position:absolute;inset:0;border-radius:26px;box-shadow:inset 0 0 0 3px rgba(212,175,55,.5),inset 0 0 44px rgba(0,0,0,.38);pointer-events:none}
   #flipBtn{margin-top:8px;padding:6px 14px;cursor:pointer}
   .card{cursor:grab;touch-action:none}
   .card,.card *{user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
@@ -53,15 +61,17 @@
   /* 纯CSS兜底：JS被预览窗格吞掉鼠标事件时，hover至少放大+全息流动（JS内联transform优先，不冲突） */
   .card-scene .card{transition:transform .25s ease-out}
   .card-scene:hover .card{transform:scale(1.02)}
-  .card:hover .glare{opacity:.85}
-  .card:hover .holo{opacity:.65;animation:holoShift 1.8s ease-in-out infinite alternate}
+  .card:hover .glare{opacity:1}
+  .card:hover .holo{opacity:.9;animation:holoShift 1.8s ease-in-out infinite alternate}
   @keyframes holoShift{from{background-position:0% 50%}to{background-position:100% 50%}}
   .glare,.holo{position:absolute;inset:0;border-radius:26px;pointer-events:none;z-index:8;opacity:0;transition:opacity .35s;display:none}
-  .card:hover .glare,.card:hover .holo,.card.hovering .glare,.card.hovering .holo{display:block}
-  .glare{background:radial-gradient(circle at var(--mx,50%) var(--my,50%), rgba(255,255,255,.38), rgba(255,255,255,.08) 35%, transparent 62%);mix-blend-mode:overlay}
-  .holo{background:linear-gradient(115deg, transparent 20%, rgba(255,64,160,.20) 38%, rgba(64,200,255,.20) 52%, rgba(255,214,64,.20) 66%, transparent 82%);background-size:260% 260%;background-position:var(--mx,50%) var(--my,50%);mix-blend-mode:color-dodge}
+  .card:hover .glare,.card:hover .holo,.card.hovering .glare,.card.hovering .holo,.card.dragging .glare,.card.dragging .holo{display:block}
+  .card.dragging .glare{opacity:1}
+  .card.dragging .holo{opacity:.9}
+  .glare{background:linear-gradient(115deg,transparent 28%,rgba(255,255,255,.22) 45%,transparent 62%),radial-gradient(circle at var(--mx,50%) var(--my,50%), rgba(255,255,255,.68) 0%, rgba(255,255,255,.30) 32%, rgba(255,255,255,.10) 52%, transparent 72%);mix-blend-mode:overlay}
+  .holo{background:linear-gradient(115deg, transparent 16%, rgba(255,64,160,.38) 36%, rgba(64,200,255,.36) 50%, rgba(255,214,64,.38) 64%, rgba(140,255,170,.26) 76%, transparent 88%);background-size:260% 260%;background-position:var(--mx,50%) var(--my,50%);mix-blend-mode:color-dodge}
   .card.hovering .glare{opacity:1}
-  .card.hovering .holo{opacity:.6}
+  .card.hovering .holo{opacity:.85}
   .card.no-holo .holo,.card.no-holo .glare{display:none}
   /* 纯CSS倾斜分区（5x5）：JS被吞时靠 :has() 驱动，JS可用时内联transform优先 */
   .tz-grid{position:absolute;inset:0;z-index:6;display:grid;grid-template-columns:repeat(5,1fr);grid-template-rows:repeat(5,1fr);border-radius:26px}
@@ -173,7 +183,7 @@
     box-shadow:inset 0 0 0 2px #f3e3b3, inset 0 0 0 5px var(--f-gold)}
   .card.fullart::after{inset:16px;border-color:rgba(184,145,47,.5)}
   .card.fullart .card-bg{display:none}
-  .card.fullart .portrait{position:absolute;inset:0;border:none;border-radius:26px;box-shadow:none;z-index:1}
+  .card.fullart .portrait{position:absolute;inset:0;border:none;border-radius:26px;box-shadow:inset 0 0 0 2px rgba(255,215,130,.28),inset 0 0 80px rgba(10,8,20,.35);z-index:1}
   .card.fullart .portrait::after{display:none}
   .card.fullart .portrait img.art{object-position:center 14%}
   /* 顶部小徽：半透明深底 + 金边，压在立绘上 */
@@ -365,6 +375,7 @@
       <span class="zone" style="left:5%;top:74%">信息条 73–95%：门派/人设/好感条/里程碑/结局名</span>
       <span class="zone" style="left:5%;bottom:0.6%">页脚 95–100%：稀有度/品牌/编号</span>
     </div>
+    <div class="card-edge card-edge-top"></div><div class="card-edge card-edge-bottom"></div><div class="card-edge card-edge-left"></div><div class="card-edge card-edge-right"></div>
     <div class="card-back" aria-hidden="true"><img src="card-back-c-final.jpg" alt="卡背（藏青星月剑）"></div>
   </div>
 
@@ -528,6 +539,8 @@ function onCardMove(e){
   if (dragging){
     rotY += (e.clientX-lastPX)*.5;
     rotX += (e.clientY-lastPY)*.35; if (rotX>75) rotX=75; if (rotX<-75) rotX=-75;
+    var dr=card.getBoundingClientRect();
+    if (dr.width){ card.style.setProperty("--mx", ((e.clientX-dr.left)/dr.width*100)+"%"); card.style.setProperty("--my", ((e.clientY-dr.top)/dr.height*100)+"%"); }
     lastPX=e.clientX; lastPY=e.clientY;
     if (!tiltRaf) tiltRaf = requestAnimationFrame(tiltLoop);
     return;
