@@ -384,6 +384,7 @@
       <label><input type="checkbox" id="tglFg" checked> 前景边框(frame-fg版)</label>
       <label><input type="checkbox" id="tglArt" checked> 立绘</label>
       <label><input type="checkbox" id="tglUnknown"> 未谋面剪影</label>
+      <label><input type="checkbox" id="tglAlt"> 第二卡·大头特写</label>
       <label><input type="checkbox" id="tglGuides"> 规格辅助线</label>
       <button type="button" id="flipBtn">翻转卡面（正面 ↔ 卡背）</button>
     </div>
@@ -423,10 +424,12 @@ var CHARS = [
   {no:"010", name:"红拂",   faction:"guixu",    role:"万宝楼掌眼",      elem:"金",   elemNote:"灵根演示值·待核定", ending:"慧眼识君", flavor:"人设一句话待填（好感≥10解锁区）"}
 ];
 var FINAL_ART = {0:"styles/su-ningshuang-watercolor-5x7.jpg", 1:"styles/yao-linger-watercolor-5x7.jpg", 2:"styles/ji-wanqing-watercolor-5x7.jpg", 3:"styles/yan-li-watercolor-5x7.jpg", 4:"styles/gu-zhiwei-watercolor-5x7.jpg", 5:"styles/yin-wuyue-watercolor-5x7.jpg"};
+/* 备选立绘：副AI新增的「第二卡」大头特写（5:7 后处理版）；勾选「第二卡·大头特写」时按角色切换显示，未定义的角色回退定版水彩 */
+var ALT_ART = {0:"styles/su-ningshuang-card2-5x7.jpg"};
 var FRAME_DEEP = {0:"#5d7488", 1:"#a36771", 2:"#41496c", 4:"#2c5245", 5:"#6b3234"}; /* 前景外框深色按各角色定版立绘基调（取画面高饱和色块平均后加深）：0苏凝霜冰蓝灰 / 1药灵儿玫瑰粉 / 2纪晚晴藏青靛；3燕离沿用阵营紫 #4b3a8f（合紫发+剑冢夜景，用户已确认）不覆盖；4顾知微墨绿 #2c5245（合墨绿襦裙+禁书楼夜灯）；5殷无月血红 #6b3234（合猩红圣女装+彼岸花海） */
 var card = document.getElementById("card"); /* 正面face（hide-*类切换/CSS变量用） */
 var card3d = document.getElementById("card3d"); /* 3D模型本体：JS 只转动它 */
-var cur = 0, fav = 32;
+var cur = 0, fav = 32, showAlt = false;
 function $(id){return document.getElementById(id)}
 function rarityOf(f){ return f>=80?3 : f>=60?2 : f>=40?1 : 0 }
 function render(){
@@ -442,7 +445,7 @@ function render(){
   $("sectPill").textContent = f.name; $("posText").textContent = c.role;
   $("sectPill2").textContent = f.name; $("posText2").textContent = c.role;
   $("elemText").textContent = c.elemNote; $("elemText2").textContent = c.elemNote;
-  $("artImg").src = FINAL_ART[cur] || ("../../assets/char/" + c.no + ".jpg"); /* 只采用定版立绘；未定版角色暂用原始立绘占位 */
+  $("artImg").src = (showAlt && ALT_ART[cur]) ? ALT_ART[cur] : (FINAL_ART[cur] || ("../../assets/char/" + c.no + ".jpg")); /* 默认定版水彩；勾选「第二卡」切到备选大头特写（无备选角色回退定版） */
       document.querySelectorAll(".sa-fill,.sc-fill").forEach(function(el){ el.style.width = fav + "%"; });
   document.querySelectorAll(".sa-heart").forEach(function(el){ el.style.left = fav + "%"; });
   $("flavorText").innerHTML = fav >= 10 ? "「" + c.flavor + "」"
@@ -465,6 +468,7 @@ $("tglFg").onchange = function(e){ card.classList.toggle("hide-fg", !e.target.ch
 $("tglArt").onchange = function(e){ card.classList.toggle("hide-art", !e.target.checked) };
 $("tglUnknown").onchange = function(e){ card.classList.toggle("unknown", e.target.checked); render() };
 $("tglGuides").onchange = function(e){ card.classList.toggle("show-guides", e.target.checked) };
+$("tglAlt").onchange = function(e){ showAlt = e.target.checked; render() };
 /* ============ hover 3D 鉴赏（倾斜跟随 + 光泽/全息层由 --mx/--my 驱动） ============ */
 var tiltOK = true; /* 不再受prefers-reduced-motion门控（演示效果以开关为准）；旧写法在缺matchMedia的环境会抛错中断整段脚本 */
 var tx=0, ty=0, cx=0, cy=0, tiltRaf=null;
