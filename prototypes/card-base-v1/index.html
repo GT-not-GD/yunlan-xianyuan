@@ -430,6 +430,7 @@ var STYLES = [
   {id:"s5c", label:"定版 · 水彩瀑布崖", file:"styles/su-ningshuang-watercolor-5x7.jpg"}
 ];
 var FINAL_ART = {0:"styles/su-ningshuang-watercolor-5x7.jpg", 1:"styles/yao-linger-watercolor-5x7.jpg", 2:"styles/ji-wanqing-watercolor-5x7.jpg", 3:"styles/yan-li-watercolor-5x7.jpg"};
+var FRAME_DEEP = {0:"#5d7488", 1:"#a36771", 2:"#41496c"}; /* 前景外框深色按各角色定版立绘基调（取画面高饱和色块平均后加深）：0苏凝霜冰蓝灰 / 1药灵儿玫瑰粉 / 2纪晚晴藏青靛；3燕离沿用阵营紫 #4b3a8f（合紫发+剑冢夜景，用户已确认）不覆盖 */
 var card = document.getElementById("card"); /* 正面face（hide-*类切换/CSS变量用） */
 var card3d = document.getElementById("card3d"); /* 3D模型本体：JS 只转动它 */
 var cur = 0, fav = 32, styleCur = 0;
@@ -437,9 +438,10 @@ function $(id){return document.getElementById(id)}
 function rarityOf(f){ return f>=80?3 : f>=60?2 : f>=40?1 : 0 }
 function render(){
   var c = CHARS[cur], f = FACTIONS[c.faction];
-  card.style.setProperty("--f-deep", f.deep); card.style.setProperty("--f-mid", f.mid);
+  var frameDeep = FRAME_DEEP[cur] || f.deep; /* 外框深色优先按角色立绘基调，无覆盖时用阵营色 */
+  card.style.setProperty("--f-deep", frameDeep); card.style.setProperty("--f-mid", f.mid);
   card.style.setProperty("--f-pale", f.pale); card.style.setProperty("--f-gold", f.gold);
-  card3d.style.setProperty("--f-deep", f.deep); card3d.style.setProperty("--f-mid", f.mid); /* 同步到模型本体：侧边/角面与正面边框同阵营色 */
+  card3d.style.setProperty("--f-deep", frameDeep); card3d.style.setProperty("--f-mid", f.mid); /* 同步到模型本体：侧边/角面与正面边框同色 */
   card3d.style.setProperty("--f-pale", f.pale); card3d.style.setProperty("--f-gold", f.gold);
   $("noPill").textContent = "No." + c.no;
   $("charName").textContent = card.classList.contains("unknown") ? "？？？" : c.name;
