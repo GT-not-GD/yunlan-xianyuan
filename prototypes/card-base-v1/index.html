@@ -42,20 +42,20 @@
   /* hover 3D 鉴赏：父级透视 + 卡身 preserve-3d（JS 驱动 rotateX/Y） */
   .card-scene-wrap{container-type:inline-size;flex:none;width:min(92vw,470px)} /* cqw容器只放在最外层包围盒：containment若落在preserve-3d元素或透视层上会压平3D；必须显式定宽——inline-size containment会让shrink-to-fit按空内容算宽、包围盒塌成0、卡牌溢出遮挡右侧面板 */
   .card-scene{perspective:1400px;flex:none}
-  .card3d{position:relative;width:min(92vw,470px);aspect-ratio:5/7;flex:none;--thick:24px;transform-style:preserve-3d;cursor:grab;touch-action:none} /* 3D模型本体（六面体）：只负责尺寸+preserve-3d+JS转动，自身不带背景/圆角/阴影/overflow/contain/filter等任何分组属性 */
+  .card3d{position:relative;width:min(92vw,470px);aspect-ratio:5/7;flex:none;--thick:12px;transform-style:preserve-3d;cursor:grab;touch-action:none} /* 3D模型本体（六面体）：只负责尺寸+preserve-3d+JS转动，自身不带背景/圆角/阴影/overflow/contain/filter等任何分组属性 */
   /* 3D翻面：卡背层 rotateY(180deg)+backface隐藏；翻转时正面子层自动隐藏（JS 在 tilt 的 rotateY 上叠加 flip 角） */
   /* 正面子元素不再逐个 backface-hidden（旧规则误伤侧面且干扰3D），改由整张正面 face 统一隐藏；侧面/卡背各自声明 */
   .card-back{position:absolute;inset:0;border-radius:26px;overflow:hidden;transform:rotateY(180deg) translateZ(calc(var(--thick)/2));backface-visibility:hidden;-webkit-backface-visibility:hidden;pointer-events:none}
   .card-back img{width:100%;height:100%;object-fit:cover;display:block}
-  /* 卡身侧面（3D模型四条侧边face）：与正面(+12px)、卡背(-12px)共同组成闭合六面体，厚24px；侧转90°时朝向镜头的一侧显示为完整厚带而非一条线 */
+  /* 卡身侧面（3D模型四条侧边face）：与正面(+6px)、卡背(-6px)共同组成闭合六面体，厚12px；侧转90°时朝向镜头的一侧显示为完整厚带而非一条线 */
   .card-side{position:absolute;pointer-events:none;backface-visibility:hidden;-webkit-backface-visibility:hidden;box-shadow:inset 0 0 8px rgba(0,0,0,.55)}
-  .card-side-lr{background:repeating-linear-gradient(90deg,rgba(255,240,200,.18) 0 1px,rgba(0,0,0,.28) 1px 3px),linear-gradient(90deg,#241a0e,#7a5c26 48%,#e3bc62 56%,#332612)}
-  .card-side-tb{background:repeating-linear-gradient(0deg,rgba(255,240,200,.18) 0 1px,rgba(0,0,0,.28) 1px 3px),linear-gradient(180deg,#241a0e,#7a5c26 48%,#e3bc62 56%,#332612)}
+  .card-side-lr{background:#2e2a22;background:repeating-linear-gradient(90deg,rgba(255,255,255,.10) 0 1px,rgba(0,0,0,.20) 1px 3px),linear-gradient(90deg,color-mix(in srgb,var(--f-deep),#000 45%),var(--f-deep) 48%,color-mix(in srgb,var(--f-deep),var(--f-gold) 35%) 56%,color-mix(in srgb,var(--f-deep),#000 35%))} /* 侧边与正面边框同阵营色（--f-deep 由 JS 同步到 .card3d），不再用金棕色免得与边框打架 */
+  .card-side-tb{background:#2e2a22;background:repeating-linear-gradient(0deg,rgba(255,255,255,.10) 0 1px,rgba(0,0,0,.20) 1px 3px),linear-gradient(180deg,color-mix(in srgb,var(--f-deep),#000 45%),var(--f-deep) 48%,color-mix(in srgb,var(--f-deep),var(--f-gold) 35%) 56%,color-mix(in srgb,var(--f-deep),#000 35%))}
   .card-side-left{left:calc(var(--thick)/-2);width:var(--thick);top:26px;bottom:26px;transform:rotateY(-90deg)}
   .card-side-right{right:calc(var(--thick)/-2);width:var(--thick);top:26px;bottom:26px;transform:rotateY(90deg)}
   .card-side-top{top:calc(var(--thick)/-2);height:var(--thick);left:26px;right:26px;transform:rotateX(90deg)}
   .card-side-bottom{bottom:calc(var(--thick)/-2);height:var(--thick);left:26px;right:26px;transform:rotateX(-90deg)}
-  .card-corner{position:absolute;pointer-events:none;backface-visibility:hidden;-webkit-backface-visibility:hidden;background:repeating-linear-gradient(90deg,rgba(255,240,200,.18) 0 1px,rgba(0,0,0,.28) 1px 3px),linear-gradient(90deg,#241a0e,#7a5c26 48%,#e3bc62 56%,#332612);box-shadow:inset 0 0 8px rgba(0,0,0,.55)} /* 四角圆弧面：每角3片facet拼半径26px圆弧，与正面/卡背圆角弧及侧面切点严丝合缝（内联style定位，right/bottom锚点随卡宽自适应） */
+  .card-corner{position:absolute;pointer-events:none;backface-visibility:hidden;-webkit-backface-visibility:hidden;background:#2e2a22;background:repeating-linear-gradient(90deg,rgba(255,255,255,.10) 0 1px,rgba(0,0,0,.20) 1px 3px),linear-gradient(90deg,color-mix(in srgb,var(--f-deep),#000 45%),var(--f-deep) 48%,color-mix(in srgb,var(--f-deep),var(--f-gold) 35%) 56%,color-mix(in srgb,var(--f-deep),#000 35%));box-shadow:inset 0 0 8px rgba(0,0,0,.55)} /* 四角圆弧面：每角3片facet拼半径26px圆弧，与正面/卡背圆角弧及侧面切点严丝合缝（内联style定位，right/bottom锚点随卡宽自适应） */
   .card-back::after{content:"";position:absolute;inset:0;border-radius:26px;box-shadow:inset 0 0 0 3px rgba(212,175,55,.5),inset 0 0 44px rgba(0,0,0,.38);pointer-events:none}
   #flipBtn{margin-top:8px;padding:6px 14px;cursor:pointer}
   .card{cursor:grab;touch-action:none}
@@ -439,6 +439,8 @@ function render(){
   var c = CHARS[cur], f = FACTIONS[c.faction];
   card.style.setProperty("--f-deep", f.deep); card.style.setProperty("--f-mid", f.mid);
   card.style.setProperty("--f-pale", f.pale); card.style.setProperty("--f-gold", f.gold);
+  card3d.style.setProperty("--f-deep", f.deep); card3d.style.setProperty("--f-mid", f.mid); /* 同步到模型本体：侧边/角面与正面边框同阵营色 */
+  card3d.style.setProperty("--f-pale", f.pale); card3d.style.setProperty("--f-gold", f.gold);
   $("noPill").textContent = "No." + c.no;
   $("charName").textContent = card.classList.contains("unknown") ? "？？？" : c.name;
   $("charRole").textContent = f.name + " · " + c.role;
