@@ -2032,11 +2032,8 @@ async function sendAction(text){
     if(/SAFETY|PROHIBITED|RECITATION/.test(res.finish||'')) toast('▲ 输出被策略中止（'+res.finish+'）');
     onlineTurns.push({t:'g', text:res.text, ts:Date.now()});
     saveOnline(); renderOnline();
-    /* 新回合自动全屏放映（仅剧情回合：有正文+可选行动；命令回复不弹） */
-    try{
-      var _gp=parseTurn(res.text);
-      if(_gp.choices.length && String(_gp.body||'').trim()) openGal(res.text);
-    }catch(_e){}
+    /* 新回合自动进入 galgame 放映（galIfScene：仅剧情场景，命令回复不弹） */
+    galIfScene(res.text);
   }catch(e){
     if(e.name==='AbortError'){ toast('已停止'); }
     else{
@@ -2154,6 +2151,23 @@ function galClose(){
   var g=$('gal'); if(g) g.classList.add('hidden');
   syncScrollLock();
 }
+/* ---- galgame 是唯一模式（2026-12-06）：剧情场景一律自动进入放映，无需手动点「放映」 ---- */
+function galIfScene(text){ /* 是剧情场景（有正文+可选行动）→ 直接开演；命令回复不弹 */
+  try{
+    if($('gal') && !$('gal').classList.contains('hidden')) return;
+    var p=parseTurn(text||'');
+    if(p.choices.length && String(p.body||'').trim()) openGal(text);
+  }catch(e){}
+}
+function bootGal(){ /* 加载/过年龄门后：当前模式最新回合是剧情场景 → 默认直接进 galgame */
+  try{
+    if($('gal') && !$('gal').classList.contains('hidden')) return;
+    if($('age') && !$('age').classList.contains('hidden')) return;
+    var arr=(mode==='on')?onlineTurns:fileTurns, last=null;
+    for(var i=arr.length-1;i>=0;i--){ if(arr[i].t==='g'){ last=arr[i]; break; } }
+    if(last) galIfScene(last.text);
+  }catch(e){}
+}
 function newGame(){
   try{
     if(onlineTurns.length && !confirm('开启新游戏？当前在线会话将被清空（可先导出）。')) return;
@@ -2231,17 +2245,18 @@ function renderPasted(){
   docs.forEach(function(d){ fileTurns.push({t:'g', text:d, ts:Date.now()}); });
   ta.value=''; saveFile(); renderFile();
   toast('✓ 已渲染 '+docs.length+' 个回合');
+  galIfScene(docs[docs.length-1]); /* 渲染完直接进 galgame（唯一模式） */
 }
 async function uploadFiles(list){
-  var n = 0;
+  var n = 0, lastDoc = null;
   for(var i=0;i<list.length;i++){
     try{
       var text = await list[i].text();
-      splitTurnDocs(text).forEach(function(d){ fileTurns.push({t:'g', text:d, ts:Date.now()}); });
+      splitTurnDocs(text).forEach(function(d){ fileTurns.push({t:'g', text:d, ts:Date.now()}); lastDoc=d; });
       n++;
     }catch(_){}
   }
-  if(n){ saveFile(); renderFile(); toast('✓ 已载入 '+n+' 个文件'); }
+  if(n){ saveFile(); renderFile(); toast('✓ 已载入 '+n+' 个文件'); if(lastDoc) galIfScene(lastDoc); }
   else toast('读取失败');
 }
 function copyAction(){
@@ -3093,6 +3108,7 @@ function switchMode(m){
 function bind(){
   $('ageOk').addEventListener('click', function(){
     localStorage.setItem('ylxy_adult','1'); $('age').classList.add('hidden');
+    bootGal(); /* 过门后默认直接进 galgame */
   });
   $('tabOnline').addEventListener('click', function(){ switchMode('on'); });
   $('tabFile').addEventListener('click', function(){ switchMode('fl'); });
@@ -3275,6 +3291,7 @@ function boot(){
   bind();
   renderOnline(); renderFile();
   switchMode(localStorage.getItem('ylxy_tab')==='fl' ? 'fl' : 'on');
+  bootGal(); /* 默认就是 galgame：最新回合是剧情场景 → 加载即放映 */
   prefetch();
   loadSideData();
 }
