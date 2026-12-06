@@ -35,17 +35,19 @@
     color:var(--ink);
     box-shadow:0 24px 60px rgba(0,0,0,.55), 0 4px 14px rgba(0,0,0,.4);
     background:linear-gradient(160deg, var(--f-pale) 0%, #fffdf6 42%, var(--f-pale) 100%);
-    overflow:hidden; transition:background .4s;
+    overflow:visible; transition:background .4s; /* overflow:hidden 会强制 preserve-3d 变平、卡背子层无法翻转显示，圆角裁剪改由各满版图层自身 border-radius+overflow 承担 */
   }
   /* hover 3D 鉴赏：父级透视 + 卡身 preserve-3d（JS 驱动 rotateX/Y） */
   .card-scene{perspective:1200px;flex:none}
-  .card{transform-style:preserve-3d;will-change:transform}
+  .card{transform-style:preserve-3d} /* 去掉 will-change:transform：它同为分组属性，会强制 preserve-3d 变平 */
   /* 3D翻面：卡背层 rotateY(180deg)+backface隐藏；翻转时正面子层自动隐藏（JS 在 tilt 的 rotateY 上叠加 flip 角） */
   .card>*:not(.card-back){backface-visibility:hidden;-webkit-backface-visibility:hidden}
   .card-back{position:absolute;inset:0;border-radius:26px;overflow:hidden;transform:rotateY(180deg);backface-visibility:hidden;-webkit-backface-visibility:hidden;pointer-events:none;z-index:20}
   .card-back img{width:100%;height:100%;object-fit:cover;display:block}
   #flipBtn{margin-top:8px;padding:6px 14px;cursor:pointer}
   .card{cursor:grab;touch-action:none}
+  .card,.card *{user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+  .card img{-webkit-user-drag:none}
   .card.dragging{cursor:grabbing}
   .card.tilting{transition:transform .65s cubic-bezier(.2,.8,.3,1)}
   /* 纯CSS兜底：JS被预览窗格吞掉鼠标事件时，hover至少放大+全息流动（JS内联transform优先，不冲突） */
@@ -89,7 +91,7 @@
   .card:has(.tz[data-r="4"][data-c="2"]:hover){transform:perspective(1000px) rotateX(-9.0deg) rotateY(0deg) scale(1.02)}
   .card:has(.tz[data-r="4"][data-c="3"]:hover){transform:perspective(1000px) rotateX(-9.0deg) rotateY(6deg) scale(1.02)}
   .card:has(.tz[data-r="4"][data-c="4"]:hover){transform:perspective(1000px) rotateX(-9.0deg) rotateY(12deg) scale(1.02)}
-  .card-bg{position:absolute;inset:0;pointer-events:none;z-index:0;
+  .card-bg{position:absolute;inset:0;border-radius:26px;overflow:hidden;pointer-events:none;z-index:0;
     background:
       radial-gradient(ellipse 90% 34% at 50% 8%, var(--f-mid) 0%, transparent 70%),
       radial-gradient(ellipse 70% 26% at 50% 96%, var(--f-mid) 0%, transparent 72%),
@@ -207,7 +209,7 @@
   .card.fullart svg.fg-frame{opacity:.85}
 
   /* ===== v4 极简版：去盒子/去胶囊/去面板，文字直接落在立绘上 ===== */
-  .scrim-top{position:absolute;top:0;left:0;right:0;height:23%;z-index:4;pointer-events:none;
+  .scrim-top{position:absolute;top:0;left:0;right:0;height:23%;z-index:4;pointer-events:none;border-radius:26px 26px 0 0;
     background:linear-gradient(180deg,rgba(8,10,16,.50),rgba(8,10,16,.16) 55%,transparent)}
   .mini-top{color:#fff;text-shadow:0 1px 8px rgba(0,0,0,.85),0 0 4px rgba(0,0,0,.6)}
   .mini-no{font-size:10px;font-weight:700;letter-spacing:3px;color:rgba(255,255,255,.72)}
@@ -509,6 +511,7 @@ function flipCard(){ /* 面板按钮快捷翻面：动画到下一个面（180 �
 }
 function onCardDown(e){
   if (e.button!==undefined && e.button>0) return;
+  e.preventDefault(); /* 按住拖拽时阻止文本选择/图片拖影（配合 CSS user-select:none） */
   dragging=true; snapX=snapY=null; lastPX=e.clientX; lastPY=e.clientY;
   card.classList.add("dragging"); card.classList.remove("tilting"); card.style.transition="none";
   try{ if (card.setPointerCapture) card.setPointerCapture(e.pointerId); }catch(_){}
@@ -551,6 +554,8 @@ $("tglTilt").onchange = function(e){
 card.addEventListener("pointerdown", onCardDown);
 card.addEventListener("pointerup", onCardUp);
 card.addEventListener("pointercancel", onCardUp);
+card.addEventListener("selectstart", function(e){ e.preventDefault(); });
+card.addEventListener("dragstart", function(e){ e.preventDefault(); });
 if ($("flipBtn")) $("flipBtn").onclick = flipCard;
 render();
 </script>
