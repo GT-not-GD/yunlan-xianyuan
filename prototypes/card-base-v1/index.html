@@ -260,15 +260,7 @@
   .segs-labs span{text-align:right;font-size:8.5px;color:rgba(255,255,255,.55);text-shadow:0 1px 3px rgba(0,0,0,.7)}
   /* v8 好感条三方案：A细线移动♥ / B菱形宝石 / C心形填充 */
   .scheme{display:none;margin:4px 0 14px}
-  .card[data-fav="a1"] .scheme-a1{display:block}
-  .card[data-fav="a2"] .scheme-a2{display:block}
-  .card[data-fav="a3"] .scheme-a3{display:block}
-  .card[data-fav="b"] .scheme-b{display:flex}
-  .card[data-fav="c"] .scheme-c{display:flex}
-  .demo .scheme{margin:8px 0 16px}
-  .demo .scheme-a1,.demo .scheme-a2,.demo .scheme-a3{display:block}
-  .demo .scheme-b{display:flex}
-  .demo .scheme-c{display:flex}
+  .scheme-a1{display:block}
   .sa-line{position:relative;height:3px;border-radius:99px;background:rgba(255,255,255,.18);margin:8px 2px 16px}
   .sa-fill{display:block;height:100%;width:32%;border-radius:99px;background:linear-gradient(90deg,#e88a97,#e0566a);transition:width .3s}
   .mtick{position:absolute;top:50%;transform:translate(-50%,-50%);width:2px;height:9px;border-radius:2px;background:rgba(255,255,255,.45)}
@@ -276,27 +268,7 @@
   .sa-lab{position:absolute;top:calc(100% + 5px);transform:translateX(-50%);font-size:8.5px;color:rgba(255,255,255,.55);text-shadow:0 1px 3px rgba(0,0,0,.7)}
   .sa-heart{position:absolute;top:50%;left:32%;transform:translate(-50%,-50%);width:15px;height:15px;transition:left .3s;pointer-events:none}
   .sa-heart svg{width:100%;height:100%;display:block;fill:#e0566a;stroke:#fff;stroke-width:1.1;filter:drop-shadow(0 1px 4px rgba(0,0,0,.6))}
-  .scheme-b{align-items:flex-start;gap:14px}
-  .sb-cap{padding-top:2px}
-  .sb-cap svg{width:15px;height:15px;display:block;fill:#e0566a;stroke:rgba(255,255,255,.7);stroke-width:1}
-  .sb-gemwrap{display:flex;flex-direction:column;align-items:center;gap:4px;flex:1}
-  .sb-gem{width:17px;height:17px;transform:rotate(45deg);border:1.5px solid rgba(243,227,179,.55);border-radius:4px;overflow:hidden;position:relative;background:rgba(255,255,255,.10)}
-  .sb-gem i{position:absolute;left:0;right:0;bottom:0;height:0;background:linear-gradient(180deg,#ff8fa3,#d94f5c);transition:height .3s}
-  .sb-lab{font-size:8.5px;color:rgba(255,255,255,.55);text-shadow:0 1px 3px rgba(0,0,0,.7)}
-  .scheme-c{align-items:center;gap:12px}
-  .sc-heart{width:34px;height:34px;flex:none;filter:drop-shadow(0 2px 6px rgba(0,0,0,.5))}
-  .sc-track{position:relative;flex:1;height:3px;border-radius:99px;background:rgba(255,255,255,.18)}
-  .sc-fill{display:block;height:100%;width:32%;border-radius:99px;background:linear-gradient(90deg,#e88a97,#e0566a);transition:width .3s}
-  .mdot{position:absolute;top:50%;transform:translate(-50%,-50%);width:7px;height:7px;border-radius:50%;border:1.5px solid rgba(255,255,255,.6);background:rgba(20,16,10,.4)}
-  .mdot.on{background:#f3e3b3;border-color:#f3e3b3}
   .scheme-a1 .sa-line{margin:8px 18px 16px}
-  .scheme-a2 .sa-line{margin:8px 12px 16px;background:repeating-linear-gradient(90deg,rgba(255,255,255,.30) 0 5px,transparent 5px 10px)}
-  .scheme-a3 .sa-line{margin:18px 12px 10px}
-  .scheme-a3 .sa-lab{top:auto;bottom:calc(100% + 5px)}
-  .scheme-a3 .mtick{height:12px}
-  .demo-row{display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:700;color:#dbe3f5;margin-top:12px}
-  .demo-row button{background:#4a3a5e;border:1px solid #8b6fc9;color:#f0e6ff;border-radius:99px;padding:4px 12px;font-size:11.5px;cursor:pointer}
-  .demo-row button:hover{background:#5b4a75}
   /* ============ 右侧控制（不属于卡面） ============ */
   .controls{width:min(94vw,340px);background:#2b303f;border:1px solid #414a63;border-radius:16px;padding:18px}
   .controls h2{font-size:14px;letter-spacing:1px;margin-bottom:4px}
@@ -325,7 +297,7 @@
 <div class="wrap">
   <!-- ================= 卡面（合并时搬这一块） ================= -->
   <div class="card-scene">
-  <div class="card fullart" id="card" data-fav="a1" style="container-type:inline-size">
+  <div class="card fullart" id="card" style="container-type:inline-size">
     <div class="card-bg"></div>
 
     <div class="scrim-top"></div>
@@ -357,10 +329,7 @@
       </div>
       <p class="flavor" id="flavorText"></p>
       <div class="divider"></div>
-      <div class="scheme scheme-a1"><div class="sa-line"><i class="sa-fill"></i><span class="mtick" data-m="20" style="left:20%"></span><span class="sa-lab" style="left:20%">20</span><span class="mtick" data-m="40" style="left:40%"></span><span class="sa-lab" style="left:40%">40</span><span class="mtick" data-m="60" style="left:60%"></span><span class="sa-lab" style="left:60%">60</span><span class="mtick" data-m="80" style="left:80%"></span><span class="sa-lab" style="left:80%">80</span><span class="sa-heart"><svg viewBox="0 0 24 24"><path d="M12 21s-7.5-4.9-10-9.3C.4 8.6 2.3 5 5.7 5c2 0 3.4 1.1 4.3 2.4h4C15 6.1 16.3 5 18.3 5c3.4 0 5.3 3.6 3.7 6.7C19.5 16.1 12 21 12 21z" transform="scale(.92) translate(1,0)"/></svg></span></div></div><div class="scheme scheme-a2"><div class="sa-line"><i class="sa-fill"></i><span class="mtick" data-m="20" style="left:20%"></span><span class="sa-lab" style="left:20%">20</span><span class="mtick" data-m="40" style="left:40%"></span><span class="sa-lab" style="left:40%">40</span><span class="mtick" data-m="60" style="left:60%"></span><span class="sa-lab" style="left:60%">60</span><span class="mtick" data-m="80" style="left:80%"></span><span class="sa-lab" style="left:80%">80</span><span class="sa-heart"><svg viewBox="0 0 24 24"><path d="M12 21s-7.5-4.9-10-9.3C.4 8.6 2.3 5 5.7 5c2 0 3.4 1.1 4.3 2.4h4C15 6.1 16.3 5 18.3 5c3.4 0 5.3 3.6 3.7 6.7C19.5 16.1 12 21 12 21z" transform="scale(.92) translate(1,0)"/></svg></span></div></div><div class="scheme scheme-a3"><div class="sa-line"><i class="sa-fill"></i><span class="mtick" data-m="20" style="left:20%"></span><span class="sa-lab" style="left:20%">20</span><span class="mtick" data-m="40" style="left:40%"></span><span class="sa-lab" style="left:40%">40</span><span class="mtick" data-m="60" style="left:60%"></span><span class="sa-lab" style="left:60%">60</span><span class="mtick" data-m="80" style="left:80%"></span><span class="sa-lab" style="left:80%">80</span><span class="sa-heart"><svg viewBox="0 0 24 24"><path d="M12 21s-7.5-4.9-10-9.3C.4 8.6 2.3 5 5.7 5c2 0 3.4 1.1 4.3 2.4h4C15 6.1 16.3 5 18.3 5c3.4 0 5.3 3.6 3.7 6.7C19.5 16.1 12 21 12 21z" transform="scale(.92) translate(1,0)"/></svg></span></div></div>
-      <div class="scheme scheme-b"><span class="sb-cap"><svg viewBox="0 0 24 24"><path d="M12 21s-7.5-4.9-10-9.3C.4 8.6 2.3 5 5.7 5c2 0 3.4 1.1 4.3 2.4h4C15 6.1 16.3 5 18.3 5c3.4 0 5.3 3.6 3.7 6.7C19.5 16.1 12 21 12 21z" transform="scale(.92) translate(1,0)"/></svg></span><div class="sb-gemwrap"><span class="sb-gem"><i></i></span><span class="sb-lab">20</span></div><div class="sb-gemwrap"><span class="sb-gem"><i></i></span><span class="sb-lab">40</span></div><div class="sb-gemwrap"><span class="sb-gem"><i></i></span><span class="sb-lab">60</span></div><div class="sb-gemwrap"><span class="sb-gem"><i></i></span><span class="sb-lab">80</span></div></div>
-      <div class="scheme scheme-c"><svg class="sc-heart" viewBox="0 0 24 24"><defs><clipPath id="scClip1"><path d="M12 21s-7.5-4.9-10-9.3C.4 8.6 2.3 5 5.7 5c2 0 3.4 1.1 4.3 2.4h4C15 6.1 16.3 5 18.3 5c3.4 0 5.3 3.6 3.7 6.7C19.5 16.1 12 21 12 21z"/></clipPath><linearGradient id="scGrad1" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#d94f5c"/><stop offset="1" stop-color="#ff8fa3"/></linearGradient></defs><path d="M12 21s-7.5-4.9-10-9.3C.4 8.6 2.3 5 5.7 5c2 0 3.4 1.1 4.3 2.4h4C15 6.1 16.3 5 18.3 5c3.4 0 5.3 3.6 3.7 6.7C19.5 16.1 12 21 12 21z" fill="rgba(255,255,255,.13)" stroke="rgba(255,255,255,.6)" stroke-width="1"/><g clip-path="url(#scClip1)"><rect class="sc-rect" x="0" y="16.3" width="24" height="7.7" fill="url(#scGrad1)"/></g></svg><div class="sc-track"><i class="sc-fill"></i><span class="mdot" data-m="20" style="left:20%"></span><span class="sa-lab" style="left:20%">20</span><span class="mdot" data-m="40" style="left:40%"></span><span class="sa-lab" style="left:40%">40</span><span class="mdot" data-m="60" style="left:60%"></span><span class="sa-lab" style="left:60%">60</span><span class="mdot" data-m="80" style="left:80%"></span><span class="sa-lab" style="left:80%">80</span></div></div>
-      <div class="ending locked" id="endingRow">
+      <div class="scheme scheme-a1"><div class="sa-line"><i class="sa-fill"></i><span class="mtick" data-m="20" style="left:20%"></span><span class="sa-lab" style="left:20%">20</span><span class="mtick" data-m="40" style="left:40%"></span><span class="sa-lab" style="left:40%">40</span><span class="mtick" data-m="60" style="left:60%"></span><span class="sa-lab" style="left:60%">60</span><span class="mtick" data-m="80" style="left:80%"></span><span class="sa-lab" style="left:80%">80</span><span class="sa-heart"><svg viewBox="0 0 24 24"><path d="M12 21s-7.5-4.9-10-9.3C.4 8.6 2.3 5 5.7 5c2 0 3.4 1.1 4.3 2.4h4C15 6.1 16.3 5 18.3 5c3.4 0 5.3 3.6 3.7 6.7C19.5 16.1 12 21 12 21z" transform="scale(.92) translate(1,0)"/></svg></span></div></div><div class="ending locked" id="endingRow">
         <svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
         <span class="val" id="endingText">专属结局名（好感 60 解锁）</span>
       </div>
@@ -400,14 +369,6 @@
     <h3>立绘风格（仅 001 苏凝霜试作 · 已定版：水彩瀑布崖，其余稿件已删）</h3>
     <div class="chips" id="styleChips"></div>
     <p class="note" id="styleNote">切到 001 苏凝霜时生效；其余角色仍是旧立绘占位。</p>
-    <h3>好感条方案对比（点「套用」到卡面 · 同步滑杆）</h3>
-    <div class="demo">
-      <div class="demo-row"><span>A1 短线居中</span><button data-set-fav="a1">套用A1</button></div><div class="scheme scheme-a1"><div class="sa-line"><i class="sa-fill"></i><span class="mtick" data-m="20" style="left:20%"></span><span class="sa-lab" style="left:20%">20</span><span class="mtick" data-m="40" style="left:40%"></span><span class="sa-lab" style="left:40%">40</span><span class="mtick" data-m="60" style="left:60%"></span><span class="sa-lab" style="left:60%">60</span><span class="mtick" data-m="80" style="left:80%"></span><span class="sa-lab" style="left:80%">80</span><span class="sa-heart"><svg viewBox="0 0 24 24"><path d="M12 21s-7.5-4.9-10-9.3C.4 8.6 2.3 5 5.7 5c2 0 3.4 1.1 4.3 2.4h4C15 6.1 16.3 5 18.3 5c3.4 0 5.3 3.6 3.7 6.7C19.5 16.1 12 21 12 21z" transform="scale(.92) translate(1,0)"/></svg></span></div></div><div class="demo-row"><span>A2 点线轨道</span><button data-set-fav="a2">套用A2</button></div><div class="scheme scheme-a2"><div class="sa-line"><i class="sa-fill"></i><span class="mtick" data-m="20" style="left:20%"></span><span class="sa-lab" style="left:20%">20</span><span class="mtick" data-m="40" style="left:40%"></span><span class="sa-lab" style="left:40%">40</span><span class="mtick" data-m="60" style="left:60%"></span><span class="sa-lab" style="left:60%">60</span><span class="mtick" data-m="80" style="left:80%"></span><span class="sa-lab" style="left:80%">80</span><span class="sa-heart"><svg viewBox="0 0 24 24"><path d="M12 21s-7.5-4.9-10-9.3C.4 8.6 2.3 5 5.7 5c2 0 3.4 1.1 4.3 2.4h4C15 6.1 16.3 5 18.3 5c3.4 0 5.3 3.6 3.7 6.7C19.5 16.1 12 21 12 21z" transform="scale(.92) translate(1,0)"/></svg></span></div></div><div class="demo-row"><span>A3 数字在上</span><button data-set-fav="a3">套用A3</button></div><div class="scheme scheme-a3"><div class="sa-line"><i class="sa-fill"></i><span class="mtick" data-m="20" style="left:20%"></span><span class="sa-lab" style="left:20%">20</span><span class="mtick" data-m="40" style="left:40%"></span><span class="sa-lab" style="left:40%">40</span><span class="mtick" data-m="60" style="left:60%"></span><span class="sa-lab" style="left:60%">60</span><span class="mtick" data-m="80" style="left:80%"></span><span class="sa-lab" style="left:80%">80</span><span class="sa-heart"><svg viewBox="0 0 24 24"><path d="M12 21s-7.5-4.9-10-9.3C.4 8.6 2.3 5 5.7 5c2 0 3.4 1.1 4.3 2.4h4C15 6.1 16.3 5 18.3 5c3.4 0 5.3 3.6 3.7 6.7C19.5 16.1 12 21 12 21z" transform="scale(.92) translate(1,0)"/></svg></span></div></div>
-      <div class="demo-row"><span>B 菱形宝石注满</span><button data-set-fav="b">套用B</button></div>
-      <div class="scheme scheme-b"><span class="sb-cap"><svg viewBox="0 0 24 24"><path d="M12 21s-7.5-4.9-10-9.3C.4 8.6 2.3 5 5.7 5c2 0 3.4 1.1 4.3 2.4h4C15 6.1 16.3 5 18.3 5c3.4 0 5.3 3.6 3.7 6.7C19.5 16.1 12 21 12 21z" transform="scale(.92) translate(1,0)"/></svg></span><div class="sb-gemwrap"><span class="sb-gem"><i></i></span><span class="sb-lab">20</span></div><div class="sb-gemwrap"><span class="sb-gem"><i></i></span><span class="sb-lab">40</span></div><div class="sb-gemwrap"><span class="sb-gem"><i></i></span><span class="sb-lab">60</span></div><div class="sb-gemwrap"><span class="sb-gem"><i></i></span><span class="sb-lab">80</span></div></div>
-      <div class="demo-row"><span>C 心形液体填充</span><button data-set-fav="c">套用C</button></div>
-      <div class="scheme scheme-c"><svg class="sc-heart" viewBox="0 0 24 24"><defs><clipPath id="scClip2"><path d="M12 21s-7.5-4.9-10-9.3C.4 8.6 2.3 5 5.7 5c2 0 3.4 1.1 4.3 2.4h4C15 6.1 16.3 5 18.3 5c3.4 0 5.3 3.6 3.7 6.7C19.5 16.1 12 21 12 21z"/></clipPath><linearGradient id="scGrad2" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#d94f5c"/><stop offset="1" stop-color="#ff8fa3"/></linearGradient></defs><path d="M12 21s-7.5-4.9-10-9.3C.4 8.6 2.3 5 5.7 5c2 0 3.4 1.1 4.3 2.4h4C15 6.1 16.3 5 18.3 5c3.4 0 5.3 3.6 3.7 6.7C19.5 16.1 12 21 12 21z" fill="rgba(255,255,255,.13)" stroke="rgba(255,255,255,.6)" stroke-width="1"/><g clip-path="url(#scClip2)"><rect class="sc-rect" x="0" y="16.3" width="24" height="7.7" fill="url(#scGrad2)"/></g></svg><div class="sc-track"><i class="sc-fill"></i><span class="mdot" data-m="20" style="left:20%"></span><span class="sa-lab" style="left:20%">20</span><span class="mdot" data-m="40" style="left:40%"></span><span class="sa-lab" style="left:40%">40</span><span class="mdot" data-m="60" style="left:60%"></span><span class="sa-lab" style="left:60%">60</span><span class="mdot" data-m="80" style="left:80%"></span><span class="sa-lab" style="left:80%">80</span></div></div>
-    </div>
     <h3>好感度（驱动爱心/进度条/里程碑/稀有度/结局名解锁）</h3>
     <div class="slider-row"><span>0</span><input type="range" id="favSlider" min="0" max="100" value="32"><span id="favSliderVal">32</span></div>
     <h3>图层开关</h3>
@@ -474,10 +435,6 @@ function render(){
   $("artImg").src = (cur===0 && STYLES[styleCur].file) ? STYLES[styleCur].file : "../../assets/char/" + c.no + ".jpg";
       document.querySelectorAll(".sa-fill,.sc-fill").forEach(function(el){ el.style.width = fav + "%"; });
   document.querySelectorAll(".sa-heart").forEach(function(el){ el.style.left = fav + "%"; });
-  document.querySelectorAll(".sb-gem i").forEach(function(el,i){
-    el.style.height = Math.max(0, Math.min(100, (fav - i*20) / 20 * 100)) + "%"; });
-  document.querySelectorAll(".sc-rect").forEach(function(el){
-    var h = 24 * fav / 100; el.setAttribute("y", 24 - h); el.setAttribute("height", h); });
   $("flavorText").innerHTML = fav >= 10 ? "「" + c.flavor + "」"
     : "<span class='lock'>🔒 人设（好感 ≥10 解锁）</span>";
   document.querySelectorAll(".mile,.mtick,.mdot").forEach(function(m){ m.classList.toggle("on", fav >= +m.dataset.m) });
@@ -504,9 +461,6 @@ function syncStyleChips(){
   document.querySelectorAll("#styleChips button").forEach(function(b,i){ b.classList.toggle("on", i===styleCur && cur===0) });
   $("styleNote").textContent = cur===0 ? ("当前：" + STYLES[styleCur].label + "（styles/" + (STYLES[styleCur].file||"原始") + "）") : "风格试作仅对 001 苏凝霜生效，点任意风格按钮自动切回 001。";
 }
-document.querySelectorAll("[data-set-fav]").forEach(function(b){
-  b.onclick = function(){ card.dataset.fav = b.dataset.setFav; };
-});
 $("favSlider").oninput = function(e){ fav = +e.target.value; $("favSliderVal").textContent = fav; render() };
 $("tglFg").onchange = function(e){ card.classList.toggle("hide-fg", !e.target.checked) };
 $("tglArt").onchange = function(e){ card.classList.toggle("hide-art", !e.target.checked) };
