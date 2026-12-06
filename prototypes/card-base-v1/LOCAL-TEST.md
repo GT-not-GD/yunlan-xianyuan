@@ -6,7 +6,7 @@
 ## 方式 A：下载解压，双击打开（最简单）
 
 1. 打开分支下载页（把分支名换成你要测的分支）：
-   `https://github.com/GT-not-GD/yunlan-xianyuan/archive/refs/heads/arena/44157567-yunlan-xianyuan.zip`
+   `https://github.com/GT-not-GD/yunlan-xianyuan/archive/refs/heads/main.zip`（或你本会话分支的 zip）
 2. 解压后，双击 `prototypes/card-base-v1/index.html`（用 Chrome / Edge / Firefox 打开）
 3. 页面里的立绘走相对路径（`../../assets/char/`、`styles/`），**必须保持解压后的目录结构**，不要把 index.html 单独拷走
 
@@ -17,7 +17,7 @@
 ```bash
 git clone https://github.com/GT-not-GD/yunlan-xianyuan.git
 cd yunlan-xianyuan
-git checkout arena/44157567-yunlan-xianyuan
+git checkout <你的本会话分支，形如 arena/xxx-yunlan-xianyuan>
 python -m http.server 8000
 ```
 
