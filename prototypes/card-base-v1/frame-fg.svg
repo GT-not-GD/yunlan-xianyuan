@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  前景框资产（L2）· 750×1050（5:7）· 透明中心 · 金色固定色，阵营色变体由主AI按 SPEC.md 色板生成
+  用法：压在满版立绘之上。中间的立绘窗框已按用户要求删除（2026-12-05），只留外框+角饰，立绘满版透出。
+  与 index.html 原型中的 svg.fg-frame + CSS 边框对应同一套视觉。
+-->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 750 1050" width="750" height="1050">
+  <!-- 外粗边（颜色由生成脚本按阵营替换 #2e6b82）与金色双细线 -->
+  <rect x="6" y="6" width="738" height="1038" rx="26" fill="none" stroke="#2e6b82" stroke-width="12"/>
+  <rect x="16" y="16" width="718" height="1018" rx="20" fill="none" stroke="#f3e3b3" stroke-width="3"/>
+  <rect x="22" y="22" width="706" height="1006" rx="17" fill="none" stroke="#b8912f" stroke-width="4"/>
+  <rect x="30" y="30" width="690" height="990" rx="14" fill="none" stroke="#b8912f" stroke-width="1.5" opacity="0.55"/>
+  <!-- 四角星芒 + 顶部中央星 -->
+  <g fill="#b8912f" stroke="#fff3cf" stroke-width="1.5">
+    <path d="M38 12 l5 14 14 5 -14 5 -5 14 -5 -14 -14 -5 14 -5z"/>
+    <path d="M712 12 l5 14 14 5 -14 5 -5 14 -5 -14 -14 -5 14 -5z"/>
+    <path d="M38 1000 l5 14 14 5 -14 5 -5 14 -5 -14 -14 -5 14 -5z"/>
+    <path d="M712 1000 l5 14 14 5 -14 5 -5 14 -5 -14 -14 -5 14 -5z"/>
+    <circle cx="375" cy="26" r="7"/>
+    <path d="M375 8 l4 10 10 4 -10 4 -4 10 -4 -10 -10 -4 10 -4z"/>
+  </g>
+</svg>
