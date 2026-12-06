@@ -7,7 +7,7 @@
 - 用户在用**多个 AI 协作**开发本项目（云岚仙缘，单文件网页游戏 `index.html`）。
 - **你是副AI**：只写隔离副本、提交到本分支等其他 AI 审核合并。**绝不直接改主线文件**：`index.html`、`NPCS.md`、`assets/`、`README.md` 等一律只读。
 - 你的工作目录只有一个：`prototypes/card-base-v1/`。所有产出（原型页、立绘、文档）都放这里。
-- 分支：`arena/44157567-yunlan-xianyuan`（基于 main `64a6d96`）。只在此分支提交并 `git push origin arena/44157567-yunlan-xianyuan`，不要切分支、不要改分支名。
+- 分支：以你本会话分支说明为准的 `arena/<id>-yunlan-xianyuan` 分支（只在此分支提交并 `git push origin <你的分支>`，不要切分支、不要改分支名；历史分支 `arena/44157567-yunlan-xianyuan` 已删除）。
 - 提交信息风格：`原型(副AI副本): <本次做了什么>`，中文。
 
 ## 2. 当前进度（截至转交时，commit `71dbd59`）

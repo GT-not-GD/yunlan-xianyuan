@@ -594,8 +594,9 @@ header{display:flex;align-items:center;gap:16px;flex-wrap:wrap;background:var(--
 .nava.lock .nava-no{background:#9aa4bd}
 /* 中央立绘 */
 .nart{
-  position:absolute;left:96px;right:470px;top:64px;bottom:18px;z-index:2;
+  position:absolute;left:96px;right:498px;top:64px;bottom:18px;z-index:2;
   display:flex;align-items:center;justify-content:center;
+  container-type:size;
 }
 .nart::before{
   content:'';position:absolute;z-index:0;
@@ -603,36 +604,144 @@ header{display:flex;align-items:center;gap:16px;flex-wrap:wrap;background:var(--
   background:radial-gradient(circle, rgba(140,165,255,.28) 0%, rgba(120,145,240,.14) 52%, rgba(120,145,240,0) 74%);
   filter:blur(1px);
 }
-.nart img{
-  position:relative;z-index:1;
-  max-height:100%;max-width:100%;object-fit:contain;
-  filter:drop-shadow(0 16px 28px rgba(0,0,0,.5));
-  animation:artIn .55s cubic-bezier(.2,.8,.2,1);
-}
 @keyframes artIn{from{opacity:0;transform:translateY(26px) scale(.97)}to{opacity:1;transform:none}}
-.nart .nart-letter{
-  display:flex;align-items:center;justify-content:center;
-  font-size:120px;font-weight:900;color:rgba(91,124,250,.35);
+/* ===== 角色卡牌（Task 33 · 移植 prototypes/card-base-v1，face 类 .card→.tcard 避让聊天卡样式） ===== */
+.nart .card-scene-wrap{
+  container-type:inline-size;flex:none;position:relative;z-index:1;
+  width:min(100cqw,calc(100cqh * 5 / 7));
+  height:min(100cqh,calc(100cqw * 7 / 5));
+  aspect-ratio:5/7;
+  animation:artIn .55s cubic-bezier(.2,.8,.2,1);
+} /* cqw/cqh 只放最外层包围盒：containment 落在 preserve-3d 或透视层上会压平 3D；宽高都显式定值——inline-size containment 会让 shrink-to-fit 按空内容算宽、包围盒塌成 0 */
+.nart .card-scene{perspective:1400px}
+.nart .card3d{
+  position:relative;width:100%;aspect-ratio:5/7;--thick:6px;
+  transform-style:preserve-3d;cursor:grab;touch-action:none;
+  transition:transform .25s ease-out;
+  /* 卡框色变量：JS 按门派/角色覆盖，默认云岚；--ink/--parchment 挂卡作用域（主线 :root 同名变量是浅色 UI 色，禁覆盖） */
+  --f-deep:#2e6b82;--f-mid:#7fb4c7;--f-pale:#e6f3f7;--f-gold:#b8912f;
+  --ink:#2b2118;--parchment:#fdf8ec;
 }
-.nart-lock{
-  display:flex;flex-direction:column;align-items:center;gap:14px;
-  background:rgba(35,40,56,.72);border:2px dashed rgba(160,180,255,.4);border-radius:24px;
-  padding:46px 60px;backdrop-filter:blur(4px);
+.nart .card3d.tilting{transition:transform .65s cubic-bezier(.2,.8,.3,1)}
+.nart .card3d.dragging{cursor:grabbing}
+/* 正面 face：尺寸由 .card3d 提供；整张 face 统一 backface-hidden（侧面/卡背各自声明） */
+.tcard{
+  position:absolute;inset:0;
+  border-radius:26px;padding:4.6% 5% 4.2%;
+  display:grid;grid-template-rows:11.5% 35% 6.5% 1fr 8%;
+  color:var(--ink);
+  box-shadow:0 24px 60px rgba(0,0,0,.55),0 4px 14px rgba(0,0,0,.4);
+  background:linear-gradient(160deg,var(--f-pale) 0%,#fffdf6 42%,var(--f-pale) 100%);
+  overflow:hidden;transition:background .4s;
+  transform:translateZ(calc(var(--thick)/2));
+  backface-visibility:hidden;-webkit-backface-visibility:hidden;
+  cursor:grab;touch-action:none;
 }
-.nart-lock span{font-size:64px;font-weight:900;color:#7d87a3}
-.nart-lock p{font-size:14px;color:var(--sub);text-align:center;line-height:1.9}
-/* 好感花形徽章 */
-.nflower{
-  position:absolute;right:-6px;bottom:36px;z-index:3;
-  width:88px;height:88px;border-radius:50%;
-  background:radial-gradient(circle at 35% 30%, #3b4258, #2b3040 70%);
-  border:4px solid rgba(160,180,255,.4);box-shadow:0 10px 24px rgba(0,0,0,.4), 0 0 0 4px rgba(125,155,255,.3);
-  display:flex;flex-direction:column;align-items:center;justify-content:center;
-  animation:pulseSoft 2.6s ease-in-out infinite;
-}
-@keyframes pulseSoft{0%,100%{transform:scale(1)}50%{transform:scale(1.05)}}
-.nflower b{font-size:26px;font-weight:900;color:var(--accent);line-height:1}
-.nflower span{font-size:11px;font-weight:800;color:var(--sub)}
+.tcard,.tcard *,.card3d,.card3d *{user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+.tcard img,.card3d img{-webkit-user-drag:none}
+/* 卡背层 rotateY(180deg)+backface 隐藏；翻转时正面自动隐藏（JS 在 tilt 的 rotateY 上叠加 flip 角） */
+.card-back{position:absolute;inset:0;border-radius:26px;overflow:hidden;transform:rotateY(180deg) translateZ(calc(var(--thick)/2));backface-visibility:hidden;-webkit-backface-visibility:hidden;pointer-events:none}
+.card-back img{width:100%;height:100%;object-fit:cover;display:block}
+.card-back::after{content:"";position:absolute;inset:0;border-radius:26px;box-shadow:inset 0 0 0 3px rgba(212,175,55,.5),inset 0 0 44px rgba(0,0,0,.38);pointer-events:none}
+/* 卡身四侧边：与正面(+3px)、卡背(-3px)组成闭合六面体，厚 6px；侧转 90° 时显示完整厚带 */
+.card-side{position:absolute;pointer-events:none;backface-visibility:hidden;-webkit-backface-visibility:hidden;box-shadow:inset 0 0 8px rgba(0,0,0,.55)}
+.card-side-lr{background:#2e2a22;background:repeating-linear-gradient(90deg,rgba(255,255,255,.10) 0 1px,rgba(0,0,0,.20) 1px 3px),linear-gradient(90deg,color-mix(in srgb,var(--f-deep),#000 45%),var(--f-deep) 48%,color-mix(in srgb,var(--f-deep),var(--f-gold) 35%) 56%,color-mix(in srgb,var(--f-deep),#000 35%))}
+.card-side-tb{background:#2e2a22;background:repeating-linear-gradient(0deg,rgba(255,255,255,.10) 0 1px,rgba(0,0,0,.20) 1px 3px),linear-gradient(180deg,color-mix(in srgb,var(--f-deep),#000 45%),var(--f-deep) 48%,color-mix(in srgb,var(--f-deep),var(--f-gold) 35%) 56%,color-mix(in srgb,var(--f-deep),#000 35%))}
+.card-side-left{left:calc(var(--thick)/-2);width:var(--thick);top:26px;bottom:26px;transform:rotateY(-90deg)}
+.card-side-right{right:calc(var(--thick)/-2);width:var(--thick);top:26px;bottom:26px;transform:rotateY(90deg)}
+.card-side-top{top:calc(var(--thick)/-2);height:var(--thick);left:26px;right:26px;transform:rotateX(90deg)}
+.card-side-bottom{bottom:calc(var(--thick)/-2);height:var(--thick);left:26px;right:26px;transform:rotateX(-90deg)}
+/* 四角圆弧面：每角 3 片 facet 拼半径 26px 圆弧（内联 style 定位，right/bottom 锚点随卡宽自适应） */
+.card-corner{position:absolute;pointer-events:none;backface-visibility:hidden;-webkit-backface-visibility:hidden;background:#2e2a22;background:repeating-linear-gradient(90deg,rgba(255,255,255,.10) 0 1px,rgba(0,0,0,.20) 1px 3px),linear-gradient(90deg,color-mix(in srgb,var(--f-deep),#000 45%),var(--f-deep) 48%,color-mix(in srgb,var(--f-deep),var(--f-gold) 35%) 56%,color-mix(in srgb,var(--f-deep),#000 35%));box-shadow:inset 0 0 8px rgba(0,0,0,.55)}
+/* hover 光泽/全息层由 --mx/--my 驱动（JS 写入） */
+.tcard:hover .glare{opacity:.85}
+.tcard:hover .holo{opacity:.65;animation:holoShift 1.8s ease-in-out infinite alternate}
+@keyframes holoShift{from{background-position:0% 50%}to{background-position:100% 50%}}
+.glare,.holo{position:absolute;inset:0;border-radius:26px;pointer-events:none;z-index:8;opacity:0;transition:opacity .35s;display:none}
+.tcard:hover .glare,.tcard:hover .holo,.card3d.hovering .glare,.card3d.hovering .holo{display:block}
+.glare{background:radial-gradient(circle at var(--mx,50%) var(--my,50%),rgba(255,255,255,.38),rgba(255,255,255,.08) 35%,transparent 62%);mix-blend-mode:overlay}
+.holo{background:linear-gradient(115deg,transparent 20%,rgba(255,64,160,.20) 38%,rgba(64,200,255,.20) 52%,rgba(255,214,64,.20) 66%,transparent 82%);background-size:260% 260%;background-position:var(--mx,50%) var(--my,50%);mix-blend-mode:color-dodge}
+.card3d.hovering .glare{opacity:1}
+.card3d.hovering .holo{opacity:.6}
+/* 外框（经典版粗边；全图版覆盖为深色粗边+米白/金双细线） */
+.tcard::before{content:"";position:absolute;inset:0;border-radius:26px;pointer-events:none;z-index:6;
+  border:9px solid var(--f-deep);
+  box-shadow:inset 0 0 0 2px #f3e3b3,inset 0 0 0 5px var(--f-gold),inset 0 0 22px rgba(60,40,10,.18)}
+.tcard::after{content:"";position:absolute;inset:14px;border-radius:18px;pointer-events:none;z-index:6;
+  border:1.5px solid rgba(184,145,47,.55)}
+/* ---- 顶栏（全图版压在立绘上的小徽） ---- */
+.topbar{position:relative;z-index:3;display:flex;align-items:flex-start;gap:8px}
+/* ---- 立绘窗（经典版）/ 满版层（全图版） ---- */
+.portrait{position:relative;z-index:2;border-radius:12px;overflow:hidden;
+  border:3px solid var(--f-gold);box-shadow:inset 0 0 0 2px #fff6dd,inset 0 0 26px rgba(50,35,5,.35),0 4px 12px rgba(60,40,5,.25);
+  background:linear-gradient(180deg,var(--f-mid),var(--f-pale) 70%)}
+.portrait img.art{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 16%}
+.portrait .silhouette{position:absolute;inset:0;display:none;align-items:center;justify-content:center;
+  font-family:"Songti SC",serif;font-size:64px;color:rgba(70,55,25,.35)}
+.tcard.unknown .portrait .silhouette{display:flex}
+.tcard.unknown .portrait img.art{display:none}
+.portrait::after{content:"";position:absolute;left:50%;bottom:5%;transform:translateX(-50%);
+  width:62%;height:13%;border-radius:50%;background:radial-gradient(ellipse,rgba(255,252,240,.75),transparent 70%)}
+/* ---- 信息框（经典版完整框 / 全图版底部毛玻璃条） ---- */
+.info-box{position:relative;z-index:3;background:linear-gradient(180deg,#fffdf7,var(--parchment));
+  border:2px solid var(--f-gold);border-radius:12px;padding:3.4% 4.4% 3%;
+  box-shadow:0 3px 10px rgba(80,55,10,.16);display:flex;flex-direction:column;gap:5px;overflow:hidden}
+.flavor{font-family:"STKaiti","KaiTi","Kaiti SC","Songti SC",serif;font-size:clamp(13px,3.7cqw,15.5px);line-height:1.65;color:#4a3a22;min-height:3.2em}
+.flavor .lock{color:#9a8256;font-style:normal;font-size:.92em}
+.ending{display:flex;align-items:center;gap:6px;font-size:12.5px;font-weight:800;color:#6d551f}
+.ending .val{font-family:"STKaiti","KaiTi","Kaiti SC","Songti SC",serif;letter-spacing:1px}
+.ending.locked{color:#a68c58;font-weight:700;font-size:11.5px}
+.ending svg{width:13px;height:13px;stroke:currentColor;fill:none;stroke-width:2;flex:none}
+.rarity{color:#c9962e;font-size:15px;letter-spacing:2px;text-shadow:0 1px 0 #fff3cf}
+.rarity .off{color:#d8c690}
+svg.fg-frame{position:absolute;inset:0;width:100%;height:100%;z-index:7;pointer-events:none}
+/* ================================================================
+   全图模式：立绘满版，框退化为细边 + 顶部小徽 + 底部信息条
+   ================================================================ */
+.tcard.fullart{display:block;padding:0;background:var(--f-deep)}
+.tcard.fullart::before{border:8px solid var(--f-deep);
+  box-shadow:inset 0 0 0 2px #f3e3b3,inset 0 0 0 5px var(--f-gold)}
+.tcard.fullart::after{inset:16px;border-color:rgba(184,145,47,.5)}
+.tcard.fullart .portrait{position:absolute;inset:0;border:none;border-radius:26px;box-shadow:none;z-index:1}
+.tcard.fullart .portrait::after{display:none}
+.tcard.fullart .portrait img.art{object-position:center 14%}
+.tcard.fullart .topbar{position:absolute;top:4.4%;left:6%;right:6%;z-index:5;justify-content:space-between}
+.tcard.fullart .info-box{position:absolute;left:6%;right:6%;bottom:6.8%;z-index:5;
+  background:linear-gradient(180deg,rgba(22,16,7,.8),rgba(22,16,7,.64));
+  border:1.5px solid rgba(243,227,179,.75);backdrop-filter:blur(8px);color:#fdf6e3;
+  padding:2.6% 4% 2.4%;box-shadow:0 6px 18px rgba(0,0,0,.4)}
+.tcard.fullart .flavor{color:#f3e9cf;min-height:2.6em}
+.tcard.fullart .flavor .lock{color:#cbb887}
+.tcard.fullart .ending{color:#e8d5a3}
+.tcard.fullart .ending.locked{color:#cbb887}
+.tcard.fullart svg.fg-frame{opacity:.85}
+/* ---- v4 极简版：去盒子/去胶囊/去面板，文字直接落在立绘上 ---- */
+.scrim-top{position:absolute;top:0;left:0;right:0;height:23%;z-index:4;pointer-events:none;border-radius:26px 26px 0 0;
+  background:linear-gradient(180deg,rgba(8,10,16,.50),rgba(8,10,16,.16) 55%,transparent)}
+.mini-top{color:#fff;text-shadow:0 1px 8px rgba(0,0,0,.85),0 0 4px rgba(0,0,0,.6)}
+.mini-no{font-size:10px;font-weight:700;letter-spacing:3px;color:rgba(255,255,255,.72)}
+.mini-name{font-family:"STKaiti","KaiTi","Kaiti SC","Songti SC",serif;font-size:clamp(25px,7.2cqw,33px);line-height:1.2;letter-spacing:2px}
+.mini-role{font-size:11px;letter-spacing:3px;color:rgba(255,246,220,.92);margin-top:1px}
+.tcard.fullart .rarity{font-size:13px;letter-spacing:2px;color:#e9c766;text-shadow:0 1px 5px rgba(0,0,0,.7);padding-top:5px}
+.tcard.fullart .rarity .off{color:rgba(255,255,255,.38)}
+.tcard.fullart .info-box{left:6%;right:6%;bottom:3.2%;background:linear-gradient(180deg,transparent,rgba(12,9,4,.66) 42%);
+  border:none;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;padding:8% 1% 0.5%}
+.tcard.fullart .flavor{color:#fdf6e3;min-height:0;font-size:13px;text-shadow:0 1px 5px rgba(0,0,0,.75);margin-bottom:7px}
+.tcard.fullart .ending{font-size:11px;color:rgba(255,246,220,.88);text-shadow:0 1px 4px rgba(0,0,0,.7)}
+.tcard.fullart .ending svg{width:11px;height:11px}
+/* ---- v8 好感旅程线 A：细线移动♥ + 里程碑刻度 ---- */
+.scheme{display:none;margin:4px 0 14px}
+.scheme-a1{display:block}
+.sa-line{position:relative;height:3px;border-radius:99px;background:rgba(255,255,255,.18);margin:8px 2px 16px}
+.sa-fill{display:block;height:100%;width:32%;border-radius:99px;background:linear-gradient(90deg,#e88a97,#e0566a);transition:width .3s}
+.mtick{position:absolute;top:50%;transform:translate(-50%,-50%);width:2px;height:9px;border-radius:2px;background:rgba(255,255,255,.45)}
+.mtick.on{background:#f3e3b3;box-shadow:0 0 5px rgba(243,227,179,.8)}
+.sa-lab{position:absolute;top:calc(100% + 5px);transform:translateX(-50%);font-size:8.5px;color:rgba(255,255,255,.55);text-shadow:0 1px 3px rgba(0,0,0,.7)}
+.sa-heart{position:absolute;top:50%;left:32%;transform:translate(-50%,-50%);width:15px;height:15px;transition:left .3s;pointer-events:none}
+.sa-heart svg{width:100%;height:100%;display:block;fill:#e0566a;stroke:#fff;stroke-width:1.1;filter:drop-shadow(0 1px 4px rgba(0,0,0,.6))}
+.scheme-a1 .sa-line{margin:8px 18px 16px}
+/* 翻面兜底按钮（nArt 右上） */
+.nart .tc-flip{position:absolute;top:8px;right:10px;z-index:6;background:rgba(24,28,40,.72);border-color:rgba(243,227,179,.5);color:#f3e9cf;backdrop-filter:blur(4px)}
 /* 右侧信息卡 + 竖 tab */
 .nside{
   position:absolute;right:52px;top:62px;bottom:22px;width:446px;z-index:4;
@@ -711,9 +820,8 @@ header{display:flex;align-items:center;gap:16px;flex-wrap:wrap;background:var(--
   }
   .nava{width:50px;height:50px}
   .nart{left:8px;right:8px;top:46px;bottom:calc(92px + 44%)}
-  .nart img{max-height:100%}
-  .nflower{width:70px;height:70px;right:4px;bottom:8px}
-  .nflower b{font-size:20px}
+  .nart .tc-flip{top:6px;right:6px;padding:5px 7px}
+  .nart .tc-flip .tcf-t{display:none} /* 窄屏只留 ⟲ 图标，避免盖住卡面右上角 */
   .nside{
     left:8px;right:8px;top:auto;bottom:92px;height:44%;width:auto;
     flex-direction:row-reverse;
@@ -868,7 +976,72 @@ header{display:flex;align-items:center;gap:16px;flex-wrap:wrap;background:var(--
   <div class="nbg"></div>
   <div class="ntitle"><span class="nt-ic">◆</span> 角色 <small>CHARACTER</small></div>
   <div class="nroster" id="nRoster"></div>
-  <div class="nart" id="nArt"></div>
+  <div class="nart" id="nArt">
+    <div class="card-scene-wrap" id="tcWrap">
+      <div class="card-scene">
+        <div class="card3d" id="tc3d" title="点击翻转卡面 · 拖拽旋转">
+          <div class="tcard fullart unknown" id="tcFace">
+            <div class="scrim-top"></div>
+            <div class="topbar">
+              <div class="mini-top">
+                <div class="mini-no" id="tcNo">No.---</div>
+                <div class="mini-name" id="tcName">？？？</div>
+                <div class="mini-role" id="tcRole"></div>
+              </div>
+              <span class="rarity" id="tcRarity"></span>
+            </div>
+            <div class="portrait">
+              <img class="art" id="tcArt" alt="" onerror="this.style.display='none'">
+              <div class="silhouette">？</div>
+            </div>
+            <div class="info-box">
+              <p class="flavor" id="tcFlavor"></p>
+              <div class="scheme scheme-a1">
+                <div class="sa-line">
+                  <i class="sa-fill" id="tcFill"></i>
+                  <span class="mtick" data-m="20" style="left:20%"></span><span class="sa-lab" style="left:20%">20</span>
+                  <span class="mtick" data-m="40" style="left:40%"></span><span class="sa-lab" style="left:40%">40</span>
+                  <span class="mtick" data-m="60" style="left:60%"></span><span class="sa-lab" style="left:60%">60</span>
+                  <span class="mtick" data-m="80" style="left:80%"></span><span class="sa-lab" style="left:80%">80</span>
+                  <span class="sa-heart" id="tcHeart"><svg viewBox="0 0 24 24"><path d="M12 21s-7.5-4.9-10-9.3C.4 8.6 2.3 5 5.7 5c2 0 3.4 1.1 4.3 2.4h4C15 6.1 16.3 5 18.3 5c3.4 0 5.3 3.6 3.7 6.7C19.5 16.1 12 21 12 21z" transform="scale(.92) translate(1,0)"/></svg></span>
+                </div>
+              </div>
+              <div class="ending locked" id="tcEnding">
+                <svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+                <span class="val" id="tcEndVal">专属结局</span>
+              </div>
+            </div>
+            <div class="holo"></div><div class="glare"></div>
+            <svg class="fg-frame" viewBox="0 0 750 1050" preserveAspectRatio="none" aria-hidden="true">
+              <g fill="#b8912f" stroke="#fff3cf" stroke-width="1.5">
+                <path d="M38 12 l5 14 14 5 -14 5 -5 14 -5 -14 -14 -5 14 -5z"/>
+                <path d="M712 12 l5 14 14 5 -14 5 -5 14 -5 -14 -14 -5 14 -5z"/>
+                <path d="M38 1000 l5 14 14 5 -14 5 -5 14 -5 -14 -14 -5 14 -5z"/>
+                <path d="M712 1000 l5 14 14 5 -14 5 -5 14 -5 -14 -14 -5 14 -5z"/>
+                <circle cx="375" cy="26" r="7"/>
+                <path d="M375 8 l4 10 10 4 -10 4 -4 10 -4 -10 -10 -4 10 -4z"/>
+              </g>
+            </svg>
+          </div><!-- /.tcard 正面 face -->
+          <div class="card-side card-side-lr card-side-left"></div><div class="card-side card-side-lr card-side-right"></div><div class="card-side card-side-tb card-side-top"></div><div class="card-side card-side-tb card-side-bottom"></div>
+          <div class="card-corner" style="left:calc(1.74px - var(--thick)/2);top:12.27px;transform:rotateZ(195deg) rotateY(90deg);width:var(--thick);height:14.46px"></div>
+          <div class="card-corner" style="left:calc(8.24px - var(--thick)/2);top:1.01px;transform:rotateZ(225deg) rotateY(90deg);width:var(--thick);height:14.46px"></div>
+          <div class="card-corner" style="left:calc(19.50px - var(--thick)/2);top:-5.49px;transform:rotateZ(255deg) rotateY(90deg);width:var(--thick);height:14.46px"></div>
+          <div class="card-corner" style="right:calc(19.50px - var(--thick)/2);top:-5.49px;transform:rotateZ(285deg) rotateY(90deg);width:var(--thick);height:14.46px"></div>
+          <div class="card-corner" style="right:calc(8.24px - var(--thick)/2);top:1.01px;transform:rotateZ(315deg) rotateY(90deg);width:var(--thick);height:14.46px"></div>
+          <div class="card-corner" style="right:calc(1.74px - var(--thick)/2);top:12.27px;transform:rotateZ(345deg) rotateY(90deg);width:var(--thick);height:14.46px"></div>
+          <div class="card-corner" style="right:calc(1.74px - var(--thick)/2);bottom:12.27px;transform:rotateZ(15deg) rotateY(90deg);width:var(--thick);height:14.46px"></div>
+          <div class="card-corner" style="right:calc(8.24px - var(--thick)/2);bottom:1.01px;transform:rotateZ(45deg) rotateY(90deg);width:var(--thick);height:14.46px"></div>
+          <div class="card-corner" style="right:calc(19.50px - var(--thick)/2);bottom:-5.49px;transform:rotateZ(75deg) rotateY(90deg);width:var(--thick);height:14.46px"></div>
+          <div class="card-corner" style="left:calc(19.50px - var(--thick)/2);bottom:-5.49px;transform:rotateZ(105deg) rotateY(90deg);width:var(--thick);height:14.46px"></div>
+          <div class="card-corner" style="left:calc(8.24px - var(--thick)/2);bottom:1.01px;transform:rotateZ(135deg) rotateY(90deg);width:var(--thick);height:14.46px"></div>
+          <div class="card-corner" style="left:calc(1.74px - var(--thick)/2);bottom:12.27px;transform:rotateZ(165deg) rotateY(90deg);width:var(--thick);height:14.46px"></div>
+          <div class="card-back" aria-hidden="true"><img src="./assets/card-back.jpg" alt="卡背"></div>
+        </div><!-- /.card3d 3D模型本体 -->
+      </div><!-- /.card-scene -->
+    </div><!-- /.card-scene-wrap -->
+    <button class="mini tc-flip" id="tcFlip" type="button" title="翻转卡面（直接点击卡面也可翻转）">⟲ <span class="tcf-t">翻转卡面</span></button>
+  </div>
   <div class="nside">
     <div class="ncard">
       <div class="nhead" id="nHead"></div>
@@ -2208,7 +2381,7 @@ function syncScrollLock(){
     !$('gal').classList.contains('hidden');
   document.body.style.overflow = open? 'hidden' : '';
 }
-function closeNpc(){ $('npcui').classList.add('hidden'); document.body.classList.remove('npcui-open'); syncScrollLock(); }
+function closeNpc(){ tcStop(); $('npcui').classList.add('hidden'); document.body.classList.remove('npcui-open'); syncScrollLock(); }
 function npcLockRow(field){
   return '<div class="acc lk"><span class="acc-ic">'+ic('lock')+'</span>'+
     '<b>'+esc(field)+'</b></div>';
@@ -2317,6 +2490,174 @@ function nRosterHtml(curName){
       inner+'<i class="nava-no">'+('0'+(i+1)).slice(-2)+'</i></button>';
   }).join('');
 }
+/* ===== 角色卡牌（Task 33 · 移植 prototypes/card-base-v1：hover 3D 倾斜 + 翻转卡背 + 拖拽） ===== */
+var TC_FACTIONS={
+  '云岚宗':{deep:'#2e6b82',mid:'#7fb4c7',pale:'#e6f3f7',gold:'#b8912f'},
+  '紫霄剑宗':{deep:'#4b3a8f',mid:'#8b7fd4',pale:'#ece9fb',gold:'#c9a227'},
+  '天衡学宫':{deep:'#7a5a1e',mid:'#d4a94e',pale:'#f7eed3',gold:'#8a6d2f'},
+  '血魔宫':{deep:'#6e1423',mid:'#b03050',pale:'#f9e3e8',gold:'#d4a94e'},
+  '万蛊教':{deep:'#24512e',mid:'#5da85f',pale:'#e2f2df',gold:'#b8912f'},
+  '妖庭':{deep:'#5a4632',mid:'#c9a86a',pale:'#f6efe3',gold:'#8a6d2f'},
+  '大梵佛国':{deep:'#7a4a22',mid:'#d9904b',pale:'#faecd9',gold:'#b8912f'},
+  '归墟商会':{deep:'#14524a',mid:'#3fa08a',pale:'#dff3ee',gold:'#c9a227'}
+};
+var TC_FRAME_DEEP={'苏凝霜':'#5d7488','药灵儿':'#a36771','纪晚晴':'#41496c'}; /* 外框深色按定版立绘基调；燕离沿用紫霄 #4b3a8f 不覆盖 */
+var TC_DEFAULT_F={deep:'#4a5568',mid:'#8b95a8',pale:'#eef1f6',gold:'#b8912f'};
+function tcFactionOf(sect){
+  if(!sect) return TC_DEFAULT_F;
+  for(var k in TC_FACTIONS){ if(String(sect).indexOf(k)>=0) return TC_FACTIONS[k]; }
+  return TC_DEFAULT_F;
+}
+function tcFlavorOf(body){ /* 人设首句：- **人设**：… 按。切 */
+  var m=String(body==null?'':body).match(/- \*\*人设\*\*[：:]\s*(.+)/);
+  if(!m) return '';
+  var s=m[1].split('。')[0];
+  return s? s+'。' : '';
+}
+var TC_LASTKEY='';
+function tcUpdate(key,r,tier,card){
+  var face=$('tcFace'), el=$('tc3d'); if(!face||!el) return;
+  var f=tcFactionOf((r&&r.sect)||((card&&card.sub)||''));
+  var deep=TC_FRAME_DEEP[key]||f.deep; /* 角色专属外框深色优先，无覆盖用门派色 */
+  el.style.setProperty('--f-deep',deep); el.style.setProperty('--f-mid',f.mid);
+  el.style.setProperty('--f-pale',f.pale); el.style.setProperty('--f-gold',f.gold);
+  face.style.setProperty('--f-deep',deep); face.style.setProperty('--f-mid',f.mid);
+  face.style.setProperty('--f-pale',f.pale); face.style.setProperty('--f-gold',f.gold);
+  var unknown=tier<0;
+  face.classList.toggle('unknown',unknown);
+  var no=(r&&r.no)||(card&&card.no);
+  $('tcNo').textContent=no? ('No.'+('00'+no).slice(-3)) : '';
+  $('tcName').textContent=unknown? '？？？' : key;
+  $('tcRole').textContent=r? (r.sect+' · '+r.role) : ((card&&card.sub)||'');
+  var img=$('tcArt'), src=unknown? '' : portraitOf(key);
+  if(img.getAttribute('src')!==src){
+    if(src){ img.src=src; } else { img.removeAttribute('src'); }
+    img.style.display='';
+  }
+  /* 人设首句（tier≥10 显，锁定行不显门槛数字） */
+  var fl='';
+  if(tier<10){ fl='<span class="lock">'+ic('lock')+' 人设</span>'; }
+  else { var s=tcFlavorOf(card&&card.body); if(s) fl='「'+esc(s)+'」'; }
+  $('tcFlavor').innerHTML=fl;
+  /* 好感旅程线：fill/♥ 按档位，里程碑 20/40/60/80 亮灭 */
+  var fav=Math.max(0,Math.min(100,tier));
+  $('tcFill').style.width=fav+'%';
+  $('tcHeart').style.left=fav+'%';
+  Array.prototype.forEach.call(face.querySelectorAll('.mtick'),function(m){
+    m.classList.toggle('on',fav>=Number(m.getAttribute('data-m')));
+  });
+  /* 结局行：tier≥60 显专属结局名，否则锁行不显数 */
+  var endName=(card&&card.ending)||(r&&r.ending)||'';
+  endName=String(endName).replace(/^[【\[]|\s*[】\]]$/g,'');
+  var er=$('tcEnding'), ev=$('tcEndVal');
+  if(tier>=60&&endName){
+    er.classList.remove('locked'); er.querySelector('svg').style.display='none';
+    ev.textContent='专属结局名【'+endName+'】';
+  }else{
+    er.classList.add('locked'); er.querySelector('svg').style.display='';
+    ev.textContent='专属结局';
+  }
+  /* 稀有度 ★ 按 40/60/80 三档（未知态不显示） */
+  var rr=unknown?0:(tier>=80?3:tier>=60?2:tier>=40?1:0);
+  $('tcRarity').innerHTML=unknown? '' : ('★'.repeat(rr)+'<span class="off">'+'★'.repeat(3-rr)+'</span>');
+  /* 换角色：翻转/倾斜状态复位到正面 + 重放入场动画 */
+  if(TC_LASTKEY!==key){
+    TC_LASTKEY=key; tcStop();
+    var wrap=$('tcWrap');
+    if(wrap){ wrap.style.animation='none'; void wrap.offsetWidth; wrap.style.animation=''; }
+  }
+}
+/* --- tilt/flip 引擎（移植原型 :488-530；tiltOK 恒 true 不受 reduced-motion 门控） --- */
+var TC_TX=0,TC_TY=0,TC_CX=0,TC_CY=0,TC_RAF=null;
+var TC_RX=0,TC_RY=0,TC_SNAPX=null,TC_SNAPY=null,TC_DRAG=false,TC_LX=0,TC_LY=0,TC_DX=0,TC_DY=0;
+function tcLoop(){
+  var el=$('tc3d');
+  if(!el||!document.body.contains(el)){ TC_RAF=null; return; } /* 骨架被移除时停循环 */
+  TC_CX+=(TC_TX-TC_CX)*.14; TC_CY+=(TC_TY-TC_CY)*.14;
+  var useX,useY;
+  if(TC_DRAG){ useX=TC_RX; useY=TC_RY; }
+  else{
+    if(TC_SNAPY!==null){
+      TC_RX+=(TC_SNAPX-TC_RX)*.14; TC_RY+=(TC_SNAPY-TC_RY)*.14;
+      if(Math.abs(TC_SNAPY-TC_RY)<.1&&Math.abs(TC_SNAPX-TC_RX)<.1){ TC_RX=TC_SNAPX; TC_RY=TC_SNAPY; TC_SNAPX=TC_SNAPY=null; }
+    }
+    useX=TC_RX+TC_CX; useY=TC_RY+TC_CY;
+  }
+  el.style.transform='rotateX('+useX.toFixed(2)+'deg) rotateY('+useY.toFixed(2)+'deg) scale('+(TC_DRAG?1.02:1.03)+')';
+  if(el.classList.contains('hovering')||TC_DRAG||TC_SNAPY!==null){ TC_RAF=requestAnimationFrame(tcLoop); }
+  else{ TC_RAF=null; el.style.transform=(TC_RX||TC_RY)?('rotateX('+TC_RX.toFixed(2)+'deg) rotateY('+TC_RY.toFixed(2)+'deg)'):''; }
+}
+function tcReset(){ /* pointerleave：松开 hover 倾斜，保留翻转角 */
+  var el=$('tc3d'); if(!el) return;
+  if(TC_DRAG||TC_SNAPY!==null){ el.classList.remove('hovering'); return; }
+  el.classList.remove('hovering'); el.classList.add('tilting');
+  TC_TX=0; TC_TY=0; TC_CX=0; TC_CY=0; el.style.transition='';
+  el.style.transform=(TC_RX||TC_RY)?('rotateX('+TC_RX.toFixed(2)+'deg) rotateY('+TC_RY.toFixed(2)+'deg)'):'';
+}
+function tcFlip(){ /* 翻到下一个面（180 的下一倍数）：点击/翻面按钮 */
+  var el=$('tc3d'); if(!el) return;
+  TC_SNAPY=Math.round(TC_RY/180)*180+180; TC_SNAPX=0;
+  el.classList.remove('tilting'); el.style.transition='none';
+  if(!TC_RAF) TC_RAF=requestAnimationFrame(tcLoop);
+}
+function tcDown(e){
+  if(e.button!==undefined&&e.button>0) return;
+  e.preventDefault(); /* 拖拽时阻止文本选择/图片拖影（配合 CSS user-select:none） */
+  TC_DRAG=true; TC_SNAPX=TC_SNAPY=null;
+  TC_LX=e.clientX; TC_LY=e.clientY; TC_DX=e.clientX; TC_DY=e.clientY;
+  var el=$('tc3d'); if(!el) return;
+  el.classList.add('dragging'); el.classList.remove('tilting'); el.style.transition='none';
+  try{ if(el.setPointerCapture) el.setPointerCapture(e.pointerId); }catch(_){}
+  if(!TC_RAF) TC_RAF=requestAnimationFrame(tcLoop);
+}
+function tcEnd(e,allowFlip){
+  if(!TC_DRAG) return;
+  TC_DRAG=false;
+  var el=$('tc3d'); if(!el) return;
+  el.classList.remove('dragging');
+  var dist=99;
+  if(e&&e.clientX!=null){ var dx=e.clientX-TC_DX, dy=e.clientY-TC_DY; dist=Math.sqrt(dx*dx+dy*dy); }
+  if(allowFlip&&dist<7){ tcFlip(); return; } /* 位移<7px=点击 → 翻转卡背；拖拽不触发翻面 */
+  TC_SNAPY=Math.round(TC_RY/180)*180; TC_SNAPX=0;
+  el.classList.remove('tilting'); el.style.transition='none';
+  if(!TC_RAF) TC_RAF=requestAnimationFrame(tcLoop);
+}
+function tcMove(e){
+  var el=$('tc3d'); if(!el) return;
+  if(TC_DRAG){
+    TC_RY+=(e.clientX-TC_LX)*.5;
+    TC_RX+=(e.clientY-TC_LY)*.35; if(TC_RX>75) TC_RX=75; if(TC_RX<-75) TC_RX=-75;
+    TC_LX=e.clientX; TC_LY=e.clientY;
+    if(!TC_RAF) TC_RAF=requestAnimationFrame(tcLoop);
+    return;
+  }
+  var r=el.getBoundingClientRect();
+  var px=(e.clientX-r.left)/r.width, py=(e.clientY-r.top)/r.height;
+  TC_TX=(px-.5)*20; TC_TY=(.5-py)*16; /* hover 倾斜幅度 */
+  var face=$('tcFace');
+  if(face){ face.style.setProperty('--mx',(px*100)+'%'); face.style.setProperty('--my',(py*100)+'%'); } /* glare/holo 光泽跟随 */
+  el.style.transition='none';
+  el.classList.add('hovering'); el.classList.remove('tilting');
+  if(!TC_RAF) TC_RAF=requestAnimationFrame(tcLoop);
+}
+function tcStop(){ /* 关页/换角色：停循环、清态、回正面 */
+  if(TC_RAF){ cancelAnimationFrame(TC_RAF); TC_RAF=null; }
+  TC_DRAG=false; TC_SNAPX=TC_SNAPY=null;
+  TC_TX=TC_TY=TC_CX=TC_CY=0; TC_RX=TC_RY=0;
+  var el=$('tc3d');
+  if(el){ el.classList.remove('hovering'); el.classList.remove('tilting'); el.classList.remove('dragging'); el.style.transition=''; el.style.transform=''; }
+}
+(function tcBind(){
+  var el=$('tc3d'); if(!el) return;
+  el.addEventListener('pointermove',tcMove);
+  el.addEventListener('pointerdown',tcDown);
+  el.addEventListener('pointerup',function(e){ tcEnd(e,true); });
+  el.addEventListener('pointercancel',function(e){ tcEnd(e,false); });
+  el.addEventListener('pointerleave',tcReset);
+  el.addEventListener('selectstart',function(e){ e.preventDefault(); });
+  el.addEventListener('dragstart',function(e){ e.preventDefault(); });
+  var fb=$('tcFlip'); if(fb) fb.addEventListener('click',tcFlip);
+})();
 function renderNpcUi(){
   var name=npg.name; if(!name) return;
   var cards=docCache._npcCards||{};
@@ -2327,20 +2668,8 @@ function renderNpcUi(){
   var tier=npcTierOf(live);
   /* 左缘头像列 */
   $('nRoster').innerHTML=nRosterHtml(key);
-  /* 中央立绘 */
-  var art='';
-  if(tier<0){
-    art='<div class="nart-lock"><span>？</span><p>尚未谋面<br>剧情中相遇后解锁</p></div>';
-  }else{
-    art='<img src="'+portraitOf(key)+'" alt="" onerror="this.style.display=\'none\';this.nextElementSibling.style.display=\'flex\'">'+
-      '<span class="nart-letter" style="display:none">'+esc(key.charAt(0))+'</span>';
-    if(live&&live.kind==='romance'){
-      var sc=Math.max(0,live.score);
-      var flv=Math.max(1,Math.min(99,Math.ceil(sc/10)));
-      art+='<div class="nflower"><b>'+('0'+flv).slice(-2)+'</b><span>'+sc+'/50</span></div>';
-    }
-  }
-  $('nArt').innerHTML=art;
+  /* 中央卡牌（静态骨架只更新字段） */
+  tcUpdate(key,r,tier,card);
   /* 右卡头部 */
   var sub=(card&&card.sub)||(r?(r.sect+' · '+r.role):'');
   var ending=(card&&card.ending)||(r&&r.ending)||'';
