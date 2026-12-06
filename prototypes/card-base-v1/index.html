@@ -445,8 +445,8 @@ function render(){
   if (fb) fb.style.width = fav + "%";
   document.querySelectorAll(".fseg i").forEach(function(el,i){
     el.style.width = Math.max(0, Math.min(100, (fav - i*20) / 20 * 100)) + "%";
-    var fr = document.getElementById("favNumRight"); if (fr) fr.textContent = fav;
   });
+  var fr = document.getElementById("favNumRight"); if (fr) fr.textContent = fav;
   $("flavorText").innerHTML = fav >= 10 ? "「" + c.flavor + "」"
     : "<span class='lock'>🔒 人设（好感 ≥10 解锁）</span>";
   document.querySelectorAll(".mile").forEach(function(m){ m.classList.toggle("on", fav >= +m.dataset.m) });
