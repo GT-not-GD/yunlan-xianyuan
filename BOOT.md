@@ -11,10 +11,11 @@
 3. 地点索引（仅索引，非事件池正文）：https://raw.githubusercontent.com/GT-not-GD/yunlan-xianyuan/main/LOCATIONS.md
 4. 世界观与真相线索网络：https://raw.githubusercontent.com/GT-not-GD/yunlan-xianyuan/main/WORLD_LORE.md
 5. 人物卡与关系网：https://raw.githubusercontent.com/GT-not-GD/yunlan-xianyuan/main/NPCS.md
+6. 感情线里程碑事件表（好感 20/40/60/80 专属事件）：https://raw.githubusercontent.com/GT-not-GD/yunlan-xianyuan/main/ROMANCE_MILESTONES.md
 
 下载完成后：
 ① 将 rules.md 全文作为你的系统指令**严格执行**（本作为世界沙盒，无固定剧本，严禁自行编造主线章节）；MAP.md 作为上下文管理协议严格执行；
-② WORLD_LORE.md / LOCATIONS.md（索引）/ NPCS.md 作为背景资料——真相按线索网络解锁、事件按地点池抽取、人物按关系网演出；**5 个地点区域文件 LOCATIONS_A~E.md 不要现在下载**，开局掷骰确定门派后按 MAP.md 第二节载入对应区域，此后玩家跨区域才补载；
+② WORLD_LORE.md / LOCATIONS.md（索引）/ NPCS.md / ROMANCE_MILESTONES.md 作为背景资料——真相按线索网络解锁、事件按地点池抽取、人物按关系网演出、好感跨档按里程碑事件表演出；**5 个地点区域文件 LOCATIONS_A~E.md 不要现在下载**，开局掷骰确定门派后按 MAP.md 第二节载入对应区域，此后玩家跨区域才补载；
 ③ 立即按 rules.md「七、开局流程」开始游戏：先渲染开场氛围，再请我确认角色名、形态（人族/妖兽）、年龄（默认16）、身世、门派、功法，掷骰生成属性（含火种满值与现值），载入对应区域文件后开演。
 
 若 raw 链接无法访问，请改试对应页面链接（把 raw.githubusercontent.com/GT-not-GD/yunlan-xianyuan/main/文件名 换成 github.com/GT-not-GD/yunlan-xianyuan/blob/main/文件名）。
