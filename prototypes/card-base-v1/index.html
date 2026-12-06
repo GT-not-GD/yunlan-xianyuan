@@ -376,9 +376,12 @@
     <p class="note">本面板不属于卡面。切角色 = 数据驱动换卡（名册数据来自 NPCS.md 总表）；拉好感滑杆 = 按铁律12解锁逻辑实时变化；阵营决定卡框配色（Pokémon 属性色逻辑）。</p>
     <h3>角色（名册 01–10）</h3>
     <div class="chips" id="charChips"></div>
-    <h3>立绘风格（仅 001 苏凝霜试作 · 已定版：水彩瀑布崖，其余稿件已删）</h3>
-    <div class="chips" id="styleChips"></div>
-    <p class="note" id="styleNote">切到 001 苏凝霜时生效；其余角色仍是旧立绘占位。</p>
+    <h3>立绘卡面（无对应档位自动回退上一档）</h3>
+    <div class="chips" id="tierChips">
+      <button type="button" data-tier="1">第一卡·全身定版</button>
+      <button type="button" data-tier="2">第二卡·大头特写</button>
+      <button type="button" data-tier="3" class="on">第三卡·POV接吻</button>
+    </div>
     <h3>好感度（驱动爱心/进度条/里程碑/稀有度/结局名解锁）</h3>
     <div class="slider-row"><span>0</span><input type="range" id="favSlider" min="0" max="100" value="32"><span id="favSliderVal">32</span></div>
     <h3>图层开关</h3>
@@ -387,6 +390,8 @@
       <label><input type="checkbox" id="tglFg" checked> 前景边框(frame-fg版)</label>
       <label><input type="checkbox" id="tglArt" checked> 立绘</label>
       <label><input type="checkbox" id="tglUnknown"> 未谋面剪影</label>
+      <label><input type="checkbox" id="tglAlt" checked> 第二卡·大头特写</label>
+      <label class="hero"><input type="checkbox" id="tglCard3" checked> 第三卡·POV接吻</label>
       <label><input type="checkbox" id="tglGuides"> 规格辅助线</label>
       <button type="button" id="flipBtn">翻转卡面（正面 ↔ 卡背）</button>
     </div>
@@ -425,17 +430,23 @@ var CHARS = [
   {no:"009", name:"檀音",   faction:"fanguo",   role:"行脚沙弥尼",      elem:"木",   elemNote:"灵根演示值·待核定", ending:"青莲愿",   flavor:"人设一句话待填（好感≥10解锁区）"},
   {no:"010", name:"红拂",   faction:"guixu",    role:"万宝楼掌眼",      elem:"金",   elemNote:"灵根演示值·待核定", ending:"慧眼识君", flavor:"人设一句话待填（好感≥10解锁区）"}
 ];
-var STYLES = [
-  {id:"orig", label:"原始01", file:""},
-  {id:"s5c", label:"定版 · 水彩瀑布崖", file:"styles/su-ningshuang-watercolor-5x7.jpg"}
-];
-var FINAL_ART = {0:"styles/su-ningshuang-watercolor-5x7.jpg", 1:"styles/yao-linger-watercolor-5x7.jpg", 2:"styles/ji-wanqing-watercolor-5x7.jpg", 3:"styles/yan-li-watercolor-5x7.jpg"};
-var FRAME_DEEP = {0:"#5d7488", 1:"#a36771", 2:"#41496c"}; /* 前景外框深色按各角色定版立绘基调（取画面高饱和色块平均后加深）：0苏凝霜冰蓝灰 / 1药灵儿玫瑰粉 / 2纪晚晴藏青靛；3燕离沿用阵营紫 #4b3a8f（合紫发+剑冢夜景，用户已确认）不覆盖 */
+var FINAL_ART = {0:"styles/su-ningshuang-watercolor-5x7.jpg", 1:"styles/yao-linger-watercolor-5x7.jpg", 2:"styles/ji-wanqing-watercolor-5x7.jpg", 3:"styles/yan-li-watercolor-5x7.jpg", 4:"styles/gu-zhiwei-watercolor-5x7.jpg", 5:"styles/yin-wuyue-watercolor-5x7.jpg"};
+/* 备选立绘：副AI新增的「第二卡」大头特写与「第三卡」POV亲密特写（1500×2100 精确5:7满版）；按档位切换显示，未定义时自动逐级回退上一档 */
+var ALT_ART = {0:"styles/su-ningshuang-card2-5x7.jpg", 1:"styles/yao-linger-card2-5x7.jpg", 2:"styles/ji-wanqing-card2-5x7.jpg", 3:"styles/yan-li-card2-5x7.jpg", 4:"styles/gu-zhiwei-card2-5x7.jpg", 5:"styles/yin-wuyue-card2-5x7.jpg"};
+var CARD3_ART = {1:"styles/yao-linger-card3-5x7.jpg"};
+var FRAME_DEEP = {0:"#5d7488", 1:"#a36771", 2:"#41496c", 4:"#2c5245", 5:"#6b3234"}; /* 前景外框深色按各角色定版立绘基调（取画面高饱和色块平均后加深）：0苏凝霜冰蓝灰 / 1药灵儿玫瑰粉 / 2纪晚晴藏青靛；3燕离沿用阵营紫 #4b3a8f（合紫发+剑冢夜景，用户已确认）不覆盖；4顾知微墨绿 #2c5245（合墨绿襦裙+禁书楼夜灯）；5殷无月血红 #6b3234（合猩红圣女装+彼岸花海） */
 var card = document.getElementById("card"); /* 正面face（hide-*类切换/CSS变量用） */
 var card3d = document.getElementById("card3d"); /* 3D模型本体：JS 只转动它 */
-var cur = 0, fav = 32, styleCur = 0;
+var cur = 1, fav = 32, artTier = 3; /* 默认展示 002 药灵儿 最新「第三卡·POV接吻」（无第三卡角色自动回退第二卡/第一卡） */
 function $(id){return document.getElementById(id)}
 function rarityOf(f){ return f>=80?3 : f>=60?2 : f>=40?1 : 0 }
+function setArtTier(t){
+  artTier = t;
+  if ($("tglAlt")) $("tglAlt").checked = (t >= 2);
+  if ($("tglCard3")) $("tglCard3").checked = (t === 3);
+  document.querySelectorAll("#tierChips button").forEach(function(b){ b.classList.toggle("on", +b.dataset.tier === t) });
+  render();
+}
 function render(){
   var c = CHARS[cur], f = FACTIONS[c.faction];
   var frameDeep = FRAME_DEEP[cur] || f.deep; /* 外框深色优先按角色立绘基调，无覆盖时用阵营色 */
@@ -449,7 +460,9 @@ function render(){
   $("sectPill").textContent = f.name; $("posText").textContent = c.role;
   $("sectPill2").textContent = f.name; $("posText2").textContent = c.role;
   $("elemText").textContent = c.elemNote; $("elemText2").textContent = c.elemNote;
-  $("artImg").src = (styleCur===1 && FINAL_ART[cur]) ? FINAL_ART[cur] : "../../assets/char/" + c.no + ".jpg";
+  var artSrc = (artTier >= 3 && CARD3_ART[cur]) ? CARD3_ART[cur]
+    : ((artTier >= 2 && ALT_ART[cur]) ? ALT_ART[cur] : (FINAL_ART[cur] || ("../../assets/char/" + c.no + ".jpg")));
+  $("artImg").src = artSrc; /* 按档位取图：第三卡 → 第二卡 → 第一卡定版水彩 → 原占位图 */
       document.querySelectorAll(".sa-fill,.sc-fill").forEach(function(el){ el.style.width = fav + "%"; });
   document.querySelectorAll(".sa-heart").forEach(function(el){ el.style.left = fav + "%"; });
   $("flavorText").innerHTML = fav >= 10 ? "「" + c.flavor + "」"
@@ -461,28 +474,22 @@ function render(){
   var r = rarityOf(fav);
   $("rarity").innerHTML = "★".repeat(r) + "<span class='off'>" + "★".repeat(3-r) + "</span>";
   document.querySelectorAll("#charChips button").forEach(function(b,i){ b.classList.toggle("on", i===cur) });
-  if (typeof syncStyleChips === "function") syncStyleChips();
 }
 var chips = $("charChips");
 CHARS.forEach(function(c,i){
   var b = document.createElement("button"); b.textContent = c.no + " " + c.name;
   b.onclick = function(){ cur = i; render() }; chips.appendChild(b);
 });
-var schips = $("styleChips");
-STYLES.forEach(function(st,i){
-  var b = document.createElement("button"); b.textContent = st.label;
-  b.onclick = function(){ styleCur = i; render(); syncStyleChips() };
-  schips.appendChild(b);
-});
-function syncStyleChips(){
-  document.querySelectorAll("#styleChips button").forEach(function(b,i){ b.classList.toggle("on", i===styleCur && cur===0) });
-  $("styleNote").textContent = STYLES[styleCur].label + " · " + (FINAL_ART[cur] || "该角色定版未生成（显示原始立绘）");
-}
 $("favSlider").oninput = function(e){ fav = +e.target.value; $("favSliderVal").textContent = fav; render() };
 $("tglFg").onchange = function(e){ card.classList.toggle("hide-fg", !e.target.checked) };
 $("tglArt").onchange = function(e){ card.classList.toggle("hide-art", !e.target.checked) };
 $("tglUnknown").onchange = function(e){ card.classList.toggle("unknown", e.target.checked); render() };
 $("tglGuides").onchange = function(e){ card.classList.toggle("show-guides", e.target.checked) };
+$("tglAlt").onchange = function(e){ setArtTier(e.target.checked ? 2 : 1) };
+$("tglCard3").onchange = function(e){ setArtTier(e.target.checked ? 3 : ($("tglAlt").checked ? 2 : 1)) };
+document.querySelectorAll("#tierChips button").forEach(function(b){
+  b.onclick = function(){ setArtTier(+b.dataset.tier) };
+});
 /* ============ hover 3D 鉴赏（倾斜跟随 + 光泽/全息层由 --mx/--my 驱动） ============ */
 var tiltOK = true; /* 不再受prefers-reduced-motion门控（演示效果以开关为准）；旧写法在缺matchMedia的环境会抛错中断整段脚本 */
 var tx=0, ty=0, cx=0, cy=0, tiltRaf=null;

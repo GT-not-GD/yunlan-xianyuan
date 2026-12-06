@@ -740,8 +740,31 @@ svg.fg-frame{position:absolute;inset:0;width:100%;height:100%;z-index:7;pointer-
 .sa-heart{position:absolute;top:50%;left:32%;transform:translate(-50%,-50%);width:15px;height:15px;transition:left .3s;pointer-events:none}
 .sa-heart svg{width:100%;height:100%;display:block;fill:#e0566a;stroke:#fff;stroke-width:1.1;filter:drop-shadow(0 1px 4px rgba(0,0,0,.6))}
 .scheme-a1 .sa-line{margin:8px 18px 16px}
-/* 翻面兜底按钮（nArt 右上） */
-.nart .tc-flip{position:absolute;top:8px;right:10px;z-index:6;background:rgba(24,28,40,.72);border-color:rgba(243,227,179,.5);color:#f3e9cf;backdrop-filter:blur(4px)}
+/* ===== Task 34：多卡圆点 + CG 入口 + CG 灯箱 + 资料一句一条 ===== */
+.tc-dots{position:absolute;right:9px;top:50%;transform:translateY(-50%);z-index:9;display:flex;flex-direction:column;gap:5px;pointer-events:auto}
+.tc-dots .tcd{width:16px;height:16px;display:flex;align-items:center;justify-content:center;padding:0;border:none;background:none;cursor:pointer}
+.tc-dots .tcd::after{content:'';width:6px;height:6px;border-radius:99px;background:rgba(255,255,255,.5);box-shadow:0 1px 3px rgba(0,0,0,.55);transition:all .2s}
+.tc-dots .tcd.on::after{height:15px;background:rgba(243,227,179,.95)}
+.nart .cg-btn{position:absolute;right:8px;bottom:8px;z-index:6;background:rgba(24,28,40,.72);border-color:rgba(243,227,179,.5);color:#f3e9cf;backdrop-filter:blur(4px);font-size:11px;padding:4px 9px;letter-spacing:2px}
+/* CG 灯箱（人物页 CG 入口） */
+.cglb{position:fixed;inset:0;z-index:120;display:flex;align-items:center;justify-content:center}
+.cglb-mask{position:absolute;inset:0;background:rgba(8,10,16,.87);backdrop-filter:blur(6px)}
+.cglb-box{position:relative;z-index:1;width:min(94vw,880px);max-height:94vh;display:flex;flex-direction:column;gap:10px}
+.cglb-head{display:flex;align-items:center;justify-content:space-between;color:#f3e9cf}
+.cglb-head b{font-size:15px;letter-spacing:3px}
+.cglb-stage{display:flex;align-items:center;justify-content:center;min-height:120px}
+.cglb-stage img{max-width:100%;max-height:70vh;border-radius:12px;border:2px solid rgba(243,227,179,.55);box-shadow:0 24px 60px rgba(0,0,0,.6);object-fit:contain;background:#12151d}
+.cglb-empty{display:none;align-items:center;justify-content:center;gap:8px;min-height:220px;color:#cbb887;font-size:14px;border:1.5px dashed rgba(243,227,179,.4);border-radius:14px;text-align:center;padding:0 20px}
+.cglb-thumbs{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.cgth{width:50px;height:70px;border-radius:8px;overflow:hidden;border:2px solid transparent;padding:0;background:#1a1e28;cursor:pointer;opacity:.55;transition:all .2s}
+.cgth img{width:100%;height:100%;object-fit:cover;display:block}
+.cgth.on{opacity:1;border-color:#f3e3b3}
+.cgth:hover{opacity:1}
+/* 资料页：一句一条（圆点行） */
+.acc-body .fl{position:relative;padding:3px 0 3px 13px;line-height:1.75}
+.acc-body .fl2{margin-top:3px}
+.acc-body .fl::before{content:'';position:absolute;left:2px;top:.82em;width:4px;height:4px;border-radius:50%;background:var(--accent2);opacity:.8}
+.acc-body .fl p{display:inline;margin:0}
 /* 右侧信息卡 + 竖 tab */
 .nside{
   position:absolute;right:52px;top:62px;bottom:22px;width:446px;z-index:4;
@@ -820,8 +843,6 @@ svg.fg-frame{position:absolute;inset:0;width:100%;height:100%;z-index:7;pointer-
   }
   .nava{width:50px;height:50px}
   .nart{left:8px;right:8px;top:46px;bottom:calc(92px + 44%)}
-  .nart .tc-flip{top:6px;right:6px;padding:5px 7px}
-  .nart .tc-flip .tcf-t{display:none} /* 窄屏只留 ⟲ 图标，避免盖住卡面右上角 */
   .nside{
     left:8px;right:8px;top:auto;bottom:92px;height:44%;width:auto;
     flex-direction:row-reverse;
@@ -979,7 +1000,7 @@ svg.fg-frame{position:absolute;inset:0;width:100%;height:100%;z-index:7;pointer-
   <div class="nart" id="nArt">
     <div class="card-scene-wrap" id="tcWrap">
       <div class="card-scene">
-        <div class="card3d" id="tc3d" title="点击翻转卡面 · 拖拽旋转">
+        <div class="card3d" id="tc3d">
           <div class="tcard fullart unknown" id="tcFace">
             <div class="scrim-top"></div>
             <div class="topbar">
@@ -1012,6 +1033,7 @@ svg.fg-frame{position:absolute;inset:0;width:100%;height:100%;z-index:7;pointer-
               </div>
             </div>
             <div class="holo"></div><div class="glare"></div>
+            <div class="tc-dots" id="tcDots"></div>
             <svg class="fg-frame" viewBox="0 0 750 1050" preserveAspectRatio="none" aria-hidden="true">
               <g fill="#b8912f" stroke="#fff3cf" stroke-width="1.5">
                 <path d="M38 12 l5 14 14 5 -14 5 -5 14 -5 -14 -14 -5 14 -5z"/>
@@ -1040,7 +1062,7 @@ svg.fg-frame{position:absolute;inset:0;width:100%;height:100%;z-index:7;pointer-
         </div><!-- /.card3d 3D模型本体 -->
       </div><!-- /.card-scene -->
     </div><!-- /.card-scene-wrap -->
-    <button class="mini tc-flip" id="tcFlip" type="button" title="翻转卡面（直接点击卡面也可翻转）">⟲ <span class="tcf-t">翻转卡面</span></button>
+    <button class="mini cg-btn" id="cgBtn" type="button" title="查看该角色 CG">CG</button>
   </div>
   <div class="nside">
     <div class="ncard">
@@ -1050,6 +1072,15 @@ svg.fg-frame{position:absolute;inset:0;width:100%;height:100%;z-index:7;pointer-
     <div class="nrtabs" id="nRTabs"></div>
   </div>
   <button class="nclose" id="nClose" title="返回">← 返回</button>
+  <div class="cglb hidden" id="cglb">
+    <div class="cglb-mask" id="cglbMask"></div>
+    <div class="cglb-box">
+      <div class="cglb-head"><b id="cglbTitle">CG</b><button class="mini" id="cglbClose" type="button">✕ 关闭</button></div>
+      <div class="cglb-stage" id="cglbStage"><img id="cglbImg" alt="CG"></div>
+      <div class="cglb-empty" id="cglbEmpty"></div>
+      <div class="cglb-thumbs" id="cglbThumbs"></div>
+    </div>
+  </div>
 </div>
 
 <div class="gal hidden" id="gal">
@@ -2373,6 +2404,14 @@ function portraitOf(name){
   var h=0; for(var i=0;i<n.length;i++) h=(h*31+n.charCodeAt(i))>>>0;
   return arr[h%arr.length];
 }
+/* 同角色多卡（Task 34②）：第1张＝名册主卡，其后为第2/3卡（兼作 CG 源） */
+var CHAR_CARDS={'苏凝霜':['./assets/char/01.jpg','./assets/char/01b.jpg'],'药灵儿':['./assets/char/02.jpg','./assets/char/02b.jpg','./assets/char/02c.jpg'],'纪晚晴':['./assets/char/03.jpg','./assets/char/03b.jpg'],'燕离':['./assets/char/04.jpg','./assets/char/04b.jpg'],'顾知微':['./assets/char/05.jpg','./assets/char/05b.jpg'],'殷无月':['./assets/char/06.jpg','./assets/char/06b.jpg']};
+function cardsOf(name){
+  var n=String(name||'');
+  if(CHAR_CARDS[n]) return CHAR_CARDS[n];
+  if(NPC_INDEX&&NPC_INDEX[n]&&CHAR_CARDS[NPC_INDEX[n]]) return CHAR_CARDS[NPC_INDEX[n]];
+  return [portraitOf(n)];
+}
 function syncScrollLock(){
   var open=!$('npcui').classList.contains('hidden')||
     !$('rpg').classList.contains('hidden')||
@@ -2382,6 +2421,39 @@ function syncScrollLock(){
   document.body.style.overflow = open? 'hidden' : '';
 }
 function closeNpc(){ tcStop(); $('npcui').classList.add('hidden'); document.body.classList.remove('npcui-open'); syncScrollLock(); }
+/* CG 灯箱（Task 34④：人物页卡牌旁 CG 入口；内容＝当前角色第 2/3 卡） */
+var CG_LIST=[], CG_I=0;
+function cgOpen(){
+  var name=npg.name; if(!name) return;
+  var key=(NPC_INDEX&&NPC_INDEX[name])||name;
+  var lv=liveOf(name)||liveOf(key), tier=npcTierOf(lv);
+  $('cglbTitle').textContent=(tier<0?'？？？':key)+' · CG';
+  var stage=$('cglbStage'), empty=$('cglbEmpty');
+  CG_LIST=[];
+  if(tier<0){
+    stage.style.display='none'; $('cglbThumbs').innerHTML='';
+    empty.style.display='flex'; empty.innerHTML=ic('lock')+' 未谋面——结识后解锁 CG';
+  }else{
+    CG_LIST=cardsOf(key).slice(1); /* 第 1 张是名册主卡，其后为 CG */
+    if(!CG_LIST.length){
+      stage.style.display='none'; $('cglbThumbs').innerHTML='';
+      empty.style.display='flex'; empty.innerHTML='该角色暂无 CG——立绘扩充中';
+    }else{
+      empty.style.display='none'; stage.style.display='';
+      cgShow(0);
+    }
+  }
+  $('cglb').classList.remove('hidden');
+}
+function cgShow(i){
+  if(!CG_LIST.length) return;
+  CG_I=Math.max(0,Math.min(CG_LIST.length-1,i));
+  $('cglbImg').src=CG_LIST[CG_I];
+  $('cglbThumbs').innerHTML=CG_LIST.map(function(s,j){
+    return '<button type="button" class="cgth'+(j===CG_I?' on':'')+'" data-j="'+j+'"><img src="'+s+'" alt=""></button>';
+  }).join('');
+}
+function cgClose(){ $('cglb').classList.add('hidden'); $('cglbImg').removeAttribute('src'); $('cglbThumbs').innerHTML=''; }
 function npcLockRow(field){
   return '<div class="acc lk"><span class="acc-ic">'+ic('lock')+'</span>'+
     '<b>'+esc(field)+'</b></div>';
@@ -2391,7 +2463,75 @@ function npcAccLine(field,text){
     '<b>'+esc(field)+'</b></summary><div class="acc-body">'+
     linkifyNames(mdToHtml(text), NPC_NAMES)+'</div></details>';
 }
-var NPC_STORY_F=/人设|身世|经历|个性|喜好|甜点|雷点|简介|外貌|性格|背景|爱好/;
+/* ===== 资料页「一句一条」（Task 34⑤：全部字段逐句拆行） ===== */
+function splitByDiscard(t,seps){ /* 按分隔符断行（丢弃分隔符），括号感知：引号/圆括号内不拆 */
+  var out=[], buf='', depth=0;
+  var OPEN='「『（(【《', CLOSE='」』）)】》';
+  for(var i=0;i<t.length;i++){
+    var ch=t.charAt(i);
+    if(OPEN.indexOf(ch)>=0){ depth++; buf+=ch; }
+    else if(CLOSE.indexOf(ch)>=0){ depth=Math.max(0,depth-1); buf+=ch; }
+    else if(depth===0&&seps.indexOf(ch)>=0){
+      var s=buf.replace(/[。！？；，]+$/,'').trim(); if(s) out.push(s); buf='';
+    }
+    else buf+=ch;
+  }
+  var s2=buf.replace(/[。！？；，]+$/,'').trim(); if(s2) out.push(s2);
+  return out;
+}
+function splitQuotes(t){ /* 口头禅：每个「…」一行、（注：…）整体一行 */
+  var out=[], re=/（[^）]*）|「[^」]*」|[^（「」]+/g, m;
+  while((m=re.exec(t))!==null){
+    var seg=m[0].trim();
+    if(!seg||/^[，、；：—…]+$/.test(seg)) continue;
+    out.push(seg);
+  }
+  return out.length?out:[t];
+}
+function splitDice(t){ /* 个性骰表：每个 **N** 骰面一条 */
+  var parts=t.split(/(?=\*\*\d+\*\*)/), out=[];
+  if(parts.length>1){
+    parts.forEach(function(s){ s=s.replace(/[。；，]+$/,'').trim(); if(s) out.push(s); });
+    if(out.length>1) return out;
+  }
+  return splitByDiscard(t,'。！？；');
+}
+var NPC_EMBED_F=/^(甜点|雷点|口头禅|身世|喜好|经历|性格|背景|简介|行踪|定位)$/;
+function splitEmbeddedField(field,text){ /* 行内嵌套字段拆成独立条目：加粗 **X**： 与人设行尾纯文本 通用 */
+  /* 人设/人貌内嵌纯文本「口头禅：」（名册数据为非加粗形态、恒在行尾） */
+  if(/^(人设|人貌)$/.test(field)){
+    var pm=String(text).match(/^(.*?)口头禅[：:]\s*([\s\S]+)$/);
+    if(pm&&pm[2]&&pm[2].indexOf('「')>=0){
+      var ph=pm[1].trim();
+      return (ph?[{field:field,text:ph}]:[]).concat(splitEmbeddedField('口头禅',pm[2]));
+    }
+  }
+  var m=String(text).match(/^([\s\S]*?)\*\*([^*]+)\*\*[：:]\s*([\s\S]*)$/);
+  if(!m) return [{field:field,text:text}];
+  var sub=m[2].trim();
+  if(!NPC_EMBED_F.test(sub)) return [{field:field,text:text}];
+  var head=m[1].trim(), out=head?[{field:field,text:head}]:[];
+  return out.concat(splitEmbeddedField(sub,m[3].trim()));
+}
+function storyLines(field,text){ /* 按字段选断行策略 */
+  var f=String(field||''), t=String(text||'').trim();
+  if(!t) return [];
+  if(f.indexOf('口头禅')>=0) return splitQuotes(t);
+  if(f.indexOf('雷点')>=0||f.indexOf('甜点')>=0) return splitByDiscard(t,'／');
+  if(f.indexOf('个性骰表')>=0) return splitDice(t);
+  if(f==='初始') return splitByDiscard(t,'；;');
+  return splitByDiscard(t,'。！？；');
+}
+function npcAccLines(field,text){ /* story 页条目：字段拆分后逐行圆点渲染 */
+  var items=storyLines(field,text);
+  if(!items.length) items=[String(text==null?'':text)];
+  var body=items.map(function(l){
+    return '<div class="fl">'+linkifyNames(mdToHtml(l), NPC_NAMES)+'</div>';
+  }).join('');
+  return '<details class="acc"><summary><span class="acc-ic">▶</span>'+
+    '<b>'+esc(field)+'</b></summary><div class="acc-body">'+body+'</div></details>';
+}
+var NPC_STORY_F=/人设|身世|经历|个性|喜好|甜点|雷点|简介|外貌|性格|背景|爱好|口头禅/;
 var NPC_PLOT_F=/行踪|里程碑|线索|关系|结局|真相|阵营|动向|羁绊|下落/;
 /* 分组折叠条目（story=人物故事 / plot=剧情进展；未匹配默认 story） */
 function npcGroupedAcc(card,tier,which){
@@ -2399,13 +2539,16 @@ function npcGroupedAcc(card,tier,which){
   var h='';
   filterCardBody(card.body,tier).forEach(function(p){
     if(p.type==='line'){
-      var mm=p.text.match(/^-\s*\*\*([^*]+)\*\*[：:]\s*([\s\S]*)$/);
-      var field=mm?mm[1]:'札记', text=mm?mm[2].trim():p.text;
+      var mm=p.text.match(/^-\s*\*\*([^*]+)\*\*((?:\s*[（(][^）)]*[）])?)\s*[：:]\s*([\s\S]*)$/); /* 允许 **字段**（注）： 形态 */
+      var field=mm?(mm[1]+mm[2]):'札记', text=mm?mm[3].trim():p.text;
       var isS=NPC_STORY_F.test(field);
       var isP=NPC_PLOT_F.test(field);
       var want = which==='story' ? (isP&&!isS? false:true) : (isP||(!isS&&!isP?false:false));
       if(which==='plot') want=isP;
-      if(want) h+=npcAccLine(field,text);
+      if(want){
+        if(which==='story'){ splitEmbeddedField(field,text).forEach(function(sg){ h+=npcAccLines(sg.field,sg.text); }); }
+        else h+=npcAccLine(field,text);
+      }
     }else if(p.type==='lock' && p.field!=='备注'){
       var isS2=NPC_STORY_F.test(p.field), isP2=NPC_PLOT_F.test(p.field);
       var want2 = which==='story' ? !(isP2&&!isS2) : isP2;
@@ -2509,13 +2652,58 @@ function tcFactionOf(sect){
   return TC_DEFAULT_F;
 }
 function tcFlavorOf(body){ /* 人设首句：- **人设**：… 按。切 */
-  var m=String(body==null?'':body).match(/- \*\*人设\*\*[：:]\s*(.+)/);
+  var m=String(body==null?'':body).match(/- \*\*(?:人设|人貌)\*\*[：:]\s*(.+)/);
   if(!m) return '';
   var s=m[1].split('。')[0];
   return s? s+'。' : '';
 }
-var TC_LASTKEY='';
+var TC_LASTKEY='', TC_IDX=0, TC_LASTARGS=null, TC_PENDING=null;
+var TC_SPIN=false, TC_SPIN_RAF=null;
 function tcUpdate(key,r,tier,card){
+  var face=$('tcFace'), el=$('tc3d'); if(!face||!el) return;
+  TC_LASTARGS=[key,r,tier,card];
+  if(key===TC_LASTKEY){ /* 同角色（切页签/重复渲染）：直接刷新不转 */
+    if(TC_SPIN){ TC_PENDING=TC_LASTARGS; } else { tcApply(key,r,tier,card); }
+    return;
+  }
+  TC_LASTKEY=key; TC_IDX=0; /* 换角色：回第 1 卡，整卡旋转切换（Task 34③） */
+  tcSpin(key,r,tier,card);
+}
+function tcPreload(key){
+  try{ cardsOf(key).forEach(function(src){ var im=new Image(); im.src=src; }); }catch(_){}
+}
+function tcSpin(key,r,tier,card){
+  var el=$('tc3d'); if(!el){ tcApply(key,r,tier,card); return; }
+  tcPreload(key);
+  if(TC_SPIN&&TC_SPIN_RAF){ cancelAnimationFrame(TC_SPIN_RAF); TC_SPIN_RAF=null; }
+  if(TC_RAF){ cancelAnimationFrame(TC_RAF); TC_RAF=null; }
+  var from=(TC_DRAG||TC_SNAPY!==null)?0:(((TC_RY%360)+360)%360); /* 起始角：常为 0 正面 / 180 背面 */
+  TC_SPIN=true; TC_PENDING=null;
+  TC_DRAG=false; TC_SNAPX=TC_SNAPY=null;
+  TC_TX=TC_TY=TC_CX=TC_CY=0; TC_RX=TC_RY=0;
+  el.classList.remove('hovering'); el.classList.remove('tilting'); el.classList.remove('dragging');
+  el.style.transition='none';
+  var target=from+720; if(target%360!==0) target=from+540; /* 落点必为正面：0→+720（2圈）、180→+540 */
+  var swapped=false, t0=null, DUR=950;
+  function step(ts){
+    if(!TC_SPIN) return;
+    if(t0===null) t0=ts;
+    var t=Math.min(1,(ts-t0)/DUR);
+    var e=t<.5? 4*t*t*t : 1-Math.pow(-2*t+2,3)/2; /* easeInOutCubic */
+    var ang=from+(target-from)*e;
+    el.style.transform='rotateY('+ang.toFixed(2)+'deg)';
+    if(!swapped && (((ang%360)+360)%360)>=179.5){ swapped=true; tcApply(key,r,tier,card); } /* 背面朝观众时静默换新角色 */
+    if(t<1){ TC_SPIN_RAF=requestAnimationFrame(step); }
+    else{
+      TC_SPIN=false; TC_SPIN_RAF=null;
+      el.style.transform=''; el.style.transition='';
+      TC_RY=0; TC_RX=0;
+      if(TC_PENDING){ var p=TC_PENDING; TC_PENDING=null; tcApply(p[0],p[1],p[2],p[3]); }
+    }
+  }
+  TC_SPIN_RAF=requestAnimationFrame(step);
+}
+function tcApply(key,r,tier,card){
   var face=$('tcFace'), el=$('tc3d'); if(!face||!el) return;
   var f=tcFactionOf((r&&r.sect)||((card&&card.sub)||''));
   var deep=TC_FRAME_DEEP[key]||f.deep; /* 角色专属外框深色优先，无覆盖用门派色 */
@@ -2529,10 +2717,22 @@ function tcUpdate(key,r,tier,card){
   $('tcNo').textContent=no? ('No.'+('00'+no).slice(-3)) : '';
   $('tcName').textContent=unknown? '？？？' : key;
   $('tcRole').textContent=r? (r.sect+' · '+r.role) : ((card&&card.sub)||'');
-  var img=$('tcArt'), src=unknown? '' : portraitOf(key);
+  /* 多卡（Task 34②）：按 TC_IDX 取当前卡立绘 */
+  var list=cardsOf(key);
+  if(TC_IDX>=list.length) TC_IDX=0;
+  var img=$('tcArt'), src=unknown? '' : (list[TC_IDX]||portraitOf(key));
   if(img.getAttribute('src')!==src){
     if(src){ img.src=src; } else { img.removeAttribute('src'); }
     img.style.display='';
+  }
+  /* 多卡圆点：>1 卡才显、未谋面隐藏（点选在 tcBind 绑定） */
+  var dt=$('tcDots');
+  if(dt){
+    if(!unknown&&list.length>1){
+      var dsh='';
+      for(var di=0;di<list.length;di++) dsh+='<button type="button" class="tcd'+(di===TC_IDX?' on':'')+'" data-i="'+di+'" title="第'+(di+1)+'张卡"></button>';
+      dt.innerHTML=dsh;
+    }else dt.innerHTML='';
   }
   /* 人设首句（tier≥10 显，锁定行不显门槛数字） */
   var fl='';
@@ -2560,12 +2760,6 @@ function tcUpdate(key,r,tier,card){
   /* 稀有度 ★ 按 40/60/80 三档（未知态不显示） */
   var rr=unknown?0:(tier>=80?3:tier>=60?2:tier>=40?1:0);
   $('tcRarity').innerHTML=unknown? '' : ('★'.repeat(rr)+'<span class="off">'+'★'.repeat(3-rr)+'</span>');
-  /* 换角色：翻转/倾斜状态复位到正面 + 重放入场动画 */
-  if(TC_LASTKEY!==key){
-    TC_LASTKEY=key; tcStop();
-    var wrap=$('tcWrap');
-    if(wrap){ wrap.style.animation='none'; void wrap.offsetWidth; wrap.style.animation=''; }
-  }
 }
 /* --- tilt/flip 引擎（移植原型 :488-530；tiltOK 恒 true 不受 reduced-motion 门控） --- */
 var TC_TX=0,TC_TY=0,TC_CX=0,TC_CY=0,TC_RAF=null;
@@ -2588,13 +2782,15 @@ function tcLoop(){
   else{ TC_RAF=null; el.style.transform=(TC_RX||TC_RY)?('rotateX('+TC_RX.toFixed(2)+'deg) rotateY('+TC_RY.toFixed(2)+'deg)'):''; }
 }
 function tcReset(){ /* pointerleave：松开 hover 倾斜，保留翻转角 */
+  if(TC_SPIN) return;
   var el=$('tc3d'); if(!el) return;
   if(TC_DRAG||TC_SNAPY!==null){ el.classList.remove('hovering'); return; }
   el.classList.remove('hovering'); el.classList.add('tilting');
   TC_TX=0; TC_TY=0; TC_CX=0; TC_CY=0; el.style.transition='';
   el.style.transform=(TC_RX||TC_RY)?('rotateX('+TC_RX.toFixed(2)+'deg) rotateY('+TC_RY.toFixed(2)+'deg)'):'';
 }
-function tcFlip(){ /* 翻到下一个面（180 的下一倍数）：点击/翻面按钮 */
+function tcFlip(){ /* 翻到下一个面（180 的下一倍数）：点击卡面 */
+  if(TC_SPIN) return;
   var el=$('tc3d'); if(!el) return;
   TC_SNAPY=Math.round(TC_RY/180)*180+180; TC_SNAPX=0;
   el.classList.remove('tilting'); el.style.transition='none';
@@ -2602,6 +2798,8 @@ function tcFlip(){ /* 翻到下一个面（180 的下一倍数）：点击/翻�
 }
 function tcDown(e){
   if(e.button!==undefined&&e.button>0) return;
+  if(TC_SPIN) return;
+  if(e.target&&e.target.closest&&e.target.closest('.tc-dots')) return; /* 圆点点选不触发拖拽/翻转 */
   e.preventDefault(); /* 拖拽时阻止文本选择/图片拖影（配合 CSS user-select:none） */
   TC_DRAG=true; TC_SNAPX=TC_SNAPY=null;
   TC_LX=e.clientX; TC_LY=e.clientY; TC_DX=e.clientX; TC_DY=e.clientY;
@@ -2623,6 +2821,7 @@ function tcEnd(e,allowFlip){
   if(!TC_RAF) TC_RAF=requestAnimationFrame(tcLoop);
 }
 function tcMove(e){
+  if(TC_SPIN) return;
   var el=$('tc3d'); if(!el) return;
   if(TC_DRAG){
     TC_RY+=(e.clientX-TC_LX)*.5;
@@ -2640,7 +2839,9 @@ function tcMove(e){
   el.classList.add('hovering'); el.classList.remove('tilting');
   if(!TC_RAF) TC_RAF=requestAnimationFrame(tcLoop);
 }
-function tcStop(){ /* 关页/换角色：停循环、清态、回正面 */
+function tcStop(){ /* 关页/换角色：停循环、停旋转、清态、回正面 */
+  if(TC_SPIN){ TC_SPIN=false; if(TC_SPIN_RAF){ cancelAnimationFrame(TC_SPIN_RAF); TC_SPIN_RAF=null; } }
+  TC_PENDING=null;
   if(TC_RAF){ cancelAnimationFrame(TC_RAF); TC_RAF=null; }
   TC_DRAG=false; TC_SNAPX=TC_SNAPY=null;
   TC_TX=TC_TY=TC_CX=TC_CY=0; TC_RX=TC_RY=0;
@@ -2656,7 +2857,15 @@ function tcStop(){ /* 关页/换角色：停循环、清态、回正面 */
   el.addEventListener('pointerleave',tcReset);
   el.addEventListener('selectstart',function(e){ e.preventDefault(); });
   el.addEventListener('dragstart',function(e){ e.preventDefault(); });
-  var fb=$('tcFlip'); if(fb) fb.addEventListener('click',tcFlip);
+  var dt=$('tcDots'); /* 多卡圆点切换（Task 34②） */
+  if(dt) dt.addEventListener('click',function(e){
+    if(TC_SPIN) return;
+    var b=e.target&&e.target.closest?e.target.closest('.tcd'):null; if(!b) return;
+    var i=Number(b.getAttribute('data-i'));
+    if(isNaN(i)||i===TC_IDX) return;
+    TC_IDX=i;
+    if(TC_LASTARGS) tcApply(TC_LASTARGS[0],TC_LASTARGS[1],TC_LASTARGS[2],TC_LASTARGS[3]);
+  });
 })();
 function renderNpcUi(){
   var name=npg.name; if(!name) return;
@@ -2918,6 +3127,13 @@ function bind(){
     el._sbT=setTimeout(function(){ el.classList.remove('sb-on'); }, 1200);
   }, true);
   $('nClose').addEventListener('click', function(){ closeNpc(); });
+  $('cgBtn').addEventListener('click', function(){ cgOpen(); });
+  $('cglbClose').addEventListener('click', function(){ cgClose(); });
+  $('cglbMask').addEventListener('click', function(){ cgClose(); });
+  $('cglbThumbs').addEventListener('click', function(e){
+    var b=e.target&&e.target.closest?e.target.closest('.cgth'):null; if(!b) return;
+    cgShow(Number(b.getAttribute('data-j')));
+  });
   $('npcui').addEventListener('click', function(e){
     var ib=e.target.closest('[data-intel]'); if(!ib) return;
     var nm=ib.getAttribute('data-intel')||''; var ik='ylxy_intel_'+nm;
@@ -2952,8 +3168,13 @@ function bind(){
     }
     if(e.key==='Escape'){
       if(galOpen){ galClose(); return; }
+      if(!$('cglb').classList.contains('hidden')){ cgClose(); return; } /* CG 灯箱优先关 */
       if(!$('npcui').classList.contains('hidden')){ closeNpc(); return; }
       closeDrawer(); closeRpg(); $('setPanel').classList.add('hidden'); syncScrollLock();
+    }
+    if(!$('cglb').classList.contains('hidden')){
+      if(e.key==='ArrowLeft'){ cgShow(CG_I-1); return; }
+      if(e.key==='ArrowRight'){ cgShow(CG_I+1); return; }
     }
   });
   document.addEventListener('click', function(e){
