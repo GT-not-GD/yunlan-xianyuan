@@ -87,34 +87,6 @@ button,input,textarea,select{font-family:inherit;font-size:inherit;color:inherit
 
 body.npcui-open #stage,body.npcui-open .composer{display:none}
 
-/* ---------------- galgame 全屏放映 ---------------- */
-.gal{position:fixed;inset:0;z-index:80;display:flex;flex-direction:column;overflow:hidden;animation:fade .3s ease;background:#0e1119}
-.gal.hidden{display:none}
-.gal-bg{position:absolute;inset:0;
-  background:
-    radial-gradient(ellipse 60% 50% at 20% 15%, rgba(91,124,250,.18), transparent 55%),
-    radial-gradient(ellipse 55% 45% at 85% 85%, rgba(150,90,255,.15), transparent 55%),
-    linear-gradient(165deg,#0e1119 0%,#121627 60%,#0e1119 100%);}
-.gal-fig{position:absolute;right:4%;bottom:0;height:86%;z-index:1;opacity:0;transform:translateY(20px);transition:opacity .5s,transform .5s;pointer-events:none;display:flex;align-items:flex-end}
-.gal-fig.show{opacity:1;transform:none}
-.gal-fig img{max-height:100%;max-width:42vw;object-fit:contain;filter:drop-shadow(0 20px 40px rgba(0,0,0,.6))}
-.gal-top{position:absolute;top:0;left:0;right:0;display:flex;align-items:center;gap:16px;padding:16px 24px;z-index:3}
-.gal-brand{font-weight:900;letter-spacing:4px;color:rgba(230,235,250,.85);font-size:14px}
-.gal-prog{font-size:12px;color:rgba(160,170,205,.7);letter-spacing:2px}
-.gal-top .mini{margin-left:auto;border:1px solid rgba(160,175,220,.3);background:rgba(20,24,38,.7);color:#c9d1ea}
-.gal-stage{flex:1;z-index:2;cursor:pointer}
-.gal-box{position:relative;z-index:3;width:min(940px,92%);margin:0 auto 30px;
-  background:rgba(16,20,34,.9);border:1px solid rgba(140,160,255,.28);border-radius:18px;
-  padding:20px 26px 26px;min-height:132px;cursor:pointer;
-  box-shadow:0 24px 60px rgba(0,0,0,.55);backdrop-filter:blur(10px);
-  animation:rise .3s cubic-bezier(.2,.8,.2,1)}
-.gal-who{display:inline-block;font-weight:900;font-size:13px;letter-spacing:3px;color:#fff;
-  background:linear-gradient(135deg,var(--accent),var(--accent2));
-  padding:4px 16px;border-radius:99px;margin-bottom:12px;box-shadow:0 4px 14px rgba(91,124,250,.4)}
-.gal-who.narr{background:transparent;color:rgba(160,170,205,.85);border:1px solid rgba(140,155,200,.35);letter-spacing:6px;box-shadow:none}
-.gal-text{font-size:17px;line-height:2.05;color:#e9edfa;min-height:68px;white-space:pre-wrap;letter-spacing:.4px}
-.gal-next{position:absolute;right:20px;bottom:10px;color:var(--accent2);font-size:13px;animation:bob 1s ease-in-out infinite}
-@keyframes bob{50%{transform:translateY(5px)}}
 .gal-hint{position:absolute;bottom:8px;right:26px;font-size:11px;color:rgba(150,160,195,.45);z-index:3;letter-spacing:1px}
 
 /* 图鉴目录（心法/道具） */
@@ -1081,23 +1053,6 @@ svg.fg-frame{position:absolute;inset:0;width:100%;height:100%;z-index:7;pointer-
   </div>
 </div>
 
-<div class="gal hidden" id="gal">
-  <div class="gal-bg"></div>
-  <div class="gal-fig" id="galFig"></div>
-  <div class="gal-top">
-    <span class="gal-brand">云岚仙缘</span>
-    <span class="gal-prog" id="galProg"></span>
-    <button class="mini" id="galClose">✕ 退出放映</button>
-  </div>
-  <div class="gal-stage" id="galStage"></div>
-  <div class="gal-box" id="galBox">
-    <div class="gal-who narr" id="galWho">旁白</div>
-    <div class="gal-text" id="galText"></div>
-    <div class="gal-next" id="galNext">▼</div>
-  </div>
-  <div class="gal-hint">点击 / 空格 继续 · Esc 退出</div>
-</div>
-
 <div class="overlay hidden" id="rpg">
   <div class="rpg-win">
     <div class="rpg-title"><span id="rpgTitle">'+ic('bag')+' 背包</span>
@@ -1760,7 +1715,6 @@ function gmHTML(t, i, tag){
   var h = '<div class="t gm"><div class="t-head">'+ic('moon')+' GM'+
     (tag?' <span>'+esc(tag)+'</span>':'')+
     '<span class="ts">'+fmtTime(t.ts)+'</span>'+
-    '<button class="mini" data-act="gal" data-i="'+i+'" title="全屏放映本段剧情（galgame 逐句）">'+ic('film')+' 放映</button>'+
     '<button class="mini" data-act="exp" data-i="'+i+'" title="导出本回合作剧文件">'+ic('save')+'</button></div>';
   if(p.preface.length) h += '<div class="preface">'+linkifyNames(mdToHtml(p.preface.join('\n')), NPC_NAMES)+'</div>';
   if(p.status.length) h += renderPanelHtml(classifyStatus(p.status));
@@ -1818,8 +1772,9 @@ function renderFile(){
 }
 
 /* ================= 游戏文件加载与系统指令 ================= */
-var FILE_NAMES = ['rules.md','MAP.md','LOCATIONS.md','WORLD_LORE.md','NPCS.md','ROMANCE_MILESTONES.md',
-  'LOCATIONS_A.md','LOCATIONS_B.md','LOCATIONS_C.md','LOCATIONS_D.md','LOCATIONS_E.md'];
+/* system 载荷只嵌 4 文件（省 token：MAP/ROMANCE/5 区域文件不进 system；
+   客户端地点抽屉/名册走 ensureDoc 按需联网拉取，不受此名单影响） */
+var FILE_NAMES = ['rules.md','LOCATIONS.md','WORLD_LORE.md','NPCS.md'];
 
 async function fetchOne(name){
   var errs=[];
@@ -1858,22 +1813,18 @@ async function loadGameFiles(){
 }
 
 function buildSystem(files){
-  var s = '你是《云岚仙缘》修仙 Galgame 跑团的游戏主持人（GM）。以下游戏文件全文作为你的系统指令，必须严格执行：\n\n';
+  var s = '你是《云岚仙缘》修仙跑团的游戏主持人（GM）。以下游戏文件全文＝你的系统指令，必须严格执行。\n\n'+
+    '【输出铁律·唯一交付物】你的每一次回复＝且仅为一份完整剧情文档（回合块），前后左右零多余文字：\n'+
+    '1. 结构恒定：【状态】状态栏（｜分隔、恒在首行，字段与示例见 rules 第五节）→ ────────── → 剧情正文（≥1500字，仙侠文风、不替玩家说话）→ ────────── → 【掷骰】（有判定才写）→ ────────── →【可选行动】（3～5 条 1️⃣2️⃣3️⃣ 编号，只写行动不预告数值）。\n'+
+    '2. 禁止：解释、寒暄、文件名、「文件输出完成」状态表、代码块整体包裹、回合块之外的任何文字。\n'+
+    '3. 开局问答与玩家命令（状态/规则/求助/线索簿/世界/校准/存档/重载/当前卡）也只输出这一份文档：答案写进剧情正文，可复用的选项写成【可选行动】。\n'+
+    '4. 本指令已内嵌全部游戏文件（规则/地点索引/世界真相/名册）：无需下载、无需提示加载；「重载/当前卡」直接依据本指令重新输出。行囊＝账本：本回合获得物必须入状态栏行囊并写【获得】行，未入账＝不存在。\n'+
+    '5. 信息揭示按铁律 12（选项不预告数值、字段按好感档解锁、未解锁不提）；情色场景按 rules 6.8 触发即详写不缩水（全员 18+、未成年淡出）；铁律 4「写入剧情文件」由页面自动完成。\n\n';
   Object.keys(files).forEach(function(name){
     s += '===== '+name+' =====\n'+files[name]+'\n\n';
   });
-  s += '【网页客户端输出约定（交付方式覆盖 rules 第五节与铁律 4 中「剧情文件/状态表」的要求）】\n'+
-    '1. 本回合身处浏览器网页客户端：直接输出回合块本身——以【状态】开头的状态栏 → 一行分隔线（十个 ─）→ 剧情正文 → 一行分隔线 →【掷骰】（如有判定才写）→【可选行动】（3～5 条，用 1️⃣2️⃣3️⃣ 编号）。\n'+
-    '2. 禁止输出「文件输出完成」状态表、禁止输出文件名、禁止用代码块整体包裹回合块、禁止在回合块之外附加解释或寒暄——本客户端会自动渲染，并可一键导出为剧情文件。\n'+
-    '3. 开局问答阶段（第七节步骤 1）与玩家命令（状态/规则/求助/线索簿/世界/校准/存档/重载/当前卡）照常直接文字回复。\n'+
-    '4. 全部区域文件与感情线里程碑事件表（ROMANCE_MILESTONES.md）已预载于本指令：无需联网下载、无需按需加载；「重载」「当前卡」等命令直接依据本指令内容重新输出。\n'+
-    '5. 铁律 4 的「写入剧情文件」在本客户端由页面自动完成，你只需按第 1～2 条直接输出回合块；其余铁律与规则（每次正文 1500 字以上、无剧本铁律、记忆纪律、内容分级、信息揭示）全部遵循 rules.md。\n'+
-    '6. 【信息揭示·铁律 12】可选行动只写行动本身，禁止「（好感+1）」类数值预告——结果只在结算后的【掷骰】与状态栏 ▲/▼ 揭晓。人物卡字段（人设/雷点/甜点/行踪/里程碑/线索槽/关系网/结局名）与未到访地点的事件素材按铁律 12 阈值分级披露，未解锁内容不得主动提及。状态栏含装备字段：装备：武器／衣甲／饰品／法宝 四槽（无则写「无」）。\n'+
-    '7. 【行囊＝账本】状态栏行囊字段实时记录本回合创建/获得的道具与装备——未出现在状态栏行囊中的道具不存在，禁止凭空捏造；获得道具时同步写入行囊字段与【获得】行，网页客户端自动计入背包页。\n'+
-    '8. 【情色场景触发·rules 6.8】玩家表达与名册角色/可亲密 NPC 的做爱、双修等亲密意图，或「定情」后剧情推进到身体关系 → 立即进入详细模式：过程（前戏/体位/抽插/淫叫喘息/台词/事后）逐段写足，不回避、不跳切、不 fade to black、不以「尺度」为由缩水；反应严格贴该角色演出守则与雷点/甜点，禁止千人一面；双修类叠加灵力交融的仙侠皮。边界不变：全员 18+、未成年淡出、仙苗/抽取类只写结果与氛围。\n';
   return s;
 }
-
 async function ensureSys(liveEl){
   if(sysReady) return;
   if(liveEl) liveEl.textContent = '正在加载游戏文件…';
@@ -1965,7 +1916,11 @@ async function generateOnce(body){
 }
 
 function buildBody(){
-  var contents = onlineTurns.map(function(t){
+  /* 记忆＝每份文档首行【状态】（铁律11），历史只留最近 24 条防上下文膨胀；
+     首条必须是 user（Gemini 要求），model 开头则丢弃 */
+  var hist = onlineTurns.slice(-24);
+  if(hist.length && hist[0].t!=='u') hist = hist.slice(1);
+  var contents = hist.map(function(t){
     return {role: t.t==='u'?'user':'model', parts:[{text:t.text}]};
   });
   var body = {systemInstruction:{parts:[{text:sysText}]}, contents:contents,
@@ -2030,13 +1985,14 @@ async function sendAction(text){
     }
     if(res.finish==='MAX_TOKENS') toast('▲ 输出被截断：可在设置调大「最大输出 tokens」');
     if(/SAFETY|PROHIBITED|RECITATION/.test(res.finish||'')) toast('▲ 输出被策略中止（'+res.finish+'）');
+    if(res.text && res.text.indexOf('【状态】')<0){ /* 散装文案 → 自动包成唯一文档 */
+      var _ps=latestStatusTurn();
+      res.text=(_ps&&_ps.length?_ps.join('\n'):'【状态】（开局）')+'\n──────────\n'+
+        res.text+'\n──────────\n【可选行动】\n（可直接输入任意行动）';
+      toast('⚠ 模型未按剧情文档格式输出，已自动包为文档');
+    }
     onlineTurns.push({t:'g', text:res.text, ts:Date.now()});
     saveOnline(); renderOnline();
-    /* 新回合自动全屏放映（仅剧情回合：有正文+可选行动；命令回复不弹） */
-    try{
-      var _gp=parseTurn(res.text);
-      if(_gp.choices.length && String(_gp.body||'').trim()) openGal(res.text);
-    }catch(_e){}
   }catch(e){
     if(e.name==='AbortError'){ toast('已停止'); }
     else{
@@ -2053,107 +2009,7 @@ async function sendAction(text){
   }
 }
 
-/* ---------- galgame 全屏逐句放映 ---------- */
-var gal={list:[], i:0, typing:false, timer:null, cur:''};
-function galPushNarr(out, s){
-  var sents=String(s).match(/[^。！？…\n]+[。！？…]+|[^。！？…\n]+$/g)||[];
-  sents.forEach(function(x){ x=x.trim(); if(x) out.push({t:'narr', text:x}); });
-}
-function galTrimQuote(s){
-  return String(s).replace(/^[「『“"\s]+/,'').replace(/[」』”"\s]+$/,'').trim();
-}
-function galGuessWho(before){
-  var m=before.match(/([一-龥·]{2,8})(?:说道|道|说|问道|答道|笑道|冷冷道|淡淡道|低声道|轻声道)[，,、]?\s*$/);
-  if(m) return m[1];
-  m=before.match(/(?:对|向)([一-龥·]{2,8})(?:说道|说|道)[，,、]?\s*$/);
-  if(m) return m[1];
-  return '主角';
-}
-function splitGal(text){
-  var out=[];
-  String(text||'').split(/\n+/).forEach(function(par){
-    par=par.trim(); if(!par) return;
-    var m=par.match(/^【([^】]{1,10})】\s*([\s\S]*)$/);
-    if(m){
-      var tag=m[1].trim(), body=(m[2]||'').trim();
-      if(!body) return;
-      if(/旁白|叙述|场景|环境|内心/.test(tag)) galPushNarr(out, body);
-      else{
-        if(/^[「『][\s\S]*[」』]$/.test(body)) body=body.slice(1,-1);
-        var sents=body.match(/[^。！？…\n]+[。！？…]+|[^。！？…\n]+$/g)||[body];
-        sents.forEach(function(x){ x=galTrimQuote(x); if(x) out.push({t:'say', who:tag, text:x}); });
-      }
-      return;
-    }
-    var dm=par.match(/^([^【\n：:「」]{1,12})[：:]\s*「([\s\S]*)」\s*$/);
-    if(dm){
-      var who2=dm[1].trim().replace(/(?:说道|答道|问道|笑道|冷冷道|淡淡道|低声道|轻声道|道|说)$/,'');
-      var body2=galTrimQuote(dm[2]);
-      var ss=body2.match(/[^。！？…\n]+[。！？…]+|[^。！？…\n]+$/g)||[body2];
-      ss.forEach(function(x){ x=galTrimQuote(x); if(x) out.push({t:'say', who:who2||dm[1].trim(), text:x}); });
-      return;
-    }
-    var re=/(「[^」]+」)/g, last=0, mm;
-    while((mm=re.exec(par))){
-      var before=par.slice(last, mm.index); last=re.lastIndex;
-      if(before.trim()) galPushNarr(out, before);
-      var who=galGuessWho(par.slice(0, mm.index));
-      var say=galTrimQuote(mm[1]);
-      if(say) out.push({t:'say', who:who, text:say});
-    }
-    var tail=par.slice(last);
-    if(tail.trim()) galPushNarr(out, tail);
-  });
-  return out.filter(function(x){ return x && x.text; });
-}
-function galFigShow(who){
-  var fig=$('galFig');
-  if(!who || /^(主角|旁白|你|玩家)$/.test(who)){ fig.classList.remove('show'); return; }
-  fig.innerHTML='<img src="'+portraitOf(who)+'" alt="">';
-  fig.classList.add('show');
-}
-function galPaint(){
-  var it=gal.list[gal.i];
-  if(!it){ galClose(); toast('✓ 放映结束'); return; }
-  $('galProg').textContent=(gal.i+1)+' / '+gal.list.length;
-  var who=$('galWho');
-  if(it.t==='narr'){ who.textContent='旁白'; who.className='gal-who narr'; $('galFig').classList.remove('show'); }
-  else{ who.textContent=it.who; who.className='gal-who'; galFigShow(it.who); }
-  gal.typing=true; gal.cur=it.text;
-  $('galText').textContent='';
-  var s=it.text, k=0;
-  if(gal.timer) clearInterval(gal.timer);
-  gal.timer=setInterval(function(){
-    k++; $('galText').textContent=s.slice(0,k);
-    if(k>=s.length){ if(gal.timer) clearInterval(gal.timer); gal.timer=null; gal.typing=false; }
-  }, 26);
-}
-function galAdvance(){
-  if(!$('gal')||$('gal').classList.contains('hidden')) return;
-  if(gal.typing){
-    if(gal.timer) clearInterval(gal.timer); gal.timer=null;
-    gal.typing=false; $('galText').textContent=gal.cur; return;
-  }
-  gal.i++;
-  if(gal.i>=gal.list.length){ galClose(); toast('✓ 放映结束'); return; }
-  galPaint();
-}
-function openGal(text){
-  var p=parseTurn(text||'');
-  var src=(p.preface&&p.preface.length? p.preface.join('\n')+'\n' : '')+(p.body||'');
-  gal.list=splitGal(src);
-  if(!gal.list.length){ toast('本段没有可放映的剧情正文'); return; }
-  gal.i=0;
-  $('gal').classList.remove('hidden');
-  syncScrollLock();
-  galPaint();
-}
-function galClose(){
-  if(gal.timer) clearInterval(gal.timer); gal.timer=null;
-  gal.list=[]; gal.typing=false;
-  var g=$('gal'); if(g) g.classList.add('hidden');
-  syncScrollLock();
-}
+
 function newGame(){
   try{
     if(onlineTurns.length && !confirm('开启新游戏？当前在线会话将被清空（可先导出）。')) return;
@@ -2414,8 +2270,7 @@ function syncScrollLock(){
   var open=!$('npcui').classList.contains('hidden')||
     !$('rpg').classList.contains('hidden')||
     !$('drawer').classList.contains('hidden')||
-    !$('setPanel').classList.contains('hidden')||
-    !$('gal').classList.contains('hidden');
+    !$('setPanel').classList.contains('hidden');
   document.body.style.overflow = open? 'hidden' : '';
 }
 function closeNpc(){ tcStop(); $('npcui').classList.add('hidden'); document.body.classList.remove('npcui-open'); syncScrollLock(); }
@@ -3144,9 +2999,6 @@ function bind(){
     renderNpcUi();
   });
   $('drawer').addEventListener('click', function(e){ if(e.target===$('drawer')) closeDrawer(); });
-  $('galStage').addEventListener('click', galAdvance);
-  $('galBox').addEventListener('click', galAdvance);
-  $('galClose').addEventListener('click', function(e){ e.stopPropagation(); galClose(); });
   $('rpgClose').addEventListener('click', closeRpg);
   $('rpg').addEventListener('click', function(e){ if(e.target===$('rpg')) closeRpg(); });
   $('rpgTabs').addEventListener('click', function(e){
@@ -3154,13 +3006,7 @@ function bind(){
     rpgTab=b.dataset.tab; renderRpg();
   });
   document.addEventListener('keydown', function(e){
-    var galOpen=!$('gal').classList.contains('hidden');
-    if(galOpen && (e.key===' '||e.key==='Enter'||e.key==='Spacebar')){
-      if(e.target===$('inOnline')||e.target===$('inFile')) return;
-      e.preventDefault(); galAdvance(); return;
-    }
     if(e.key==='Escape'){
-      if(galOpen){ galClose(); return; }
       if(!$('cglb').classList.contains('hidden')){ cgClose(); return; } /* CG 灯箱优先关 */
       if(!$('npcui').classList.contains('hidden')){ closeNpc(); return; }
       closeDrawer(); closeRpg(); $('setPanel').classList.add('hidden'); syncScrollLock();
@@ -3243,7 +3089,6 @@ function onWrapClick(e){
   var act = b.dataset.act;
   if(act==='open-set'){ openSet(); return; }
   if(act==='newgame'){ newGame(); return; }
-    if(act==='gal'){ var gi=Number(b.dataset.i); var src=$('logOnline').contains(b)?onlineTurns:fileTurns; if(src[gi]) openGal(src[gi].text); return; }
   if(act==='import'){ $('fileInImport').click(); return; }
   if(act==='exp'){
     var i = Number(b.dataset.i);
