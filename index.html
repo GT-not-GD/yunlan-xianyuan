@@ -1749,7 +1749,7 @@ function emptyFlHTML(){
     '<ol><li>在任意 AI（ChatGPT / Gemini / Kimi…）用 BOOT.md 开局；AI 按 rules 第五节直接输出<strong>回合块</strong>（首行【状态】的完整文档，无前后缀）</li>'+
     '<li>下载（或复制代码块内容）→ 粘贴到下方输入框 → 点「<strong>渲染剧情</strong>」</li>'+
     '<li>点可选行动或输入任意行动 → 点「<strong>复制行动</strong>」→ 粘回给 AI → 循环</li></ol>'+
-    '<p class="dim small">支持拖拽 .md 文件到本区域；会话自动保存在本机，刷新不丢；可随时导出。</p></div>';
+    '<p class="dim small">支持拖拽 .md/.txt 文件到本区域；会话自动保存在本机，刷新不丢；可随时导出。</p></div>';
 }
 
 function renderOnline(){
@@ -2210,7 +2210,7 @@ async function importSave(file){
 
 /* ================= 导出 ================= */
 function download(name, text){
-  var b = new Blob([text], {type:'text/markdown;charset=utf-8'});
+  var b = new Blob([text], {type:'text/plain;charset=utf-8'});
   var a = document.createElement('a');
   a.href = URL.createObjectURL(b); a.download = name;
   document.body.appendChild(a); a.click(); a.remove();
@@ -2230,7 +2230,7 @@ function turnMd(arr, i){
   var md = '# 云岚仙缘 · 剧情文件（'+title+'）\n\n';
   if(action) md += '> 行动：'+String(action).replace(/\n/g,' ')+'\n\n';
   md += String(t.text).replace(/^\s*#+\s*云岚仙缘[^\n]*\n/,'').trim()+'\n';
-  return {name:'剧情_'+title+'.md', md:md};
+  return {name:'剧情_'+title+'.txt', md:md};
 }
 function exportOne(arr, i){
   var o = turnMd(arr, i); download(o.name, o.md); toast('✓ 已导出 '+o.name);
@@ -2243,7 +2243,7 @@ function exportAll(arr, tag){
     var o = turnMd(arr, i);
     out += '\n'+o.md+'\n---\n';
   });
-  download('云岚会话导出.md', out); toast('✓ 已导出会话');
+  download('云岚会话导出.txt', out); toast('✓ 已导出会话');
 }
 
 /* ================= 文件模式 ================= */
