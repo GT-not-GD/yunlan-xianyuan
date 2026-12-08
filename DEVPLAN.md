@@ -221,3 +221,12 @@ grep -c "21禁" rules.md WORLD_LORE.md
 - **全仓文件清理**：删除零引用死文件 29 个——`prototypes/card-base-v1/` 全目录 24 件（12MB：原型代码已移植、定版立绘已提升到 assets/char、四份文档内容已入 DEVPLAN，git 历史可回找）＋ `assets/gacha-*.jpg` 5 张（代码用 .png，jpg 为 Task13 旧版残留）。**必留核验**：LOCATIONS_A~E 是网页到访后 `ensureDoc` 活拉的运行时文件；MAP/ROMANCE/BOOT 是文件模式链；RULEBOOK 是玩家查证文档（README/rules 引用）；pages.yml 是 Pages 部署；assets/char 19 张与 card-back、gacha png 全在用。**README 9 处旧协议修正**（上轮协议改写的漏网蝴蝶）：6件套→4文件渐进注入、剧情文件状态表→单文档回合块、文件模式下载→复制粘贴、四钮标注本地直答、gacha .jpg→.png、重载释义、FAQ 标题与第五节名。零引用复核通过；冒烟 32＋54＋71、CSS 531、span 72/71 全绿。
 - **回合块交付再钉死（用户 AI Studio 实测 hydrogen 反馈）**：模型把【状态】单独发一段、再口头把剧情讲出来——rules 第五节交付方式强化：①【状态】恒为文档第一行、与正文同属一份，禁止单独前置状态再接口播；②明令「禁止在文档之外把剧情说出来」（口头讲述/预告/复述/总结都算违规）；③交付句改为「除此之外一个字都不说」。校验：冒烟 32＋54＋71 全绿，rules:1/:120 钉未动（我的手写 pin 断言曾误报内容、行号本身无恙）。
 - **文档规格定义（用户：「或许你定义一个文档？例如txt」）**：①明确「回合文档」＝回复本体（首行【状态】～【可选行动】末行、零包裹）——AI Studio 无文件生成工具（Tools 仅结构化输出/代码执行/函数调用/联网/URL），平台限制非规则问题；②网页导出统一为 **.txt**：单回 `剧情_<标题>.txt`、会话 `云岚会话导出.txt`，Blob MIME 改 `text/plain`，拖拽提示补 .txt（导入 accept 原本就含 .txt，回读不变）；③Drive「开局指令.md」补「回复即文档＋粘贴网页导出 txt」获取路径。校验：CSS 531、span 72/71、node --check、冒烟 32+54+71、导出名零 .md 残留。
+- **GitHub Pages 演出下线（免费 API 限制→改用 Gemini）＋四件套整改**：
+  ① **删全部跑团客户端代码**：在线/API 流式、文件模式渲染、导出/导入、背包 RPG 面板、设置（Key/模型）、抽屉、chips、状态 HUD、全部载荷构建器（buildSystem/buildBody/slim*/ensureSys/streamGenerate/sendAction 等 90+ 函数）——index.html **173,048→103,560 ch**；保留＝18+ 门、介绍页（新增 .intro）、全屏人物图鉴（卡牌 3D/CG 灯箱/三页折叠）、NPCS.md 实时读取。
+  ② **图鉴观赏适配**：`npcTierOf` 恒 99（全解锁，好感门控随游戏下线）；`loadSideData` 只拉 NPCS（删 LOCATIONS/渲染调用）；`bind`/`boot` 重写（图鉴入口 btnDex/btnDex2、Esc/箭头、data-npc 委托）；死配置清除（cfg/DEFAULTS/SAFETY/load/save/FILE_NAMES/locIndex）；CSS 按选择器修剪 55.7k→49k ch（469 规则平衡）。
+  ③ **校验换代**：smoke 1/2/3（32/54/71）随游戏代码退役；新 **smoke4 图鉴冒烟 11/11**（DOM 桩＋真实 NPCS.md：boot/roster10人/全解锁/openFullDex直进苏凝霜/三页切换/游戏符号删净/页面无跑团UI）；node --check、CSS 469/469、rules:1/:120 钉全过。
+  ④ **BOOT.md 合并开局指令（Gemini 版）**：GitHub 链接＋Drive 附件双路、删「备用方案」、明确「回合文档＝markdown（.md）」交付与另存说明、删网页玩法贴士；repo 删除 `开局指令.md`（并入 BOOT）。
+  ⑤ **rules 情色场景持续（用户需求）**：6.8 新增「场景持续（直到玩家喊停）」——情色场景不切场不推进，可选行动 3~4 继续＋1 结束出口，玩家选结束才结算恢复主线；状态结算条同步注明「场景结束＝玩家选结束出口」。
+  ⑥ **rules 蝴蝶清残**：五节「网页客户端自动渲染/一键导出」假话→「整段回复即 md 文档本体，复制另存/换 AI」；七-3「文件模式先载入；网页 API 模式凭索引」双模式括号→单一外部 AI 模式（网页客户端已不存在）。
+  ⑦ **README**：网页章节改「项目介绍＋角色图鉴观赏」定位，三步开局/文件表（index/BOOT 行）/FAQ（链接失败→Drive 附件、换设备→.md 纯文本）同步，清「在线模式/文件模式/渲染剧情」等假话。
+  ⑧ **Drive 同步**：文件夹「云岚仙缘·游戏资料」更新 rules.md（含情色持续规则）、上传合并版 BOOT.md、删除旧开局指令.md。
