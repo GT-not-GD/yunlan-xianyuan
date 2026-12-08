@@ -891,10 +891,10 @@ svg.fg-frame{position:absolute;inset:0;width:100%;height:100%;z-index:7;pointer-
       <button class="qb" data-rpg="dex" title="图鉴"><svg class="ico" viewBox="0 0 24 24"><path d="M12 6.5C10.8 5.3 9 4.6 6.5 4.6A1.6 1.6 0 0 0 5 6.2v12.2c0 .9.7 1.6 1.5 1.6 2.5 0 4.3.7 5.5 1.9 1.2-1.2 3-1.9 5.5-1.9.8 0 1.5-.7 1.5-1.6V6.2c0-.9-.7-1.6-1.5-1.6-2.5 0-4.3.7-5.5 1.9z"/><path d="M12 6.5v13.4"/></svg></button>
       <span class="ob-sep"></span>
       <div class="chipsrow" id="chips">
-      <button data-cmd="状态" title="输出完整状态卡（修为/灵根/气血/火种/声望等，含重新核对）">状态</button>
+      <button data-cmd="状态" title="本地展开最新状态栏（不走 API）">状态</button>
       <button data-cmd="存档" title="生成可复制的存档码（云岚存档V4）">存档</button>
-      <button data-cmd="线索簿" title="输出已收集线索一览（链名与已解锁层级）">线索簿</button>
-      <button data-cmd="世界" title="输出当前世界标记与效果（如「灵潮涌动」「秘境将启」）">世界</button>
+      <button data-cmd="线索簿" title="本地展开已收集线索（不走 API）">线索簿</button>
+      <button data-cmd="世界" title="本地展开当前世界标记（不走 API）">世界</button>
       </div>
     </div>
     
@@ -919,7 +919,7 @@ svg.fg-frame{position:absolute;inset:0;width:100%;height:100%;z-index:7;pointer-
       <button id="copyBtn" class="btn gold"><svg class="ico" viewBox="0 0 24 24"><rect x="5.5" y="5" width="13" height="15.5" rx="2"/><path d="M9 5V4.2A1.2 1.2 0 0 1 10.2 3h3.6A1.2 1.2 0 0 1 15 4.2V5"/><path d="M8.5 10.5h7M8.5 14.5h4.5"/></svg> 复制行动</button>
       <span class="spacer" style="flex:1"></span>
     </div>
-    <div class="note">玩法：AI 按 rules 第五节输出剧情文件（对话里只显示「文件输出完成，请下载」）→ 下载/复制文件内容 → 本页渲染 → 点可选行动或输入行动 → 复制回 AI → 循环。无需任何 API Key。</div>
+    <div class="note">玩法：AI 按 rules 第五节直接输出回合块（首行【状态】的完整文档）→ 整段复制回复粘贴到上方输入框 → 本页渲染 → 点可选行动或输入行动 → 复制回 AI → 循环。无需任何 API Key。</div>
   </div>
 </div>
 
@@ -1734,19 +1734,19 @@ function emptyOnHTML(){
   if(!cfg.key){
     return '<div class="sys-card"><h3>'+ic('globe')+' 在线跑团（需 Gemini API Key）</h3>'+
       '<ol><li>点右上「'+ic('gear')+' 设置」粘贴你的 <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Gemini API Key</a>（免费领取，仅存本机）</li>'+
-      '<li>点下方「'+ic('dice')+' 开始新游戏」——页面自动加载全部 10 个游戏文件作为系统指令</li>'+
+      '<li>点下方「'+ic('dice')+' 开始新游戏」——页面自动加载 4 个游戏文件（rules/LOCATIONS/WORLD_LORE/NPCS）作为系统指令</li>'+
       '<li>之后每回合直接在浏览器里跑团：状态 HUD、剧情、可选行动点选即发送</li></ol>'+
       '<p class="dim small">没有 Key？切到「'+ic('doc')+' 剧情文件」页：上传任意 AI 实时生成的剧情文件即可游玩，零配置。</p>'+
       '<button class="btn gold" data-act="open-set">'+ic('gear')+' 去设置 Key</button></div>';
   }
   return '<div class="sys-card"><h3>'+ic('dice')+' 开始新游戏</h3>'+
-    '<p class="dim">将自动从本页同源加载 rules / MAP / LOCATIONS / WORLD_LORE / NPCS + 5 个区域文件（约 150KB）作为系统指令，按 rules 第七节开局。</p>'+
+    '<p class="dim">将自动从本页同源加载 rules / LOCATIONS / WORLD_LORE / NPCS 四个文件作为系统指令（人物与真相按进度渐进注入），按 rules 第七节开局。</p>'+
     '<button class="btn gold" data-act="newgame">'+ic('dice')+' 开始新游戏</button>'+
     '<button class="btn" data-act="import">'+ic('folder')+' 导入剧情文件续玩</button></div>';
 }
 function emptyFlHTML(){
   return '<div class="sys-card"><h3>'+ic('doc')+' 剧情文件模式（无需 API Key）</h3>'+
-    '<ol><li>在任意 AI（ChatGPT / Gemini / Kimi…）用 BOOT.md 开局；AI 会按 rules 第五节把每回合作成<strong>剧情文件</strong>，对话里只显示「文件输出完成，请下载」</li>'+
+    '<ol><li>在任意 AI（ChatGPT / Gemini / Kimi…）用 BOOT.md 开局；AI 按 rules 第五节直接输出<strong>回合块</strong>（首行【状态】的完整文档，无前后缀）</li>'+
     '<li>下载（或复制代码块内容）→ 粘贴到下方输入框 → 点「<strong>渲染剧情</strong>」</li>'+
     '<li>点可选行动或输入任意行动 → 点「<strong>复制行动</strong>」→ 粘回给 AI → 循环</li></ol>'+
     '<p class="dim small">支持拖拽 .md 文件到本区域；会话自动保存在本机，刷新不丢；可随时导出。</p></div>';
@@ -1812,26 +1812,191 @@ async function loadGameFiles(){
   return files;
 }
 
+/* ---- 按进度裁剪注入（AI token 最小化：未解锁内容物理不上传） ---- */
+function slimLocations(md){
+  var s=String(md==null?'':md);
+  var a=s.indexOf('## 〇、区域文件表');
+  var b=s.indexOf('## 一、全地点索引');
+  if(a>=0&&b>a) s=s.slice(0,a)+s.slice(b);
+  var c=s.indexOf('## 十一、风味素材库维护守则');
+  if(c>=0) s=s.slice(0,c);
+  s=s.replace(/^> 【加载规则】[^\n]*\n/m,'');
+  s=s.replace(/^# 云岚仙缘 · 地点索引[^\n]*$/m,'# 云岚仙缘 · 地点索引 v3.0');
+  s=s.replace(/\*\*([A-E]) 区（[^）]*）\*\*/g,'**$1 区**');
+  s=s.replace('本文件只做**索引与维护守则**，不含事件素材——素材按需加载于 5 个区域文件，省上下文、防 AI 压缩遗忘。','本文件只做**索引**，不含事件素材。');
+  s=s.replace('题材 6「情报风闻」时取本卡素材库带【线索:n】条目改编演出，命中即推进 `WORLD_LORE.md` 对应线索链一档。','题材 6「情报风闻」时按索引一句话标注的线索链推进（细则见 rules 6.1-5）。');
+  s=s.replace('（正文分别载入 `LOCATIONS_A~E.md`）','');
+  s=s.replace('，完成后补录对应区域文件与本索引。','。');
+  return s.replace(/\n{3,}/g,'\n\n').trim();
+}
+function loreDeepUnlocked(){
+  if(cfg&&cfg.debugUnlock) return true;
+  var cs=(lastCls&&lastCls.clues)||[];
+  for(var i=0;i<cs.length;i++){ if(/\(L[23]\)|\bL[23]\b/.test(String(cs[i]))) return true; }
+  return false;
+}
+function slimLore(md){
+  var s=String(md==null?'':md);
+  if(loreDeepUnlocked()) return s;
+  var a=s.indexOf('### 1.1 一鼎（终极真相）');
+  var b=s.indexOf('### 1.3 三重劫');
+  if(a>=0&&b>a) s=s.slice(0,a)+s.slice(b);
+  var c=s.indexOf('## 五、主角与终局');
+  var d=s.indexOf('## 七、真相线索网络');
+  if(c>=0&&d>c) s=s.slice(0,c)+s.slice(d);
+  s=s.replace('（真相：大陆轮廓俯瞰如鼎——「天元」即「鼎中天·元初」之缩写）','');
+  s=s.replace('（鼎耳之下，故灵气异常温顺——为何适合开宗立派？）','');
+  s=s.replace('（最贴近鼎壳裂缝）','');
+  s=s.replace('（**佛修不炼金丹**——他们早就察觉丹有问题）','');
+  s=s.replace('## 二、地理志（L1 可知大陆常识；括号内为深层真相）','## 二、地理志（L1 可知大陆常识）');
+  s=s.replace('练气（备料）→ 筑基（起炉）→ 金丹（**凝丹**：内丹即微缩道果）→ 元婴（养火）→ 化神（文火）→ 炼虚（武火）→ 合体（收丹）→ 大乘（开炉）→ 渡劫（**验丹**：雷劫即验丹之火）→ 飞升（**呈丹**）。',
+    '练气 → 筑基 → 金丹 → 元婴 → 化神 → 炼虚 → 合体 → 大乘 → 渡劫 → 飞升（数值表见 rules.md 3.2；深层对应由线索链 #4 揭示）。');
+  s=s.replace('（数值表见 rules.md 3.2；「工序」对应关系由线索链 #4 揭示）','');
+  s=s.replace('（开局人人可练的入门功法，实为《炼天诀》残篇；随功法熟练档位逐层自解锁：小成现第二句、精通现第三句、大成得全篇——由线索链 #2 执行）',
+    '（随功法熟练档位逐层自解锁——由线索链 #2 执行）');
+  s=s.replace('（事件素材按 `MAP.md` 加载区域文件）','');
+  s=stripFactionSecrets(s);
+  return s.replace(/\n{3,}/g,'\n\n');
+}
+function stripFactionSecrets(s){
+  var out=[], inF=false;
+  s.split('\n').forEach(function(l){
+    if(/^## 四、势力谱/.test(l)) inF=true;
+    else if(inF && /^## /.test(l)) inF=false;
+    if(inF && /^\|[^|]+\|[^|]+\|[^|]+\|\s*$/.test(l) && !/^\|\s*---/.test(l) && !/^\|\s*势力/.test(l)){
+      var p=l.split('|');
+      if(p.length===5){ p[3]=' — '; out.push(p.join('|')); return; }
+    }
+    out.push(l);
+  });
+  return out.join('\n');
+}
+function buildNpcsSection(md){
+  if(cfg&&cfg.debugUnlock) return md;
+  if(!roster.length) roster=parseRoster(md);
+  if(!docCache._npcCards) docCache._npcCards=parseNpcCards(md);
+  var cards=docCache._npcCards, out=[], any60=false;
+  out.push('## 一、可攻略名册总表\n');
+  out.push('| # | 姓名 | 门派 | 定位 | 入场条件 |');
+  out.push('|---|---|---|---|---|');
+  roster.forEach(function(r){
+    var tier=npcTierOf(liveOf(r.name));
+    if(tier>=60) any60=true;
+    out.push('| '+r.no+' | **'+r.name+'** | '+r.sect+' | '+r.role+' | '+r.entry+' |');
+  });
+  String(md).split('\n').forEach(function(l){
+    if(/^多线彩蛋/.test(l)&&any60) out.push('', l.trim());
+  });
+  var beast=beastForm(), rosterSec=[], minorSec=[];
+  Object.keys(cards).forEach(function(name){
+    if(!beast && /^7\./.test(name)) return;
+    var c=cards[name], isRoster=(c.no!=null);
+    var tier=npcTierOf(liveOf(name));
+    if(isRoster){ if(tier<0) return; }
+    else if(tier<0){ tier=10; }
+    var h='### '+(isRoster?(c.no+' '+(c.emoji?c.emoji+' ':'')+name+'（'+c.sub+'）'):(name+'（'+c.sub+'）'));
+    if(tier>=60&&c.ending) h+='【'+c.ending+'】';
+    var sink=(isRoster?rosterSec:minorSec);
+    sink.push('', h);
+    filterCardBody(c.body, tier).forEach(function(x){ if(x.type==='line') sink.push(x.text); });
+  });
+  if(rosterSec.length){ out.push('', '## 二、名册角色卡'); out=out.concat(rosterSec); }
+  if(any60){
+    var a=md.indexOf('## 三、关系网总表');
+    var b=md.indexOf('## 四、配角卡');
+    if(a>=0&&b>a) out.push('', md.slice(a,b).trim());
+  }
+  if(minorSec.length){ out.push('', '## 四、配角卡'); out=out.concat(minorSec); }
+  return out.join('\n');
+}
+function lastUserText(){
+  for(var i=onlineTurns.length-1;i>=0;i--) if(onlineTurns[i].t==='u') return String(onlineTurns[i].text||'');
+  return '';
+}
+function beastForm(){
+  var head=onlineTurns.slice(0,6);
+  for(var i=0;i<head.length;i++){
+    if(/妖兽形态|幼兽形态|选妖兽|荒野幼兽|吞食修行|开智/.test(String(head[i].text||''))) return true;
+  }
+  return false;
+}
+function alchemyInInv(){
+  var inv=(lastCls&&lastCls.inv)||[];
+  for(var i=0;i<inv.length;i++) if(/回春草|灵芝|玉露花|紫芝|药材|丹砂|妖丹/.test(String(inv[i]))) return true;
+  return false;
+}
 function buildSystem(files){
   var s = '你是《云岚仙缘》修仙跑团的游戏主持人（GM）。以下游戏文件全文＝你的系统指令，必须严格执行。\n\n'+
     '【输出铁律·唯一交付物】你的每一次回复＝且仅为一份完整剧情文档（回合块），前后左右零多余文字：\n'+
     '1. 结构恒定：【状态】状态栏（｜分隔、恒在首行，字段与示例见 rules 第五节）→ ────────── → 剧情正文（≥1500字，仙侠文风、不替玩家说话）→ ────────── → 【掷骰】（有判定才写）→ ────────── →【可选行动】（3～5 条 1️⃣2️⃣3️⃣ 编号，只写行动不预告数值）。\n'+
     '2. 禁止：解释、寒暄、文件名、「文件输出完成」状态表、代码块整体包裹、回合块之外的任何文字。\n'+
     '3. 开局问答与玩家命令（状态/规则/求助/线索簿/世界/校准/存档/重载/当前卡）也只输出这一份文档：答案写进剧情正文，可复用的选项写成【可选行动】。\n'+
-    '4. 本指令已内嵌全部游戏文件（规则/地点索引/世界真相/名册）：无需下载、无需提示加载；「重载/当前卡」直接依据本指令重新输出。行囊＝账本：本回合获得物必须入状态栏行囊并写【获得】行，未入账＝不存在。\n'+
-    '5. 信息揭示按铁律 12（选项不预告数值、字段按好感档解锁、未解锁不提）；情色场景按 rules 6.8 触发即详写不缩水（全员 18+、未成年淡出）；铁律 4「写入剧情文件」由页面自动完成。\n\n';
-  Object.keys(files).forEach(function(name){
-    s += '===== '+name+' =====\n'+files[name]+'\n\n';
-  });
+    '4. 本指令已内嵌游戏文件（规则/地点索引/世界真相/名册）：无需下载、无需提示加载；「重载/当前卡」直接依据本指令重新输出。行囊＝账本：本回合获得物必须入状态栏行囊并写【获得】行，未入账＝不存在。\n'+
+    '5. 人物资料与世界真相按玩家当前进度渐进注入——未注入的字段/真相你本就没有，禁止凭空发明或提前披露；信息揭示按铁律 12（选项不预告数值、字段按好感档解锁）；情色场景按 rules 6.8 触发即详写不缩水（全员 18+、未成年淡出）。\n\n';
+  var rulesT=String(files['rules.md']||'');
+  if(!(cfg&&cfg.debugUnlock)){
+    if(onlineTurns.length>0){
+      var a7=rulesT.indexOf('## 七、开局流程');
+      var b8=rulesT.indexOf('## 八、存档');
+      if(a7>=0&&b8>a7) rulesT=rulesT.slice(0,a7)+rulesT.slice(b8);
+      rulesT=rulesT.replace(/\n\*\*现在，请从第七节第 1 步开始游戏。\*\*\n/g,'\n');
+      var lut=lastUserText();
+      if(!/存档|存盘|读档|进度码|重载|当前卡/.test(lut)){
+        var a8=rulesT.indexOf('## 八、存档');
+        if(a8>=0) rulesT=rulesT.slice(0,a8);
+      }
+      if(!/炼丹|炼药|炼制|炼符|炼器|炼化|丹方|开炉/.test(lut) && !alchemyInInv()){
+        var a35=rulesT.indexOf('### 3.5 炼丹');
+        var b36=rulesT.indexOf('### 3.6');
+        if(a35>=0&&b36>a35){
+          rulesT=rulesT.slice(0,a35)+'### 3.5 炼丹\n（玩家炼丹时本节随本指令提供。）\n\n'+rulesT.slice(b36);
+        }
+      }
+    }
+    var maxFavor=0;
+    ((lastCls&&lastCls.people)||[]).forEach(function(p){
+      if(p&&p.kind==='romance'&&Number(p.score)>maxFavor) maxFavor=Number(p.score);
+    });
+    if(maxFavor<19){
+      var a65=rulesT.indexOf('### 6.5 关系里程碑模板');
+      var b65=rulesT.indexOf('### 6.6');
+      if(a65>=0&&b65>a65){
+        rulesT=rulesT.slice(0,a65)+
+          '### 6.5 关系里程碑模板（20/40/60/80）\n好感**首次**达阈值时在当次结算后宣告（不打断玩家节奏），按公式生成场景：场景类型 20「同行之谊」／40「私交之谊」／60「生死之谊」／80「定情之谊」；地点＝该角色卡「里程碑地点池」＋1 个当期世界标记改写的氛围地点；奖励联动与雷点提示按该角色卡执行（完整细则模板于好感≥19 时随本指令提供）。\n\n'+
+          rulesT.slice(b65);
+      }
+    }
+    var hasL3=false;
+    ((lastCls&&lastCls.clues)||[]).forEach(function(x){ if(/\(L3\)|\bL3\b/.test(String(x))) hasL3=true; });
+    if(!hasL3){
+      var a67=rulesT.indexOf('- **终局抉择（探索驱动）**');
+      var b67=rulesT.indexOf('- **感情归属结局名**');
+      if(a67>=0&&b67>a67){
+        rulesT=rulesT.slice(0,a67)+
+          '- **终局与结局卡**：#1、#7 达 L3 且修为渡劫期时开启终局三择（细则随本指令提供）。\n'+
+          rulesT.slice(b67);
+      }
+    }
+  }
+  s += '===== rules.md =====\n'+rulesT+'\n\n';
+  s += '===== LOCATIONS.md =====\n'+slimLocations(files['LOCATIONS.md'])+'\n\n';
+  s += '===== WORLD_LORE.md =====\n'+slimLore(files['WORLD_LORE.md'])+'\n\n';
+  s += '===== NPCS.md =====\n'+buildNpcsSection(files['NPCS.md'])+'\n\n';
   return s;
 }
 async function ensureSys(liveEl){
-  if(sysReady) return;
-  if(liveEl) liveEl.textContent = '正在加载游戏文件…';
-  var files = await loadGameFiles();
-  sysText = buildSystem(files);
-  sysReady = true; sysErr = null;
-  $('netStat').textContent = '· 文件已就绪';
+  if(!sysReady){
+    if(liveEl) liveEl.textContent = '正在加载游戏文件…';
+    var files = await loadGameFiles();
+    Object.keys(files).forEach(function(n){ if(!docCache[n]) docCache[n]=files[n]; });
+    sysReady = true;
+    sysErr = null;
+    $('netStat').textContent = '· 文件已就绪';
+  }
+  var f={}, missing=false;
+  FILE_NAMES.forEach(function(n){ if(!docCache[n]) missing=true; else f[n]=docCache[n]; });
+  if(missing){ sysErr='游戏文件未就绪'; return; }
+  sysText = buildSystem(f);
 }
 function prefetch(){
   loadGameFiles().then(function(files){
@@ -1916,10 +2081,16 @@ async function generateOnce(body){
 }
 
 function buildBody(){
-  /* 记忆＝每份文档首行【状态】（铁律11），历史只留最近 24 条防上下文膨胀；
-     首条必须是 user（Gemini 要求），model 开头则丢弃 */
-  var hist = onlineTurns.slice(-24);
+  /* 记忆＝每份文档首行【状态】（铁律11），历史只留最近 6 条（3 来回）——
+     更早的原文是纯负担，全部丢弃；首条必须是 user（Gemini 要求），model 开头则丢弃 */
+  var hist = onlineTurns.slice(-6);
   if(hist.length && hist[0].t!=='u') hist = hist.slice(1);
+  var lastG=-1;
+  hist.forEach(function(t,i){ if(t.t==='g') lastG=i; });
+  hist = hist.map(function(t,i){
+    if(t.t==='g' && i<lastG) return {t:'g', text:String(t.text||'').split('\n')[0]};
+    return t;
+  });
   var contents = hist.map(function(t){
     return {role: t.t==='u'?'user':'model', parts:[{text:t.text}]};
   });
@@ -2126,6 +2297,23 @@ function fallbackCopy(t){
 }
 
 /* ================= 侧栏 / HUD / 资料抽屉（数据直连仓库） ================= */
+function localAnswer(cmd){
+  var hint='<span style="color:var(--sub);font-weight:400">本地直答 · 未走 API</span>';
+  if(cmd==='状态'){
+    var st=latestStatusTurn();
+    if(!st||!st.length){ toast('暂无状态——先开启剧情'); return; }
+    openDrawer('<div style="font-weight:700;margin-bottom:8px">📋 最新状态 '+hint+'</div>'+
+      '<pre style="white-space:pre-wrap;font-size:12px;line-height:1.8;margin:0">'+esc(st.join('\n'))+'</pre>');
+    return;
+  }
+  var clues=((lastCls&&lastCls.clues)||[]).map(String);
+  var pick=clues.filter(function(x){ return cmd==='线索簿' ? !/世界标记/.test(x) : /世界标记/.test(x); });
+  var title=cmd==='线索簿'?'🔍 线索簿':'🌍 世界标记';
+  openDrawer('<div style="font-weight:700;margin-bottom:8px">'+title+' '+hint+'</div>'+
+    (pick.length? '<ul style="margin:0;padding-left:18px;font-size:12.5px;line-height:2">'+
+      pick.map(function(x){ return '<li>'+esc(x)+'</li>'; }).join('')+'</ul>'
+     : '<div class="dim">'+(cmd==='线索簿'?'线索簿为空——探索与情报风闻会带来线索。':'当前无世界标记。')+'</div>'));
+}
 function latestStatusTurn(){
   var arr = (mode==='on') ? onlineTurns : fileTurns;
   for(var i=arr.length-1;i>=0;i--){
@@ -3038,7 +3226,11 @@ function bind(){
   });
   $('chips').addEventListener('click', function(e){
     var b = e.target.closest('button[data-cmd]');
-    if(b && !busy) sendAction(b.dataset.cmd);
+    if(b && !busy){
+      var cmd=b.dataset.cmd;
+      if(cmd==='状态'||cmd==='线索簿'||cmd==='世界'){ localAnswer(cmd); return; }
+      sendAction(cmd);
+    }
   });
 
   $('renderBtn').addEventListener('click', renderPasted);
