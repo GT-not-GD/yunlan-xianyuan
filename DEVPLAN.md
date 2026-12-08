@@ -218,3 +218,4 @@ grep -c "21禁" rules.md WORLD_LORE.md
   **有意保留的双重表述**（非冗余）：行囊＝账本与命令清单同时存在于 buildSystem 头（API 强制点）与 rules（文件模式单一事实源）；「文件输出完成」仅存于禁令与旧档兼容剥离（normalizeTurnText）。
   **死代码备案（不影响 token）**：ICONS 34/48 未引用（≈4.5KB）；PORTRAITS gacha、tcdbg、debugUnlock、文件模式均为在用/有意保留。
   校验：位置钉全过、CSS 531/531、span 72/71、node --check、冒烟 32/32＋54/54＋**71/71**（新增节标题/6.7 常驻/6.5 桩要素/MAP 残句断言）。
+- **全仓文件清理**：删除零引用死文件 29 个——`prototypes/card-base-v1/` 全目录 24 件（12MB：原型代码已移植、定版立绘已提升到 assets/char、四份文档内容已入 DEVPLAN，git 历史可回找）＋ `assets/gacha-*.jpg` 5 张（代码用 .png，jpg 为 Task13 旧版残留）。**必留核验**：LOCATIONS_A~E 是网页到访后 `ensureDoc` 活拉的运行时文件；MAP/ROMANCE/BOOT 是文件模式链；RULEBOOK 是玩家查证文档（README/rules 引用）；pages.yml 是 Pages 部署；assets/char 19 张与 card-back、gacha png 全在用。**README 9 处旧协议修正**（上轮协议改写的漏网蝴蝶）：6件套→4文件渐进注入、剧情文件状态表→单文档回合块、文件模式下载→复制粘贴、四钮标注本地直答、gacha .jpg→.png、重载释义、FAQ 标题与第五节名。零引用复核通过；冒烟 32＋54＋71、CSS 531、span 72/71 全绿。
