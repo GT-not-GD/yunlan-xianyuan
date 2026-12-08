@@ -891,10 +891,10 @@ svg.fg-frame{position:absolute;inset:0;width:100%;height:100%;z-index:7;pointer-
       <button class="qb" data-rpg="dex" title="图鉴"><svg class="ico" viewBox="0 0 24 24"><path d="M12 6.5C10.8 5.3 9 4.6 6.5 4.6A1.6 1.6 0 0 0 5 6.2v12.2c0 .9.7 1.6 1.5 1.6 2.5 0 4.3.7 5.5 1.9 1.2-1.2 3-1.9 5.5-1.9.8 0 1.5-.7 1.5-1.6V6.2c0-.9-.7-1.6-1.5-1.6-2.5 0-4.3.7-5.5 1.9z"/><path d="M12 6.5v13.4"/></svg></button>
       <span class="ob-sep"></span>
       <div class="chipsrow" id="chips">
-      <button data-cmd="状态" title="输出完整状态卡（修为/灵根/气血/火种/声望等，含重新核对）">状态</button>
+      <button data-cmd="状态" title="本地展开最新状态栏（不走 API）">状态</button>
       <button data-cmd="存档" title="生成可复制的存档码（云岚存档V4）">存档</button>
-      <button data-cmd="线索簿" title="输出已收集线索一览（链名与已解锁层级）">线索簿</button>
-      <button data-cmd="世界" title="输出当前世界标记与效果（如「灵潮涌动」「秘境将启」）">世界</button>
+      <button data-cmd="线索簿" title="本地展开已收集线索（不走 API）">线索簿</button>
+      <button data-cmd="世界" title="本地展开当前世界标记（不走 API）">世界</button>
       </div>
     </div>
     
@@ -919,7 +919,7 @@ svg.fg-frame{position:absolute;inset:0;width:100%;height:100%;z-index:7;pointer-
       <button id="copyBtn" class="btn gold"><svg class="ico" viewBox="0 0 24 24"><rect x="5.5" y="5" width="13" height="15.5" rx="2"/><path d="M9 5V4.2A1.2 1.2 0 0 1 10.2 3h3.6A1.2 1.2 0 0 1 15 4.2V5"/><path d="M8.5 10.5h7M8.5 14.5h4.5"/></svg> 复制行动</button>
       <span class="spacer" style="flex:1"></span>
     </div>
-    <div class="note">玩法：AI 按 rules 第五节输出剧情文件（对话里只显示「文件输出完成，请下载」）→ 下载/复制文件内容 → 本页渲染 → 点可选行动或输入行动 → 复制回 AI → 循环。无需任何 API Key。</div>
+    <div class="note">玩法：AI 按 rules 第五节直接输出回合块（首行【状态】的完整文档）→ 整段复制回复粘贴到上方输入框 → 本页渲染 → 点可选行动或输入行动 → 复制回 AI → 循环。无需任何 API Key。</div>
   </div>
 </div>
 
@@ -1734,19 +1734,19 @@ function emptyOnHTML(){
   if(!cfg.key){
     return '<div class="sys-card"><h3>'+ic('globe')+' 在线跑团（需 Gemini API Key）</h3>'+
       '<ol><li>点右上「'+ic('gear')+' 设置」粘贴你的 <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Gemini API Key</a>（免费领取，仅存本机）</li>'+
-      '<li>点下方「'+ic('dice')+' 开始新游戏」——页面自动加载全部 10 个游戏文件作为系统指令</li>'+
+      '<li>点下方「'+ic('dice')+' 开始新游戏」——页面自动加载 4 个游戏文件（rules/LOCATIONS/WORLD_LORE/NPCS）作为系统指令</li>'+
       '<li>之后每回合直接在浏览器里跑团：状态 HUD、剧情、可选行动点选即发送</li></ol>'+
       '<p class="dim small">没有 Key？切到「'+ic('doc')+' 剧情文件」页：上传任意 AI 实时生成的剧情文件即可游玩，零配置。</p>'+
       '<button class="btn gold" data-act="open-set">'+ic('gear')+' 去设置 Key</button></div>';
   }
   return '<div class="sys-card"><h3>'+ic('dice')+' 开始新游戏</h3>'+
-    '<p class="dim">将自动从本页同源加载 rules / MAP / LOCATIONS / WORLD_LORE / NPCS + 5 个区域文件（约 150KB）作为系统指令，按 rules 第七节开局。</p>'+
+    '<p class="dim">将自动从本页同源加载 rules / LOCATIONS / WORLD_LORE / NPCS 四个文件作为系统指令（人物与真相按进度渐进注入），按 rules 第七节开局。</p>'+
     '<button class="btn gold" data-act="newgame">'+ic('dice')+' 开始新游戏</button>'+
     '<button class="btn" data-act="import">'+ic('folder')+' 导入剧情文件续玩</button></div>';
 }
 function emptyFlHTML(){
   return '<div class="sys-card"><h3>'+ic('doc')+' 剧情文件模式（无需 API Key）</h3>'+
-    '<ol><li>在任意 AI（ChatGPT / Gemini / Kimi…）用 BOOT.md 开局；AI 会按 rules 第五节把每回合作成<strong>剧情文件</strong>，对话里只显示「文件输出完成，请下载」</li>'+
+    '<ol><li>在任意 AI（ChatGPT / Gemini / Kimi…）用 BOOT.md 开局；AI 按 rules 第五节直接输出<strong>回合块</strong>（首行【状态】的完整文档，无前后缀）</li>'+
     '<li>下载（或复制代码块内容）→ 粘贴到下方输入框 → 点「<strong>渲染剧情</strong>」</li>'+
     '<li>点可选行动或输入任意行动 → 点「<strong>复制行动</strong>」→ 粘回给 AI → 循环</li></ol>'+
     '<p class="dim small">支持拖拽 .md 文件到本区域；会话自动保存在本机，刷新不丢；可随时导出。</p></div>';
@@ -1825,6 +1825,8 @@ function slimLocations(md){
   s=s.replace(/\*\*([A-E]) 区（[^）]*）\*\*/g,'**$1 区**');
   s=s.replace('本文件只做**索引与维护守则**，不含事件素材——素材按需加载于 5 个区域文件，省上下文、防 AI 压缩遗忘。','本文件只做**索引**，不含事件素材。');
   s=s.replace('题材 6「情报风闻」时取本卡素材库带【线索:n】条目改编演出，命中即推进 `WORLD_LORE.md` 对应线索链一档。','题材 6「情报风闻」时按索引一句话标注的线索链推进（细则见 rules 6.1-5）。');
+  s=s.replace('（正文分别载入 `LOCATIONS_A~E.md`）','');
+  s=s.replace('，完成后补录对应区域文件与本索引。','。');
   return s.replace(/\n{3,}/g,'\n\n').trim();
 }
 function loreDeepUnlocked(){
@@ -1852,6 +1854,7 @@ function slimLore(md){
   s=s.replace('（数值表见 rules.md 3.2；「工序」对应关系由线索链 #4 揭示）','');
   s=s.replace('（开局人人可练的入门功法，实为《炼天诀》残篇；随功法熟练档位逐层自解锁：小成现第二句、精通现第三句、大成得全篇——由线索链 #2 执行）',
     '（随功法熟练档位逐层自解锁——由线索链 #2 执行）');
+  s=s.replace('（事件素材按 `MAP.md` 加载区域文件）','');
   s=stripFactionSecrets(s);
   return s.replace(/\n{3,}/g,'\n\n');
 }
@@ -1884,8 +1887,7 @@ function buildNpcsSection(md){
   String(md).split('\n').forEach(function(l){
     if(/^多线彩蛋/.test(l)&&any60) out.push('', l.trim());
   });
-  out.push('', '## 二、名册角色卡');
-  var beast=beastForm();
+  var beast=beastForm(), rosterSec=[], minorSec=[];
   Object.keys(cards).forEach(function(name){
     if(!beast && /^7\./.test(name)) return;
     var c=cards[name], isRoster=(c.no!=null);
@@ -1894,14 +1896,17 @@ function buildNpcsSection(md){
     else if(tier<0){ tier=10; }
     var h='### '+(isRoster?(c.no+' '+(c.emoji?c.emoji+' ':'')+name+'（'+c.sub+'）'):(name+'（'+c.sub+'）'));
     if(tier>=60&&c.ending) h+='【'+c.ending+'】';
-    out.push('', h);
-    filterCardBody(c.body, tier).forEach(function(x){ if(x.type==='line') out.push(x.text); });
+    var sink=(isRoster?rosterSec:minorSec);
+    sink.push('', h);
+    filterCardBody(c.body, tier).forEach(function(x){ if(x.type==='line') sink.push(x.text); });
   });
+  if(rosterSec.length){ out.push('', '## 二、名册角色卡'); out=out.concat(rosterSec); }
   if(any60){
     var a=md.indexOf('## 三、关系网总表');
     var b=md.indexOf('## 四、配角卡');
     if(a>=0&&b>a) out.push('', md.slice(a,b).trim());
   }
+  if(minorSec.length){ out.push('', '## 四、配角卡'); out=out.concat(minorSec); }
   return out.join('\n');
 }
 function lastUserText(){
@@ -1936,7 +1941,7 @@ function buildSystem(files){
       if(a7>=0&&b8>a7) rulesT=rulesT.slice(0,a7)+rulesT.slice(b8);
       rulesT=rulesT.replace(/\n\*\*现在，请从第七节第 1 步开始游戏。\*\*\n/g,'\n');
       var lut=lastUserText();
-      if(!/存档|读档|重载|当前卡/.test(lut)){
+      if(!/存档|存盘|读档|进度码|重载|当前卡/.test(lut)){
         var a8=rulesT.indexOf('## 八、存档');
         if(a8>=0) rulesT=rulesT.slice(0,a8);
       }
@@ -1957,18 +1962,18 @@ function buildSystem(files){
       var b65=rulesT.indexOf('### 6.6');
       if(a65>=0&&b65>a65){
         rulesT=rulesT.slice(0,a65)+
-          '### 6.5 关系里程碑模板（20/40/60/80）\n好感首次达到 20/40/60/80 时触发关系场景（细则模板于好感≥19 时随本指令提供）。\n\n'+
+          '### 6.5 关系里程碑模板（20/40/60/80）\n好感**首次**达阈值时在当次结算后宣告（不打断玩家节奏），按公式生成场景：场景类型 20「同行之谊」／40「私交之谊」／60「生死之谊」／80「定情之谊」；地点＝该角色卡「里程碑地点池」＋1 个当期世界标记改写的氛围地点；奖励联动与雷点提示按该角色卡执行（完整细则模板于好感≥19 时随本指令提供）。\n\n'+
           rulesT.slice(b65);
       }
     }
     var hasL3=false;
     ((lastCls&&lastCls.clues)||[]).forEach(function(x){ if(/\(L3\)|\bL3\b/.test(String(x))) hasL3=true; });
-    if(maxFavor<70 && !hasL3){
+    if(!hasL3){
       var a67=rulesT.indexOf('- **终局抉择（探索驱动）**');
-      var b67=rulesT.indexOf('- 结局后玩家可「读档」');
+      var b67=rulesT.indexOf('- **感情归属结局名**');
       if(a67>=0&&b67>a67){
         rulesT=rulesT.slice(0,a67)+
-          '- **终局与结局名**：终局三择、专属结局名与感情归属结算细则，于好感≥70 或线索达 L3 时随本指令提供。\n'+
+          '- **终局与结局卡**：#1、#7 达 L3 且修为渡劫期时开启终局三择（细则随本指令提供）。\n'+
           rulesT.slice(b67);
       }
     }
