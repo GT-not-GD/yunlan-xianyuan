@@ -1,7 +1,6 @@
-# 《云岚仙缘》启动指令（Gemini 版）
+# 《云岚仙缘》启动指令
 
-> **用法**：复制下方方框中的全部文字，粘贴给 **Gemini**（gemini.google.com）即可开局。
-> 资料两种等效方式任选其一：① 从 Google Drive 附加「云岚仙缘·游戏资料」文件夹中的开局 6 件；② 让 Gemini 直接访问下方链接下载（规则托管 GitHub，热更新、始终最新）。
+> **用法**：复制下方方框中的全部文字，粘贴给任意**支持联网**的 AI（ChatGPT / DeepSeek 联网版 / Kimi / Gemini / 豆包……）即可开局（规则托管 GitHub，热更新、始终最新）。
 
 ════════ 复制以下全文 ════════
 
@@ -12,8 +11,6 @@
 4. 世界观与真相线索网络：https://raw.githubusercontent.com/GT-not-GD/yunlan-xianyuan/main/WORLD_LORE.md
 5. 人物卡与关系网：https://raw.githubusercontent.com/GT-not-GD/yunlan-xianyuan/main/NPCS.md
 6. 感情线里程碑事件表（好感 20/40/60/80 专属事件）：https://raw.githubusercontent.com/GT-not-GD/yunlan-xianyuan/main/ROMANCE_MILESTONES.md
-
-（若你无法访问链接，我已从 Google Drive 附加同名资料文件，请改用附件。）
 
 下载完成后：
 ① 将 rules.md 全文作为你的系统指令**严格执行**（本作为世界沙盒，无固定剧本，严禁自行编造主线章节）；MAP.md 作为上下文管理协议严格执行；
