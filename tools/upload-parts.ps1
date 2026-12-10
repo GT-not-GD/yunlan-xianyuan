@@ -76,8 +76,15 @@ if (-not (Test-Path (Join-Path $Repo ".git"))) {
         exit 1
     }
 }
+$Repo = (Resolve-Path $Repo).Path
 Set-Location $Repo
 Write-Host "仓库: $Repo"
+# 清理旧版 bug 产生的嵌套同名目录(仓库根\仓库名\parts), 只在含 parts 时才删
+$nested = Join-Path $Repo (Split-Path $Repo -Leaf)
+if (Test-Path (Join-Path $nested $DestDir)) {
+    Write-Host "清理嵌套残留: $nested"
+    Remove-Item -Recurse -Force $nested
+}
 
 # 首次 push 会弹出 Git Credential Manager 登录窗, 输一次 GitHub 账号 + PAT 即可记住
 if (-not (git config user.name))  { git config user.name  "parts-uploader" }
