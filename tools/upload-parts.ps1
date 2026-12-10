@@ -97,9 +97,12 @@ $files = Get-ChildItem -Path $srcRoot -File -Recurse | Sort-Object FullName
 if ($files.Count -eq 0) { Write-Host "源文件夹里没有文件。"; exit 0 }
 
 $tracked = @{}
-git ls-tree -r -l HEAD 2>$null | ForEach-Object {
-    if ($_ -match '^\S+ blob [0-9a-f]+ +(\d+)\t(.+)$') {
-        $tracked[$Matches[2]] = [long]$Matches[1]
+$hasHead = git rev-parse --verify --quiet HEAD
+if ($LASTEXITCODE -eq 0) {
+    git ls-tree -r -l HEAD | ForEach-Object {
+        if ($_ -match '^\S+ blob [0-9a-f]+ +(\d+)\t(.+)$') {
+            $tracked[$Matches[2]] = [long]$Matches[1]
+        }
     }
 }
 
