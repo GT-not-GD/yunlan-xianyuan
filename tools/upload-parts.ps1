@@ -41,13 +41,31 @@ $Repo = $Repo.Trim().Trim('"').Trim("'").Trim()
 Write-Host "目标仓库: $RepoUrl"
 Write-Host "本地文件夹: $Repo"
 
-# ---------- git 检查 ----------
-$git = Get-Command git -ErrorAction SilentlyContinue
-if (-not $git) {
-    Write-Host "未检测到 git, 请先安装 Git for Windows:" -ForegroundColor Red
-    Write-Host "  https://git-scm.com/download/win" -ForegroundColor Red
+# ---------- git 检查: PATH 优先, 再扫常见安装位置(含自定义 C:\All\Other\Git) ----------
+$GitExe = $null
+$g = Get-Command git -ErrorAction SilentlyContinue
+if ($g) { $GitExe = $g.Source }
+if (-not $GitExe) {
+    foreach ($c in @("C:\All\Other\Git\cmd\git.exe",
+                     "C:\All\Other\Git\bin\git.exe",
+                     "$env:ProgramFiles\Git\cmd\git.exe",
+                     "${env:ProgramFiles(x86)}\Git\cmd\git.exe",
+                     "$env:LOCALAPPDATA\Programs\Git\cmd\git.exe")) {
+        if ($c -and (Test-Path $c)) { $GitExe = $c; break }
+    }
+}
+if (-not $GitExe) {
+    $hit = Get-ChildItem "C:\All\Other\Git" -Recurse -Depth 3 -Filter git.exe -ErrorAction SilentlyContinue | Select-Object -First 1
+    if ($hit) { $GitExe = $hit.FullName }
+}
+if (-not $GitExe) {
+    Write-Host "未检测到 git.exe (已扫 PATH / C:\All\Other\Git / Program Files)。" -ForegroundColor Red
+    Write-Host "请确认安装路径, 或重装 Git for Windows 时勾选 Add to PATH。" -ForegroundColor Red
     exit 1
 }
+$gitDir = Split-Path $GitExe
+if ($env:PATH -notlike "*$gitDir*") { $env:PATH = "$gitDir;$env:PATH" }
+Write-Host "git: $GitExe"
 
 # ---------- 仓库: 存在则用, 不存在则自动克隆 ----------
 if (-not (Test-Path (Join-Path $Repo ".git"))) {
