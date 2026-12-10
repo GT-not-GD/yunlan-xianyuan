@@ -82,7 +82,14 @@ Write-Host "仓库: $Repo"
 # 首次 push 会弹出 Git Credential Manager 登录窗, 输一次 GitHub 账号 + PAT 即可记住
 if (-not (git config user.name))  { git config user.name  "parts-uploader" }
 if (-not (git config user.email)) { git config user.email "parts-uploader@localhost" }
-git pull --ff-only 2>$null | Out-Null
+# 与远端同步: 空仓/离线直接跳过; 同步失败不影响上传(增量靠 ls-tree 比对)
+$remoteRefs = (git ls-remote origin) -join "`n"
+if ($LASTEXITCODE -eq 0 -and $remoteRefs.Trim()) {
+    $eapBak = $ErrorActionPreference
+    $ErrorActionPreference = "Continue"
+    git pull --ff-only 2>&1 | Out-Null
+    $ErrorActionPreference = $eapBak
+}
 
 # ---------- 收集待传文件(增量: 同路径同大小 = 已传过) ----------
 $srcRoot = $Source.TrimEnd('\')
