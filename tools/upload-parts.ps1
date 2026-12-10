@@ -1,14 +1,16 @@
 ﻿# upload-parts.ps1 - 批量把分卷文件自动推进 GitHub 仓库 (增量/分批/断点续传)
 # 用法: 双击 run-upload.bat 按提示输入
-#   或命令行: powershell -NoProfile -ExecutionPolicy Bypass -File upload-parts.ps1 "源文件夹" "仓库路径"
+#   或命令行: powershell -NoProfile -ExecutionPolicy Bypass -File upload-parts.ps1 "源文件夹" "仓库地址"
 # 重要: 请从 GitHub 页面用 Raw 按钮下载本文件, 不要复制粘贴文本(会损坏文件)
 
 $Source = ""
+$RepoUrl = ""
 $Repo = ""
 $Batch = 10
 $DestDir = "parts"
 if ($args.Count -ge 1 -and $args[0]) { $Source = $args[0] }
-if ($args.Count -ge 2 -and $args[1]) { $Repo = $args[1] }
+if ($args.Count -ge 2 -and $args[1]) { $RepoUrl = $args[1] }
+if ($args.Count -ge 3 -and $args[2]) { $Repo = $args[2] }
 
 $ErrorActionPreference = "Stop"
 
@@ -27,8 +29,17 @@ if (-not $Source) { Write-Host "未提供源文件夹, 已取消。" -Foreground
 $Source = $Source.Trim().Trim('"').Trim("'").Trim()
 if (-not (Test-Path $Source)) { Write-Host "源文件夹不存在: [$Source]" -ForegroundColor Red; exit 1 }
 $Source = (Resolve-Path $Source).Path
-if (-not $Repo) { $Repo = Ask "本地仓库文件夹(回车=自动克隆到 .\game-backup)" ".\game-backup" }
+if (-not $RepoUrl) { $RepoUrl = Ask "GitHub 仓库地址(如 https://github.com/GT-not-GD/CardCultivation-Backup)" "" }
+$RepoUrl = $RepoUrl.Trim().Trim('"').Trim("'").Trim().TrimEnd('/')
+if (-not $RepoUrl) { Write-Host "未提供仓库地址, 已取消。" -ForegroundColor Yellow; exit 0 }
+if (-not $Repo) {
+    $name = ($RepoUrl -replace '\.git$', '') -split '/' | Select-Object -Last 1
+    if (-not $name) { $name = "repo" }
+    $Repo = ".\$name"
+}
 $Repo = $Repo.Trim().Trim('"').Trim("'").Trim()
+Write-Host "目标仓库: $RepoUrl"
+Write-Host "本地文件夹: $Repo"
 
 # ---------- git 检查 ----------
 $git = Get-Command git -ErrorAction SilentlyContinue
@@ -41,8 +52,11 @@ if (-not $git) {
 # ---------- 仓库: 存在则用, 不存在则自动克隆 ----------
 if (-not (Test-Path (Join-Path $Repo ".git"))) {
     Write-Host "本地没有仓库, 自动克隆 -> $Repo ..."
-    git clone https://github.com/GT-not-GD/game-backup.git "$Repo"
-    if ($LASTEXITCODE -ne 0) { Write-Host "克隆失败(检查网络与仓库地址)" -ForegroundColor Red; exit 1 }
+    git clone "$RepoUrl" "$Repo"
+    if ($LASTEXITCODE -ne 0) {
+        Write-Host "克隆失败。若仓库还没创建: 先去 GitHub 网页新建仓库 $RepoUrl (空仓即可), 再重跑本脚本。" -ForegroundColor Red
+        exit 1
+    }
 }
 Set-Location $Repo
 Write-Host "仓库: $Repo"
