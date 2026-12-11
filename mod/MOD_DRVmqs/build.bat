@@ -1,4 +1,11 @@
 @echo off
+rem ===== wrapper: run inner script in a persistent cmd so the window
+rem ===== NEVER closes by itself (even if the inner script dies)
+if /i "%~1"=="--inner" goto :inner
+cmd /k ""%~f0" --inner"
+exit /b 0
+
+:inner
 setlocal enabledelayedexpansion
 title Mod Build MOD_DRVmqs
 set "LOG=%~dp0build_log.txt"
@@ -59,13 +66,16 @@ if not defined CSC (
     pause
     exit /b 1
 )
+>>"%LOG%" echo [step3b] compiler ok
 echo [OK] compiler: !CSC!
 
 rem ---------- 4. stage project files (first time only; edit the project-side copies) ----------
+>>"%LOG%" echo [step4a] staging project files
 if not exist "!CODEDIR!\ModMain.cs" copy /y "%~dp0ModMain.cs" "!CODEDIR!\" >nul
 if not exist "!CODEDIR!\AssemblyInfo.cs" copy /y "%~dp0AssemblyInfo.cs" "!CODEDIR!\" >nul
 if not exist "!CODEDIR!\ModMain.csproj" copy /y "%~dp0ModMain.csproj" "!CODEDIR!\" >nul
 if not exist "!CODEDIR!\ModMain.sln" copy /y "%~dp0ModMain.sln" "!CODEDIR!\" >nul
+>>"%LOG%" echo [step4b] staged
 
 rem ---------- 5. reference check + dll\ population for VS ----------
 set "ML=!GAMEDIR!\MelonLoader"
@@ -78,10 +88,12 @@ if not exist "!ILOUT!\Assembly-CSharp.dll" (
     pause
     exit /b 1
 )
+>>"%LOG%" echo [step4c] ILOUT ok=[!ILOUT!]
 if exist "%~dp0build.rsp" del /q "%~dp0build.rsp"
 set "DLLDIR=!CODEDIR!\dll"
 if not exist "!DLLDIR!" mkdir "!DLLDIR!"
 if not exist "!CODEDIR!\bin\Release" mkdir "!CODEDIR!\bin\Release"
+>>"%LOG%" echo [step4d] dirs ready DLLDIR=[!DLLDIR!]
 set "ARGS=/nologo /target:library /optimize+"
 set "ARGS=!ARGS! /out:"!CODEDIR!\bin\Release\MOD_DRVmqs.dll""
 set "ARGS=!ARGS! /r:"!FW!\mscorlib.dll""
@@ -89,6 +101,7 @@ set "ARGS=!ARGS! /r:"!FW!\System.dll""
 set "ARGS=!ARGS! /r:"!FW!\System.Core.dll""
 set "ARGS=!ARGS! /r:"!FW!\Microsoft.CSharp.dll""
 set "MISSING="
+>>"%LOG%" echo [step4e] resolving references
 call :addreq "Assembly-CSharp.dll"
 call :addreq "MelonLoader.dll"
 call :addreq "0Harmony.dll"
@@ -114,6 +127,7 @@ if defined MISSING (
 )
 set "ARGS=!ARGS! "!CODEDIR!\ModMain.cs""
 set "ARGS=!ARGS! "!CODEDIR!\AssemblyInfo.cs""
+>>"%LOG%" echo [step5b] args ready
 
 rem ---------- 6. compile ----------
 echo [..] compiling...
@@ -121,7 +135,6 @@ echo [..] compiling...
 "!CSC!" !ARGS! >>"%LOG%" 2>&1
 if errorlevel 1 (
     echo [ERROR] compile failed - see build_log.txt for details.
-    type "%LOG%" | more +0
     >>"%LOG%" echo [FAIL] compile errorlevel
     pause
     exit /b 1
@@ -188,6 +201,7 @@ set "FOUND="
 if exist "!ILOUT!\%~1" set "FOUND=!ILOUT!\%~1"
 if not defined FOUND if exist "!ML!\%~1" set "FOUND=!ML!\%~1"
 if not defined FOUND if exist "!ML!\Dependencies\%~1" set "FOUND=!ML!\Dependencies\%~1"
+if not defined FOUND if exist "!GAMEDIR!\Managed\%~1" set "FOUND=!GAMEDIR!\Managed\%~1"
 if not defined FOUND if exist "!GAMEDIR!\%~1" set "FOUND=!GAMEDIR!\%~1"
 if not defined FOUND for /f "delims=" %%F in ('dir /b /s /a-d "!GAMEDIR!\%~1" 2^>nul') do if not defined FOUND set "FOUND=%%F"
 exit /b 0
@@ -197,8 +211,10 @@ call :finddll "%~1"
 if defined FOUND (
     set "ARGS=!ARGS! /r:"!FOUND!""
     if not exist "!DLLDIR!\%~1" copy /y "!FOUND!" "!DLLDIR!\" >nul
+    >>"%LOG%" echo [ref] %~1 FOUND=[!FOUND!]
 ) else (
     set "MISSING=!MISSING! %~1"
+    >>"%LOG%" echo [ref] %~1 MISSING
 )
 exit /b 0
 
@@ -207,6 +223,9 @@ call :finddll "%~1"
 if defined FOUND (
     set "ARGS=!ARGS! /r:"!FOUND!""
     if not exist "!DLLDIR!\%~1" copy /y "!FOUND!" "!DLLDIR!\" >nul
+    >>"%LOG%" echo [opt] %~1 FOUND=[!FOUND!]
+) else (
+    >>"%LOG%" echo [opt] %~1 skip
 )
 exit /b 0
 
