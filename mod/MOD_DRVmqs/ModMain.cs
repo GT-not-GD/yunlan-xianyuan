@@ -14,9 +14,10 @@ using UnityEngine;
 //   4. 官方模板的 ModMain = 普通类（无需继承基类），public Init/Destroy 即可
 //
 // 本模组借用样例 Mod_BCtMGR 的 cache（加密身份证，编辑器产物，暂时借一张），
-// 因此同一 DLL 内提供两个命名空间入口，无论 loader 用哪个 key 都能命中：
-//   MOD_DRVmqs.ModMain  = 我们自己的身份
-//   MOD_BCtMGR.ModMain  = 借用 cache 的 key
+// 因此同一 DLL 内提供多个命名空间入口，无论 loader 用哪个 key 都能命中：
+//   MOD_DRVmqs / MOD_BCtMGR / Mod_DRVmqs / Mod_BCtMGR / BCtMGR / 修改游戏UI
+// （对照实证：软甜废文件夹名叫「2815019297 软甜废」但命名空间是 MOD_oeEtAh
+//   → key 只可能来自 cache 或 dll 文件名，不可能是文件夹名/显示名）
 // ============================================================================
 
 /// <summary>两个入口共用的实现（只有被 loader 选中的那个会执行）</summary>
@@ -28,36 +29,57 @@ internal static class YunLanCore
     private static bool booted;
 
     /// <summary>
-    /// 探针A：ModMain 被实例化时触发（static ctor）。文件内容直接揭示 loader 用的 key。
-    /// 写在 MelonLoader\ 下（与 GGBH_MOD 自己的标记文件同处），不依赖任何日志系统。
+    /// 探针写盘（多落点防迷路）：程序目录、游戏根目录、DLL 所在目录各写一份，
+    /// 只要类型被实例化/Init 被调用，至少一份会出现。不依赖任何日志系统。
     /// </summary>
-    public static void NoteCreated(string ns)
+    private static void WriteProbe(string fileName, string body)
     {
+        string stamp = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss") + "  " + body;
+        string[] dirs = new string[3];
         try
         {
-            string p = System.IO.Path.Combine(
-                Environment.CurrentDirectory, "MelonLoader", "YunLan_TypeCreated.txt");
-            System.IO.File.WriteAllText(p,
-                DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss") + "  type created: " + ns + ".ModMain");
+            dirs[0] = System.IO.Path.Combine(Environment.CurrentDirectory, "MelonLoader");
         }
         catch
         {
         }
+        try
+        {
+            dirs[1] = System.IO.Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "MelonLoader");
+        }
+        catch
+        {
+        }
+        try
+        {
+            dirs[2] = System.IO.Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location);
+        }
+        catch
+        {
+        }
+        for (int i = 0; i < dirs.Length; i++)
+        {
+            if (dirs[i] == null) continue;
+            try
+            {
+                System.IO.File.WriteAllText(System.IO.Path.Combine(dirs[i], fileName), stamp);
+            }
+            catch
+            {
+            }
+        }
+    }
+
+    /// <summary>探针A：ModMain 被实例化时触发（static ctor）。内容＝loader 实际用的 key。</summary>
+    public static void NoteCreated(string ns)
+    {
+        WriteProbe("YunLan_TypeCreated.txt", "type created: " + ns + ".ModMain");
     }
 
     /// <summary>探针B：Init 被调用时触发</summary>
     public static void Boot(string who)
     {
-        try
-        {
-            string p = System.IO.Path.Combine(
-                Environment.CurrentDirectory, "MelonLoader", "YunLan_Init_Probe.txt");
-            System.IO.File.WriteAllText(p,
-                DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss") + "  Init fired: " + who);
-        }
-        catch
-        {
-        }
+        WriteProbe("YunLan_Init_Probe.txt", "Init fired: " + who);
 
         if (booted) return;
         booted = true;
@@ -150,7 +172,7 @@ namespace MOD_DRVmqs
 
 namespace MOD_BCtMGR
 {
-    /// <summary>借用 cache 的入口（样例 Mod_BCtMGR 的 key）</summary>
+    /// <summary>借用 cache 的入口（样例 dll 文件名/程序集名的 key）</summary>
     public class ModMain
     {
         static ModMain()
@@ -164,6 +186,112 @@ namespace MOD_BCtMGR
         }
 
         /// <summary>每帧调用（官方模板同名方法，保持形状一致）</summary>
+        public void OnUpdate()
+        {
+        }
+
+        public void Destroy()
+        {
+            YunLanCore.Shut();
+        }
+    }
+}
+
+// ---- 备选 key（每个命名空间一个入口，命中哪个跑哪个；未命中的纯属死代码）----
+
+namespace Mod_DRVmqs
+{
+    /// <summary>文件夹名原样（Mod_DRVmqs）作为 key 的保险</summary>
+    public class ModMain
+    {
+        static ModMain()
+        {
+            YunLanCore.NoteCreated("Mod_DRVmqs");
+        }
+
+        public void Init()
+        {
+            YunLanCore.Boot("Mod_DRVmqs");
+        }
+
+        public void OnUpdate()
+        {
+        }
+
+        public void Destroy()
+        {
+            YunLanCore.Shut();
+        }
+    }
+}
+
+namespace Mod_BCtMGR
+{
+    /// <summary>样例文件夹名原样（Mod_BCtMGR）作为 key 的保险</summary>
+    public class ModMain
+    {
+        static ModMain()
+        {
+            YunLanCore.NoteCreated("Mod_BCtMGR");
+        }
+
+        public void Init()
+        {
+            YunLanCore.Boot("Mod_BCtMGR");
+        }
+
+        public void OnUpdate()
+        {
+        }
+
+        public void Destroy()
+        {
+            YunLanCore.Shut();
+        }
+    }
+}
+
+namespace BCtMGR
+{
+    /// <summary>裸 ID（BCtMGR）作为 key 的保险</summary>
+    public class ModMain
+    {
+        static ModMain()
+        {
+            YunLanCore.NoteCreated("BCtMGR");
+        }
+
+        public void Init()
+        {
+            YunLanCore.Boot("BCtMGR");
+        }
+
+        public void OnUpdate()
+        {
+        }
+
+        public void Destroy()
+        {
+            YunLanCore.Shut();
+        }
+    }
+}
+
+namespace 修改游戏UI
+{
+    /// <summary>cache 显示名（修改游戏UI）作为 key 的保险</summary>
+    public class ModMain
+    {
+        static ModMain()
+        {
+            YunLanCore.NoteCreated("修改游戏UI");
+        }
+
+        public void Init()
+        {
+            YunLanCore.Boot("修改游戏UI");
+        }
+
         public void OnUpdate()
         {
         }

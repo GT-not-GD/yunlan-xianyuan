@@ -135,6 +135,11 @@ set "EXPROOT=!GAMEDIR!\ModExportData"
 set "EXP=!EXPROOT!\Mod_DRVmqs"
 if not exist "!EXPROOT!" mkdir "!EXPROOT!"
 if not exist "!EXP!\ModCode\dll" mkdir "!EXP!\ModCode\dll"
+rem clean stale dlls from previous builds so only the fresh one ships
+if exist "!EXP!\ModCode\dll" del /q "!EXP!\ModCode\dll\*" 2>nul
+rem remove probe files from previous runs so next run's probes are fresh
+if exist "!GAMEDIR!\MelonLoader\YunLan_TypeCreated.txt" del /q "!GAMEDIR!\MelonLoader\YunLan_TypeCreated.txt" 2>nul
+if exist "!GAMEDIR!\MelonLoader\YunLan_Init_Probe.txt" del /q "!GAMEDIR!\MelonLoader\YunLan_Init_Probe.txt" 2>nul
 copy /y "%~dp0bin\Release\MOD_BCtMGR.dll" "!EXP!\ModCode\dll\MOD_BCtMGR.dll" >nul
 if errorlevel 1 (
     echo [ERROR] copy dll into ModExportData failed.
@@ -144,6 +149,7 @@ if errorlevel 1 (
 )
 if not exist "!EXP!\ModExportData.cache" copy /y "%~dp0template\ModExportData.cache" "!EXP!\ModExportData.cache" >nul
 if not exist "!EXP!\ModCode\dll\ModMain.xml" copy /y "%~dp0template\ModMain.xml" "!EXP!\ModCode\dll\ModMain.xml" >nul
+echo built %DATE% %TIME%>"!EXP!\package_stamp.txt"
 >>"%LOG%" echo [step6] packaged=!EXP!
 echo [OK] package ready: !EXP!
 echo      - ModExportData.cache (borrowed sample id)
@@ -152,12 +158,15 @@ if exist "!EXPROOT!" for /d %%X in ("!EXPROOT!\*") do >>"%LOG%" echo [exp] %%~nx
 
 echo ============================================
 echo [DONE] mod package ready
-echo Next: start the game, wait a few seconds at main menu, quit,
-echo then check these three files in MelonLoader\ :
-echo   1. YunLan_TypeCreated.txt  - which key the loader picked (or missing)
-echo   2. YunLan_Init_Probe.txt   - did Init actually run (or missing)
-echo   3. GGBH_MOD_LOAD_COMPLETE.txt - is the loader chain alive
-echo Send their contents (or "missing") back to the assistant.
+echo Prove the build is fresh: Mod_DRVmqs\package_stamp.txt must exist
+echo with today's date. If missing, the package step did not run.
+echo.
+echo Next: start the game, wait ~10 seconds at main menu, quit,
+echo then check probes in TWO places (same two file names):
+echo   A. MelonLoader\YunLan_TypeCreated.txt  + YunLan_Init_Probe.txt
+echo   B. Mod_DRVmqs\ModCode\dll\YunLan_TypeCreated.txt (+ same for Init)
+echo If BOTH places are missing: reopen the black MelonLoader console
+echo window from game start, screenshot it, send to the assistant.
 echo ============================================
 >>"%LOG%" echo [DONE] packaged ok
 pause

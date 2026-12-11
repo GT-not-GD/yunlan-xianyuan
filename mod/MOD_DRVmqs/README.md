@@ -23,13 +23,16 @@
      ModCode\dll\ModMain.xml      ← 编译器文档（加载器不看，仅装饰）
 ```
 
-运行后验收（不看游戏画面，看三个标记文件，都在 `Tale of Immortal\MelonLoader\` 下）：
+运行后验收（不看游戏画面，看标记文件；探针会写到**两处**，有一处即可）：
 
-| 文件 | 含义 |
-|---|---|
-| `YunLan_TypeCreated.txt` | loader 实例化了哪个命名空间（内容＝它用的 key） |
-| `YunLan_Init_Probe.txt` | `Init()` 是否真的跑了 |
-| `GGBH_MOD_LOAD_COMPLETE.txt` | 加载链源头（GGBH_MOD）是否活着 |
+| 文件 | 出现位置 | 含义 |
+|---|---|---|
+| `YunLan_TypeCreated.txt` | `MelonLoader\` 或 `Mod_DRVmqs\ModCode\dll\` | loader 实例化了哪个命名空间（内容＝它用的 key） |
+| `YunLan_Init_Probe.txt` | 同上两处 | `Init()` 是否真的跑了 |
+| `GGBH_MOD_LOAD_COMPLETE.txt` | `MelonLoader\` | 加载链源头（GGBH_MOD）是否活着（0 字节属正常） |
+| `package_stamp.txt` | `Mod_DRVmqs\` | 本次 build 的时间戳（由 build.bat 写入，证明包是新的） |
+
+两处探针都缺 → 打开游戏启动时的黑色 MelonLoader 控制台窗口截图（报错都在那里）。
 
 ## 为什么不需要编辑器（反汇编 GGBH_MOD.dll 的结论）
 
