@@ -73,7 +73,7 @@ set "DLLDIR=%~dp0dll"
 if not exist "!DLLDIR!" mkdir "!DLLDIR!"
 if not exist "%~dp0bin\Release" mkdir "%~dp0bin\Release"
 set "ARGS=/nologo /target:library /optimize+"
-set "ARGS=!ARGS! /out:"%~dp0bin\Release\MOD_BCtMGR.dll""
+set "ARGS=!ARGS! /out:"%~dp0bin\Release\MOD_oeEtAh.dll""
 set "ARGS=!ARGS! /r:"!FW!\mscorlib.dll""
 set "ARGS=!ARGS! /r:"!FW!\System.dll""
 set "ARGS=!ARGS! /r:"!FW!\System.Core.dll""
@@ -117,8 +117,8 @@ if errorlevel 1 (
     pause
     exit /b 1
 )
-if not exist "%~dp0bin\Release\MOD_BCtMGR.dll" (
-    echo [ERROR] MOD_BCtMGR.dll was not produced.
+if not exist "%~dp0bin\Release\MOD_oeEtAh.dll" (
+    echo [ERROR] MOD_oeEtAh.dll was not produced.
     >>"%LOG%" echo [FAIL] dll not produced
     pause
     exit /b 1
@@ -126,11 +126,10 @@ if not exist "%~dp0bin\Release\MOD_BCtMGR.dll" (
 >>"%LOG%" echo [step5b] built ok
 
 rem ---------- 5. package into ModExportData (no editor needed) ----------
+rem    v6 = soft-sweet-waste mimic: same cache, same dll name, no xml
 rem    Mod_DRVmqs\
-rem      ModExportData.cache     <- borrowed sample cache (encrypted id ticket)
-rem      ModCode\dll\MOD_BCtMGR.dll <- single dll; file name + assembly name
-rem                                   both match what the borrowed cache expects
-rem      ModCode\dll\ModMain.xml <- compiler doc (irrelevant to loader, kept for looks)
+rem      ModExportData.cache     <- borrowed from 2815019297 soft mod (known-good id)
+rem      ModCode\dll\MOD_oeEtAh.dll <- single dll; name matches that cache's identity
 set "EXPROOT=!GAMEDIR!\ModExportData"
 set "EXP=!EXPROOT!\Mod_DRVmqs"
 if not exist "!EXPROOT!" mkdir "!EXPROOT!"
@@ -140,33 +139,35 @@ if exist "!EXP!\ModCode\dll" del /q "!EXP!\ModCode\dll\*" 2>nul
 rem remove probe files from previous runs so next run's probes are fresh
 if exist "!GAMEDIR!\MelonLoader\YunLan_TypeCreated.txt" del /q "!GAMEDIR!\MelonLoader\YunLan_TypeCreated.txt" 2>nul
 if exist "!GAMEDIR!\MelonLoader\YunLan_Init_Probe.txt" del /q "!GAMEDIR!\MelonLoader\YunLan_Init_Probe.txt" 2>nul
-copy /y "%~dp0bin\Release\MOD_BCtMGR.dll" "!EXP!\ModCode\dll\MOD_BCtMGR.dll" >nul
+copy /y "%~dp0bin\Release\MOD_oeEtAh.dll" "!EXP!\ModCode\dll\MOD_oeEtAh.dll" >nul
 if errorlevel 1 (
     echo [ERROR] copy dll into ModExportData failed.
     >>"%LOG%" echo [FAIL] copy dll
     pause
     exit /b 1
 )
-if not exist "!EXP!\ModExportData.cache" copy /y "%~dp0template\ModExportData.cache" "!EXP!\ModExportData.cache" >nul
-if not exist "!EXP!\ModCode\dll\ModMain.xml" copy /y "%~dp0template\ModMain.xml" "!EXP!\ModCode\dll\ModMain.xml" >nul
-echo built v5 %DATE% %TIME%>"!EXP!\package_stamp.txt"
+rem v6: cache must be refreshed every build (template now = soft-sweet's cache)
+copy /y "%~dp0template\ModExportData.cache" "!EXP!\ModExportData.cache" >nul
+echo built v6 %DATE% %TIME%>"!EXP!\package_stamp.txt"
 >>"%LOG%" echo [step6] packaged=!EXP!
 echo [OK] package ready: !EXP!
-echo      - ModExportData.cache (borrowed sample id)
-echo      - ModCode\dll\MOD_BCtMGR.dll
+echo      - ModExportData.cache (borrowed soft-sweet id)
+echo      - ModCode\dll\MOD_oeEtAh.dll
 if exist "!EXPROOT!" for /d %%X in ("!EXPROOT!\*") do >>"%LOG%" echo [exp] %%~nxX
 
 echo ============================================
-echo [DONE] mod package ready  (version v5)
+echo [DONE] mod package ready  (version v6, soft-sweet mimic)
 echo Prove the build is fresh: Mod_DRVmqs\package_stamp.txt must exist
-echo with today's date and "built v5". If missing, package step did not run.
+echo with today's date and "built v6". If missing, package step did not run.
+echo IMPORTANT: move folder "2815019297 soft" OUT of ModExportData first
+echo            (our cache now = its cache; duplicate id confuses the list).
+echo            Move it back after the test.
 echo.
-echo Next: start the game, wait ~10 seconds at main menu, quit,
-echo then check probes in TWO places (same two file names):
-echo   A. MelonLoader\YunLan_TypeCreated.txt  + YunLan_Init_Probe.txt
-echo   B. Mod_DRVmqs\ModCode\dll\YunLan_TypeCreated.txt (+ same for Init)
-echo If BOTH places are missing: reopen the black MelonLoader console
-echo window from game start, screenshot it, send to the assistant.
+echo Next: start the game, check OUR row (detail panel shows Mod_DRVmqs),
+echo tick it, enter world map, walk 2 steps, then quit and check probes:
+echo   YunLan_TypeCreated / YunLan_Init_Probe / YunLan_Move_Event / YunLan_GridEvent
+echo in MelonLoader\ AND in Mod_DRVmqs\ModCode\dll\ (either place counts).
+echo If all missing: screenshot the black MelonLoader console window.
 echo ============================================
 >>"%LOG%" echo [DONE] packaged ok
 pause
