@@ -1,64 +1,62 @@
 @echo off
 setlocal enabledelayedexpansion
-chcp 65001 >nul
 title YunLan MOD Build
 echo ============================================
-echo    YunLan MOD pipeline test  (MOD_yunlan)
+echo    YunLan MOD build  (MOD_yunlan)
+echo    Chinese-path friendly / no chcp / no rsp
 echo ============================================
 
-rem ---------- 1. 定位游戏目录 ----------
+rem ---------- 1. locate game dir ----------
 set "GAMEDIR="
 if exist "%~dp0game_path.txt" set /p GAMEDIR=<"%~dp0game_path.txt"
 if defined GAMEDIR if not exist "!GAMEDIR!\guigubahuang.exe" set "GAMEDIR="
 set "PF86=%ProgramFiles(x86)%"
 set "PFX=%ProgramFiles%"
-if not defined GAMEDIR for %%D in ("%PF86%\Steam\steamapps\common\鬼谷八荒" "%PFX%\Steam\steamapps\common\鬼谷八荒" "%PF86%\Steam\steamapps\common\Tale of Immortal" "%PF86%\Steam\steamapps\common\guigubahuang" "C:\Steam\steamapps\common\鬼谷八荒" "D:\Steam\steamapps\common\鬼谷八荒" "C:\guigubahuang" "D:\guigubahuang") do call :trydir "%%~D"
+if not defined GAMEDIR for %%S in ("!PF86!\Steam\steamapps\common\*" "!PFX!\Steam\steamapps\common\*" "C:\Steam\steamapps\common\*" "D:\Steam\steamapps\common\*" "E:\Steam\steamapps\common\*") do call :trydir "%%~fS"
+if not defined GAMEDIR for %%R in (C D E F G) do call :tryroot "%%R:\"
 if not defined GAMEDIR (
-    echo [提示] 没有自动找到游戏，请手动粘贴游戏目录：
-    echo        （就是 guigubahuang.exe 所在的那个文件夹）
+    echo [INFO] game folder not auto-detected.
+    echo        Paste the folder that contains guigubahuang.exe, then press Enter:
     set /p GAMEDIR=^>
 )
 if not defined GAMEDIR goto :fail_dir
 if not exist "!GAMEDIR!\guigubahuang.exe" goto :fail_dir
-echo [OK] 游戏目录: !GAMEDIR!
+echo [OK] game dir: !GAMEDIR!
 > "%~dp0game_path.txt" echo !GAMEDIR!
 
-rem ---------- 2. 定位 C# 编译器 ----------
+rem ---------- 2. locate C# compiler ----------
 set "CSC="
-for /d %%V in ("%PF86%\Microsoft Visual Studio\2022\*") do call :setcsc "%%~V\MSBuild\Current\Bin\Roslyn\csc.exe"
-for /d %%V in ("%PFX%\Microsoft Visual Studio\2022\*") do call :setcsc "%%~V\MSBuild\Current\Bin\Roslyn\csc.exe"
-for /d %%V in ("%PF86%\Microsoft Visual Studio\2019\*") do call :setcsc "%%~V\MSBuild\Current\Bin\Roslyn\csc.exe"
-for /d %%V in ("%PFX%\Microsoft Visual Studio\2019\*") do call :setcsc "%%~V\MSBuild\Current\Bin\Roslyn\csc.exe"
+for /d %%V in ("!PF86!\Microsoft Visual Studio\2022\*") do call :setcsc "%%~V\MSBuild\Current\Bin\Roslyn\csc.exe"
+for /d %%V in ("!PFX!\Microsoft Visual Studio\2022\*") do call :setcsc "%%~V\MSBuild\Current\Bin\Roslyn\csc.exe"
+for /d %%V in ("!PF86!\Microsoft Visual Studio\2019\*") do call :setcsc "%%~V\MSBuild\Current\Bin\Roslyn\csc.exe"
+for /d %%V in ("!PFX!\Microsoft Visual Studio\2019\*") do call :setcsc "%%~V\MSBuild\Current\Bin\Roslyn\csc.exe"
 if not defined CSC if exist "%WINDIR%\Microsoft.NET\Framework64\v4.0.30319\csc.exe" set "CSC=%WINDIR%\Microsoft.NET\Framework64\v4.0.30319\csc.exe"
 if not defined CSC if exist "%WINDIR%\Microsoft.NET\Framework\v4.0.30319\csc.exe" set "CSC=%WINDIR%\Microsoft.NET\Framework\v4.0.30319\csc.exe"
 if not defined CSC (
-    echo [错误] 没找到 C# 编译器。
-    echo        请安装 VS 2022 Build Tools，或改用游戏内「模组编辑器-编写代码」建工程。
+    echo [ERROR] no C# compiler found.
+    echo         Install VS 2022 Build Tools, or use the in-game mod editor project instead.
     pause
     exit /b 1
 )
-echo [OK] 编译器: !CSC!
+echo [OK] compiler: !CSC!
 
-rem ---------- 3. 生成引用列表 ----------
+rem ---------- 3. build argument list directly (no rsp file: Unicode argv = Chinese-safe) ----------
 set "ML=!GAMEDIR!\MelonLoader"
 set "ILOUT=!ML!\Dependencies\Il2CppAssemblyGenerator\Cpp2IL\cpp2il_out"
 set "FW=%WINDIR%\Microsoft.NET\Framework64\v4.0.30319"
 if not exist "!ILOUT!\Assembly-CSharp.dll" (
-    echo [错误] 找不到 cpp2il_out\Assembly-CSharp.dll
-    echo        先完整运行一次游戏，让 MelonLoader 生成托管程序集，再重跑本脚本。
+    echo [ERROR] missing cpp2il_out\Assembly-CSharp.dll
+    echo         Run the game once fully first (MelonLoader generates it), then rerun this script.
     pause
     exit /b 1
 )
-set "RSP=%~dp0build.rsp"
+if exist "%~dp0build.rsp" del /q "%~dp0build.rsp"
+set "ARGS=/nologo /target:library /optimize+"
+set "ARGS=!ARGS! /r:"!FW!\mscorlib.dll""
+set "ARGS=!ARGS! /r:"!FW!\System.dll""
+set "ARGS=!ARGS! /r:"!FW!\System.Core.dll""
+set "ARGS=!ARGS! /r:"!FW!\Microsoft.CSharp.dll""
 set "MISSING="
->  "!RSP!" echo /nologo
->> "!RSP!" echo /target:library
->> "!RSP!" echo /optimize+
->> "!RSP!" echo /out:"%~dp0MOD_yunlan.dll"
->> "!RSP!" echo /r:"!FW!\mscorlib.dll"
->> "!RSP!" echo /r:"!FW!\System.dll"
->> "!RSP!" echo /r:"!FW!\System.Core.dll"
->> "!RSP!" echo /r:"!FW!\Microsoft.CSharp.dll"
 call :addreq "Assembly-CSharp.dll"
 call :addreq "MelonLoader.dll"
 call :addreq "0Harmony.dll"
@@ -75,51 +73,60 @@ call :addopt "UnhollowerBaseLib.dll"
 call :addopt "DOTween.dll"
 call :addopt "Assembly-CSharp-firstpass.dll"
 if defined MISSING (
-    echo [错误] 缺少必需引用:%MISSING%
-    echo        确认游戏目录完整、MelonLoader 已成功运行过一次。
+    echo [ERROR] missing required references:%MISSING%
+    echo         Make sure the game folder is complete and MelonLoader ran at least once.
     pause
     exit /b 1
 )
->> "!RSP!" echo "%~dp0ModMain.cs"
->> "!RSP!" echo "%~dp0AssemblyInfo.cs"
+set "ARGS=!ARGS! "%~dp0ModMain.cs""
+set "ARGS=!ARGS! "%~dp0AssemblyInfo.cs""
 
-rem ---------- 4. 编译 ----------
-echo [..] 编译中...
-"!CSC!" @"!RSP!"
+rem ---------- 4. compile ----------
+echo [..] compiling...
+"!CSC!" !ARGS!
 if errorlevel 1 (
-    echo [错误] 编译失败，见上方报错。
+    echo [ERROR] compile failed - see the messages above.
     pause
     exit /b 1
 )
 if not exist "%~dp0MOD_yunlan.dll" (
-    echo [错误] 没有生成 MOD_yunlan.dll
+    echo [ERROR] MOD_yunlan.dll was not produced.
     pause
     exit /b 1
 )
 
-rem ---------- 5. 部署到 Mods ----------
+rem ---------- 5. deploy to Mods ----------
 set "MODSDIR=!GAMEDIR!\Mods"
 if not exist "!MODSDIR!" mkdir "!MODSDIR!"
 copy /y "%~dp0MOD_yunlan.dll" "!MODSDIR!\" >nul
 if errorlevel 1 (
-    echo [错误] 拷贝到 Mods 失败。
+    echo [ERROR] copy to Mods failed.
     pause
     exit /b 1
 )
 echo ============================================
-echo [完成] MOD_yunlan.dll 已部署: !MODSDIR!
-echo 验证三件事：
-echo   1. 游戏内「模组编辑器」能看到 云岚仙缘-管线测试
-echo   2. 进游戏右下角弹提示「云岚仙缘 · 管线测试已加载」
-echo   3. 控制台日志有 [云岚仙缘] 前缀输出
-echo      （控制台：游戏快捷方式加 --melonloader.showconsole）
+echo [DONE] MOD_yunlan.dll deployed: !MODSDIR!
+echo Verify in game: see README.md (3 checks)
+echo   - mod list: yunlan pipeline test v1.0.0.0
+echo   - in-game bottom-right tip on entering world
+echo   - console lines tagged with the mod prefix
+echo      (add --melonloader.showconsole to the game shortcut)
 echo ============================================
 pause
 exit /b 0
 
-rem ========== 子程序 ==========
+rem ========== subroutines ==========
 :trydir
 if not defined GAMEDIR if exist "%~1\guigubahuang.exe" set "GAMEDIR=%~1"
+exit /b 0
+
+:tryroot
+if not defined GAMEDIR if exist "%~1guigubahuang.exe" set "GAMEDIR=%~1"
+if not defined GAMEDIR for /d %%D in ("%~1*") do call :tryd1 "%%~fD\"
+exit /b 0
+
+:tryd1
+if not defined GAMEDIR if exist "%~1guigubahuang.exe" set "GAMEDIR=%~1"
 exit /b 0
 
 :setcsc
@@ -137,15 +144,15 @@ exit /b 0
 
 :addreq
 call :finddll "%~1"
-if defined FOUND (>>"!RSP!" echo /r:"!FOUND!") else set "MISSING=!MISSING! %~1"
+if defined FOUND (set "ARGS=!ARGS! /r:""!FOUND!""") else set "MISSING=!MISSING! %~1"
 exit /b 0
 
 :addopt
 call :finddll "%~1"
-if defined FOUND (>>"!RSP!" echo /r:"!FOUND!")
+if defined FOUND (set "ARGS=!ARGS! /r:"!FOUND!"")
 exit /b 0
 
 :fail_dir
-echo [错误] 目录里没有 guigubahuang.exe
+echo [ERROR] guigubahuang.exe not found in that folder.
 pause
 exit /b 1

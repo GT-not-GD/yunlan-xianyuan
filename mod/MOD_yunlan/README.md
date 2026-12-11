@@ -5,10 +5,10 @@
 
 ## 你需要做的（3 步）
 
-1. **把整个 `MOD_yunlan` 文件夹放到纯英文路径**，例如 `C:\yunlan\MOD_yunlan\`
-   （中文路径可能让老版编译器读错文件）
-2. **双击 `build.bat`**
-   - 首次运行会问游戏目录：粘贴 `guigubahuang.exe` 所在的文件夹（之后会记住，存在 `game_path.txt`）
+1. **把整个 `MOD_yunlan` 文件夹放好**（中文路径现在也支持，如 `C:\桌面\MOD_yunlan\`）
+2. **双击 `build.bat`**（v2：中文/码页问题已根治）
+   - 首次运行会问游戏目录：粘贴 `guigubahuang.exe` 所在的文件夹（之后会记住，存在 `game_path.txt`；
+     v1 留下的乱码 `game_path.txt` 会自动校验清除）
    - 脚本自动找编译器（VS2022/2019 的 Roslyn → 退回 Windows 自带 csc）
    - 自动从游戏目录抓全部 DLL 引用 → 编译 → 拷贝到 `Mods\`
 3. **启动游戏验证三件事**：
@@ -30,8 +30,18 @@
 | `build.rsp` | 编译参数清单（脚本自动生成，勿手改） |
 | `game_path.txt` | 记住的游戏目录（脚本自动生成） |
 
+## v2 编码修复说明（为什么 v1 会因中文出错）
+
+| v1 的雷 | v2 的解法 |
+|---|---|
+| `chcp 65001` 中途换码页 → cmd 重定位错行、中文粘贴/路径乱码 | **删掉 chcp**，全程用系统原生码页（中文 Windows＝GBK，原生一致） |
+| 引用列表写进 `build.rsp` → 不同编译器读该文件的编码不一致 → 中文路径找不到文件 | **删掉 rsp**，全部参数直接走命令行（Windows 原生 Unicode 传参，中文路径零风险） |
+| 自动探测把中文目录名写死在脚本里 | 全部改**通配符匹配**（`...\common\*`），脚本本体纯 ASCII |
+| 模组源码里的中文提示 | 保留（`.cs` 带 UTF-8 BOM，csc 标准读法，不受以上任何影响） |
+
 ## 常见问题
 
+- **还是报错**：把控制台里的**红字原文**完整贴给助手（报错文本本身就是线索，能一次定位）。
 - **找不到编译器**：装 [VS 2022 Build Tools](https://visualstudio.microsoft.com/zh-hans/downloads/)（只勾“.NET 桌面生成工具”即可）；
   或走游戏内「模组编辑器 → 编写代码」创建工程，把 `ModMain.cs` 内容贴进去用 VS 编译。
 - **找不到 `cpp2il_out\Assembly-CSharp.dll`**：先完整进一次游戏（MelonLoader 首次启动会自动生成），再双击 build.bat。
