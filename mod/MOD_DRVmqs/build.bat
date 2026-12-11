@@ -1,6 +1,8 @@
 @echo off
 setlocal enabledelayedexpansion
 title Mod Build MOD_DRVmqs
+set "LOG=%~dp0build_log.txt"
+>>"%LOG%" echo ========== build start %date% %time% ==========
 echo ============================================
 echo    Mod build  (MOD_DRVmqs / ModProject_DRVmqs)
 echo ============================================
@@ -18,6 +20,11 @@ if not defined GAMEDIR (
     echo        Paste the folder that contains guigubahuang.exe, then press Enter:
     set /p GAMEDIR=^>
 )
+rem trim quotes, spaces and trailing backslash from input
+set "GAMEDIR=!GAMEDIR:"=!"
+for /f "delims=" %%X in ("!GAMEDIR!") do set "GAMEDIR=%%X"
+if "!GAMEDIR:~-1!"=="\" set "GAMEDIR=!GAMEDIR:~0,-1!"
+>>"%LOG%" echo [step1] GAMEDIR=[!GAMEDIR!]
 if not defined GAMEDIR goto :fail_dir
 if not exist "!GAMEDIR!\guigubahuang.exe" goto :fail_dir
 echo [OK] game dir: !GAMEDIR!
@@ -33,6 +40,7 @@ if not defined PROJ (
 )
 set "CODEDIR=!PROJ!\ModProject\ModCode\ModMain"
 if not exist "!CODEDIR!" mkdir "!CODEDIR!"
+>>"%LOG%" echo [step2] PROJ=[!PROJ!]
 echo [OK] project: !CODEDIR!
 
 rem ---------- 3. locate C# compiler ----------
@@ -43,9 +51,11 @@ for /d %%V in ("!PF86!\Microsoft Visual Studio\2019\*") do call :setcsc "%%~V\MS
 for /d %%V in ("!PFX!\Microsoft Visual Studio\2019\*") do call :setcsc "%%~V\MSBuild\Current\Bin\Roslyn\csc.exe"
 if not defined CSC if exist "%WINDIR%\Microsoft.NET\Framework64\v4.0.30319\csc.exe" set "CSC=%WINDIR%\Microsoft.NET\Framework64\v4.0.30319\csc.exe"
 if not defined CSC if exist "%WINDIR%\Microsoft.NET\Framework\v4.0.30319\csc.exe" set "CSC=%WINDIR%\Microsoft.NET\Framework\v4.0.30319\csc.exe"
+>>"%LOG%" echo [step3] CSC=[!CSC!]
 if not defined CSC (
     echo [ERROR] no C# compiler found.
     echo         Install VS 2022 Build Tools, then rerun this script.
+    >>"%LOG%" echo [FAIL] no compiler
     pause
     exit /b 1
 )
@@ -64,6 +74,7 @@ set "FW=%WINDIR%\Microsoft.NET\Framework64\v4.0.30319"
 if not exist "!ILOUT!\Assembly-CSharp.dll" (
     echo [ERROR] missing cpp2il_out\Assembly-CSharp.dll
     echo         Run the game once fully first (MelonLoader generates it), then rerun.
+    >>"%LOG%" echo [FAIL] missing !ILOUT!\Assembly-CSharp.dll
     pause
     exit /b 1
 )
@@ -93,9 +104,11 @@ call :addopt "Newtonsoft.Json.dll"
 call :addopt "UnhollowerBaseLib.dll"
 call :addopt "DOTween.dll"
 call :addopt "Assembly-CSharp-firstpass.dll"
+>>"%LOG%" echo [step5] MISSING=[!MISSING!]
 if defined MISSING (
     echo [ERROR] missing required references:%MISSING%
     echo         Make sure the game folder is complete and MelonLoader ran at least once.
+    >>"%LOG%" echo [FAIL] missing refs
     pause
     exit /b 1
 )
@@ -104,14 +117,18 @@ set "ARGS=!ARGS! "!CODEDIR!\AssemblyInfo.cs""
 
 rem ---------- 6. compile ----------
 echo [..] compiling...
-"!CSC!" !ARGS!
+>>"%LOG%" echo [step6] compiling...
+"!CSC!" !ARGS! >>"%LOG%" 2>&1
 if errorlevel 1 (
-    echo [ERROR] compile failed - see the messages above.
+    echo [ERROR] compile failed - see build_log.txt for details.
+    type "%LOG%" | more +0
+    >>"%LOG%" echo [FAIL] compile errorlevel
     pause
     exit /b 1
 )
 if not exist "!CODEDIR!\bin\Release\MOD_DRVmqs.dll" (
     echo [ERROR] MOD_DRVmqs.dll was not produced.
+    >>"%LOG%" echo [FAIL] dll not produced
     pause
     exit /b 1
 )
@@ -123,10 +140,12 @@ if exist "!EXP!" (
     copy /y "!CODEDIR!\bin\Release\MOD_DRVmqs.dll" "!EXP!\ModCode\dll\" >nul
     if errorlevel 1 (
         echo [ERROR] copy to ModExportData failed.
+        >>"%LOG%" echo [FAIL] copy to ModExportData
         pause
         exit /b 1
     )
     echo [OK] copied to ModExportData\Mod_DRVmqs\ModCode\dll\
+    >>"%LOG%" echo [step7] deployed
 ) else (
     echo [NOTE] ModExportData\Mod_DRVmqs does not exist yet.
     echo        The game mod editor creates it on its first export/debug run.
@@ -138,6 +157,7 @@ echo   1. In game: mod editor - debug play button (exports + loads)
 echo   2. Check mod list / bottom-right tip / console [YunLan] log
 echo   3. If an error appears, copy its exact text back to the assistant
 echo ============================================
+>>"%LOG%" echo [DONE] built ok
 pause
 exit /b 0
 
@@ -192,5 +212,7 @@ exit /b 0
 
 :fail_dir
 echo [ERROR] guigubahuang.exe not found in that folder.
+echo         You entered: [!GAMEDIR!]
+>>"%LOG%" echo [FAIL] bad GAMEDIR=[!GAMEDIR!]
 pause
 exit /b 1
