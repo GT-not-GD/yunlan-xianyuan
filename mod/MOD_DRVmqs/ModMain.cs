@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Reflection;
 using UnityEngine;
 
@@ -101,6 +101,11 @@ namespace MOD_DRVmqs
             YunLanCore.Boot("MOD_DRVmqs");
         }
 
+        /// <summary>每帧调用（官方模板同名方法，保持形状一致）</summary>
+        public void OnUpdate()
+        {
+        }
+
         public void Destroy()
         {
             YunLanCore.Shut();
@@ -116,6 +121,11 @@ namespace MOD_BCtMGR
         public void Init()
         {
             YunLanCore.Boot("MOD_BCtMGR");
+        }
+
+        /// <summary>每帧调用（官方模板同名方法，保持形状一致）</summary>
+        public void OnUpdate()
+        {
         }
 
         public void Destroy()
