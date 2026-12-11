@@ -1,0 +1,34 @@
+[
+  {
+    "id": "MID&1",
+    "key": "skillName_MID&1001",
+    "ch": "光球剑",
+    "tc": "",
+    "en": "",
+    "kr": ""
+  },
+  {
+    "id": "MID&2",
+    "key": "skillDesc_MID&1001",
+    "ch": "向前发射一个光球",
+    "tc": "",
+    "en": "",
+    "kr": ""
+  },
+  {
+    "id": "MID&3",
+    "key": "login_jinruhuijuan",
+    "ch": "进入云岚（明文测试）",
+    "tc": "",
+    "en": "",
+    "kr": ""
+  },
+  {
+    "id": "MID&4",
+    "key": "login_shezhi",
+    "ch": "云岚设置",
+    "tc": "",
+    "en": "",
+    "kr": ""
+  }
+]
