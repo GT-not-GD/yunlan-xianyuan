@@ -10,8 +10,7 @@
 | `mod/references/` | **参考模组库**：Fatury 框架（已解包）＋ 全部参考模组的解剖笔记与位置索引 |
 | `mod/examples/`（本地未提交） | 官方示例模组 `Mod_BCtMGR`／`Mod_BpOnHa`（从游戏解包） |
 | `ModProject_DRVmqs/` | 游戏内模组编辑器的工程文件 |
-| `demo/` | 单机 demo（早期已完成的里程碑） |
-| `tools/` | GitHub 分卷上传脚本 |
+
 
 ## 当前状态
 
