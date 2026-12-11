@@ -39,8 +39,9 @@ echo [OK] game dir: !GAMEDIR!
 
 rem ---------- 2. locate editor project ModProject_DRVmqs ----------
 set "PROJ="
-for %%P in ("!GAMEDIR!\ModProject_DRVmqs" "!GAMEDIR!\..\ModProject_DRVmqs" "!GAMEDIR!\..\..\ModProject_DRVmqs") do call :tryproj "%%~fP"
+for %%P in ("!GAMEDIR!\ModProject_DRVmqs" "!GAMEDIR!\..\Mod_GT\ModProject_DRVmqs" "!GAMEDIR!\..\ModProject_DRVmqs" "!GAMEDIR!\..\..\ModProject_DRVmqs") do call :tryproj "%%~fP"
 if not defined PROJ for /d %%A in ("!GAMEDIR!\..\Mod_*") do call :tryproj "%%~fA\ModProject_DRVmqs"
+if not defined PROJ for %%P in ("!GAMEDIR!\..") do for /d %%A in ("%%~fP\Mod_*") do call :tryproj "%%~fA\ModProject_DRVmqs"
 if not defined PROJ (
     echo [INFO] editor project not found - creating next to game dir.
     set "PROJ=!GAMEDIR!\..\ModProject_DRVmqs"
@@ -81,13 +82,13 @@ rem ---------- 5. reference check + dll\ population for VS ----------
 set "ML=!GAMEDIR!\MelonLoader"
 set "ILOUT=!ML!\Dependencies\Il2CppAssemblyGenerator\Cpp2IL\cpp2il_out"
 set "FW=%WINDIR%\Microsoft.NET\Framework64\v4.0.30319"
-if not exist "!ILOUT!\Assembly-CSharp.dll" (
-    echo [ERROR] missing cpp2il_out\Assembly-CSharp.dll
-    echo         Run the game once fully first (MelonLoader generates it), then rerun.
-    >>"%LOG%" echo [FAIL] missing !ILOUT!\Assembly-CSharp.dll
-    pause
-    exit /b 1
-)
+if exist "!ILOUT!\Assembly-CSharp.dll" goto :ilout_ok
+echo [ERROR] missing cpp2il_out\Assembly-CSharp.dll
+echo         Run the game once fully first, then rerun this script.
+>>"%LOG%" echo [FAIL] missing !ILOUT!\Assembly-CSharp.dll
+pause
+exit /b 1
+:ilout_ok
 >>"%LOG%" echo [step4c] ILOUT ok=[!ILOUT!]
 if exist "%~dp0build.rsp" del /q "%~dp0build.rsp"
 set "DLLDIR=!CODEDIR!\dll"
