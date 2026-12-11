@@ -73,13 +73,13 @@ internal static class YunLanCore
     /// <summary>探针A：ModMain 被实例化时触发（static ctor）。内容＝loader 实际用的 key。</summary>
     public static void NoteCreated(string ns)
     {
-        WriteProbe("YunLan_TypeCreated.txt", "type created: " + ns + ".ModMain");
+        WriteProbe("YunLan_TypeCreated.txt", "v5 type created: " + ns + ".ModMain");
     }
 
     /// <summary>探针B：Init 被调用时触发</summary>
     public static void Boot(string who)
     {
-        WriteProbe("YunLan_Init_Probe.txt", "Init fired: " + who);
+        WriteProbe("YunLan_Init_Probe.txt", "v5 Init fired: " + who);
 
         if (booted) return;
         booted = true;
@@ -103,7 +103,7 @@ internal static class YunLanCore
         // 右下角浮动提示：进游戏一眼可见的验收信号
         try
         {
-            UITipItem.AddTip("云岚仙缘 · 管线测试已加载 (" + who + ")");
+            UITipItem.AddTip("云岚仙缘 · 管线测试已加载 v5 (" + who + ")");
         }
         catch (Exception e)
         {

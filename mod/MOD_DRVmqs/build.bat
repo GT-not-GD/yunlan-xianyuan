@@ -149,7 +149,7 @@ if errorlevel 1 (
 )
 if not exist "!EXP!\ModExportData.cache" copy /y "%~dp0template\ModExportData.cache" "!EXP!\ModExportData.cache" >nul
 if not exist "!EXP!\ModCode\dll\ModMain.xml" copy /y "%~dp0template\ModMain.xml" "!EXP!\ModCode\dll\ModMain.xml" >nul
-echo built %DATE% %TIME%>"!EXP!\package_stamp.txt"
+echo built v5 %DATE% %TIME%>"!EXP!\package_stamp.txt"
 >>"%LOG%" echo [step6] packaged=!EXP!
 echo [OK] package ready: !EXP!
 echo      - ModExportData.cache (borrowed sample id)
@@ -157,9 +157,9 @@ echo      - ModCode\dll\MOD_BCtMGR.dll
 if exist "!EXPROOT!" for /d %%X in ("!EXPROOT!\*") do >>"%LOG%" echo [exp] %%~nxX
 
 echo ============================================
-echo [DONE] mod package ready
+echo [DONE] mod package ready  (version v5)
 echo Prove the build is fresh: Mod_DRVmqs\package_stamp.txt must exist
-echo with today's date. If missing, the package step did not run.
+echo with today's date and "built v5". If missing, package step did not run.
 echo.
 echo Next: start the game, wait ~10 seconds at main menu, quit,
 echo then check probes in TWO places (same two file names):
