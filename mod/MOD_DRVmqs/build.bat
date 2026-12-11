@@ -11,7 +11,7 @@ title Mod Build MOD_DRVmqs
 set "LOG=%~dp0build_log.txt"
 >>"%LOG%" echo ========== build start %date% %time% ==========
 echo ============================================
-echo    Mod build  (MOD_DRVmqs / ModProject_DRVmqs)
+echo    Mod build  (MOD_DRVmqs, editor-free)
 echo ============================================
 
 rem ---------- 1. locate game dir ----------
@@ -37,23 +37,7 @@ if not exist "!GAMEDIR!\guigubahuang.exe" goto :fail_dir
 echo [OK] game dir: !GAMEDIR!
 > "%~dp0game_path.txt" echo !GAMEDIR!
 
-rem ---------- 2. locate editor project ModProject_DRVmqs ----------
-set "PROJ="
-for %%P in ("!GAMEDIR!\ModProject_DRVmqs" "!GAMEDIR!\..\Mod_GT\ModProject_DRVmqs" "!GAMEDIR!\..\ModProject_DRVmqs" "!GAMEDIR!\..\..\ModProject_DRVmqs") do call :tryproj "%%~fP"
-if not defined PROJ for /d %%A in ("!GAMEDIR!\..\Mod_*") do call :tryproj "%%~fA\ModProject_DRVmqs"
-if not defined PROJ for %%P in ("!GAMEDIR!\..") do for /d %%A in ("%%~fP\Mod_*") do call :tryproj "%%~fA\ModProject_DRVmqs"
-rem last resort: find any ModProject.cache under the game's parent folder
-if not defined PROJ for /f "delims=" %%F in ('dir /b /s /a-d "!GAMEDIR!\..\ModProject.cache" 2^>nul') do call :setproj "%%~F"
-if not defined PROJ (
-    echo [INFO] editor project not found - creating next to game dir.
-    set "PROJ=!GAMEDIR!\..\ModProject_DRVmqs"
-)
-set "CODEDIR=!PROJ!\ModProject\ModCode\ModMain"
-if not exist "!CODEDIR!" mkdir "!CODEDIR!"
->>"%LOG%" echo [step2] PROJ=[!PROJ!]
-echo [OK] project: !CODEDIR!
-
-rem ---------- 3. locate C# compiler ----------
+rem ---------- 2. locate C# compiler ----------
 set "CSC="
 for /d %%V in ("!PF86!\Microsoft Visual Studio\2022\*") do call :setcsc "%%~V\MSBuild\Current\Bin\Roslyn\csc.exe"
 for /d %%V in ("!PFX!\Microsoft Visual Studio\2022\*") do call :setcsc "%%~V\MSBuild\Current\Bin\Roslyn\csc.exe"
@@ -61,7 +45,7 @@ for /d %%V in ("!PF86!\Microsoft Visual Studio\2019\*") do call :setcsc "%%~V\MS
 for /d %%V in ("!PFX!\Microsoft Visual Studio\2019\*") do call :setcsc "%%~V\MSBuild\Current\Bin\Roslyn\csc.exe"
 if not defined CSC if exist "%WINDIR%\Microsoft.NET\Framework64\v4.0.30319\csc.exe" set "CSC=%WINDIR%\Microsoft.NET\Framework64\v4.0.30319\csc.exe"
 if not defined CSC if exist "%WINDIR%\Microsoft.NET\Framework\v4.0.30319\csc.exe" set "CSC=%WINDIR%\Microsoft.NET\Framework\v4.0.30319\csc.exe"
->>"%LOG%" echo [step3] CSC=[!CSC!]
+>>"%LOG%" echo [step2] CSC=[!CSC!]
 if not defined CSC (
     echo [ERROR] no C# compiler found.
     echo         Install VS 2022 Build Tools, then rerun this script.
@@ -69,18 +53,10 @@ if not defined CSC (
     pause
     exit /b 1
 )
->>"%LOG%" echo [step3b] compiler ok
+>>"%LOG%" echo [step2b] compiler ok
 echo [OK] compiler: !CSC!
 
-rem ---------- 4. stage project files (first time only; edit the project-side copies) ----------
->>"%LOG%" echo [step4a] staging project files
-if not exist "!CODEDIR!\ModMain.cs" copy /y "%~dp0ModMain.cs" "!CODEDIR!\" >nul
-if not exist "!CODEDIR!\AssemblyInfo.cs" copy /y "%~dp0AssemblyInfo.cs" "!CODEDIR!\" >nul
-if not exist "!CODEDIR!\ModMain.csproj" copy /y "%~dp0ModMain.csproj" "!CODEDIR!\" >nul
-if not exist "!CODEDIR!\ModMain.sln" copy /y "%~dp0ModMain.sln" "!CODEDIR!\" >nul
->>"%LOG%" echo [step4b] staged
-
-rem ---------- 5. reference check + dll\ population for VS ----------
+rem ---------- 3. references ----------
 set "ML=!GAMEDIR!\MelonLoader"
 set "ILOUT=!ML!\Dependencies\Il2CppAssemblyGenerator\Cpp2IL\cpp2il_out"
 set "FW=%WINDIR%\Microsoft.NET\Framework64\v4.0.30319"
@@ -91,20 +67,19 @@ echo         Run the game once fully first, then rerun this script.
 pause
 exit /b 1
 :ilout_ok
->>"%LOG%" echo [step4c] ILOUT ok=[!ILOUT!]
+>>"%LOG%" echo [step3] ILOUT ok=[!ILOUT!]
 if exist "%~dp0build.rsp" del /q "%~dp0build.rsp"
-set "DLLDIR=!CODEDIR!\dll"
+set "DLLDIR=%~dp0dll"
 if not exist "!DLLDIR!" mkdir "!DLLDIR!"
-if not exist "!CODEDIR!\bin\Release" mkdir "!CODEDIR!\bin\Release"
->>"%LOG%" echo [step4d] dirs ready DLLDIR=[!DLLDIR!]
+if not exist "%~dp0bin\Release" mkdir "%~dp0bin\Release"
 set "ARGS=/nologo /target:library /optimize+"
-set "ARGS=!ARGS! /out:"!CODEDIR!\bin\Release\MOD_DRVmqs.dll""
+set "ARGS=!ARGS! /out:"%~dp0bin\Release\MOD_DRVmqs.dll""
 set "ARGS=!ARGS! /r:"!FW!\mscorlib.dll""
 set "ARGS=!ARGS! /r:"!FW!\System.dll""
 set "ARGS=!ARGS! /r:"!FW!\System.Core.dll""
 set "ARGS=!ARGS! /r:"!FW!\Microsoft.CSharp.dll""
 set "MISSING="
->>"%LOG%" echo [step4e] resolving references
+>>"%LOG%" echo [step3a] resolving references
 call :addreq "Assembly-CSharp.dll"
 call :addreq "MelonLoader.dll"
 call :addreq "0Harmony.dll"
@@ -120,7 +95,7 @@ call :addopt "Newtonsoft.Json.dll"
 call :addopt "UnhollowerBaseLib.dll"
 call :addopt "DOTween.dll"
 call :addopt "Assembly-CSharp-firstpass.dll"
->>"%LOG%" echo [step5] MISSING=[!MISSING!]
+>>"%LOG%" echo [step4] MISSING=[!MISSING!]
 if defined MISSING (
     echo [ERROR] missing required references:%MISSING%
     echo         Make sure the game folder is complete and MelonLoader ran at least once.
@@ -128,13 +103,13 @@ if defined MISSING (
     pause
     exit /b 1
 )
-set "ARGS=!ARGS! "!CODEDIR!\ModMain.cs""
-set "ARGS=!ARGS! "!CODEDIR!\AssemblyInfo.cs""
->>"%LOG%" echo [step5b] args ready
+set "ARGS=!ARGS! "%~dp0ModMain.cs""
+set "ARGS=!ARGS! "%~dp0AssemblyInfo.cs""
+>>"%LOG%" echo [step4b] args ready
 
-rem ---------- 6. compile ----------
+rem ---------- 4. compile (sources live next to this script) ----------
 echo [..] compiling...
->>"%LOG%" echo [step6] compiling...
+>>"%LOG%" echo [step5] compiling...
 "!CSC!" !ARGS! >>"%LOG%" 2>&1
 if errorlevel 1 (
     echo [ERROR] compile failed - see build_log.txt for details.
@@ -142,41 +117,47 @@ if errorlevel 1 (
     pause
     exit /b 1
 )
-if not exist "!CODEDIR!\bin\Release\MOD_DRVmqs.dll" (
+if not exist "%~dp0bin\Release\MOD_DRVmqs.dll" (
     echo [ERROR] MOD_DRVmqs.dll was not produced.
     >>"%LOG%" echo [FAIL] dll not produced
     pause
     exit /b 1
 )
+>>"%LOG%" echo [step5b] built ok
 
-rem ---------- 7. deploy into ModExportData if the game already created it ----------
-set "EXP=!GAMEDIR!\ModExportData\Mod_DRVmqs"
-if exist "!EXP!" (
-    if not exist "!EXP!\ModCode\dll" mkdir "!EXP!\ModCode\dll"
-    copy /y "!CODEDIR!\bin\Release\MOD_DRVmqs.dll" "!EXP!\ModCode\dll\" >nul
-    if errorlevel 1 (
-        echo [ERROR] copy to ModExportData failed.
-        >>"%LOG%" echo [FAIL] copy to ModExportData
-        pause
-        exit /b 1
-    )
-    echo [OK] copied to ModExportData\Mod_DRVmqs\ModCode\dll\
-    >>"%LOG%" echo [step7] deployed
-) else (
-    echo [NOTE] ModExportData\Mod_DRVmqs does not exist yet.
-    echo        The game mod editor creates it on its first export/debug run.
+rem ---------- 5. package into ModExportData (no editor needed) ----------
+rem    Mod_DRVmqs\
+rem      ModExportData.cache        <- borrowed sample cache (encrypted id ticket)
+rem      ModCode\dll\MOD_DRVmqs.dll <- our identity rem      ModCode\dll\MOD_BCtMGR.dll <- same bytes, name the borrowed cache may expect
+rem      ModCode\dll\ModMain.xml    <- compiler doc (irrelevant to loader, kept for looks)
+set "EXPROOT=!GAMEDIR!\ModExportData"
+set "EXP=!EXPROOT!\Mod_DRVmqs"
+if not exist "!EXPROOT!" mkdir "!EXPROOT!"
+if not exist "!EXP!\ModCode\dll" mkdir "!EXP!\ModCode\dll"
+copy /y "%~dp0bin\Release\MOD_DRVmqs.dll" "!EXP!\ModCode\dll\MOD_DRVmqs.dll" >nul
+if errorlevel 1 (
+    echo [ERROR] copy dll into ModExportData failed.
+    >>"%LOG%" echo [FAIL] copy dll
+    pause
+    exit /b 1
 )
+copy /y "%~dp0bin\Release\MOD_DRVmqs.dll" "!EXP!\ModCode\dll\MOD_BCtMGR.dll" >nul
+if not exist "!EXP!\ModExportData.cache" copy /y "%~dp0template\ModExportData.cache" "!EXP!\ModExportData.cache" >nul
+if not exist "!EXP!\ModCode\dll\ModMain.xml" copy /y "%~dp0template\ModMain.xml" "!EXP!\ModCode\dll\ModMain.xml" >nul
+>>"%LOG%" echo [step6] packaged=!EXP!
+echo [OK] package ready: !EXP!
+echo      - ModExportData.cache (borrowed sample id)
+echo      - ModCode\dll\MOD_DRVmqs.dll + MOD_BCtMGR.dll
+if exist "!EXPROOT!" for /d %%X in ("!EXPROOT!\*") do >>"%LOG%" echo [exp] %%~nxX
+
 echo ============================================
-echo [DONE] built: !CODEDIR!\bin\Release\MOD_DRVmqs.dll
-echo Next:
-echo   1. In game mod editor: export/debug this project once
-echo      (creates ModExportData\Mod_DRVmqs)
-echo   2. Run build.bat again - it deploys MOD_DRVmqs.dll into that folder
-echo   3. Start the game: mod list should show MOD_DRVmqs;
-echo      check bottom-right tip / console [YunLan] log
-echo   4. If an error appears, copy its exact text back to the assistant
+echo [DONE] mod package ready
+echo Next: start the game, then check:
+echo   1. bottom-right tip: 云岚仙缘 - pipeline loaded
+echo   2. console log lines starting with [云岚仙缘]
+echo   3. if error appears, copy its exact text back to the assistant
 echo ============================================
->>"%LOG%" echo [DONE] built ok
+>>"%LOG%" echo [DONE] packaged ok
 pause
 exit /b 0
 
@@ -192,10 +173,6 @@ exit /b 0
 
 :tryd1
 if not defined GAMEDIR if exist "%~1guigubahuang.exe" set "GAMEDIR=%~1"
-exit /b 0
-
-:tryproj
-if not defined PROJ if exist "%~1\ModProject\ModProject.cache" set "PROJ=%~1"
 exit /b 0
 
 :setcsc

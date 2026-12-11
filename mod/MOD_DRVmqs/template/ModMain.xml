@@ -1,0 +1,17 @@
+<?xml version="1.0"?>
+<doc>
+    <assembly>
+        <name>MOD_DRVmqs</name>
+    </assembly>
+    <members>
+        <member name="T:MOD_DRVmqs.ModMain">
+            <summary>
+            云岚仙缘管线测试入口。加载规则（反汇编 GGBH_MOD.dll 所得）：
+            loader 执行 asm.GetType(key + ".ModMain") 再反射调用 Init()/Destroy()。
+            key 来自模组 cache 的命名空间字段；本模组借用样例 Mod_BCtMGR 的
+            cache，因此同一程序集内同时提供 MOD_DRVmqs.ModMain 与
+            MOD_BCtMGR.ModMain 两个入口，任一 key 均可命中。
+            </summary>
+        </member>
+    </members>
+</doc>

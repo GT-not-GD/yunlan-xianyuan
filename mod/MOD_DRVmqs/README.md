@@ -1,52 +1,48 @@
-# 云岚仙缘 · 管线测试模组（MOD_DRVmqs，绑定模组编辑器工程 ModProject_DRVmqs）
+# MOD_DRVmqs · 云岚管线测试模组（免编辑器）
 
-你已在游戏里用**模组编辑器 → 编写代码**创建了模组：
-- 模组 ID：`DRVmqs`，命名空间：`MOD_DRVmqs`（来自 `ModData.cache` 的 `modNamespace`）
-- 编辑器工程：`<安装目录>\Mod_GT\ModProject_DRVmqs\ModProject\`
-- 本工具负责：把 VS 工程补进该目录 → 编译 → DLL 落到 `bin\Release\` → 交给游戏导出加载
+一条命令＝**编译 → 打包 → 部署**。不需要打开模组编辑器。
 
-## 目录关系
+## 用法（三步）
+
+1. **双击 `build.bat`**（首次会问游戏目录，粘贴 `guigubahuang.exe` 所在文件夹；窗口不会自己关）
+2. 看到 `[DONE] mod package ready` 即成功
+3. **开游戏** → 看两处验收信号：
+   - 右下角浮动提示：`云岚仙缘 · 管线测试已加载 (...)`
+   - 控制台日志：`[云岚仙缘] ... Init 完成`、`帧回调心跳 OK`
+
+出错时把整个 `build_log.txt` 发给助手。
+
+## 脚本做了什么
 
 ```
-鬼谷八荒 v1.2.113.259\
-├── Mod_GT\ModProject_DRVmqs\ModProject\        ← 编辑器工程（本工具写入）
-│   ├── ModProject.cache / ModData.cache         （编辑器生成，勿动）
-│   └── ModCode\ModMain\
-│       ├── ModMain.cs / AssemblyInfo.cs         （首次运行本工具自动放好）
-│       ├── ModMain.csproj / ModMain.sln         （可用 VS 打开，可选）
-│       ├── dll\                                 （引用 DLL，自动从游戏拷入）
-│       └── bin\Release\MOD_DRVmqs.dll           ← 编译产物（游戏从这里取）
-└── Tale of Immortal\                            ← 游戏目录（guigubahuang.exe 在这）
-    └── ModExportData\Mod_DRVmqs\                ← 首次「进入游戏调试」后由游戏创建
+定位游戏目录 → 定位 csc → 收集引用（MelonLoader/游戏 DLL）
+→ 编译本目录的 ModMain.cs + AssemblyInfo.cs → bin\Release\MOD_DRVmqs.dll
+→ 打包进游戏：Tale of Immortal\ModExportData\Mod_DRVmqs\
+     ModExportData.cache          ← 借用样例 Mod_BCtMGR 的加密身份证
+     ModCode\dll\MOD_DRVmqs.dll   ← 我们的身份
+     ModCode\dll\MOD_BCtMGR.dll   ← 同内容换名（借用 cache 可能要求的文件名）
+     ModCode\dll\ModMain.xml      ← 编译器文档（加载器不看，仅装饰）
 ```
 
-## 使用步骤
+## 为什么不需要编辑器（反汇编 GGBH_MOD.dll 的结论）
 
-1. **双击 `build.bat`**（首次会问游戏目录，之后记住；**窗口不会再自己关闭**——失败原因也会留在 `build_log.txt`，出问题把整个文件发我即可）
-   - 自动定位编辑器工程 → 补齐工程文件 → 编译 → `bin\Release\MOD_DRVmqs.dll`
-   - 若 `ModExportData\Mod_DRVmqs` 已存在，会顺手把 DLL 拷进去
-2. **回游戏 → 模组编辑器 → 「进入游戏调试」**（它负责把 Release 的 DLL 导出进游戏并加载）
-3. 验证三件事：
-   - 模组列表出现你的模组（name=test）
-   - 进游戏右下角弹「云岚仙缘 · 管线测试已加载」
-   - 控制台（`--melonloader.showconsole`）有 `[云岚仙缘]` 日志
+| 编辑器产物 | 是否必需 | 我们的对策 |
+|---|---|---|
+| `ModMain.xml` | **否**——它只是编译器 XML 文档；软甜废里是从样例抄的旧文件（名字都没改），照样运行 | 自己写（`template/`） |
+| `ModExcel/*.json` 数据表 | **否**——软甜废零数据表纯 DLL 跑通 | 内容全进 DLL（软甜废路线） |
+| `ModExportData.cache` | **是**——模组身份证，`1b8bg` 加密，目前无法伪造 | **借**样例 Mod_BCtMGR 的（`template/`），后续破解或一次性用编辑器生成自己的 |
+| 代码/命名空间 | 编辑器不管代码 | 自己编译；loader 规则＝`asm.GetType(key + ".ModMain")` → 反射调 `Init()`/`Destroy()`，key 来自 cache |
+
+同一 DLL 内提供 `MOD_DRVmqs.ModMain` 与 `MOD_BCtMGR.ModMain` 两个入口，
+无论 loader 从哪拿到 key 都能命中；报错信息会直接写出它找的 key（`找不到Type"...ModMain"`），
+下一轮把对应命名空间补上即可。
 
 ## 改代码
 
-**改工程侧的副本**：`Mod_GT\...\ModCode\ModMain\ModMain.cs`（build.bat 首次运行后不再覆盖它）。
-改完重新双击 `build.bat` 即可。命名空间必须保持 `MOD_DRVmqs`，DLL 名必须保持 `MOD_DRVmqs.dll`。
+直接改本目录 `ModMain.cs`（这就是唯一源码，不再有工程侧副本），重新双击 `build.bat`。
+命名空间/DLL 名规则见文件头注释。
 
-## 常见问题
+## 备用通道
 
-- **「进入游戏调试」报错**：把报错原话贴给助手（缺工程/缺 DLL/路径问题都能从原文定位）。
-- **模组列表不出现**：确认 `ModExportData\Mod_DRVmqs\ModCode\dll\MOD_DRVmqs.dll` 存在；
-  缓存 `ModExportData.cache` 必须由游戏自己生成（手搓无效，`excelEncrypt:true`）。
-- **找不到编译器**：装 [VS 2022 Build Tools](https://visualstudio.microsoft.com/zh-hans/downloads/)（勾“.NET 桌面生成工具”）。
-- **引用缺失（CS0012）**：把报错里的 DLL 名加进 `build.bat` 的 `:addreq`/`:addopt`。
-- **中文路径**：v2 起无 chcp、无 rsp 中转，中文系统/中文路径原生支持。
-
-## 下一步（管线通过后）
-
-云岚内容包：`ModData.cache` 里已确认编辑器可直接配置
-`npcAddWorld`(NPC) / `fortuitousEvent`(奇遇) / `dramaDialogue`(对话) / `taskBase`(任务) / `itemProps`(物品)——
-配置为主、代码为辅，把柳如烟/玄清子/林越塞进八荒。
+MelonLoader 控制台有隐藏命令（反汇编发现）：`LoadDll <路径> <命名空间>`、`InitModMain`、`DestroyModMain`——
+自动加载失败时可手动点火。
