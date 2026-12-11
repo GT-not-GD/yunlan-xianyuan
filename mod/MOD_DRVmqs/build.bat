@@ -42,6 +42,8 @@ set "PROJ="
 for %%P in ("!GAMEDIR!\ModProject_DRVmqs" "!GAMEDIR!\..\Mod_GT\ModProject_DRVmqs" "!GAMEDIR!\..\ModProject_DRVmqs" "!GAMEDIR!\..\..\ModProject_DRVmqs") do call :tryproj "%%~fP"
 if not defined PROJ for /d %%A in ("!GAMEDIR!\..\Mod_*") do call :tryproj "%%~fA\ModProject_DRVmqs"
 if not defined PROJ for %%P in ("!GAMEDIR!\..") do for /d %%A in ("%%~fP\Mod_*") do call :tryproj "%%~fA\ModProject_DRVmqs"
+rem last resort: find any ModProject.cache under the game's parent folder
+if not defined PROJ for /f "delims=" %%F in ('dir /b /s /a-d "!GAMEDIR!\..\ModProject.cache" 2^>nul') do call :setproj "%%~F"
 if not defined PROJ (
     echo [INFO] editor project not found - creating next to game dir.
     set "PROJ=!GAMEDIR!\..\ModProject_DRVmqs"
@@ -167,9 +169,12 @@ if exist "!EXP!" (
 echo ============================================
 echo [DONE] built: !CODEDIR!\bin\Release\MOD_DRVmqs.dll
 echo Next:
-echo   1. In game: mod editor - debug play button (exports + loads)
-echo   2. Check mod list / bottom-right tip / console [YunLan] log
-echo   3. If an error appears, copy its exact text back to the assistant
+echo   1. In game mod editor: export/debug this project once
+echo      (creates ModExportData\Mod_DRVmqs)
+echo   2. Run build.bat again - it deploys MOD_DRVmqs.dll into that folder
+echo   3. Start the game: mod list should show MOD_DRVmqs;
+echo      check bottom-right tip / console [YunLan] log
+echo   4. If an error appears, copy its exact text back to the assistant
 echo ============================================
 >>"%LOG%" echo [DONE] built ok
 pause
