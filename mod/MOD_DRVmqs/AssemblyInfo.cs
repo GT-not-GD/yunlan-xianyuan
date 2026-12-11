@@ -1,9 +1,9 @@
 ﻿using System.Reflection;
 using System.Runtime.InteropServices;
 
-// 模组显示信息：游戏模组列表里的名字/版本/作者来自这些特性
+// 模组显示信息（模组列表的名字主要来自 ModProject.cache 的 name 字段）
 [assembly: AssemblyTitle("云岚仙缘-管线测试")]
-[assembly: AssemblyDescription("云岚仙缘 pipeline test mod")]
+[assembly: AssemblyDescription("YunLan pipeline test mod for ModProject_DRVmqs")]
 [assembly: AssemblyConfiguration("")]
 [assembly: AssemblyCompany("YunLan")]
 [assembly: AssemblyProduct("云岚仙缘")]

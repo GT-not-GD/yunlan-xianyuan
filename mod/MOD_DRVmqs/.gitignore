@@ -1,3 +1,7 @@
 game_path.txt
 build.rsp
+bin/
+obj/
+dll/
 *.dll
+*.user

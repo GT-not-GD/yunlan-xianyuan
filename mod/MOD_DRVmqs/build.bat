@@ -1,9 +1,8 @@
 @echo off
 setlocal enabledelayedexpansion
-title YunLan MOD Build
+title Mod Build MOD_DRVmqs
 echo ============================================
-echo    YunLan MOD build  (MOD_yunlan)
-echo    Chinese-path friendly / no chcp / no rsp
+echo    Mod build  (MOD_DRVmqs / ModProject_DRVmqs)
 echo ============================================
 
 rem ---------- 1. locate game dir ----------
@@ -24,7 +23,19 @@ if not exist "!GAMEDIR!\guigubahuang.exe" goto :fail_dir
 echo [OK] game dir: !GAMEDIR!
 > "%~dp0game_path.txt" echo !GAMEDIR!
 
-rem ---------- 2. locate C# compiler ----------
+rem ---------- 2. locate editor project ModProject_DRVmqs ----------
+set "PROJ="
+for %%P in ("!GAMEDIR!\ModProject_DRVmqs" "!GAMEDIR!\..\ModProject_DRVmqs" "!GAMEDIR!\..\..\ModProject_DRVmqs") do call :tryproj "%%~fP"
+if not defined PROJ for /d %%A in ("!GAMEDIR!\..\Mod_*") do call :tryproj "%%~fA\ModProject_DRVmqs"
+if not defined PROJ (
+    echo [INFO] editor project not found - creating next to game dir.
+    set "PROJ=!GAMEDIR!\..\ModProject_DRVmqs"
+)
+set "CODEDIR=!PROJ!\ModProject\ModCode\ModMain"
+if not exist "!CODEDIR!" mkdir "!CODEDIR!"
+echo [OK] project: !CODEDIR!
+
+rem ---------- 3. locate C# compiler ----------
 set "CSC="
 for /d %%V in ("!PF86!\Microsoft Visual Studio\2022\*") do call :setcsc "%%~V\MSBuild\Current\Bin\Roslyn\csc.exe"
 for /d %%V in ("!PFX!\Microsoft Visual Studio\2022\*") do call :setcsc "%%~V\MSBuild\Current\Bin\Roslyn\csc.exe"
@@ -34,24 +45,34 @@ if not defined CSC if exist "%WINDIR%\Microsoft.NET\Framework64\v4.0.30319\csc.e
 if not defined CSC if exist "%WINDIR%\Microsoft.NET\Framework\v4.0.30319\csc.exe" set "CSC=%WINDIR%\Microsoft.NET\Framework\v4.0.30319\csc.exe"
 if not defined CSC (
     echo [ERROR] no C# compiler found.
-    echo         Install VS 2022 Build Tools, or use the in-game mod editor project instead.
+    echo         Install VS 2022 Build Tools, then rerun this script.
     pause
     exit /b 1
 )
 echo [OK] compiler: !CSC!
 
-rem ---------- 3. build argument list directly (no rsp file: Unicode argv = Chinese-safe) ----------
+rem ---------- 4. stage project files (first time only; edit the project-side copies) ----------
+if not exist "!CODEDIR!\ModMain.cs" copy /y "%~dp0ModMain.cs" "!CODEDIR!\" >nul
+if not exist "!CODEDIR!\AssemblyInfo.cs" copy /y "%~dp0AssemblyInfo.cs" "!CODEDIR!\" >nul
+if not exist "!CODEDIR!\ModMain.csproj" copy /y "%~dp0ModMain.csproj" "!CODEDIR!\" >nul
+if not exist "!CODEDIR!\ModMain.sln" copy /y "%~dp0ModMain.sln" "!CODEDIR!\" >nul
+
+rem ---------- 5. reference check + dll\ population for VS ----------
 set "ML=!GAMEDIR!\MelonLoader"
 set "ILOUT=!ML!\Dependencies\Il2CppAssemblyGenerator\Cpp2IL\cpp2il_out"
 set "FW=%WINDIR%\Microsoft.NET\Framework64\v4.0.30319"
 if not exist "!ILOUT!\Assembly-CSharp.dll" (
     echo [ERROR] missing cpp2il_out\Assembly-CSharp.dll
-    echo         Run the game once fully first (MelonLoader generates it), then rerun this script.
+    echo         Run the game once fully first (MelonLoader generates it), then rerun.
     pause
     exit /b 1
 )
 if exist "%~dp0build.rsp" del /q "%~dp0build.rsp"
+set "DLLDIR=!CODEDIR!\dll"
+if not exist "!DLLDIR!" mkdir "!DLLDIR!"
+if not exist "!CODEDIR!\bin\Release" mkdir "!CODEDIR!\bin\Release"
 set "ARGS=/nologo /target:library /optimize+"
+set "ARGS=!ARGS! /out:"!CODEDIR!\bin\Release\MOD_DRVmqs.dll""
 set "ARGS=!ARGS! /r:"!FW!\mscorlib.dll""
 set "ARGS=!ARGS! /r:"!FW!\System.dll""
 set "ARGS=!ARGS! /r:"!FW!\System.Core.dll""
@@ -78,10 +99,10 @@ if defined MISSING (
     pause
     exit /b 1
 )
-set "ARGS=!ARGS! "%~dp0ModMain.cs""
-set "ARGS=!ARGS! "%~dp0AssemblyInfo.cs""
+set "ARGS=!ARGS! "!CODEDIR!\ModMain.cs""
+set "ARGS=!ARGS! "!CODEDIR!\AssemblyInfo.cs""
 
-rem ---------- 4. compile ----------
+rem ---------- 6. compile ----------
 echo [..] compiling...
 "!CSC!" !ARGS!
 if errorlevel 1 (
@@ -89,28 +110,33 @@ if errorlevel 1 (
     pause
     exit /b 1
 )
-if not exist "%~dp0MOD_yunlan.dll" (
-    echo [ERROR] MOD_yunlan.dll was not produced.
+if not exist "!CODEDIR!\bin\Release\MOD_DRVmqs.dll" (
+    echo [ERROR] MOD_DRVmqs.dll was not produced.
     pause
     exit /b 1
 )
 
-rem ---------- 5. deploy to Mods ----------
-set "MODSDIR=!GAMEDIR!\Mods"
-if not exist "!MODSDIR!" mkdir "!MODSDIR!"
-copy /y "%~dp0MOD_yunlan.dll" "!MODSDIR!\" >nul
-if errorlevel 1 (
-    echo [ERROR] copy to Mods failed.
-    pause
-    exit /b 1
+rem ---------- 7. deploy into ModExportData if the game already created it ----------
+set "EXP=!GAMEDIR!\ModExportData\Mod_DRVmqs"
+if exist "!EXP!" (
+    if not exist "!EXP!\ModCode\dll" mkdir "!EXP!\ModCode\dll"
+    copy /y "!CODEDIR!\bin\Release\MOD_DRVmqs.dll" "!EXP!\ModCode\dll\" >nul
+    if errorlevel 1 (
+        echo [ERROR] copy to ModExportData failed.
+        pause
+        exit /b 1
+    )
+    echo [OK] copied to ModExportData\Mod_DRVmqs\ModCode\dll\
+) else (
+    echo [NOTE] ModExportData\Mod_DRVmqs does not exist yet.
+    echo        The game mod editor creates it on its first export/debug run.
 )
 echo ============================================
-echo [DONE] MOD_yunlan.dll deployed: !MODSDIR!
-echo Verify in game: see README.md (3 checks)
-echo   - mod list: yunlan pipeline test v1.0.0.0
-echo   - in-game bottom-right tip on entering world
-echo   - console lines tagged with the mod prefix
-echo      (add --melonloader.showconsole to the game shortcut)
+echo [DONE] built: !CODEDIR!\bin\Release\MOD_DRVmqs.dll
+echo Next:
+echo   1. In game: mod editor - debug play button (exports + loads)
+echo   2. Check mod list / bottom-right tip / console [YunLan] log
+echo   3. If an error appears, copy its exact text back to the assistant
 echo ============================================
 pause
 exit /b 0
@@ -129,6 +155,10 @@ exit /b 0
 if not defined GAMEDIR if exist "%~1guigubahuang.exe" set "GAMEDIR=%~1"
 exit /b 0
 
+:tryproj
+if not defined PROJ if exist "%~1\ModProject\ModProject.cache" set "PROJ=%~1"
+exit /b 0
+
 :setcsc
 if not defined CSC if exist "%~1" set "CSC=%~1"
 exit /b 0
@@ -144,12 +174,20 @@ exit /b 0
 
 :addreq
 call :finddll "%~1"
-if defined FOUND (set "ARGS=!ARGS! /r:""!FOUND!""") else set "MISSING=!MISSING! %~1"
+if defined FOUND (
+    set "ARGS=!ARGS! /r:"!FOUND!""
+    if not exist "!DLLDIR!\%~1" copy /y "!FOUND!" "!DLLDIR!\" >nul
+) else (
+    set "MISSING=!MISSING! %~1"
+)
 exit /b 0
 
 :addopt
 call :finddll "%~1"
-if defined FOUND (set "ARGS=!ARGS! /r:"!FOUND!"")
+if defined FOUND (
+    set "ARGS=!ARGS! /r:"!FOUND!""
+    if not exist "!DLLDIR!\%~1" copy /y "!FOUND!" "!DLLDIR!\" >nul
+)
 exit /b 0
 
 :fail_dir

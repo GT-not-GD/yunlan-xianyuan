@@ -2,12 +2,12 @@
 using System.Reflection;
 using UnityEngine;
 
-namespace MOD_yunlan
+namespace MOD_DRVmqs
 {
     /// <summary>
-    /// 云岚仙缘 · 管线测试模组
-    /// 验证链路：build.bat 编译 → 拷贝 Mods\ → 游戏加载 → 提示/日志
-    /// 注意：命名空间必须与 DLL 文件名一致（MOD_yunlan），否则加载失败。
+    /// 云岚仙缘 · 管线测试模组（模组编辑器工程：ModProject_DRVmqs）
+    /// 命名空间必须与 ModData.cache 的 modNamespace 一致（MOD_DRVmqs），
+    /// 程序集名也必须一致（MOD_DRVmqs.dll），否则游戏加载失败。
     /// </summary>
     public class ModMain
     {
@@ -26,7 +26,7 @@ namespace MOD_yunlan
                 harmony.UnpatchSelf();
                 harmony = null;
             }
-            harmony = new HarmonyLib.Harmony("MOD_yunlan");
+            harmony = new HarmonyLib.Harmony("MOD_DRVmqs");
             harmony.PatchAll(Assembly.GetExecutingAssembly());
 
             // 游戏内浮动提示（右下角），证明模组在游戏里活了
@@ -43,7 +43,7 @@ namespace MOD_yunlan
             heartbeats = 0;
             corUpdate = g.timer.Frame(new Action(OnUpdate), 60, true);
 
-            Debug.Log("[云岚仙缘] MOD_yunlan Init 完成，管线测试运行中");
+            Debug.Log("[云岚仙缘] MOD_DRVmqs Init 完成，管线测试运行中");
         }
 
         private void OnUpdate()
@@ -70,7 +70,7 @@ namespace MOD_yunlan
                 harmony.UnpatchSelf();
                 harmony = null;
             }
-            Debug.Log("[云岚仙缘] MOD_yunlan 已卸载");
+            Debug.Log("[云岚仙缘] MOD_DRVmqs 已卸载");
         }
     }
 }
