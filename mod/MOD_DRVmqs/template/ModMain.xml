@@ -1,7 +1,7 @@
 <?xml version="1.0"?>
 <doc>
     <assembly>
-        <name>MOD_DRVmqs</name>
+        <name>MOD_BCtMGR</name>
     </assembly>
     <members>
         <member name="T:MOD_DRVmqs.ModMain">

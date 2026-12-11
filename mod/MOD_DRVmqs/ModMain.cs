@@ -27,8 +27,38 @@ internal static class YunLanCore
     private static int heartbeats;
     private static bool booted;
 
+    /// <summary>
+    /// 探针A：ModMain 被实例化时触发（static ctor）。文件内容直接揭示 loader 用的 key。
+    /// 写在 MelonLoader\ 下（与 GGBH_MOD 自己的标记文件同处），不依赖任何日志系统。
+    /// </summary>
+    public static void NoteCreated(string ns)
+    {
+        try
+        {
+            string p = System.IO.Path.Combine(
+                Environment.CurrentDirectory, "MelonLoader", "YunLan_TypeCreated.txt");
+            System.IO.File.WriteAllText(p,
+                DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss") + "  type created: " + ns + ".ModMain");
+        }
+        catch
+        {
+        }
+    }
+
+    /// <summary>探针B：Init 被调用时触发</summary>
     public static void Boot(string who)
     {
+        try
+        {
+            string p = System.IO.Path.Combine(
+                Environment.CurrentDirectory, "MelonLoader", "YunLan_Init_Probe.txt");
+            System.IO.File.WriteAllText(p,
+                DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss") + "  Init fired: " + who);
+        }
+        catch
+        {
+        }
+
         if (booted) return;
         booted = true;
 
@@ -96,6 +126,11 @@ namespace MOD_DRVmqs
     /// <summary>主入口（我们自己的命名空间）</summary>
     public class ModMain
     {
+        static ModMain()
+        {
+            YunLanCore.NoteCreated("MOD_DRVmqs");
+        }
+
         public void Init()
         {
             YunLanCore.Boot("MOD_DRVmqs");
@@ -118,6 +153,11 @@ namespace MOD_BCtMGR
     /// <summary>借用 cache 的入口（样例 Mod_BCtMGR 的 key）</summary>
     public class ModMain
     {
+        static ModMain()
+        {
+            YunLanCore.NoteCreated("MOD_BCtMGR");
+        }
+
         public void Init()
         {
             YunLanCore.Boot("MOD_BCtMGR");

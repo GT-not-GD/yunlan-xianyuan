@@ -19,10 +19,17 @@
 → 编译本目录的 ModMain.cs + AssemblyInfo.cs → bin\Release\MOD_DRVmqs.dll
 → 打包进游戏：Tale of Immortal\ModExportData\Mod_DRVmqs\
      ModExportData.cache          ← 借用样例 Mod_BCtMGR 的加密身份证
-     ModCode\dll\MOD_DRVmqs.dll   ← 我们的身份
-     ModCode\dll\MOD_BCtMGR.dll   ← 同内容换名（借用 cache 可能要求的文件名）
+     ModCode\dll\MOD_BCtMGR.dll   ← 单一 DLL；文件名与程序集名都对齐借用 cache
      ModCode\dll\ModMain.xml      ← 编译器文档（加载器不看，仅装饰）
 ```
+
+运行后验收（不看游戏画面，看三个标记文件，都在 `Tale of Immortal\MelonLoader\` 下）：
+
+| 文件 | 含义 |
+|---|---|
+| `YunLan_TypeCreated.txt` | loader 实例化了哪个命名空间（内容＝它用的 key） |
+| `YunLan_Init_Probe.txt` | `Init()` 是否真的跑了 |
+| `GGBH_MOD_LOAD_COMPLETE.txt` | 加载链源头（GGBH_MOD）是否活着 |
 
 ## 为什么不需要编辑器（反汇编 GGBH_MOD.dll 的结论）
 

@@ -73,7 +73,7 @@ set "DLLDIR=%~dp0dll"
 if not exist "!DLLDIR!" mkdir "!DLLDIR!"
 if not exist "%~dp0bin\Release" mkdir "%~dp0bin\Release"
 set "ARGS=/nologo /target:library /optimize+"
-set "ARGS=!ARGS! /out:"%~dp0bin\Release\MOD_DRVmqs.dll""
+set "ARGS=!ARGS! /out:"%~dp0bin\Release\MOD_BCtMGR.dll""
 set "ARGS=!ARGS! /r:"!FW!\mscorlib.dll""
 set "ARGS=!ARGS! /r:"!FW!\System.dll""
 set "ARGS=!ARGS! /r:"!FW!\System.Core.dll""
@@ -117,8 +117,8 @@ if errorlevel 1 (
     pause
     exit /b 1
 )
-if not exist "%~dp0bin\Release\MOD_DRVmqs.dll" (
-    echo [ERROR] MOD_DRVmqs.dll was not produced.
+if not exist "%~dp0bin\Release\MOD_BCtMGR.dll" (
+    echo [ERROR] MOD_BCtMGR.dll was not produced.
     >>"%LOG%" echo [FAIL] dll not produced
     pause
     exit /b 1
@@ -127,35 +127,37 @@ if not exist "%~dp0bin\Release\MOD_DRVmqs.dll" (
 
 rem ---------- 5. package into ModExportData (no editor needed) ----------
 rem    Mod_DRVmqs\
-rem      ModExportData.cache        <- borrowed sample cache (encrypted id ticket)
-rem      ModCode\dll\MOD_DRVmqs.dll <- our identity rem      ModCode\dll\MOD_BCtMGR.dll <- same bytes, name the borrowed cache may expect
-rem      ModCode\dll\ModMain.xml    <- compiler doc (irrelevant to loader, kept for looks)
+rem      ModExportData.cache     <- borrowed sample cache (encrypted id ticket)
+rem      ModCode\dll\MOD_BCtMGR.dll <- single dll; file name + assembly name
+rem                                   both match what the borrowed cache expects
+rem      ModCode\dll\ModMain.xml <- compiler doc (irrelevant to loader, kept for looks)
 set "EXPROOT=!GAMEDIR!\ModExportData"
 set "EXP=!EXPROOT!\Mod_DRVmqs"
 if not exist "!EXPROOT!" mkdir "!EXPROOT!"
 if not exist "!EXP!\ModCode\dll" mkdir "!EXP!\ModCode\dll"
-copy /y "%~dp0bin\Release\MOD_DRVmqs.dll" "!EXP!\ModCode\dll\MOD_DRVmqs.dll" >nul
+copy /y "%~dp0bin\Release\MOD_BCtMGR.dll" "!EXP!\ModCode\dll\MOD_BCtMGR.dll" >nul
 if errorlevel 1 (
     echo [ERROR] copy dll into ModExportData failed.
     >>"%LOG%" echo [FAIL] copy dll
     pause
     exit /b 1
 )
-copy /y "%~dp0bin\Release\MOD_DRVmqs.dll" "!EXP!\ModCode\dll\MOD_BCtMGR.dll" >nul
 if not exist "!EXP!\ModExportData.cache" copy /y "%~dp0template\ModExportData.cache" "!EXP!\ModExportData.cache" >nul
 if not exist "!EXP!\ModCode\dll\ModMain.xml" copy /y "%~dp0template\ModMain.xml" "!EXP!\ModCode\dll\ModMain.xml" >nul
 >>"%LOG%" echo [step6] packaged=!EXP!
 echo [OK] package ready: !EXP!
 echo      - ModExportData.cache (borrowed sample id)
-echo      - ModCode\dll\MOD_DRVmqs.dll + MOD_BCtMGR.dll
+echo      - ModCode\dll\MOD_BCtMGR.dll
 if exist "!EXPROOT!" for /d %%X in ("!EXPROOT!\*") do >>"%LOG%" echo [exp] %%~nxX
 
 echo ============================================
 echo [DONE] mod package ready
-echo Next: start the game, then check:
-echo   1. bottom-right tip: 云岚仙缘 - pipeline loaded
-echo   2. console log lines starting with [云岚仙缘]
-echo   3. if error appears, copy its exact text back to the assistant
+echo Next: start the game, wait a few seconds at main menu, quit,
+echo then check these three files in MelonLoader\ :
+echo   1. YunLan_TypeCreated.txt  - which key the loader picked (or missing)
+echo   2. YunLan_Init_Probe.txt   - did Init actually run (or missing)
+echo   3. GGBH_MOD_LOAD_COMPLETE.txt - is the loader chain alive
+echo Send their contents (or "missing") back to the assistant.
 echo ============================================
 >>"%LOG%" echo [DONE] packaged ok
 pause
