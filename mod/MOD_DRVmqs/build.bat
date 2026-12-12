@@ -2,7 +2,7 @@
 rem ===== wrapper: run inner script in a persistent cmd so the window
 rem ===== NEVER closes by itself (even if the inner script dies)
 if /i "%~1"=="--inner" goto :inner
-rem -- launcher (开始构建.bat) sets YUNLAN_NO_WRAPPER=1: run in THIS window
+rem -- launcher (StartBuild.bat) sets YUNLAN_NO_WRAPPER=1: run in THIS window
 if defined YUNLAN_NO_WRAPPER goto :inner
 cmd /k ""%~f0" --inner"
 exit /b 0
@@ -10,11 +10,11 @@ exit /b 0
 :inner
 setlocal enabledelayedexpansion
 chcp 65001 >nul
-title YunLan Mod Build v7.1
+title YunLan Mod Build v7.1.3
 set "LOG=%~dp0build_log.txt"
 >>"%LOG%" echo ========== build start %date% %time% ==========
 echo ============================================
-echo    云岚仙缘 mod build  v7.1  (MelonLoader, editor-free)
+echo    YunLan mod build  v7.1.3  (MelonLoader, editor-free)
 echo ============================================
 
 rem ---------- 1. locate game dir ----------
@@ -141,7 +141,9 @@ rem    loads it directly -- no ModExportData.cache, no borrowed identity.
 set "MODSDIR=!GAMEDIR!\Mods"
 if not exist "!MODSDIR!" mkdir "!MODSDIR!"
 rem remove our previous dll names from Mods (if any) so only the fresh one stays
-for %%N in (MOD_DRVmqs.dll MOD_BCtMGR.dll MOD_oeEtAh.dll 【大世界移动事件】云岚仙缘.dll 【大世界移动事件】云岚仙缘.dll.off YunLanXianYuan.dll YunLanXianYuan.dll.off) do if exist "!MODSDIR!\%%N" del /q "!MODSDIR!\%%N"
+for %%N in (MOD_DRVmqs.dll MOD_BCtMGR.dll MOD_oeEtAh.dll YunLanXianYuan.dll YunLanXianYuan.dll.off) do if exist "!MODSDIR!\%%N" del /q "!MODSDIR!\%%N"
+rem best-effort: purge leftover non-ASCII-named dll (old Chinese-named builds)
+powershell -NoProfile -Command "Get-ChildItem -LiteralPath '!MODSDIR!' -File -ErrorAction SilentlyContinue | Where-Object { $_.Name -match '[^\x00-\x7F]' } | Remove-Item -Force"
 copy /y "%~dp0bin\Release\MOD_DRVmqs.dll" "!MODSDIR!\YunLanXianYuan.dll" >nul
 if errorlevel 1 (
     echo [ERROR] copy dll into Mods failed.
@@ -155,15 +157,15 @@ if exist "!EXPROOT!\Mod_DRVmqs" rmdir /s /q "!EXPROOT!\Mod_DRVmqs"
 rem refresh probes from previous runs (both locations; stamp is rewritten after)
 if exist "!GAMEDIR!\MelonLoader" del /q "!GAMEDIR!\MelonLoader\YunLan_*.txt" 2>nul
 if exist "!MODSDIR!" del /q "!MODSDIR!\YunLan_*.txt" 2>nul
-echo built v7.1 %DATE% %TIME%>"!MODSDIR!\YunLan_stamp.txt"
+echo built v7.1.3 %DATE% %TIME%>"!MODSDIR!\YunLan_stamp.txt"
 >>"%LOG%" echo [step6] deployed=!MODSDIR!\YunLanXianYuan.dll
 echo [OK] deployed: !MODSDIR!\YunLanXianYuan.dll
 if exist "!EXPROOT!" for /d %%X in ("!EXPROOT!\*") do >>"%LOG%" echo [exp] %%~nxX
 
 echo ============================================
-echo [DONE] mod deployed  (version v7.1, MelonLoader direct-load)
+echo [DONE] mod deployed  (version v7.1.3, MelonLoader direct-load)
 echo Prove the build is fresh: Mods\YunLan_stamp.txt must exist
-echo with today's date and "built v7.1". If missing, deploy step did not run.
+echo with today's date and "built v7.1.3". If missing, deploy step did not run.
 echo.
 echo Next: start the game (no checkbox needed for our mod),
 echo enter world map, walk 2 steps, quit, then check probes:
@@ -171,17 +173,17 @@ echo   MelonLoader\YunLan_ML_Loaded.txt   = code ran at startup
 echo   MelonLoader\YunLan_Move_Event.txt  = move event fired (final test)
 echo (Mods\ next to the dll has the same two files as backup location)
 echo The black MelonLoader console should list: 2 Mods Loaded, then
-echo   "ModName ... by GGBH_MOD" and the YunLan mod (name in Chinese).
+echo   "ModName ... by GGBH_MOD" and the YunLan mod ([World Move Event] YunLan).
 echo If probes missing or the console shows "Illegal byte sequence":
 echo   see the WARNING below, then screenshot the console.
-echo On/Off toggle: double-click 开关云岚模组.bat (takes effect next launch;
+echo On/Off toggle: double-click ToggleMod.bat (takes effect next launch;
 echo 2 Mods = on, 1 Mod = off; game must be closed to switch).
 echo.
 echo WARNING - MelonLoader 0.5.4 cannot read NON-ASCII assembly paths:
 echo if the console throws "Illegal byte sequence ... get_code_base",
 echo the CHINESE characters in the game folder path are the cause.
-echo Fix = rename the game folder to English, e.g.:
-echo   ren "C:\All\Games\鬼谷八荒 v1.2.113.259" "C:\All\Games\ToI"
+echo Fix = rename the game folder to pure English, e.g. rename it to:
+echo   C:\All\Games\ToI
 echo (instant, reversible; this script re-finds the game automatically.)
 echo ============================================
 >>"%LOG%" echo [DONE] packaged ok
@@ -204,8 +206,8 @@ exit /b 0
 
 rem ---- find game near this script: descend nowhere first, then walk UP the
 rem ---- directory tree; at every ancestor scan its whole subtree once.
-rem ---- e.g. bat extracted into "C:\All\Games\鬼谷八荒 v1.2.113.259" finds
-rem ---- "...\鬼谷八荒 v1.2.113.259\Tale of Immortal\guigubahuang.exe".
+rem ---- e.g. bat extracted into "<games root>" finds
+rem ---- "<games root>\Tale of Immortal\guigubahuang.exe".
 :findnear
 if defined GAMEDIR exit /b 0
 rem -- direct hits with raw strings: plain if exist is the exact pattern that

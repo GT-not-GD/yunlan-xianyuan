@@ -4,24 +4,24 @@ using UnityEngine;
 using MelonLoader;
 
 // ============================================================================
-// 云岚仙缘 v7.1 · MelonLoader 直载路线（自己的身份证，不借任何人的 cache）
+// YunLan mod v7.1.3 - MelonLoader direct-load route (own identity, no cache).
 //
-// 依据（实锤）：
-//   modkit/Latest.log = 真机 MelonLoader 会话：「Loading Mods... →
-//   1 Mod Loaded → ModName v1.0.0.0 by GGBH_MOD」
-//   → GGBH 自己就是从游戏目录 Mods\ 由 MelonLoader 直接加载的模组。
-//   我们的 dll 只要带上自己的 MelonInfo，ML 同样会加载 ——
-//   完全绕开 ModExportData.cache（加密身份证，短期无法自制）。
+// Evidence (verified on device):
+//   modkit/Latest.log shows MelonLoader loading GGBH from Mods\ ("1 Mod
+//   Loaded ... by GGBH_MOD"). Our dll carries its own MelonInfo, so ML
+//   loads it directly -- no ModExportData.cache, no borrowed identity.
 //
-// 事件（软甜废同款机制，签名均从游戏元数据反解）：
-//   g.timer.Frame(cb, 10, true)                    —— 每10帧心跳
-//   g.world.mapEvent.AddGridEvent(玩家格, 6, null, false, true)
-//   心跳里比对玩家格子坐标：首次移动 = 触发 → 右下提示 + 探针文件
+// Event wiring (same mechanism as the reference mod; signatures recovered
+// from the game metadata):
+//   g.timer.Frame(cb, 10, true)   - heartbeat every 10 frames
+//   g.world.mapEvent.AddGridEvent(point, 6, null, false, true)
+//   heartbeat compares the player grid coordinate: first move = fire
+//   -> bottom-right tip + probe file
 // ============================================================================
 
-[assembly: MelonInfo(typeof(YunLanMod), "【大世界移动事件】云岚仙缘", "7.1.0", "云岚")]
+[assembly: MelonInfo(typeof(YunLanMod), "[World Move Event] YunLan", "7.1.3", "YunLan")]
 
-/// <summary>MelonLoader 模组入口（ML 0.5.4 回调签名已对照 Fatury/GGBH 实证）</summary>
+/// <summary>MelonLoader mod entry (ML 0.5.4 callbacks verified against Fatury/GGBH)</summary>
 public class YunLanMod : MelonMod
 {
     private TimerCoroutine corTick;
@@ -29,52 +29,53 @@ public class YunLanMod : MelonMod
     private string lastPoint;
     private bool moveFired;
 
-    /// <summary>ML 加载成功即写探针（最早的“代码活着”信号）</summary>
+    /// <summary>Write probe as soon as ML loads us (earliest "code is alive" signal)</summary>
     public override void OnApplicationStart()
     {
-        WriteProbe("YunLan_ML_Loaded.txt", "v7.1 MelonLoader loaded: 云岚仙缘");
-        // 用 ML 自己的日志器：UnityEngine.Debug 在 IL2CPP 下有程序集绑定风险（v7.1 实测 MissingMethodException）
-        MelonLogger.Msg("[云岚仙缘] v7.1 MelonLoader 直载成功");
+        WriteProbe("YunLan_ML_Loaded.txt", "v7.1.3 MelonLoader loaded: YunLan");
+        // Use ML's own logger: UnityEngine.Debug has assembly-binding risk
+        // under IL2CPP (MissingMethodException observed on device in v7.1)
+        MelonLogger.Msg("[YunLan] v7.1.3 MelonLoader direct-load OK");
     }
 
-    /// <summary>每个场景加载时启动心跳（g.timer 未就绪则等下个场景重试）</summary>
+    /// <summary>Start the heartbeat on each scene load (retry next scene if g.timer not ready)</summary>
     public override void OnSceneWasLoaded(int buildIndex, string sceneName)
     {
         if (corTick != null) return;
         try
         {
             corTick = g.timer.Frame(new Action(Tick), 10, true);
-            WriteProbe("YunLan_Heartbeat.txt", "v7.1 heartbeat started at scene " + sceneName);
+            WriteProbe("YunLan_Heartbeat.txt", "v7.1.3 heartbeat started at scene " + sceneName);
         }
         catch
         {
-            // 游戏全局尚未初始化 —— 下个场景再试
+            // game globals not initialized yet -- retry on the next scene
         }
     }
 
-    /// <summary>每10帧：世界就绪后放一次格子事件 + 检测玩家是否移动</summary>
+    /// <summary>Every 10 frames: place the grid event once after world is ready + detect player move</summary>
     private void Tick()
     {
         try
         {
             Vector2Int p = g.world.playerUnit.data.unitData.GetPoint();
 
-            // 1) 大世界格子事件（软甜废同款调用，只放一次，结果记探针）
+            // 1) world-map grid event (reference-mod call pattern, placed once)
             if (!gridPlaced)
             {
                 gridPlaced = true;
                 try
                 {
                     g.world.mapEvent.AddGridEvent(p, 6, null, false, true);
-                    WriteProbe("YunLan_GridEvent.txt", "v7.1 AddGridEvent ok at " + p);
+                    WriteProbe("YunLan_GridEvent.txt", "v7.1.3 AddGridEvent ok at " + p);
                 }
                 catch (Exception e)
                 {
-                    WriteProbe("YunLan_GridEvent.txt", "v7.1 AddGridEvent failed: " + e.Message);
+                    WriteProbe("YunLan_GridEvent.txt", "v7.1.3 AddGridEvent failed: " + e.Message);
                 }
             }
 
-            // 2) 移动检测：格子坐标变化 = 在大世界移动了
+            // 2) move detection: grid coordinate change = moved on the world map
             string s = p.x + "," + p.y;
             if (lastPoint == null)
             {
@@ -87,21 +88,21 @@ public class YunLanMod : MelonMod
                 if (!moveFired)
                 {
                     moveFired = true;
-                    WriteProbe("YunLan_Move_Event.txt", "v7.1 move detected: " + s);
+                    WriteProbe("YunLan_Move_Event.txt", "v7.1.3 move detected: " + s);
                     try
                     {
-                        UITipItem.AddTip("云岚仙缘 · 移动事件触发 v7.1");
+                        UITipItem.AddTip("World move event - YunLan v7.1.3");
                     }
                     catch
                     {
                     }
-                    MelonLogger.Msg("[云岚仙缘] v7.1 大世界移动事件触发");
+                    MelonLogger.Msg("[YunLan] v7.1.3 world move event fired");
                 }
             }
         }
         catch
         {
-            // 不在大世界（主菜单/战斗/城镇）时 world 链可能为空 —— 静默跳过
+            // not on the world map (menu/battle/town): world chain may be null -- skip silently
         }
     }
 
@@ -118,10 +119,10 @@ public class YunLanMod : MelonMod
             }
             corTick = null;
         }
-        WriteProbe("YunLan_ML_Unload.txt", "v7.1 quit");
+        WriteProbe("YunLan_ML_Unload.txt", "v7.1.3 quit");
     }
 
-    /// <summary>探针写盘（多落点：游戏根\MelonLoader\、BaseDirectory\MelonLoader\、Mods\ 旁）</summary>
+    /// <summary>Write a probe file (multiple locations: game root\MelonLoader\, BaseDirectory\MelonLoader\, next to Mods\)</summary>
     private static void WriteProbe(string fileName, string body)
     {
         string stamp = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss") + "  " + body;
