@@ -1,4 +1,4 @@
-# 云岚仙缘 · MelonLoader 直载模组（v7.1.4 ＝ 自己的身份证）
+# 云岚仙缘 · MelonLoader 直载模组（v7.1.5 ＝ 自己的身份证）
 
 不借任何人的 cache，不打开模组编辑器。dll 自带 `MelonInfo`，由 MelonLoader
 从游戏目录 `Mods\` 直接加载——与 GGBH_MOD 同一条通道（证据：
@@ -34,11 +34,11 @@ ASCII——中文曾在 cmd 里引发行偏移错乱（`pAssemblyGenerator` 伪�
    或直接双击 `build.bat` 也可以）。脚本会自动找游戏目录
    （自己所在目录 → 上级 → `Tale of Immortal` / `TaleofImmortal` → 递归 →
    Steam → 提问），找不到才会问你。
-2. 看到 `[DONE] mod deployed (version v7.1.4)` 即成功
+2. 看到 `[DONE] mod deployed (version v7.1.5)` 即成功
    - dll 落在 `Mods\YunLanXianYuan.dll`（同目录自动带上 `GGBH_MOD.dll`——
      游戏原装加载器，包内附带、Mods\ 缺失时 build 自动补回，
-     软甜废/Fatury 等内容模组靠它初始化）
-   - 时间戳 `Mods\YunLan_stamp.txt`（built v7.1.4）
+     软甜废/Fatury 等内容模组靠它初始化；黑窗应显示 `2 Mods Loaded`）
+   - 时间戳 `Mods\YunLan_stamp.txt`（built v7.1.5）
    - 旧命名/旧包（MOD_DRVmqs.dll、中文名旧 dll、ModExportData\Mod_DRVmqs\
      等）自动清理（中文名残留用 PowerShell 按"非 ASCII 文件名"清除）
 
@@ -57,21 +57,22 @@ ASCII——中文曾在 cmd 里引发行偏移错乱（`pAssemblyGenerator` 伪�
 ## 运行验收
 
 开游戏 → 进大世界 → **走两步** → 右下角出现
-`World move event - YunLan v7.1.4`；退出后查探针（两处任一）：
+`World move event - YunLan v7.1.5`；退出后查探针（两处任一）：
 
 | 文件 | 含义 |
 |---|---|
 | `YunLan_ML_Loaded.txt` | MelonLoader 成功加载了我们的代码（启动即写） |
-| `YunLan_Diag.txt` | **运行时真实签名转储**（TimerMgr/mapEvent/AddTip + 程序集路径） |
+| `YunLan_Diag.txt` | **运行时真实签名转储**（g/world/playerUnit/mapEvent/TimerMgr/AddTip + 运行时 Assembly-CSharp 路径） |
 | `YunLan_Heartbeat.txt` | 心跳启动（Frame-timer / OnUpdate-only，在哪个场景就绪） |
 | `YunLan_GridEvent.txt` | 大世界格子事件是否放下去（参考模组同款 AddGridEvent） |
 | `YunLan_Move_Event.txt` | **移动事件是否触发（本测试最终验收）** |
+| `YunLan_TickErr.txt` | 心跳异常兜底记录（正常应不存在；存在即发回） |
 | `YunLan_ML_Unload.txt` | 正常退出 |
 
 位置：`TaleofImmortal\MelonLoader\` 或 `TaleofImmortal\Mods\`。
 
 黑色 MelonLoader 控制台应显示 `2 Mods Loaded`（GGBH + 本模组，
-`[World Move Event] YunLan v7.1.4 by YunLan`）。
+`[World Move Event] YunLan v7.1.5 by YunLan`），且**没有任何红字刷屏**。
 探针全无 → 截黑窗图。
 
 ## 说明
@@ -82,11 +83,17 @@ ASCII——中文曾在 cmd 里引发行偏移错乱（`pAssemblyGenerator` 伪�
 - 回调签名对照实证：`OnApplicationStart()`（GGBH）、
   `OnSceneWasLoaded(int,string)`（Fatury）、
   `WorldMapEventMgr.AddGridEvent(Vector2Int,int,DataObjectData,bool,bool)`。
-- **v7.1.4 心跳双保险**：`OnUpdate()`（MelonLoader 原生每帧回调）为主路；
-  `g.timer.Frame` 改为**反射自适配**调用（按运行时真实签名填参），v7.1.3 的
-  `MissingMethodException` 不会再现——签名真相见 `YunLan_Diag.txt`，
-  若有问题连同 `build_log.txt` 的 `[ref]` 行一起回报即可定位引用文件。
+- **v7.1.5 全链运行时反射**：游戏侧每一级（`g→world→playerUnit→data→
+  unitData→GetPoint`、`mapEvent→AddGridEvent`、`UITipItem.AddTip`、
+  `g.timer.Frame`）都在运行时按名字解析（field/property 形态自适应）——
+  编译期引用与运行时成员形态不一致的问题（v7.1.3 `MissingMethodException`、
+  v7.1.4 `MissingFieldException`：原始 dump 的静态 field 在反混洗代理里是
+  property）从根上失效。心跳＝`OnUpdate()` 主路 + 反射 Frame 备路；
+  `OnUpdate` 自带原生 try/catch ＋ 500 次限流，**黑窗永不刷屏**，
+  异常只进 `YunLan_TickErr.txt` 探针。
 - C# 5 语法（老 csc）。改 `ModMain.cs` → 重新双击 `StartBuild.bat`。
-- 构建引用顺序：`MelonLoader\`（反混洗版，运行时同套）优先 →
-  `guigubahuang_Data\Managed\` → cpp2il dump 兜底；每个引用选中的路径
-  记录在 `build_log.txt` 的 `[ref]` 行。
+- 构建引用顺序：`MelonLoader\Managed\` → `MelonLoader\` →
+  `guigubahuang_Data\Managed\` → 递归（**跳过 cpp2il_out / UnityDependencies
+  原始副本**）→ cpp2il dump 绝对垫底；`build_log.txt` 记录每个候选
+  （`[cand]` 行）与最终选中（`[ref]` 行），与 `YunLan_Diag.txt` 的
+  `g location`（运行时真实路径）对比即可定位引用错位。

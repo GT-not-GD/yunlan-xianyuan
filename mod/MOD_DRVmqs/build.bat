@@ -10,11 +10,11 @@ exit /b 0
 :inner
 setlocal enabledelayedexpansion
 chcp 65001 >nul
-title YunLan Mod Build v7.1.4
+title YunLan Mod Build v7.1.5
 set "LOG=%~dp0build_log.txt"
 >>"%LOG%" echo ========== build start %date% %time% ==========
 echo ============================================
-echo    YunLan mod build  v7.1.4  (MelonLoader, editor-free)
+echo    YunLan mod build  v7.1.5  (MelonLoader, editor-free)
 echo ============================================
 
 rem ---------- 1. locate game dir ----------
@@ -112,9 +112,6 @@ if defined MISSING (
     pause
     exit /b 1
 )
-rem -- log every Assembly-CSharp.dll candidate (diagnoses wrong-reference bugs)
-for /r "!GAMEDIR!" %%F in (Assembly-CSharp.dll) do >>"%LOG%" echo [cand] %%~fF
-
 set "ARGS=!ARGS! "%~dp0ModMain.cs""
 set "ARGS=!ARGS! "%~dp0AssemblyInfo.cs""
 >>"%LOG%" echo [step4b] args ready
@@ -145,6 +142,9 @@ set "MODSDIR=!GAMEDIR!\Mods"
 if not exist "!MODSDIR!" mkdir "!MODSDIR!"
 rem restore the GGBH loader dll if missing (content mods need it to init)
 if exist "%~dp0GGBH_MOD.dll" if not exist "!MODSDIR!\GGBH_MOD.dll" copy /y "%~dp0GGBH_MOD.dll" "!MODSDIR!\" >nul
+if exist "!MODSDIR!\GGBH_MOD.dll" >>"%LOG%" echo [ggbh] present in Mods
+if not exist "!MODSDIR!\GGBH_MOD.dll" >>"%LOG%" echo [ggbh] MISSING from Mods (source %~dp0GGBH_MOD.dll exists: run if exist check)
+if not exist "!MODSDIR!\GGBH_MOD.dll" echo [WARN] GGBH_MOD.dll missing - content mods will not init.
 rem remove our previous dll names from Mods (if any) so only the fresh one stays
 for %%N in (MOD_DRVmqs.dll MOD_BCtMGR.dll MOD_oeEtAh.dll YunLanXianYuan.dll YunLanXianYuan.dll.off) do if exist "!MODSDIR!\%%N" del /q "!MODSDIR!\%%N"
 rem best-effort: purge leftover non-ASCII-named dll (old Chinese-named builds)
@@ -162,21 +162,24 @@ if exist "!EXPROOT!\Mod_DRVmqs" rmdir /s /q "!EXPROOT!\Mod_DRVmqs"
 rem refresh probes from previous runs (both locations; stamp is rewritten after)
 if exist "!GAMEDIR!\MelonLoader" del /q "!GAMEDIR!\MelonLoader\YunLan_*.txt" 2>nul
 if exist "!MODSDIR!" del /q "!MODSDIR!\YunLan_*.txt" 2>nul
-echo built v7.1.4 %DATE% %TIME%>"!MODSDIR!\YunLan_stamp.txt"
+echo built v7.1.5 %DATE% %TIME%>"!MODSDIR!\YunLan_stamp.txt"
 >>"%LOG%" echo [step6] deployed=!MODSDIR!\YunLanXianYuan.dll
 echo [OK] deployed: !MODSDIR!\YunLanXianYuan.dll
 if exist "!EXPROOT!" for /d %%X in ("!EXPROOT!\*") do >>"%LOG%" echo [exp] %%~nxX
 
 echo ============================================
-echo [DONE] mod deployed  (version v7.1.4, MelonLoader direct-load)
+echo [DONE] mod deployed  (version v7.1.5, MelonLoader direct-load)
 echo Prove the build is fresh: Mods\YunLan_stamp.txt must exist
-echo with today's date and "built v7.1.4". If missing, deploy step did not run.
+echo with today's date and "built v7.1.5". If missing, deploy step did not run.
+if exist "!MODSDIR!\GGBH_MOD.dll" echo [ggbh] GGBH_MOD.dll present - console should show "2 Mods Loaded"
+if not exist "!MODSDIR!\GGBH_MOD.dll" echo [ggbh] GGBH_MOD.dll MISSING - get it from the package
 echo.
 echo Next: start the game (no checkbox needed for our mod),
 echo enter world map, walk 2 steps, quit, then check probes:
 echo   MelonLoader\YunLan_ML_Loaded.txt   = code ran at startup
 echo   MelonLoader\YunLan_Move_Event.txt  = move event fired (final test)
 echo   MelonLoader\YunLan_Diag.txt        = runtime signatures (send if errors)
+echo   MelonLoader\YunLan_TickErr.txt     = unexpected tick errors (if any)
 echo (Mods\ next to the dll has the same two files as backup location)
 echo The black MelonLoader console should list: 2 Mods Loaded, then
 echo   "ModName ... by GGBH_MOD" and the YunLan mod ([World Move Event] YunLan).
@@ -261,11 +264,14 @@ exit /b 0
 
 :finddll
 set "FOUND="
-rem -- MelonLoader folder FIRST: it holds the UNHOLLOWED assemblies the
-rem -- runtime actually loads (cpp2il_out is only the RAW dump; its method
-rem -- signatures drift - compiling against it caused MissingMethodException
-rem -- on g.timer.Frame). The official tutorial and the editor both take
-rem -- references from this folder too.
+rem -- The RUNTIME loads the UNHOLLOWED proxy (Il2CppAssemblyUnhollower 0.4.18).
+rem -- The cpp2il_out RAW dump has the same type names but different member
+rem -- shapes (static field vs property), which caused MissingMethodException
+rem -- (v7.1.3 TimerMgr.Frame) and MissingFieldException (v7.1.4
+rem -- WorldMgr.playerUnit) when we compiled against it. So: known homes first,
+rem -- then a recursive search that SKIPS dump/UnityDependencies copies, and
+rem -- the raw dump only as the very last resort.
+if not defined FOUND if exist "!ML!\Managed\%~1" set "FOUND=!ML!\Managed\%~1"
 if not defined FOUND if exist "!ML!\%~1" set "FOUND=!ML!\%~1"
 if not defined FOUND if exist "!ML!\Dependencies\%~1" set "FOUND=!ML!\Dependencies\%~1"
 rem -- prefer the game's REAL runtime assembly folder (deterministic) before
@@ -274,10 +280,15 @@ rem -- UnityDependencies reference copies by accident.
 if not defined FOUND if exist "!GAMEDIR!\guigubahuang_Data\Managed\%~1" set "FOUND=!GAMEDIR!\guigubahuang_Data\Managed\%~1"
 if not defined FOUND if exist "!GAMEDIR!\Managed\%~1" set "FOUND=!GAMEDIR!\Managed\%~1"
 if not defined FOUND if exist "!GAMEDIR!\%~1" set "FOUND=!GAMEDIR!\%~1"
-rem -- raw cpp2il dump only as a last resort (signatures may drift)
+rem -- recursive: first hit that is NOT a raw dump / UnityDependencies copy
+if not defined FOUND for /f "delims=" %%F in ('dir /b /s /a-d "!GAMEDIR!\%~1" 2^>nul') do if not defined FOUND (
+    echo %%F | findstr /i /c:"cpp2il_out" /c:"UnityDependencies" >nul || set "FOUND=%%F"
+)
+rem -- absolute last resort: the raw cpp2il dump (member shapes may drift!)
 if not defined FOUND if exist "!ILOUT!\%~1" set "FOUND=!ILOUT!\%~1"
-if not defined FOUND for /f "delims=" %%F in ('dir /b /s /a-d "!GAMEDIR!\%~1" 2^>nul') do if not defined FOUND set "FOUND=%%F"
-rem -- log which file was picked (diagnoses signature-mismatch bugs)
+rem -- log every Assembly-CSharp candidate + which file was picked
+rem -- (the [ref] vs [cand] comparison diagnoses wrong-reference bugs)
+if /i "%~1"=="Assembly-CSharp.dll" for /r "!GAMEDIR!" %%F in (%~1) do >>"%LOG%" echo [cand] %%~fF
 if defined FOUND >>"%LOG%" echo [ref] %~1 = !FOUND!
 if not defined FOUND >>"%LOG%" echo [ref] %~1 = NOT FOUND
 exit /b 0
