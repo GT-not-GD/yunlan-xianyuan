@@ -1,4 +1,4 @@
-# 云岚仙缘 · MelonLoader 直载模组（v7.1.10 ＝ 自己的身份证）
+# 云岚仙缘 · MelonLoader 直载模组（v7.1.11 ＝ 自己的身份证）
 
 不借任何人的 cache，不打开模组编辑器。dll 自带 `MelonInfo`，由 MelonLoader
 从游戏目录 `Mods\` 直接加载——与 GGBH_MOD 同一条通道（证据：
@@ -34,11 +34,11 @@ ASCII——中文曾在 cmd 里引发行偏移错乱（`pAssemblyGenerator` 伪�
    或直接双击 `build.bat` 也可以）。脚本会自动找游戏目录
    （自己所在目录 → 上级 → `Tale of Immortal` / `TaleofImmortal` → 递归 →
    Steam → 提问），找不到才会问你。
-2. 看到 `[DONE] mod deployed (version v7.1.10)` 即成功
+2. 看到 `[DONE] mod deployed (version v7.1.11)` 即成功
    - dll 落在 `Mods\YunLanXianYuan.dll`（同目录自动带上 `GGBH_MOD.dll`——
      游戏原装加载器，包内附带、Mods\ 缺失时 build 自动补回，
      软甜废/Fatury 等内容模组靠它初始化；黑窗应显示 `2 Mods Loaded`）
-   - 时间戳 `Mods\YunLan_stamp.txt`（built v7.1.10）
+   - 时间戳 `Mods\YunLan_stamp.txt`（built v7.1.11）
    - 旧命名/旧包（MOD_DRVmqs.dll、中文名旧 dll、ModExportData\Mod_DRVmqs\
      等）自动清理（中文名残留用 PowerShell 按"非 ASCII 文件名"清除）
 
@@ -58,7 +58,7 @@ ASCII——中文曾在 cmd 里引发行偏移错乱（`pAssemblyGenerator` 伪�
 
 开游戏 → 进大世界 → **走两步** → 屏幕底部弹出 **NPC 对话框**（黑色
 半透明条、金色名牌、白字台词，每走一步换一句，停步约 6 秒自动收起），
-右下角另有小提示 `World move event - YunLan v7.1.10`；退出后查探针（两处任一）：
+右下角另有小提示 `World move event - YunLan v7.1.11`；退出后查探针（两处任一）：
 
 | 文件 | 含义 |
 |---|---|
@@ -76,11 +76,11 @@ ASCII——中文曾在 cmd 里引发行偏移错乱（`pAssemblyGenerator` 伪�
 位置：`TaleofImmortal\MelonLoader\` 或 `TaleofImmortal\Mods\`。
 
 黑色 MelonLoader 控制台应显示 `2 Mods Loaded`（GGBH + 本模组，
-`[World Move Event] YunLan v7.1.10 by YunLan`），且**没有任何红字刷屏**。
+`[World Move Event] YunLan v7.1.11 by YunLan`），且**没有任何红字刷屏**。
 进大世界后控制台依次出现：
-`[YunLan] v7.1.10 world chain ready at x,y` → 每走一步
-`[YunLan] v7.1.10 point -> x,y`，同时底部换一句台词 → 首次移动
-`[YunLan] v7.1.10 world move event fired, tip=ok`。
+`[YunLan] v7.1.11 world chain ready at x,y` → 每走一步
+`[YunLan] v7.1.11 point -> x,y`，同时底部换一句台词 → 首次移动
+`[YunLan] v7.1.11 world move event fired, tip=ok`。
 探针全无 → 截黑窗图。
 
 ## 说明
@@ -105,6 +105,22 @@ ASCII——中文曾在 cmd 里引发行偏移错乱（`pAssemblyGenerator` 伪�
   **`AddGridEvent` 实验调用已移除**——它在运行时抛
   `ArgumentOutOfRangeException`，且疑似破坏共享的 map 事件系统
   （软甜废等内容模组因此失灵），移动提示不依赖它。
+- **v7.1.11 对话框第三次实机修复（Fatury IL 全程转写）**：v7.1.10 死于
+  `InvalidCastException`——`AddComponent<RectTransform>()` 在运行时**不会**
+  把 Transform 转成 RectTransform。正解从 Fatury.dll 真实 IL 逐条转写：
+  `new GameObject(name)`（它用了 12 次）→ `AddComponent` 一个 UI 组件
+  （Unity 的 RequireComponent 会**原生补上** RectTransform）→
+  `GetComponent<RectTransform>()` 再摆锚点。v7.1.9 的 MissingMethod、
+  v7.1.10 的 InvalidCast、ML 下 `Assembly.Location` 为空（对话文件/目录
+  列表读取报 Invalid path）三案同修：读文件一律改用
+  `BaseDirectory\Mods`（写探针一直走它、实证有效）。
+- **v7.1.11 GGBH 法医取证＋末端守卫**：deploy 记 `present`、总结却打
+  `MISSING` 的同轮矛盾仍未定案（三个假设——双反斜杠正则、清理顺序、
+  变量展开——**全被 git 历史与 ord() 实测证伪**：正则五版皆对、清理无辜）。
+  改为取证：静态 `%GAMEDIR%` 路径双重判定写日志、构建结束把 Mods 目录
+  清单写进 build_log、**总结前守卫式再复制一次**（无论中间被谁删，构建
+  退出时 GGBH 必在）；游戏侧 `YunLan_ModsList.txt` 报开局瞬间的真实状态。
+  下一轮日志直接点名真凶。
 - **v7.1.10 对话框运行时修复（v7.1.9 实机教训）**：Il2Cpp 把游戏没用过
   的构造函数全剥掉了——实机报
   `MissingMethodException GameObject..ctor(string,Type[])`（JIT 在方法首次

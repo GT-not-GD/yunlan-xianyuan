@@ -10,11 +10,11 @@ exit /b 0
 :inner
 setlocal enabledelayedexpansion
 chcp 65001 >nul
-title YunLan Mod Build v7.1.10
+title YunLan Mod Build v7.1.11
 set "LOG=%~dp0build_log.txt"
 >>"%LOG%" echo ========== build start %date% %time% ==========
 echo ============================================
-echo    YunLan mod build  v7.1.10  (MelonLoader, editor-free)
+echo    YunLan mod build  v7.1.11  (MelonLoader, editor-free)
 echo ============================================
 
 rem ---------- 1. locate game dir ----------
@@ -94,7 +94,7 @@ call :addreq "0Harmony.dll"
 rem -- UnityEngine.dll(UI) facade refs previously caused
 rem -- MissingMethodException(Debug.Log): keep only UnityEngine.CoreModule.dll
 rem -- (real implementation); logging now uses MelonLogger instead.
-rem -- v7.1.10: REQUIRED now - the dialogue popup UI binds UnityEngine types
+rem -- v7.1.11: REQUIRED now - the dialogue popup UI binds UnityEngine types
 rem -- (GameObject/Canvas/Image/Text). finddll validates every candidate and
 rem -- prefers the UnityDependencies pack, so a readable copy is guaranteed.
 call :addreq "UnityEngine.CoreModule.dll"
@@ -109,7 +109,7 @@ call :addopt "DOTween.dll"
 call :addopt "Assembly-CSharp-firstpass.dll"
 call :addopt "UnityEngine.dll"
 call :addreq "UnityEngine.UI.dll"
-rem -- v7.1.10 dialogue popup also needs these two modules:
+rem -- v7.1.11 dialogue popup also needs these two modules:
 rem -- Font/TextAnchor/wrap modes = TextRenderingModule, Canvas/RenderMode = UIModule
 rem -- (same set Fatury references; without them csc fails the UI build)
 call :addreq "UnityEngine.TextRenderingModule.dll"
@@ -153,6 +153,9 @@ if not exist "!MODSDIR!" mkdir "!MODSDIR!"
 rem restore the GGBH loader dll if missing (content mods need it to init)
 if exist "%~dp0GGBH_MOD.dll" if not exist "!MODSDIR!\GGBH_MOD.dll" copy /y "%~dp0GGBH_MOD.dll" "!MODSDIR!\" >nul
 if exist "!MODSDIR!\GGBH_MOD.dll" >>"%LOG%" echo [ggbh] present in Mods
+rem -- forensic: same check via STATIC %GAMEDIR% (rules out delayed-expansion weirdness)
+if exist "%GAMEDIR%\Mods\GGBH_MOD.dll" >>"%LOG%" echo [ggbh] present via static path
+if not exist "%GAMEDIR%\Mods\GGBH_MOD.dll" >>"%LOG%" echo [ggbh] NOT present via static path
 rem -- dialogue lines for the in-game popup (DATA file: Chinese allowed)
 if exist "%~dp0YunLanDialog.txt" copy /y "%~dp0YunLanDialog.txt" "!MODSDIR!\" >nul
 if exist "!MODSDIR!\YunLanDialog.txt" >>"%LOG%" echo [dlg] present in Mods
@@ -176,17 +179,24 @@ if exist "!EXPROOT!\Mod_DRVmqs" rmdir /s /q "!EXPROOT!\Mod_DRVmqs"
 rem refresh probes from previous runs (both locations; stamp is rewritten after)
 if exist "!GAMEDIR!\MelonLoader" del /q "!GAMEDIR!\MelonLoader\YunLan_*.txt" 2>nul
 if exist "!MODSDIR!" del /q "!MODSDIR!\YunLan_*.txt" 2>nul
-echo built v7.1.10 %DATE% %TIME%>"!MODSDIR!\YunLan_stamp.txt"
+echo built v7.1.11 %DATE% %TIME%>"!MODSDIR!\YunLan_stamp.txt"
 >>"%LOG%" echo [step6] deployed=!MODSDIR!\YunLanXianYuan.dll
 echo [OK] deployed: !MODSDIR!\YunLanXianYuan.dll
 if exist "!EXPROOT!" for /d %%X in ("!EXPROOT!\*") do >>"%LOG%" echo [exp] %%~nxX
 
 echo ============================================
-echo [DONE] mod deployed  (version v7.1.10, MelonLoader direct-load)
+echo [DONE] mod deployed  (version v7.1.11, MelonLoader direct-load)
 echo Prove the build is fresh: Mods\YunLan_stamp.txt must exist
-echo with today's date and "built v7.1.10". If missing, deploy step did not run.
-if exist "!MODSDIR!\GGBH_MOD.dll" echo [ggbh] GGBH_MOD.dll present - console should show "2 Mods Loaded"
-if not exist "!MODSDIR!\GGBH_MOD.dll" echo [ggbh] GGBH_MOD.dll MISSING - get it from the package
+echo with today's date and "built v7.1.11". If missing, deploy step did not run.
+rem -- FINAL GUARD: re-copy GGBH right before the summary so whatever
+rem -- happened mid-run, the build always exits with the file in place.
+if exist "%~dp0GGBH_MOD.dll" copy /y "%~dp0GGBH_MOD.dll" "%GAMEDIR%\Mods\" >nul
+if exist "%GAMEDIR%\Mods\GGBH_MOD.dll" >>"%LOG%" echo [ggbh-final] present after guard copy
+if not exist "%GAMEDIR%\Mods\GGBH_MOD.dll" >>"%LOG%" echo [ggbh-final] STILL MISSING after guard copy
+rem -- full Mods listing as build-end forensic
+if exist "%GAMEDIR%\Mods" dir /b "%GAMEDIR%\Mods" >>"%LOG%" 2>nul
+if exist "%GAMEDIR%\Mods\GGBH_MOD.dll" echo [ggbh] GGBH_MOD.dll present - console should show "2 Mods Loaded"
+if not exist "%GAMEDIR%\Mods\GGBH_MOD.dll" echo [ggbh] GGBH_MOD.dll MISSING - get it from the package
 echo.
 echo Next: start the game (no checkbox needed for our mod),
 echo enter world map, walk 2 steps, quit, then check probes:
@@ -288,7 +298,7 @@ rem -- shapes (static field vs property), which caused MissingMethodException
 rem -- (v7.1.3 TimerMgr.Frame) and MissingFieldException (v7.1.4
 rem -- WorldMgr.playerUnit) when we compiled against it. Also some
 rem -- MelonLoader\Managed copies fail csc with CS0008 (unreadable metadata,
-rem -- seen on UnityEngine.CoreModule.dll in v7.1.10). Therefore EVERY
+rem -- seen on UnityEngine.CoreModule.dll in v7.1.11). Therefore EVERY
 rem -- candidate is validated (readable .NET metadata) before it is used.
 rem -- Unity* dlls prefer the UnityDependencies reference pack (the official
 rem -- compile reference); game code prefers MelonLoader\Managed (the
