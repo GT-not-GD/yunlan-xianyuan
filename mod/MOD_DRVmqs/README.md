@@ -1,4 +1,4 @@
-# 云岚仙缘 · MelonLoader 直载模组（v7.1.11 ＝ 自己的身份证）
+# 云岚仙缘 · MelonLoader 直载模组（v7.2.0 ＝ 游戏列表勾选框通道）
 
 不借任何人的 cache，不打开模组编辑器。dll 自带 `MelonInfo`，由 MelonLoader
 从游戏目录 `Mods\` 直接加载——与 GGBH_MOD 同一条通道（证据：
@@ -34,11 +34,11 @@ ASCII——中文曾在 cmd 里引发行偏移错乱（`pAssemblyGenerator` 伪�
    或直接双击 `build.bat` 也可以）。脚本会自动找游戏目录
    （自己所在目录 → 上级 → `Tale of Immortal` / `TaleofImmortal` → 递归 →
    Steam → 提问），找不到才会问你。
-2. 看到 `[DONE] mod deployed (version v7.1.11)` 即成功
+2. 看到 `[DONE] mod deployed (version v7.2.0)` 即成功
    - dll 落在 `Mods\YunLanXianYuan.dll`（同目录自动带上 `GGBH_MOD.dll`——
      游戏原装加载器，包内附带、Mods\ 缺失时 build 自动补回，
      软甜废/Fatury 等内容模组靠它初始化；黑窗应显示 `2 Mods Loaded`）
-   - 时间戳 `Mods\YunLan_stamp.txt`（built v7.1.11）
+   - 时间戳 `Mods\YunLan_stamp.txt`（built v7.2.0）
    - 旧命名/旧包（MOD_DRVmqs.dll、中文名旧 dll、ModExportData\Mod_DRVmqs\
      等）自动清理（中文名残留用 PowerShell 按"非 ASCII 文件名"清除）
 
@@ -58,7 +58,7 @@ ASCII——中文曾在 cmd 里引发行偏移错乱（`pAssemblyGenerator` 伪�
 
 开游戏 → 进大世界 → **走两步** → 屏幕底部弹出 **NPC 对话框**（黑色
 半透明条、金色名牌、白字台词，每走一步换一句，停步约 6 秒自动收起），
-右下角另有小提示 `World move event - YunLan v7.1.11`；退出后查探针（两处任一）：
+右下角另有小提示 `World move event - YunLan v7.2.0`；退出后查探针（两处任一）：
 
 | 文件 | 含义 |
 |---|---|
@@ -76,11 +76,13 @@ ASCII——中文曾在 cmd 里引发行偏移错乱（`pAssemblyGenerator` 伪�
 位置：`TaleofImmortal\MelonLoader\` 或 `TaleofImmortal\Mods\`。
 
 黑色 MelonLoader 控制台应显示 `2 Mods Loaded`（GGBH + 本模组，
-`[World Move Event] YunLan v7.1.11 by YunLan`），且**没有任何红字刷屏**。
+`[World Move Event] YunLan v7.2.0 by YunLan`），且**没有任何红字刷屏**。
 进大世界后控制台依次出现：
-`[YunLan] v7.1.11 world chain ready at x,y` → 每走一步
-`[YunLan] v7.1.11 point -> x,y`，同时底部换一句台词 → 首次移动
-`[YunLan] v7.1.11 world move event fired, tip=ok`。
+`[YunLan] v7.2.0 world chain ready at x,y` → 每走一步
+`[YunLan] v7.2.0 point -> x,y`，同时底部换一句台词 → 首次移动
+`[YunLan] v7.2.0 world move event fired, tip=ok`。
+若游戏列表通道生效，还会多一条探针 `YunLan_GameChannel.txt`＝
+`game channel Init OK (ModExportData)`。
 探针全无 → 截黑窗图。
 
 ## 说明
@@ -105,6 +107,18 @@ ASCII——中文曾在 cmd 里引发行偏移错乱（`pAssemblyGenerator` 伪�
   **`AddGridEvent` 实验调用已移除**——它在运行时抛
   `ArgumentOutOfRangeException`，且疑似破坏共享的 map 事件系统
   （软甜废等内容模组因此失灵），移动提示不依赖它。
+- **v7.2.0 游戏列表通道（ModExportData 包）**：包结构从真实样本解剖
+  （软甜废/Fatury）＝`ModExportData\<显示名文件夹>\{ModExportData.cache,
+  ModCode\dll\*.dll, ModAssets\, ModProjectPreview.png}`；入口类＝任意
+  命名空间下的 **`ModMain` 类，方法 `Init()/OnUpdate()/Destroy()`**
+  （Fatury.dll 反汇编实锤，游戏每帧调 OnUpdate）。本版 dll 同时携带
+  `MOD_YunLan.ModMain`（游戏通道，探针 `YunLan_GameChannel.txt`）与
+  原 MelonMod（ML 通道）：游戏通道 Init 后 ML 实例自动让位（不双跑）。
+  构建时把 dll 部署到 `ModExportData\【大世界移动事件】云岚仙缘\
+  ModCode\dll\`（文件夹名取自 `PackageName.txt` 数据文件，bat 保持纯
+  ASCII）；ML 通道本轮仍激活（安全垫）——纯勾选测试先双击
+  `ToggleMod.bat` 关掉 ML 通道。cache（加密元数据，决定显示名/简介）
+  的静态密钥流已实锤（六样本 XOR＋crib），锻造＝逐文件布局走链，下一步。
 - **v7.1.11 对话框第三次实机修复（Fatury IL 全程转写）**：v7.1.10 死于
   `InvalidCastException`——`AddComponent<RectTransform>()` 在运行时**不会**
   把 Transform 转成 RectTransform。正解从 Fatury.dll 真实 IL 逐条转写：

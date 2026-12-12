@@ -10,11 +10,11 @@ exit /b 0
 :inner
 setlocal enabledelayedexpansion
 chcp 65001 >nul
-title YunLan Mod Build v7.1.11
+title YunLan Mod Build v7.2.0
 set "LOG=%~dp0build_log.txt"
 >>"%LOG%" echo ========== build start %date% %time% ==========
 echo ============================================
-echo    YunLan mod build  v7.1.11  (MelonLoader, editor-free)
+echo    YunLan mod build  v7.2.0  (MelonLoader, editor-free)
 echo ============================================
 
 rem ---------- 1. locate game dir ----------
@@ -94,7 +94,7 @@ call :addreq "0Harmony.dll"
 rem -- UnityEngine.dll(UI) facade refs previously caused
 rem -- MissingMethodException(Debug.Log): keep only UnityEngine.CoreModule.dll
 rem -- (real implementation); logging now uses MelonLogger instead.
-rem -- v7.1.11: REQUIRED now - the dialogue popup UI binds UnityEngine types
+rem -- v7.2.0: REQUIRED now - the dialogue popup UI binds UnityEngine types
 rem -- (GameObject/Canvas/Image/Text). finddll validates every candidate and
 rem -- prefers the UnityDependencies pack, so a readable copy is guaranteed.
 call :addreq "UnityEngine.CoreModule.dll"
@@ -109,7 +109,7 @@ call :addopt "DOTween.dll"
 call :addopt "Assembly-CSharp-firstpass.dll"
 call :addopt "UnityEngine.dll"
 call :addreq "UnityEngine.UI.dll"
-rem -- v7.1.11 dialogue popup also needs these two modules:
+rem -- v7.2.0 dialogue popup also needs these two modules:
 rem -- Font/TextAnchor/wrap modes = TextRenderingModule, Canvas/RenderMode = UIModule
 rem -- (same set Fatury references; without them csc fails the UI build)
 call :addreq "UnityEngine.TextRenderingModule.dll"
@@ -173,21 +173,29 @@ if errorlevel 1 (
     pause
     exit /b 1
 )
+rem -- v7.2.0: deploy as ModExportData package (game list + checkbox channel).
+rem    Folder name comes from PackageName.txt (DATA file, UTF-8, Chinese OK) -
+rem    the bat itself stays pure ASCII (user rule). PowerShell reads UTF-8.
+powershell -NoProfile -Command "$n=[IO.File]::ReadAllText('%~dp0PackageName.txt',[Text.Encoding]::UTF8).Trim(); $d=Join-Path '%GAMEDIR%' ('ModExportData\\'+$n+'\\ModCode\\dll'); New-Item -ItemType Directory -Force -Path $d | Out-Null; Copy-Item -Force '%~dp0bin\\Release\\MOD_DRVmqs.dll' (Join-Path $d 'YunLanXianYuan.dll'); if (Test-Path (Join-Path $d 'YunLanXianYuan.dll')) { '[pkg] OK' } else { '[pkg] FAILED' }" >>"%LOG%" 2>&1
+if exist "%~dp0PackageName.txt" >>"%LOG%" echo [pkg] name file present (UTF-8)
+rem -- ML channel stays ACTIVE this build (safety): both channels share one
+rem    assembly; game Init claims control and ML instance yields. For a pure
+rem    checkbox test run ToggleMod.bat first (disables the ML channel).
 rem delete the old ModExportData package (borrowed-cache leftovers -- ours to remove)
 set "EXPROOT=!GAMEDIR!\ModExportData"
 if exist "!EXPROOT!\Mod_DRVmqs" rmdir /s /q "!EXPROOT!\Mod_DRVmqs"
 rem refresh probes from previous runs (both locations; stamp is rewritten after)
 if exist "!GAMEDIR!\MelonLoader" del /q "!GAMEDIR!\MelonLoader\YunLan_*.txt" 2>nul
 if exist "!MODSDIR!" del /q "!MODSDIR!\YunLan_*.txt" 2>nul
-echo built v7.1.11 %DATE% %TIME%>"!MODSDIR!\YunLan_stamp.txt"
+echo built v7.2.0 %DATE% %TIME%>"!MODSDIR!\YunLan_stamp.txt"
 >>"%LOG%" echo [step6] deployed=!MODSDIR!\YunLanXianYuan.dll
 echo [OK] deployed: !MODSDIR!\YunLanXianYuan.dll
 if exist "!EXPROOT!" for /d %%X in ("!EXPROOT!\*") do >>"%LOG%" echo [exp] %%~nxX
 
 echo ============================================
-echo [DONE] mod deployed  (version v7.1.11, MelonLoader direct-load)
+echo [DONE] mod deployed  (version v7.2.0, MelonLoader direct-load)
 echo Prove the build is fresh: Mods\YunLan_stamp.txt must exist
-echo with today's date and "built v7.1.11". If missing, deploy step did not run.
+echo with today's date and "built v7.2.0". If missing, deploy step did not run.
 rem -- FINAL GUARD: re-copy GGBH right before the summary so whatever
 rem -- happened mid-run, the build always exits with the file in place.
 if exist "%~dp0GGBH_MOD.dll" copy /y "%~dp0GGBH_MOD.dll" "%GAMEDIR%\Mods\" >nul
@@ -298,7 +306,7 @@ rem -- shapes (static field vs property), which caused MissingMethodException
 rem -- (v7.1.3 TimerMgr.Frame) and MissingFieldException (v7.1.4
 rem -- WorldMgr.playerUnit) when we compiled against it. Also some
 rem -- MelonLoader\Managed copies fail csc with CS0008 (unreadable metadata,
-rem -- seen on UnityEngine.CoreModule.dll in v7.1.11). Therefore EVERY
+rem -- seen on UnityEngine.CoreModule.dll in v7.2.0). Therefore EVERY
 rem -- candidate is validated (readable .NET metadata) before it is used.
 rem -- Unity* dlls prefer the UnityDependencies reference pack (the official
 rem -- compile reference); game code prefers MelonLoader\Managed (the

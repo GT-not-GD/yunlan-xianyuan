@@ -48,6 +48,25 @@
 - .NET/Mono `System.Random`（Knuth 减法生成器）：常见种子 + 0..3,000,000 暴力 → 未中
   （python 74s/3M → 全 2^31 需 zig/C 暴力，预计分钟级）。
 
+## 2026-12-12 进展（v7.2.0 轮）
+
+- **静态密钥流最终实锤**：6 个真实样本（modkit/dlc/rtf/e6h/fat + 同文重复）
+  两两 XOR，结构位零字节稳定复现；crib 推出 ks[0:26) 六样本完全一致。
+- **包结构解剖**（软甜废/Fatury 实物）：每个包自带 `ModExportData.cache`
+  （406B–20KB 小型加密 JSON，非中央注册表）＋ `ModCode\dll` ＋ `ModAssets`
+  ＋ `ModProjectPreview.png`。**入口＝类 `ModMain{Init,OnUpdate,Destroy}`**
+  （Fatury.dll 反汇编；官方教程：主类必须叫 ModMain，命名空间默认
+  MOD_XXXXXX＝模组ID，实测 Fatury 用 namespace `Fatury` 也行）。
+- **共识图谱**：全样本相等字节仅 74/406（runs [0:47) [53:71) [87:95)）——
+  各包字段长度不同 → 尾部字段（modNamespace）**偏移各异**，跨样本同偏移
+  锚定全部假阳性（已用「值区必须超出共识区」过滤证伪）。
+- **下一步（锻造）**：逐文件走链——单文件内假设结构串→推 ks→用该文件
+  已知值（文件夹名=modNamespace、包文件清单=items、文件名哈希可自算）
+  校验延续；soleID[26:33) 与 createTicks[49:66) 为仅剩未知区，
+  createTicks 末 7 位恒 0（秒×10^7）、首位恒 1，可小域暴力＋跨样本互证。
+- **旁路实验（优先）**：先测「只放文件夹＋dll、不带 cache」游戏列表是否
+  扫描显示（文件夹名即显示名）——若成，cache 仅影响简介/预览，可后补。
+
 ## 下一步
 
 1. **zig/C 编译暴力 System.Random 全种子域**（含负数种子）；不中再试 MT19937、
