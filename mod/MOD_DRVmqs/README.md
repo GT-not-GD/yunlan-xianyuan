@@ -1,4 +1,4 @@
-# 云岚仙缘 · MelonLoader 直载模组（v7.2.1 ＝ 游戏列表勾选框通道）
+# 云岚仙缘 · MelonLoader 直载模组（v7.2.2 ＝ 自签cache＋纯勾选通道）
 
 不借任何人的 cache，不打开模组编辑器。dll 自带 `MelonInfo`，由 MelonLoader
 从游戏目录 `Mods\` 直接加载——与 GGBH_MOD 同一条通道（证据：
@@ -34,11 +34,11 @@ ASCII——中文曾在 cmd 里引发行偏移错乱（`pAssemblyGenerator` 伪�
    或直接双击 `build.bat` 也可以）。脚本会自动找游戏目录
    （自己所在目录 → 上级 → `Tale of Immortal` / `TaleofImmortal` → 递归 →
    Steam → 提问），找不到才会问你。
-2. 看到 `[DONE] mod deployed (version v7.2.1)` 即成功
+2. 看到 `[DONE] mod deployed (version v7.2.2)` 即成功
    - dll 落在 `Mods\YunLanXianYuan.dll`（同目录自动带上 `GGBH_MOD.dll`——
      游戏原装加载器，包内附带、Mods\ 缺失时 build 自动补回，
      软甜废/Fatury 等内容模组靠它初始化；黑窗应显示 `2 Mods Loaded`）
-   - 时间戳 `Mods\YunLan_stamp.txt`（built v7.2.1）
+   - 时间戳 `Mods\YunLan_stamp.txt`（built v7.2.2）
    - 旧命名/旧包（MOD_DRVmqs.dll、中文名旧 dll、ModExportData\Mod_DRVmqs\
      等）自动清理（中文名残留用 PowerShell 按"非 ASCII 文件名"清除）
 
@@ -58,7 +58,7 @@ ASCII——中文曾在 cmd 里引发行偏移错乱（`pAssemblyGenerator` 伪�
 
 开游戏 → 进大世界 → **走两步** → 屏幕底部弹出 **NPC 对话框**（黑色
 半透明条、金色名牌、白字台词，每走一步换一句，停步约 6 秒自动收起），
-右下角另有小提示 `World move event - YunLan v7.2.1`；退出后查探针（两处任一）：
+右下角另有小提示 `World move event - YunLan v7.2.2`；退出后查探针（两处任一）：
 
 | 文件 | 含义 |
 |---|---|
@@ -76,20 +76,21 @@ ASCII——中文曾在 cmd 里引发行偏移错乱（`pAssemblyGenerator` 伪�
 位置：`TaleofImmortal\MelonLoader\` 或 `TaleofImmortal\Mods\`。
 
 黑色 MelonLoader 控制台应显示 `2 Mods Loaded`（GGBH + 本模组，
-`[World Move Event] YunLan v7.2.1 by YunLan`），且**没有任何红字刷屏**。
+`[World Move Event] YunLan v7.2.2 by YunLan`），且**没有任何红字刷屏**。
 进大世界后控制台依次出现：
-`[YunLan] v7.2.1 world chain ready at x,y` → 每走一步
-`[YunLan] v7.2.1 point -> x,y`，同时底部换一句台词 → 首次移动
-`[YunLan] v7.2.1 world move event fired, tip=ok`。
+`[YunLan] v7.2.2 world chain ready at x,y` → 每走一步
+`[YunLan] v7.2.2 point -> x,y`，同时底部换一句台词 → 首次移动
+`[YunLan] v7.2.2 world move event fired, tip=ok`。
 若游戏列表通道生效，还会多一条探针 `YunLan_GameChannel.txt`＝
 `game channel Init OK (ModExportData)`。
 探针全无 → 截黑窗图。
 
 ## 说明
 
-- **游戏「本地模组」列表里暂时不会有我们的行**——那需要加密 cache 身份证
-  （破解进行中，见 `research/cache-crack.md`）。列表行是后续课题，中文显示名
-  会在那里出现。
+- **列表行实验（v7.2.2 关键一测）**：cache 已用尾锚法自签（模板基底＋
+  `modNamespace=MOD_YunLan`，见 `research/cache-crack.md`）。开游戏后看
+  「本地模组」是否出现 `【大世界移动事件】云岚仙缘` 行＋勾选框；出现即
+  截图，勾掉重启＝应完全不加载（无黑框）。
 - 回调签名对照实证：`OnApplicationStart()`（GGBH）、
   `OnSceneWasLoaded(int,string)`（Fatury）、
   `WorldMapEventMgr.AddGridEvent(Vector2Int,int,DataObjectData,bool,bool)`。
@@ -107,6 +108,16 @@ ASCII——中文曾在 cmd 里引发行偏移错乱（`pAssemblyGenerator` 伪�
   **`AddGridEvent` 实验调用已移除**——它在运行时抛
   `ArgumentOutOfRangeException`，且疑似破坏共享的 map 事件系统
   （软甜废等内容模组因此失灵），移动提示不依赖它。
+- **v7.2.2 自签 cache＋纯勾选控制**：尾锚法锻造 `ModExportData.cache`——
+  官方模板 modkit 的命名空间 `ModNamespace` 源码实锤 → 模板 cache 尾部
+  31 字节密钥流直接可解 → 只改签 `modNamespace=MOD_YunLan`（loader 执行
+  `GetType("MOD_YunLan"+".ModMain")` 命中本模组，前轮日志无
+  `InitModMain：MOD_YunLan` 即因缺 cache），其余字节原样保留（模板身份，
+  非真人模组，不违「不借身份证」；列表显示名走文件夹名＝自有命名）。
+  同时按用户要求改**纯包通道**：Mods 的 ML dll 默认 `.off`——勾选关＝
+  完全不加载＝不再有黑框；应急回退＝双击 `ToggleMod.bat`。cache 随包
+  部署到 `ModExportData\<显示名>\ModExportData.cache`，`[pkg] OK
+  (dll+cache)` 双验证。
 - **v7.2.1 游戏列表通道（ModExportData 包）**：包结构从真实样本解剖
   （软甜废/Fatury）＝`ModExportData\<显示名文件夹>\{ModExportData.cache,
   ModCode\dll\*.dll, ModAssets\, ModProjectPreview.png}`；入口类＝任意
