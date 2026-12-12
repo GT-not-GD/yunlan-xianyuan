@@ -7,7 +7,7 @@ using UnityEngine.UI;
 using MelonLoader;
 
 // ============================================================================
-// YunLan mod v7.2.2 - MelonLoader direct-load route (own identity, no cache).
+// YunLan mod v7.2.3 - MelonLoader direct-load route (own identity, no cache).
 //
 // Design lessons (v7.1.3 - v7.1.8 on-device evidence):
 //   - compile refs MUST be the Unhollowed proxy (MelonLoader\Managed):
@@ -38,7 +38,7 @@ using MelonLoader;
 //     (the system RuanTianFei uses; Fatury references UIDramaBase).
 // ============================================================================
 
-[assembly: MelonInfo(typeof(YunLanMod), "[World Move Event] YunLan", "7.2.2", "YunLan")]
+[assembly: MelonInfo(typeof(YunLanMod), "[World Move Event] YunLan", "7.2.3", "YunLan")]
 
 /// <summary>MelonLoader mod entry (ML 0.5.4 callbacks verified against Fatury/GGBH)</summary>
 public class YunLanMod : MelonMod
@@ -64,7 +64,7 @@ public class YunLanMod : MelonMod
     private System.Random rnd = new System.Random();
 
     // --- dual-channel coordination (ML channel vs ModExportData game channel) ---
-    /// <summary>Set by MOD_YunLan.ModMain.Init: the game's package loader now
+    /// <summary>Set by YunLan.ModMain.Init: the game's package loader now
     /// drives execution; the MelonLoader-channel instance must yield.</summary>
     public static bool GameChannelActive;
     /// <summary>True on the instance created by the game channel.</summary>
@@ -73,10 +73,10 @@ public class YunLanMod : MelonMod
     /// <summary>Write probe as soon as ML loads us (earliest "code is alive" signal)</summary>
     public override void OnApplicationStart()
     {
-        WriteProbe("YunLan_ML_Loaded.txt", "v7.2.2 MelonLoader loaded: YunLan");
+        WriteProbe("YunLan_ML_Loaded.txt", "v7.2.3 MelonLoader loaded: YunLan");
         // Use ML's own logger: UnityEngine.Debug has assembly-binding risk
         // under IL2CPP (MissingMethodException observed on device in v7.1)
-        MelonLogger.Msg("[YunLan] v7.2.2 MelonLoader direct-load OK");
+        MelonLogger.Msg("[YunLan] v7.2.3 MelonLoader direct-load OK");
         try
         {
             if (DumpDiag()) diagDone = true;
@@ -115,7 +115,7 @@ public class YunLanMod : MelonMod
         {
             tickErr++;
             if (tickErr == 1 || tickErr % 100 == 0)
-                WriteProbe("YunLan_TickErr.txt", "v7.2.2 tick error #" + tickErr + ": " + e.GetType().Name + " " + e.Message);
+                WriteProbe("YunLan_TickErr.txt", "v7.2.3 tick error #" + tickErr + ": " + e.GetType().Name + " " + e.Message);
         }
     }
 
@@ -146,13 +146,13 @@ public class YunLanMod : MelonMod
             if (corTick != null) return;
             corTick = StartFrameHeartbeat();
             string how = (corTick != null) ? "Frame-timer" : "OnUpdate-only";
-            WriteProbe("YunLan_Heartbeat.txt", "v7.2.2 heartbeat (" + how + ") at scene " + sceneName);
+            WriteProbe("YunLan_Heartbeat.txt", "v7.2.3 heartbeat (" + how + ") at scene " + sceneName);
         }
         catch (Exception e)
         {
             string m = e.Message;
             if (e.InnerException != null) m += " / inner: " + e.InnerException.Message;
-            WriteProbe("YunLan_Heartbeat.txt", "v7.2.2 heartbeat failed: " + m);
+            WriteProbe("YunLan_Heartbeat.txt", "v7.2.3 heartbeat failed: " + m);
         }
     }
 
@@ -264,7 +264,7 @@ public class YunLanMod : MelonMod
         {
             string m = e.Message;
             if (e.InnerException != null) m = e.InnerException.Message;
-            WriteProbe("YunLan_Move_Event.txt", "v7.2.2 AddTip failed: " + e.GetType().Name + " " + m);
+            WriteProbe("YunLan_Move_Event.txt", "v7.2.3 AddTip failed: " + e.GetType().Name + " " + m);
         }
         return false;
     }
@@ -371,12 +371,12 @@ public class YunLanMod : MelonMod
         try
         {
             BuildDialogParts();
-            WriteProbe("YunLan_Popup.txt", "v7.2.2 UI created font=" + (dlgBodyText != null && dlgBodyText.font != null ? "ok" : "NULL"));
+            WriteProbe("YunLan_Popup.txt", "v7.2.3 UI created font=" + (dlgBodyText != null && dlgBodyText.font != null ? "ok" : "NULL"));
             return true;
         }
         catch (Exception e)
         {
-            WriteProbe("YunLan_Popup.txt", "v7.2.2 build failed: " + e.GetType().Name + " " + e.Message);
+            WriteProbe("YunLan_Popup.txt", "v7.2.3 build failed: " + e.GetType().Name + " " + e.Message);
             return false;
         }
     }
@@ -426,7 +426,7 @@ public class YunLanMod : MelonMod
         }
         catch (Exception e)
         {
-            WriteProbe("YunLan_Popup.txt", "v7.2.2 font resolve failed: " + e.GetType().Name + " " + e.Message);
+            WriteProbe("YunLan_Popup.txt", "v7.2.3 font resolve failed: " + e.GetType().Name + " " + e.Message);
         }
         nt.fontSize = 24;
         nt.color = new Color(1f, 0.84f, 0.35f);
@@ -525,11 +525,11 @@ public class YunLanMod : MelonMod
             dlgBodyText.text = dlgTexts[idx];
             dlgRoot.SetActive(true);
             hideAtTick = tickCount + 360; // ~6s at 60fps; refreshed by every step
-            WriteProbe("YunLan_Popup.txt", "v7.2.2 dialog shown idx=" + idx + " font=" + (dlgBodyText.font != null ? "ok" : "NULL"));
+            WriteProbe("YunLan_Popup.txt", "v7.2.3 dialog shown idx=" + idx + " font=" + (dlgBodyText.font != null ? "ok" : "NULL"));
         }
         catch (Exception e)
         {
-            WriteProbe("YunLan_Popup.txt", "v7.2.2 show failed: " + e.GetType().Name + " " + e.Message);
+            WriteProbe("YunLan_Popup.txt", "v7.2.3 show failed: " + e.GetType().Name + " " + e.Message);
         }
     }
 
@@ -577,11 +577,11 @@ public class YunLanMod : MelonMod
         if (!chainLogged)
         {
             chainLogged = true;
-            MelonLogger.Msg("[YunLan] v7.2.2 world chain ready at " + s);
+            MelonLogger.Msg("[YunLan] v7.2.3 world chain ready at " + s);
         }
         // periodic walk-state probe: proves whether GetPoint changes at all
         if (tickCount % 600 == 0)
-            WriteProbe("YunLan_Tick.txt", "v7.2.2 tick#" + tickCount + " point=" + s + " last=" + (lastPoint == null ? "null" : lastPoint));
+            WriteProbe("YunLan_Tick.txt", "v7.2.3 tick#" + tickCount + " point=" + s + " last=" + (lastPoint == null ? "null" : lastPoint));
 
         // move detection: compare the boxed structs field-by-field
         // (ValueType.Equals works even when ToString does not)
@@ -597,13 +597,13 @@ public class YunLanMod : MelonMod
         {
             lastPoint = s;
             // log EVERY step so the console shows detection even if the tip fails
-            MelonLogger.Msg("[YunLan] v7.2.2 point -> " + s);
+            MelonLogger.Msg("[YunLan] v7.2.3 point -> " + s);
             if (!moveFired)
             {
                 moveFired = true;
-                bool tip = CallAddTip("World move event - YunLan v7.2.2");
-                WriteProbe("YunLan_Move_Event.txt", "v7.2.2 move detected: " + s + " tip=" + (tip ? "ok" : "FAILED"));
-                MelonLogger.Msg("[YunLan] v7.2.2 world move event fired, tip=" + (tip ? "ok" : "FAILED"));
+                bool tip = CallAddTip("World move event - YunLan v7.2.3");
+                WriteProbe("YunLan_Move_Event.txt", "v7.2.3 move detected: " + s + " tip=" + (tip ? "ok" : "FAILED"));
+                MelonLogger.Msg("[YunLan] v7.2.3 world move event fired, tip=" + (tip ? "ok" : "FAILED"));
             }
             // NPC-style dialogue popup: fresh line on every step, auto-hide ~6s later.
             // Wrapped: a JIT-time MissingMethod must land in the Popup probe,
@@ -614,7 +614,7 @@ public class YunLanMod : MelonMod
             }
             catch (Exception e)
             {
-                WriteProbe("YunLan_Popup.txt", "v7.2.2 show escaped: " + e.GetType().Name + " " + e.Message);
+                WriteProbe("YunLan_Popup.txt", "v7.2.3 show escaped: " + e.GetType().Name + " " + e.Message);
             }
         }
     }
@@ -643,7 +643,7 @@ public class YunLanMod : MelonMod
     private bool DumpDiag()
     {
         StringBuilder sb = new StringBuilder();
-        sb.AppendLine("v7.2.2 runtime diagnostics");
+        sb.AppendLine("v7.2.3 runtime diagnostics");
 
         Type gT = null;
         try
@@ -809,7 +809,7 @@ public class YunLanMod : MelonMod
         if (dramaDumped) return;
         dramaDumped = true;
         StringBuilder sb = new StringBuilder();
-        sb.AppendLine("v7.2.2 drama/dialogue API scan");
+        sb.AppendLine("v7.2.3 drama/dialogue API scan");
         try
         {
             Assembly asm = typeof(g).Assembly;
@@ -938,7 +938,7 @@ public class YunLanMod : MelonMod
             }
             corTick = null;
         }
-        WriteProbe("YunLan_ML_Unload.txt", "v7.2.2 quit");
+        WriteProbe("YunLan_ML_Unload.txt", "v7.2.3 quit");
     }
 
     /// <summary>Write a probe file (multiple locations: game root\MelonLoader\, BaseDirectory\MelonLoader\, next to Mods\)</summary>
@@ -988,7 +988,7 @@ public class YunLanMod : MelonMod
 // (Fatury.ModMain { Init, OnUpdate, Destroy }, all void/no-args).
 // This channel claims control; the MelonLoader-channel instance yields.
 // ============================================================================
-namespace MOD_YunLan
+namespace YunLan
 {
     /// <summary>Game-channel entry: appears in the local mod list with a
     /// checkbox (folder name = display name).</summary>
@@ -1004,11 +1004,11 @@ namespace MOD_YunLan
                 core.isGameCore = true;
                 core.OnApplicationStart();
                 YunLanMod.GameChannelActive = true;
-                YunLanMod.WriteProbe("YunLan_GameChannel.txt", "v7.2.2 game channel Init OK (ModExportData)");
+                YunLanMod.WriteProbe("YunLan_GameChannel.txt", "v7.2.3 game channel Init OK (ModExportData)");
             }
             catch (System.Exception e)
             {
-                YunLanMod.WriteProbe("YunLan_GameChannel.txt", "v7.2.2 game channel Init FAILED: " + e.GetType().Name + " " + e.Message);
+                YunLanMod.WriteProbe("YunLan_GameChannel.txt", "v7.2.3 game channel Init FAILED: " + e.GetType().Name + " " + e.Message);
             }
         }
 

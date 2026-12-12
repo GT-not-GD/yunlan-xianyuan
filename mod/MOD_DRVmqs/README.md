@@ -1,4 +1,4 @@
-# 云岚仙缘 · MelonLoader 直载模组（v7.2.2 ＝ 自签cache＋纯勾选通道）
+# 云岚仙缘 · MelonLoader 直载模组（v7.2.3 ＝ fat基底cache＋YunLan入口）
 
 不借任何人的 cache，不打开模组编辑器。dll 自带 `MelonInfo`，由 MelonLoader
 从游戏目录 `Mods\` 直接加载——与 GGBH_MOD 同一条通道（证据：
@@ -34,11 +34,11 @@ ASCII——中文曾在 cmd 里引发行偏移错乱（`pAssemblyGenerator` 伪�
    或直接双击 `build.bat` 也可以）。脚本会自动找游戏目录
    （自己所在目录 → 上级 → `Tale of Immortal` / `TaleofImmortal` → 递归 →
    Steam → 提问），找不到才会问你。
-2. 看到 `[DONE] mod deployed (version v7.2.2)` 即成功
+2. 看到 `[DONE] mod deployed (version v7.2.3)` 即成功
    - dll 落在 `Mods\YunLanXianYuan.dll`（同目录自动带上 `GGBH_MOD.dll`——
      游戏原装加载器，包内附带、Mods\ 缺失时 build 自动补回，
      软甜废/Fatury 等内容模组靠它初始化；黑窗应显示 `2 Mods Loaded`）
-   - 时间戳 `Mods\YunLan_stamp.txt`（built v7.2.2）
+   - 时间戳 `Mods\YunLan_stamp.txt`（built v7.2.3）
    - 旧命名/旧包（MOD_DRVmqs.dll、中文名旧 dll、ModExportData\Mod_DRVmqs\
      等）自动清理（中文名残留用 PowerShell 按"非 ASCII 文件名"清除）
 
@@ -58,7 +58,7 @@ ASCII——中文曾在 cmd 里引发行偏移错乱（`pAssemblyGenerator` 伪�
 
 开游戏 → 进大世界 → **走两步** → 屏幕底部弹出 **NPC 对话框**（黑色
 半透明条、金色名牌、白字台词，每走一步换一句，停步约 6 秒自动收起），
-右下角另有小提示 `World move event - YunLan v7.2.2`；退出后查探针（两处任一）：
+右下角另有小提示 `World move event - YunLan v7.2.3`；退出后查探针（两处任一）：
 
 | 文件 | 含义 |
 |---|---|
@@ -76,21 +76,23 @@ ASCII——中文曾在 cmd 里引发行偏移错乱（`pAssemblyGenerator` 伪�
 位置：`TaleofImmortal\MelonLoader\` 或 `TaleofImmortal\Mods\`。
 
 黑色 MelonLoader 控制台应显示 `2 Mods Loaded`（GGBH + 本模组，
-`[World Move Event] YunLan v7.2.2 by YunLan`），且**没有任何红字刷屏**。
+`[World Move Event] YunLan v7.2.3 by YunLan`），且**没有任何红字刷屏**。
 进大世界后控制台依次出现：
-`[YunLan] v7.2.2 world chain ready at x,y` → 每走一步
-`[YunLan] v7.2.2 point -> x,y`，同时底部换一句台词 → 首次移动
-`[YunLan] v7.2.2 world move event fired, tip=ok`。
+`[YunLan] v7.2.3 world chain ready at x,y` → 每走一步
+`[YunLan] v7.2.3 point -> x,y`，同时底部换一句台词 → 首次移动
+`[YunLan] v7.2.3 world move event fired, tip=ok`。
 若游戏列表通道生效，还会多一条探针 `YunLan_GameChannel.txt`＝
 `game channel Init OK (ModExportData)`。
 探针全无 → 截黑窗图。
 
 ## 说明
 
-- **列表行实验（v7.2.2 关键一测）**：cache 已用尾锚法自签（模板基底＋
-  `modNamespace=MOD_YunLan`，见 `research/cache-crack.md`）。开游戏后看
-  「本地模组」是否出现 `【大世界移动事件】云岚仙缘` 行＋勾选框；出现即
-  截图，勾掉重启＝应完全不加载（无黑框）。
+- **列表行实验（v7.2.3 关键一测）**：cache 改用 **fat 基底**（Fatury 的
+  cache 在游戏里实测能加载＝明文合法），尾部25字节等长替换
+  `modNamespace: Fatury→YunLan`（6字符等长，零布局位移；密钥流从 fat
+  已知明文直解，零猜测）。游戏入口类同步改名 `YunLan.ModMain`。
+  开游戏看「本地模组」是否出现 `【大世界移动事件】云岚仙缘` 行＋勾选框；
+  勾掉重启＝应完全不加载（无黑框）。
 - 回调签名对照实证：`OnApplicationStart()`（GGBH）、
   `OnSceneWasLoaded(int,string)`（Fatury）、
   `WorldMapEventMgr.AddGridEvent(Vector2Int,int,DataObjectData,bool,bool)`。
@@ -108,6 +110,17 @@ ASCII——中文曾在 cmd 里引发行偏移错乱（`pAssemblyGenerator` 伪�
   **`AddGridEvent` 实验调用已移除**——它在运行时抛
   `ArgumentOutOfRangeException`，且疑似破坏共享的 map 事件系统
   （软甜废等内容模组因此失灵），移动提示不依赖它。
+- **v7.2.3 fat 基底 cache（错误截图诊断后重建）**：v7.2.2 的 modkit
+  基底被游戏拒收——报错 `JsonReaderException ... Path 'modNamespace',
+  position 347, character B`（游戏把我们的 cache 解密后发现 ns 值位置是
+  非法字符）＝**模板 cache 明文本身坏在 ns 值**（oracle 实锤 mk 明文
+  ns键在[331:347)、值位[347]='B'）。改用 **fat 基底**：它的 cache 在
+  游戏里实际加载成功（控制台 Fatury 全链正常）＝明文合法；ns `Fatury`
+  来自 Fatury.dll TypeDef 实锤；**等长替换**（Fatury/YunLan 均6字符→
+  文件1265B 不变、结构零位移），密钥流[1240:1265)从 fat 自身已知明文
+  直解。游戏入口类 `MOD_YunLan.ModMain` → **`YunLan.ModMain`**（与
+  cache ns 对齐）。cache 内部 name/author/soleID 暂沿用 fat（列表显示
+  走文件夹名＝自有命名；完全自有身份待明文全解后替换）。
 - **v7.2.2 自签 cache＋纯勾选控制**：尾锚法锻造 `ModExportData.cache`——
   官方模板 modkit 的命名空间 `ModNamespace` 源码实锤 → 模板 cache 尾部
   31 字节密钥流直接可解 → 只改签 `modNamespace=MOD_YunLan`（loader 执行
