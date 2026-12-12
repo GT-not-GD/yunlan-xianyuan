@@ -7,17 +7,21 @@ exit /b 0
 
 :inner
 setlocal enabledelayedexpansion
-title Mod Build MOD_DRVmqs
+chcp 65001 >nul
+title YunLan Mod Build v7.1
 set "LOG=%~dp0build_log.txt"
 >>"%LOG%" echo ========== build start %date% %time% ==========
 echo ============================================
-echo    Mod build  (MOD_DRVmqs, editor-free)
+echo    云岚仙缘 mod build  v7.1  (MelonLoader, editor-free)
 echo ============================================
 
 rem ---------- 1. locate game dir ----------
 set "GAMEDIR="
 if exist "%~dp0game_path.txt" set /p GAMEDIR=<"%~dp0game_path.txt"
 if defined GAMEDIR if not exist "!GAMEDIR!\guigubahuang.exe" set "GAMEDIR="
+rem search near this script first: script dir, then ancestor dirs (each scanned
+rem recursively for guigubahuang.exe) -- put this bat anywhere near the game
+if not defined GAMEDIR call :findnear "%~dp0"
 set "PF86=%ProgramFiles(x86)%"
 set "PFX=%ProgramFiles%"
 if not defined GAMEDIR for %%S in ("!PF86!\Steam\steamapps\common\*" "!PFX!\Steam\steamapps\common\*" "C:\Steam\steamapps\common\*" "D:\Steam\steamapps\common\*" "E:\Steam\steamapps\common\*") do call :trydir "%%~fS"
@@ -132,8 +136,8 @@ rem    loads it directly -- no ModExportData.cache, no borrowed identity.
 set "MODSDIR=!GAMEDIR!\Mods"
 if not exist "!MODSDIR!" mkdir "!MODSDIR!"
 rem remove our previous dll names from Mods (if any) so only the fresh one stays
-for %%N in (MOD_DRVmqs.dll MOD_BCtMGR.dll MOD_oeEtAh.dll) do if exist "!MODSDIR!\%%N" del /q "!MODSDIR!\%%N"
-copy /y "%~dp0bin\Release\MOD_DRVmqs.dll" "!MODSDIR!\MOD_DRVmqs.dll" >nul
+for %%N in (MOD_DRVmqs.dll MOD_BCtMGR.dll MOD_oeEtAh.dll 【大世界移动事件】云岚仙缘.dll) do if exist "!MODSDIR!\%%N" del /q "!MODSDIR!\%%N"
+copy /y "%~dp0bin\Release\MOD_DRVmqs.dll" "!MODSDIR!\【大世界移动事件】云岚仙缘.dll" >nul
 if errorlevel 1 (
     echo [ERROR] copy dll into Mods failed.
     >>"%LOG%" echo [FAIL] copy dll
@@ -143,24 +147,25 @@ if errorlevel 1 (
 rem delete the old ModExportData package (borrowed-cache leftovers -- ours to remove)
 set "EXPROOT=!GAMEDIR!\ModExportData"
 if exist "!EXPROOT!\Mod_DRVmqs" rmdir /s /q "!EXPROOT!\Mod_DRVmqs"
-rem refresh probes from previous runs
+rem refresh probes from previous runs (both locations; stamp is rewritten after)
 if exist "!GAMEDIR!\MelonLoader" del /q "!GAMEDIR!\MelonLoader\YunLan_*.txt" 2>nul
-echo built v7 %DATE% %TIME%>"!MODSDIR!\YunLan_stamp.txt"
->>"%LOG%" echo [step6] deployed=!MODSDIR!\MOD_DRVmqs.dll
-echo [OK] deployed: !MODSDIR!\MOD_DRVmqs.dll
+if exist "!MODSDIR!" del /q "!MODSDIR!\YunLan_*.txt" 2>nul
+echo built v7.1 %DATE% %TIME%>"!MODSDIR!\YunLan_stamp.txt"
+>>"%LOG%" echo [step6] deployed=!MODSDIR!\【大世界移动事件】云岚仙缘.dll
+echo [OK] deployed: !MODSDIR!\【大世界移动事件】云岚仙缘.dll
 if exist "!EXPROOT!" for /d %%X in ("!EXPROOT!\*") do >>"%LOG%" echo [exp] %%~nxX
 
 echo ============================================
-echo [DONE] mod deployed  (version v7, MelonLoader direct-load)
+echo [DONE] mod deployed  (version v7.1, MelonLoader direct-load)
 echo Prove the build is fresh: Mods\YunLan_stamp.txt must exist
-echo with today's date and "built v7". If missing, deploy step did not run.
+echo with today's date and "built v7.1". If missing, deploy step did not run.
 echo.
-echo Next: start the game (no 本地模组 checkbox needed for our mod now),
+echo Next: start the game (no checkbox needed for our mod),
 echo enter world map, walk 2 steps, quit, then check probes:
-echo   MelonLoader\YunLan_ML_Loaded.txt   <- code ran at startup
-echo   MelonLoader\YunLan_Move_Event.txt  <- move event fired (final test)
+echo   MelonLoader\YunLan_ML_Loaded.txt   = code ran at startup
+echo   MelonLoader\YunLan_Move_Event.txt  = move event fired (final test)
 echo (Mods\ next to the dll has the same two files as backup location)
-echo The black MelonLoader console should list: 2 Mods Loaded + 云岚仙缘.
+echo The black MelonLoader console should list: 2 Mods Loaded + the mod name.
 echo If probes missing: screenshot that console.
 echo ============================================
 >>"%LOG%" echo [DONE] packaged ok
@@ -180,6 +185,29 @@ exit /b 0
 :tryd1
 if not defined GAMEDIR if exist "%~1guigubahuang.exe" set "GAMEDIR=%~1"
 exit /b 0
+
+rem ---- find game near this script: descend nowhere first, then walk UP the
+rem ---- directory tree; at every ancestor scan its whole subtree once.
+rem ---- e.g. bat extracted into "C:\All\Games\鬼谷八荒 v1.2.113.259" finds
+rem ---- "...\鬼谷八荒 v1.2.113.259\Tale of Immortal\guigubahuang.exe".
+:findnear
+if defined GAMEDIR exit /b 0
+set "CAND=%~1"
+set /a _fnLv=0
+:fn_ascend
+if not defined CAND exit /b 0
+if exist "!CAND!\guigubahuang.exe" (
+    set "GAMEDIR=!CAND!"
+    exit /b 0
+)
+for /r "!CAND!" %%F in (guigubahuang.exe) do if not defined GAMEDIR if exist "%%~fF" set "GAMEDIR=%%~dpF"
+if defined GAMEDIR exit /b 0
+set "_PREV=!CAND!"
+for %%I in ("!CAND!\..") do set "CAND=%%~fI"
+if /i "!CAND!"=="!_PREV!" exit /b 0
+set /a _fnLv+=1
+if !_fnLv! GEQ 6 exit /b 0
+goto :fn_ascend
 
 :setcsc
 if not defined CSC if exist "%~1" set "CSC=%~1"

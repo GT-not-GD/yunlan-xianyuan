@@ -1,20 +1,33 @@
-# 云岚仙缘 · MelonLoader 直载模组（v7＝自己的身份证）
+# 云岚仙缘 · MelonLoader 直载模组（v7.1＝自己的身份证）
 
-不借任何人的 cache，不打开模组编辑器。dll 自带 `MelonInfo("云岚仙缘")`，
-由 MelonLoader 从游戏目录 `Mods\` 直接加载——与 GGBH_MOD 同一条通道
-（证据：`modkit/Latest.log` 中 `1 Mod Loaded ... by GGBH_MOD`）。
+不借任何人的 cache，不打开模组编辑器。dll 自带 `MelonInfo`，由 MelonLoader
+从游戏目录 `Mods\` 直接加载——与 GGBH_MOD 同一条通道（证据：
+`modkit/Latest.log` 中 `1 Mod Loaded ... by GGBH_MOD`）。
+
+## 命名规则（用户定）
+
+**【功能】名字**，例如 `【大世界移动事件】云岚仙缘.dll`。
+代码中没有任何地方要求 `Mod_xxxx` 命名：
+
+- 游戏按 cache 里的显示名认模组，文件夹名随意——实证：软甜废文件夹叫
+  `2815019297 软甜废`，照样正常运行；
+- MelonLoader 只认 dll 里的 `MelonInfo`，与文件名完全无关；
+- 官方样例叫 `Mod_BCtMGR` 只是编辑器默认习惯。
 
 ## 用法（两步）
 
-1. 双击 `build.bat`（首次会问游戏目录，之后记住）
-2. 看到 `[DONE] mod deployed (version v7)` 即成功
-   - dll 落在 `Mods\MOD_DRVmqs.dll`，时间戳 `Mods\YunLan_stamp.txt`（built v7）
-   - 旧的借用包 `ModExportData\Mod_DRVmqs\` 会被自动删除（不借了）
+1. 双击 `build.bat`（**放哪都行**：脚本会从自己所在目录向上逐级递归找
+   `guigubahuang.exe`，比如放在 `C:\All\Games\鬼谷八荒 v1.2.113.259`
+   就能找到 `...\Tale of Immortal\guigubahuang.exe`；找不到才会问你）
+2. 看到 `[DONE] mod deployed (version v7.1)` 即成功
+   - dll 落在 `Mods\【大世界移动事件】云岚仙缘.dll`
+   - 时间戳 `Mods\YunLan_stamp.txt`（built v7.1）
+   - 旧命名/旧包（MOD_DRVmqs.dll、ModExportData\Mod_DRVmqs\ 等）自动清理
 
 ## 运行验收
 
 开游戏 → 进大世界 → **走两步** → 右下角出现
-`云岚仙缘 · 移动事件触发 v7`；退出后查探针（两处任一）：
+`云岚仙缘 · 移动事件触发 v7.1`；退出后查探针（两处任一）：
 
 | 文件 | 含义 |
 |---|---|
@@ -26,7 +39,7 @@
 
 位置：`Tale of Immortal\MelonLoader\` 或 `Tale of Immortal\Mods\`。
 
-黑色 MelonLoader 控制台应显示 `2 Mods Loaded`（GGBH + 云岚仙缘）。
+黑色 MelonLoader 控制台应显示 `2 Mods Loaded`（GGBH + 本模组）。
 探针全无 → 截黑窗图。
 
 ## 说明
@@ -37,3 +50,4 @@
   `OnSceneWasLoaded(int,string)`（Fatury）、`g.timer.Frame(Action,int,bool)`、
   `WorldMapEventMgr.AddGridEvent(Vector2Int,int,DataObjectData,bool,bool)`。
 - C# 5 语法（老 csc）。改 `ModMain.cs` → 重新双击 `build.bat`。
+- build.bat 已加 `chcp 65001`（UTF-8），中文输出/文件名不再乱码。

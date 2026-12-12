@@ -1,10 +1,10 @@
-﻿using System;
+using System;
 using System.Reflection;
 using UnityEngine;
 using MelonLoader;
 
 // ============================================================================
-// 云岚仙缘 v7 · MelonLoader 直载路线（自己的身份证，不借任何人的 cache）
+// 云岚仙缘 v7.1 · MelonLoader 直载路线（自己的身份证，不借任何人的 cache）
 //
 // 依据（实锤）：
 //   modkit/Latest.log = 真机 MelonLoader 会话：「Loading Mods... →
@@ -19,7 +19,7 @@ using MelonLoader;
 //   心跳里比对玩家格子坐标：首次移动 = 触发 → 右下提示 + 探针文件
 // ============================================================================
 
-[assembly: MelonInfo(typeof(YunLanMod), "云岚仙缘", "7.0.0", "云岚")]
+[assembly: MelonInfo(typeof(YunLanMod), "【大世界移动事件】云岚仙缘", "7.1.0", "云岚")]
 
 /// <summary>MelonLoader 模组入口（ML 0.5.4 回调签名已对照 Fatury/GGBH 实证）</summary>
 public class YunLanMod : MelonMod
@@ -32,8 +32,8 @@ public class YunLanMod : MelonMod
     /// <summary>ML 加载成功即写探针（最早的“代码活着”信号）</summary>
     public override void OnApplicationStart()
     {
-        WriteProbe("YunLan_ML_Loaded.txt", "v7 MelonLoader loaded: 云岚仙缘");
-        Debug.Log("[云岚仙缘] v7 MelonLoader 直载成功");
+        WriteProbe("YunLan_ML_Loaded.txt", "v7.1 MelonLoader loaded: 云岚仙缘");
+        Debug.Log("[云岚仙缘] v7.1 MelonLoader 直载成功");
     }
 
     /// <summary>每个场景加载时启动心跳（g.timer 未就绪则等下个场景重试）</summary>
@@ -43,7 +43,7 @@ public class YunLanMod : MelonMod
         try
         {
             corTick = g.timer.Frame(new Action(Tick), 10, true);
-            WriteProbe("YunLan_Heartbeat.txt", "v7 heartbeat started at scene " + sceneName);
+            WriteProbe("YunLan_Heartbeat.txt", "v7.1 heartbeat started at scene " + sceneName);
         }
         catch
         {
@@ -65,11 +65,11 @@ public class YunLanMod : MelonMod
                 try
                 {
                     g.world.mapEvent.AddGridEvent(p, 6, null, false, true);
-                    WriteProbe("YunLan_GridEvent.txt", "v7 AddGridEvent ok at " + p);
+                    WriteProbe("YunLan_GridEvent.txt", "v7.1 AddGridEvent ok at " + p);
                 }
                 catch (Exception e)
                 {
-                    WriteProbe("YunLan_GridEvent.txt", "v7 AddGridEvent failed: " + e.Message);
+                    WriteProbe("YunLan_GridEvent.txt", "v7.1 AddGridEvent failed: " + e.Message);
                 }
             }
 
@@ -86,15 +86,15 @@ public class YunLanMod : MelonMod
                 if (!moveFired)
                 {
                     moveFired = true;
-                    WriteProbe("YunLan_Move_Event.txt", "v7 move detected: " + s);
+                    WriteProbe("YunLan_Move_Event.txt", "v7.1 move detected: " + s);
                     try
                     {
-                        UITipItem.AddTip("云岚仙缘 · 移动事件触发 v7");
+                        UITipItem.AddTip("云岚仙缘 · 移动事件触发 v7.1");
                     }
                     catch
                     {
                     }
-                    Debug.Log("[云岚仙缘] v7 大世界移动事件触发");
+                    Debug.Log("[云岚仙缘] v7.1 大世界移动事件触发");
                 }
             }
         }
@@ -117,7 +117,7 @@ public class YunLanMod : MelonMod
             }
             corTick = null;
         }
-        WriteProbe("YunLan_ML_Unload.txt", "v7 quit");
+        WriteProbe("YunLan_ML_Unload.txt", "v7.1 quit");
     }
 
     /// <summary>探针写盘（多落点：游戏根\MelonLoader\、BaseDirectory\MelonLoader\、Mods\ 旁）</summary>
