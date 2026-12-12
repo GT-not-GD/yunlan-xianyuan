@@ -114,9 +114,12 @@ ASCII——中文曾在 cmd 里引发行偏移错乱（`pAssemblyGenerator` 伪�
   扫描 Assembly-CSharp 的 Drama/Dialog 类型与方法，为下一步接入游戏
   **原生剧情对话系统**（软甜废同款；Fatury 引用了 UIDramaBase、
   ConfDramaDialogueItem，原版 DramaDialogue 表已到手）做准备。
-- **v7.1.9 引用调整**：`UnityEngine.CoreModule`＋`UnityEngine.UI` 升为
-  **必选**（对话框 UI 需要）；两者都走元数据体检，实测 CoreModule 选中
-  UnityDependencies 官方包、UI 选中 Managed 代理，均可编译。
+- **v7.1.9 引用调整**：对话框 UI 需要四个 Unity 模块，全部升为**必选**：
+  `UnityEngine.CoreModule`＋`UnityEngine.UI`＋`UnityEngine.TextRenderingModule`
+  （Font/TextAnchor/换行模式）＋`UnityEngine.UIModule`（Canvas/RenderMode）。
+  后两个是 v7.1.9 首次编译失败的根因——旧代码用不到这些类型所以从没引用；
+  参照系＝Fatury.dll 的引用清单（它同样画 UI，实测能跑，模块集完全一致）。
+  四者都走元数据体检，实测 CoreModule/UI 选中可读副本，均可编译。
 - **v7.1.8 移动检测修复**：`GetPoint()` 返回的代理结构体装箱后
   `ToString()` 只会返回类型名（实机铁证：`YunLan_Tick.txt` 里
   `point=UnityEngine.Vector2Int`），字符串永远不变导致移动永不触发——

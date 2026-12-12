@@ -109,6 +109,11 @@ call :addopt "DOTween.dll"
 call :addopt "Assembly-CSharp-firstpass.dll"
 call :addopt "UnityEngine.dll"
 call :addreq "UnityEngine.UI.dll"
+rem -- v7.1.9 dialogue popup also needs these two modules:
+rem -- Font/TextAnchor/wrap modes = TextRenderingModule, Canvas/RenderMode = UIModule
+rem -- (same set Fatury references; without them csc fails the UI build)
+call :addreq "UnityEngine.TextRenderingModule.dll"
+call :addreq "UnityEngine.UIModule.dll"
 >>"%LOG%" echo [step4] MISSING=[!MISSING!]
 if defined MISSING (
     echo [ERROR] missing required references:%MISSING%
