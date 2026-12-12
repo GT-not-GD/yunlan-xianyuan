@@ -2,6 +2,8 @@
 rem ===== wrapper: run inner script in a persistent cmd so the window
 rem ===== NEVER closes by itself (even if the inner script dies)
 if /i "%~1"=="--inner" goto :inner
+rem -- launcher (开始构建.bat) sets YUNLAN_NO_WRAPPER=1: run in THIS window
+if defined YUNLAN_NO_WRAPPER goto :inner
 cmd /k ""%~f0" --inner"
 exit /b 0
 
@@ -268,7 +270,8 @@ rem -- raw cpp2il dump only as a last resort (signatures may drift)
 if not defined FOUND if exist "!ILOUT!\%~1" set "FOUND=!ILOUT!\%~1"
 if not defined FOUND for /f "delims=" %%F in ('dir /b /s /a-d "!GAMEDIR!\%~1" 2^>nul') do if not defined FOUND set "FOUND=%%F"
 rem -- log which file was picked (diagnoses signature-mismatch bugs)
-if defined FOUND (>>"%LOG%" echo [ref] %~1 = !FOUND!) else (>>"%LOG%" echo [ref] %~1 = NOT FOUND)
+if defined FOUND >>"%LOG%" echo [ref] %~1 = !FOUND!
+if not defined FOUND >>"%LOG%" echo [ref] %~1 = NOT FOUND
 exit /b 0
 
 :addreq
