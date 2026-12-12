@@ -10,11 +10,11 @@ exit /b 0
 :inner
 setlocal enabledelayedexpansion
 chcp 65001 >nul
-title YunLan Mod Build v7.1.6
+title YunLan Mod Build v7.1.7
 set "LOG=%~dp0build_log.txt"
 >>"%LOG%" echo ========== build start %date% %time% ==========
 echo ============================================
-echo    YunLan mod build  v7.1.6  (MelonLoader, editor-free)
+echo    YunLan mod build  v7.1.7  (MelonLoader, editor-free)
 echo ============================================
 
 rem ---------- 1. locate game dir ----------
@@ -94,7 +94,7 @@ call :addreq "0Harmony.dll"
 rem -- UnityEngine.dll(UI) facade refs previously caused
 rem -- MissingMethodException(Debug.Log): keep only UnityEngine.CoreModule.dll
 rem -- (real implementation); logging now uses MelonLogger instead.
-rem -- v7.1.6: OPTIONAL - the code binds no UnityEngine type anymore, and
+rem -- v7.1.7: OPTIONAL - the code binds no UnityEngine type anymore, and
 rem -- MelonLoader\Managed\UnityEngine.CoreModule.dll on this box fails csc
 rem -- with CS0008 (unreadable metadata). finddll validates every candidate,
 rem -- so a good copy (UnityDependencies pack) still gets referenced if present.
@@ -168,15 +168,15 @@ if exist "!EXPROOT!\Mod_DRVmqs" rmdir /s /q "!EXPROOT!\Mod_DRVmqs"
 rem refresh probes from previous runs (both locations; stamp is rewritten after)
 if exist "!GAMEDIR!\MelonLoader" del /q "!GAMEDIR!\MelonLoader\YunLan_*.txt" 2>nul
 if exist "!MODSDIR!" del /q "!MODSDIR!\YunLan_*.txt" 2>nul
-echo built v7.1.6 %DATE% %TIME%>"!MODSDIR!\YunLan_stamp.txt"
+echo built v7.1.7 %DATE% %TIME%>"!MODSDIR!\YunLan_stamp.txt"
 >>"%LOG%" echo [step6] deployed=!MODSDIR!\YunLanXianYuan.dll
 echo [OK] deployed: !MODSDIR!\YunLanXianYuan.dll
 if exist "!EXPROOT!" for /d %%X in ("!EXPROOT!\*") do >>"%LOG%" echo [exp] %%~nxX
 
 echo ============================================
-echo [DONE] mod deployed  (version v7.1.6, MelonLoader direct-load)
+echo [DONE] mod deployed  (version v7.1.7, MelonLoader direct-load)
 echo Prove the build is fresh: Mods\YunLan_stamp.txt must exist
-echo with today's date and "built v7.1.6". If missing, deploy step did not run.
+echo with today's date and "built v7.1.7". If missing, deploy step did not run.
 if exist "!MODSDIR!\GGBH_MOD.dll" echo [ggbh] GGBH_MOD.dll present - console should show "2 Mods Loaded"
 if not exist "!MODSDIR!\GGBH_MOD.dll" echo [ggbh] GGBH_MOD.dll MISSING - get it from the package
 echo.
@@ -277,7 +277,7 @@ rem -- shapes (static field vs property), which caused MissingMethodException
 rem -- (v7.1.3 TimerMgr.Frame) and MissingFieldException (v7.1.4
 rem -- WorldMgr.playerUnit) when we compiled against it. Also some
 rem -- MelonLoader\Managed copies fail csc with CS0008 (unreadable metadata,
-rem -- seen on UnityEngine.CoreModule.dll in v7.1.6). Therefore EVERY
+rem -- seen on UnityEngine.CoreModule.dll in v7.1.7). Therefore EVERY
 rem -- candidate is validated (readable .NET metadata) before it is used.
 rem -- Unity* dlls prefer the UnityDependencies reference pack (the official
 rem -- compile reference); game code prefers MelonLoader\Managed (the
