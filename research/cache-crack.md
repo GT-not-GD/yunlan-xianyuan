@@ -1,0 +1,62 @@
+# 鬼谷八荒 ModExportData.cache 自制身份证·破解进度
+
+目标：不用编辑器、不借别人 cache，自己给模组签发 cache → 游戏「本地模组」列表出现自己的行＋勾选框。
+
+## 已确认的事实（2026-12-04）
+
+1. **明文 = JSON**（`CacheData.DataToJson/JsonToData` 命名；托管层 Assembly-CSharp 是空壳代理，
+   真实实现在 GameAssembly 原生码，但类型/字段元数据完整可读）。
+2. **加密 = 固定密钥流（static keystream）流密码**：不同 mod 的密文 XOR 出大段零字节
+   （26/47/50 连零）＝明文骨架相同＋密钥流全文件共用。旧结论「静态 ks 已推翻」是错的。
+3. **密文头 = 21B magic `1b8bg-/%ePe]P[-/921CG`**（所有样本相同；GameAssembly 里无此串
+   明文/UTF16/单字节XOR → magic 只是文件头标记）。
+   样本：tail(密文) 首16字节全样本一致 = `a750afaed0b29398ae72adafc05f67bc`。
+
+## 载荷结构（dnfile 反汇编 Assembly-CSharp 元数据得到）
+
+- `ModExportData { pathExport:string, data:Data }`
+- `Data[0based 8213] { projectData:ProjectData, items:Dictionary<string,List<Dictionary<string,string>>>, modNamespace:string }`
+  - `items` 键 = 包内文件名（**已知明文来源**：文件名 + 可自算的哈希）
+  - `modNamespace` = 模组ID（教程：命名空间默认 MOD_XXXXXX＝模组ID）
+- `ProjectData` 字段序：soleID, createTicks, name, author, desc, ver, autoSave, isCreateNPC,
+  exportVer, accountID, publishedFileID, visibleState, openCode, curUpdateDesc, tags, addPreviewPaths, excelEncrypt
+- `ModLoadData.Item { modFolderName, isLoad }` = 勾选持久化（另一文件）
+- 官方教程（代码编写教程.docx）：主类必须叫 ModMain；控制台开关＝游戏属性高级选项
+  `--melonloader.showconsole`；编辑器「进入游戏调试」会自动复制 Release dll。
+
+## 已解出的布局（绝对字节偏移，4 个真实 ModExportData 样本验证）
+
+```
+[0:26)   {"projectData":{"soleID":"     ← crib（前26字节全样本ct一致）
+[26:33)  soleID 值（7字符）
+[33:49)  ","createTicks":               ← 结构位，全样本ct一致，已验证
+[49:66)  createTicks 数值（17位，疑 Unix epoch ticks = 秒×10^7）
+[66:75)  ,"name":"                     ← 结构位（9B），75起为name值（各文件变长）
+```
+注意：`cache_dlc` 是另一种 cache（配对检验会失败，已剔除）；
+`Fatury Reloaded`（fat2）疑似不同编辑器版本导出，部分配对不齐，破解时需单独对待。
+
+## 已恢复的密钥流（ks = ct ^ pt）
+
+- ks[0:26]  = `dc72dfdcbfd8f6fbda36ccdba17d5dc765cdf1dcce34f36c5243`
+- ks[33:49] = `5a71e0cce0c7f8c4e6f9c0fc8d3d4a4f`
+
+## 已尝试/失败
+
+- magic 在 GameAssembly：明文/UTF16/单字节XOR/前8/12字节 → 全无。
+- 解压（zlib/bz2/lzma）、单字节XOR、XOR-重复magic → 不中。
+- .NET/Mono `System.Random`（Knuth 减法生成器）：常见种子 + 0..3,000,000 暴力 → 未中
+  （python 74s/3M → 全 2^31 需 zig/C 暴力，预计分钟级）。
+
+## 下一步
+
+1. **zig/C 编译暴力 System.Random 全种子域**（含负数种子）；不中再试 MT19937、
+   各种 LCG（MSVC/glibc/java/NR）、UnityEngine.Random.InitState。
+2. 若生成器不是裸 PRNG（如 AES-CTR 固定 key）→ 回 GameAssembly 找 key
+   （锚点：metadata 字符串 `ModExportData.cache` 的 literal index → 立即数搜索）。
+3. 更多已知明文扩充 ks：name 值（用包名/文件夹名猜）、items 文件名+自算哈希
+   （跨文件交叉填充），然后 PRNG 种子识别更容易。
+4. 拿到完整 ks → 实现 `encrypt(json)` → 生成我们自己的 ModExportData.cache →
+   打包 `ModExportData\Mod_??????\{cache, ModCode\dll\...}` → 列表行＋勾选框。
+5. 届时 dll 需同时兼容两条加载通道：MelonInfo（ML 直载，已通）+ `namespace.ModMain`
+   类（列表/包加载器需要，官方教程实锤主类名必须 ModMain）。
