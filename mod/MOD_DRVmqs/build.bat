@@ -251,7 +251,11 @@ exit /b 0
 
 :finddll
 set "FOUND="
-if exist "!ILOUT!\%~1" set "FOUND=!ILOUT!\%~1"
+rem -- MelonLoader folder FIRST: it holds the UNHOLLOWED assemblies the
+rem -- runtime actually loads (cpp2il_out is only the RAW dump; its method
+rem -- signatures drift - compiling against it caused MissingMethodException
+rem -- on g.timer.Frame). The official tutorial and the editor both take
+rem -- references from this folder too.
 if not defined FOUND if exist "!ML!\%~1" set "FOUND=!ML!\%~1"
 if not defined FOUND if exist "!ML!\Dependencies\%~1" set "FOUND=!ML!\Dependencies\%~1"
 rem -- prefer the game's REAL runtime assembly folder (deterministic) before
@@ -260,6 +264,8 @@ rem -- UnityDependencies reference copies by accident.
 if not defined FOUND if exist "!GAMEDIR!\guigubahuang_Data\Managed\%~1" set "FOUND=!GAMEDIR!\guigubahuang_Data\Managed\%~1"
 if not defined FOUND if exist "!GAMEDIR!\Managed\%~1" set "FOUND=!GAMEDIR!\Managed\%~1"
 if not defined FOUND if exist "!GAMEDIR!\%~1" set "FOUND=!GAMEDIR!\%~1"
+rem -- raw cpp2il dump only as a last resort (signatures may drift)
+if not defined FOUND if exist "!ILOUT!\%~1" set "FOUND=!ILOUT!\%~1"
 if not defined FOUND for /f "delims=" %%F in ('dir /b /s /a-d "!GAMEDIR!\%~1" 2^>nul') do if not defined FOUND set "FOUND=%%F"
 exit /b 0
 
