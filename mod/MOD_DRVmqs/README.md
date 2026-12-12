@@ -1,4 +1,4 @@
-# 云岚仙缘 · MelonLoader 直载模组（v7.1.9 ＝ 自己的身份证）
+# 云岚仙缘 · MelonLoader 直载模组（v7.1.10 ＝ 自己的身份证）
 
 不借任何人的 cache，不打开模组编辑器。dll 自带 `MelonInfo`，由 MelonLoader
 从游戏目录 `Mods\` 直接加载——与 GGBH_MOD 同一条通道（证据：
@@ -34,11 +34,11 @@ ASCII——中文曾在 cmd 里引发行偏移错乱（`pAssemblyGenerator` 伪�
    或直接双击 `build.bat` 也可以）。脚本会自动找游戏目录
    （自己所在目录 → 上级 → `Tale of Immortal` / `TaleofImmortal` → 递归 →
    Steam → 提问），找不到才会问你。
-2. 看到 `[DONE] mod deployed (version v7.1.9)` 即成功
+2. 看到 `[DONE] mod deployed (version v7.1.10)` 即成功
    - dll 落在 `Mods\YunLanXianYuan.dll`（同目录自动带上 `GGBH_MOD.dll`——
      游戏原装加载器，包内附带、Mods\ 缺失时 build 自动补回，
      软甜废/Fatury 等内容模组靠它初始化；黑窗应显示 `2 Mods Loaded`）
-   - 时间戳 `Mods\YunLan_stamp.txt`（built v7.1.9）
+   - 时间戳 `Mods\YunLan_stamp.txt`（built v7.1.10）
    - 旧命名/旧包（MOD_DRVmqs.dll、中文名旧 dll、ModExportData\Mod_DRVmqs\
      等）自动清理（中文名残留用 PowerShell 按"非 ASCII 文件名"清除）
 
@@ -58,7 +58,7 @@ ASCII——中文曾在 cmd 里引发行偏移错乱（`pAssemblyGenerator` 伪�
 
 开游戏 → 进大世界 → **走两步** → 屏幕底部弹出 **NPC 对话框**（黑色
 半透明条、金色名牌、白字台词，每走一步换一句，停步约 6 秒自动收起），
-右下角另有小提示 `World move event - YunLan v7.1.9`；退出后查探针（两处任一）：
+右下角另有小提示 `World move event - YunLan v7.1.10`；退出后查探针（两处任一）：
 
 | 文件 | 含义 |
 |---|---|
@@ -69,17 +69,18 @@ ASCII——中文曾在 cmd 里引发行偏移错乱（`pAssemblyGenerator` 伪�
 | `YunLan_Move_Event.txt` | **移动事件是否触发＋提示成败（本测试最终验收）** |
 | `YunLan_Popup.txt` | **对话框创建/弹出行＋字体状态**（font=NULL＝面板在但字看不见） |
 | `YunLan_DramaApi.txt` | 游戏原生剧情对话 API 转储（下一步换原生对话框用） |
+| `YunLan_ModsList.txt` | 开局时 Mods 目录清单＋GGBH 是否在（GGBH 问题的铁证） |
 | `YunLan_TickErr.txt` | 心跳异常兜底记录（正常应不存在；存在即发回） |
 | `YunLan_ML_Unload.txt` | 正常退出 |
 
 位置：`TaleofImmortal\MelonLoader\` 或 `TaleofImmortal\Mods\`。
 
 黑色 MelonLoader 控制台应显示 `2 Mods Loaded`（GGBH + 本模组，
-`[World Move Event] YunLan v7.1.9 by YunLan`），且**没有任何红字刷屏**。
+`[World Move Event] YunLan v7.1.10 by YunLan`），且**没有任何红字刷屏**。
 进大世界后控制台依次出现：
-`[YunLan] v7.1.9 world chain ready at x,y` → 每走一步
-`[YunLan] v7.1.9 point -> x,y`，同时底部换一句台词 → 首次移动
-`[YunLan] v7.1.9 world move event fired, tip=ok`。
+`[YunLan] v7.1.10 world chain ready at x,y` → 每走一步
+`[YunLan] v7.1.10 point -> x,y`，同时底部换一句台词 → 首次移动
+`[YunLan] v7.1.10 world move event fired, tip=ok`。
 探针全无 → 截黑窗图。
 
 ## 说明
@@ -104,6 +105,17 @@ ASCII——中文曾在 cmd 里引发行偏移错乱（`pAssemblyGenerator` 伪�
   **`AddGridEvent` 实验调用已移除**——它在运行时抛
   `ArgumentOutOfRangeException`，且疑似破坏共享的 map 事件系统
   （软甜废等内容模组因此失灵），移动提示不依赖它。
+- **v7.1.10 对话框运行时修复（v7.1.9 实机教训）**：Il2Cpp 把游戏没用过
+  的构造函数全剥掉了——实机报
+  `MissingMethodException GameObject..ctor(string,Type[])`（JIT 在方法首次
+  调用时整段炸掉，所以 try/catch 包不住）。修复三原则：① 每个创建策略
+  独立成方法，一个成员缺失不会连坐；② 只用实机证明存在的成员（Fatury
+  同款：无参 `new GameObject()`、托管泛型 `AddComponent<T>`、
+  renderMode/sortingOrder/anchor/color/text/font 等 setter）；③ 字体解析
+  单独隔离，没字体也保面板。新增 `YunLan_Diag.txt` 里的 **GameObject
+  构造函数清单**（运行时真相）和 `YunLan_ModsList.txt`（开局 Mods 目录
+  ＋GGBH 在不在——GGBH 问题的直接证据）。弹窗调用也包进 try，异常必进
+  `YunLan_Popup.txt`。
 - **v7.1.9 NPC 对话框（本轮新功能）**：移动触发后在屏幕底部弹出
   对话样式的弹窗（Canvas＋Image＋Text 自建，与 Fatury 同一套做法），
   每步换一句、停步约 6 秒自动收起、切场景自动隐藏、DontDestroyOnLoad

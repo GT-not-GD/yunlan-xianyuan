@@ -7,7 +7,7 @@ using UnityEngine.UI;
 using MelonLoader;
 
 // ============================================================================
-// YunLan mod v7.1.9 - MelonLoader direct-load route (own identity, no cache).
+// YunLan mod v7.1.10 - MelonLoader direct-load route (own identity, no cache).
 //
 // Design lessons (v7.1.3 - v7.1.8 on-device evidence):
 //   - compile refs MUST be the Unhollowed proxy (MelonLoader\Managed):
@@ -24,6 +24,10 @@ using MelonLoader;
 //     v7.1.9 adds an NPC-style dialogue panel built with Unity UI (the
 //     same approach Fatury uses: Canvas + Image + Text). Texts come from
 //     YunLanDialog.txt (DATA file - Chinese allowed there, not in code).
+//   - RUNTIME STRIPPING (v7.1.9 on-device): the Il2Cpp proxy GameObject has
+//     NO ctor(string, Type[]) -> MissingMethodException at JIT of the whole
+//     method. Creation must use only game-proven members, each strategy in
+//     its own method so one missing member cannot poison the rest.
 //   - AddGridEvent THREW ArgumentOutOfRangeException inside game code and
 //     is suspected of breaking the shared map-event system -> REMOVED in
 //     v7.1.7. Do not call it.
@@ -34,7 +38,7 @@ using MelonLoader;
 //     (the system RuanTianFei uses; Fatury references UIDramaBase).
 // ============================================================================
 
-[assembly: MelonInfo(typeof(YunLanMod), "[World Move Event] YunLan", "7.1.9", "YunLan")]
+[assembly: MelonInfo(typeof(YunLanMod), "[World Move Event] YunLan", "7.1.10", "YunLan")]
 
 /// <summary>MelonLoader mod entry (ML 0.5.4 callbacks verified against Fatury/GGBH)</summary>
 public class YunLanMod : MelonMod
@@ -62,10 +66,10 @@ public class YunLanMod : MelonMod
     /// <summary>Write probe as soon as ML loads us (earliest "code is alive" signal)</summary>
     public override void OnApplicationStart()
     {
-        WriteProbe("YunLan_ML_Loaded.txt", "v7.1.9 MelonLoader loaded: YunLan");
+        WriteProbe("YunLan_ML_Loaded.txt", "v7.1.10 MelonLoader loaded: YunLan");
         // Use ML's own logger: UnityEngine.Debug has assembly-binding risk
         // under IL2CPP (MissingMethodException observed on device in v7.1)
-        MelonLogger.Msg("[YunLan] v7.1.9 MelonLoader direct-load OK");
+        MelonLogger.Msg("[YunLan] v7.1.10 MelonLoader direct-load OK");
         try
         {
             if (DumpDiag()) diagDone = true;
@@ -76,6 +80,13 @@ public class YunLanMod : MelonMod
         try
         {
             DumpDramaApi();
+        }
+        catch
+        {
+        }
+        try
+        {
+            DumpModsDir();
         }
         catch
         {
@@ -95,7 +106,7 @@ public class YunLanMod : MelonMod
         {
             tickErr++;
             if (tickErr == 1 || tickErr % 100 == 0)
-                WriteProbe("YunLan_TickErr.txt", "v7.1.9 tick error #" + tickErr + ": " + e.GetType().Name + " " + e.Message);
+                WriteProbe("YunLan_TickErr.txt", "v7.1.10 tick error #" + tickErr + ": " + e.GetType().Name + " " + e.Message);
         }
     }
 
@@ -126,13 +137,13 @@ public class YunLanMod : MelonMod
             if (corTick != null) return;
             corTick = StartFrameHeartbeat();
             string how = (corTick != null) ? "Frame-timer" : "OnUpdate-only";
-            WriteProbe("YunLan_Heartbeat.txt", "v7.1.9 heartbeat (" + how + ") at scene " + sceneName);
+            WriteProbe("YunLan_Heartbeat.txt", "v7.1.10 heartbeat (" + how + ") at scene " + sceneName);
         }
         catch (Exception e)
         {
             string m = e.Message;
             if (e.InnerException != null) m += " / inner: " + e.InnerException.Message;
-            WriteProbe("YunLan_Heartbeat.txt", "v7.1.9 heartbeat failed: " + m);
+            WriteProbe("YunLan_Heartbeat.txt", "v7.1.10 heartbeat failed: " + m);
         }
     }
 
@@ -244,7 +255,7 @@ public class YunLanMod : MelonMod
         {
             string m = e.Message;
             if (e.InnerException != null) m = e.InnerException.Message;
-            WriteProbe("YunLan_Move_Event.txt", "v7.1.9 AddTip failed: " + e.GetType().Name + " " + m);
+            WriteProbe("YunLan_Move_Event.txt", "v7.1.10 AddTip failed: " + e.GetType().Name + " " + m);
         }
         return false;
     }
@@ -314,7 +325,147 @@ public class YunLanMod : MelonMod
         dlgTexts = texts.ToArray();
     }
 
-    /// <summary>Any loaded UI Text's font, else the builtin Arial/Legacy font.</summary>
+    /// <summary>Create the canvas + bottom dialogue panel once.
+    /// RUNTIME TRUTH (v7.1.9 device): the Il2Cpp proxy GameObject has NO
+    /// ctor(string, Type[]) - MissingMethodException aborts the whole method
+    /// at JIT. So every strategy lives in its own method (one missing member
+    /// cannot poison the others) and only uses members proven present in this
+    /// game: Fatury IL shows set_renderMode/sortingOrder/anchor*/color/text/
+    /// fontSize/alignment/font + managed generic AddComponent&lt;T&gt;.</summary>
+    private bool EnsureDialogueUi()
+    {
+        if (dlgRoot != null) return true;
+        try
+        {
+            LoadDialogue();
+        }
+        catch
+        {
+        }
+        GameObject root = null;
+        try
+        {
+            root = TryCreateRootA();
+        }
+        catch (Exception e)
+        {
+            WriteProbe("YunLan_Popup.txt", "v7.1.10 createA(paramless) failed: " + e.GetType().Name + " " + e.Message);
+        }
+        if (root == null)
+        {
+            try
+            {
+                root = TryCreateRootB();
+            }
+            catch (Exception e)
+            {
+                WriteProbe("YunLan_Popup.txt", "v7.1.10 createB(string) failed: " + e.GetType().Name + " " + e.Message);
+            }
+        }
+        if (root == null) return false;
+        try
+        {
+            BuildDialogParts(root);
+            WriteProbe("YunLan_Popup.txt", "v7.1.10 UI created font=" + (dlgBodyText != null && dlgBodyText.font != null ? "ok" : "NULL"));
+            return true;
+        }
+        catch (Exception e)
+        {
+            WriteProbe("YunLan_Popup.txt", "v7.1.10 build parts failed: " + e.GetType().Name + " " + e.Message);
+            return false;
+        }
+    }
+
+    /// <summary>Strategy A: parameterless ctor - the most-used overload anywhere.</summary>
+    private static GameObject TryCreateRootA()
+    {
+        GameObject c = new GameObject();
+        c.AddComponent<RectTransform>();
+        return c;
+    }
+
+    /// <summary>Strategy B: ctor(string) - named objects are common in game code.</summary>
+    private static GameObject TryCreateRootB()
+    {
+        GameObject c = new GameObject("YunLanDialogCanvas");
+        c.AddComponent<RectTransform>();
+        return c;
+    }
+
+    /// <summary>Assemble canvas/panel/texts on the root. Only Fatury-proven
+    /// members. Font resolution is isolated: no font still leaves the panel.</summary>
+    private void BuildDialogParts(GameObject c)
+    {
+        Canvas canvas = c.AddComponent<Canvas>();
+        canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+        canvas.sortingOrder = 32000;
+
+        GameObject p = new GameObject();
+        p.AddComponent<RectTransform>();
+        p.transform.SetParent(c.transform, false);
+        RectTransform pr = (RectTransform)p.transform;
+        pr.anchorMin = new Vector2(0.02f, 0.03f);
+        pr.anchorMax = new Vector2(0.98f, 0.24f);
+        pr.anchoredPosition = Vector2.zero;
+        pr.sizeDelta = Vector2.zero;
+        Image img = p.AddComponent<Image>();
+        img.color = new Color(0.04f, 0.05f, 0.08f, 0.87f);
+
+        GameObject n = new GameObject();
+        n.AddComponent<RectTransform>();
+        n.transform.SetParent(p.transform, false);
+        RectTransform nr = (RectTransform)n.transform;
+        nr.anchorMin = new Vector2(0.02f, 0.70f);
+        nr.anchorMax = new Vector2(0.98f, 0.95f);
+        nr.anchoredPosition = Vector2.zero;
+        nr.sizeDelta = Vector2.zero;
+        Text nt = n.AddComponent<Text>();
+
+        GameObject b = new GameObject();
+        b.AddComponent<RectTransform>();
+        b.transform.SetParent(p.transform, false);
+        RectTransform br = (RectTransform)b.transform;
+        br.anchorMin = new Vector2(0.02f, 0.08f);
+        br.anchorMax = new Vector2(0.98f, 0.68f);
+        br.anchoredPosition = Vector2.zero;
+        br.sizeDelta = Vector2.zero;
+        Text bt = b.AddComponent<Text>();
+
+        Font f = null;
+        try
+        {
+            f = GetUiFont();
+        }
+        catch (Exception e)
+        {
+            WriteProbe("YunLan_Popup.txt", "v7.1.10 font resolve failed: " + e.GetType().Name + " " + e.Message);
+        }
+        if (f != null)
+        {
+            nt.font = f;
+            bt.font = f;
+        }
+        nt.fontSize = 24;
+        nt.color = new Color(1f, 0.84f, 0.35f);
+        nt.alignment = TextAnchor.MiddleLeft;
+        bt.fontSize = 26;
+        bt.color = new Color(0.95f, 0.95f, 0.95f);
+        bt.alignment = TextAnchor.UpperLeft;
+
+        dlgNameText = nt;
+        dlgBodyText = bt;
+        dlgRoot = c;
+        try
+        {
+            UnityEngine.Object.DontDestroyOnLoad(c);
+        }
+        catch
+        {
+        }
+    }
+
+    /// <summary>Any loaded UI Text's font (Fatury pattern), else builtin font
+    /// via a separate method so a missing builtin API cannot poison this one.</summary>
     private static Font GetUiFont()
     {
         try
@@ -326,83 +477,23 @@ public class YunLanMod : MelonMod
         catch
         {
         }
+        try
+        {
+            return TryBuiltinFont();
+        }
+        catch
+        {
+        }
+        return null;
+    }
+
+    private static Font TryBuiltinFont()
+    {
         try { return Resources.GetBuiltinResource<Font>("Arial.ttf"); }
         catch { }
         try { return Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf"); }
         catch { }
         return null;
-    }
-
-    /// <summary>Create the canvas + bottom dialogue panel once. Survives scene
-    /// loads via DontDestroyOnLoad; recreated automatically if destroyed.</summary>
-    private bool EnsureDialogueUi()
-    {
-        try
-        {
-            if (dlgRoot != null) return true;
-            LoadDialogue();
-            Font f = GetUiFont();
-
-            GameObject c = new GameObject("YunLanDialogCanvas", typeof(RectTransform));
-            Canvas canvas = c.AddComponent<Canvas>();
-            canvas.renderMode = RenderMode.ScreenSpaceOverlay;
-            canvas.sortingOrder = 32000;
-
-            GameObject p = new GameObject("YunLanDialogPanel", typeof(RectTransform));
-            p.transform.SetParent(c.transform, false);
-            RectTransform pr = (RectTransform)p.transform;
-            pr.anchorMin = new Vector2(0.02f, 0.03f);
-            pr.anchorMax = new Vector2(0.98f, 0.24f);
-            pr.offsetMin = Vector2.zero;
-            pr.offsetMax = Vector2.zero;
-            Image img = p.AddComponent<Image>();
-            img.color = new Color(0.04f, 0.05f, 0.08f, 0.87f);
-
-            GameObject n = new GameObject("YunLanDialogName", typeof(RectTransform));
-            n.transform.SetParent(p.transform, false);
-            RectTransform nr = (RectTransform)n.transform;
-            nr.anchorMin = new Vector2(0.02f, 0.70f);
-            nr.anchorMax = new Vector2(0.98f, 0.95f);
-            nr.offsetMin = Vector2.zero;
-            nr.offsetMax = Vector2.zero;
-            Text nt = n.AddComponent<Text>();
-
-            GameObject b = new GameObject("YunLanDialogBody", typeof(RectTransform));
-            b.transform.SetParent(p.transform, false);
-            RectTransform br = (RectTransform)b.transform;
-            br.anchorMin = new Vector2(0.02f, 0.08f);
-            br.anchorMax = new Vector2(0.98f, 0.68f);
-            br.offsetMin = Vector2.zero;
-            br.offsetMax = Vector2.zero;
-            Text bt = b.AddComponent<Text>();
-
-            nt.font = f;
-            nt.fontSize = 24;
-            nt.color = new Color(1f, 0.84f, 0.35f);
-            nt.alignment = TextAnchor.MiddleLeft;
-            nt.horizontalOverflow = HorizontalWrapMode.Overflow;
-            nt.verticalOverflow = VerticalWrapMode.Overflow;
-
-            bt.font = f;
-            bt.fontSize = 26;
-            bt.color = new Color(0.95f, 0.95f, 0.95f);
-            bt.alignment = TextAnchor.UpperLeft;
-            bt.horizontalOverflow = HorizontalWrapMode.Wrap;
-            bt.verticalOverflow = VerticalWrapMode.Overflow;
-
-            dlgNameText = nt;
-            dlgBodyText = bt;
-            dlgRoot = c;
-            try { UnityEngine.Object.DontDestroyOnLoad(c); }
-            catch { }
-            WriteProbe("YunLan_Popup.txt", "v7.1.9 UI created font=" + (f != null ? "ok" : "NULL"));
-            return true;
-        }
-        catch (Exception e)
-        {
-            WriteProbe("YunLan_Popup.txt", "v7.1.9 UI create failed: " + e.GetType().Name + " " + e.Message);
-            return false;
-        }
     }
 
     /// <summary>Show a fresh random dialogue line at the bottom of the screen.</summary>
@@ -427,11 +518,11 @@ public class YunLanMod : MelonMod
             dlgBodyText.text = dlgTexts[idx];
             dlgRoot.SetActive(true);
             hideAtTick = tickCount + 360; // ~6s at 60fps; refreshed by every step
-            WriteProbe("YunLan_Popup.txt", "v7.1.9 dialog shown idx=" + idx + " font=" + (dlgBodyText.font != null ? "ok" : "NULL"));
+            WriteProbe("YunLan_Popup.txt", "v7.1.10 dialog shown idx=" + idx + " font=" + (dlgBodyText.font != null ? "ok" : "NULL"));
         }
         catch (Exception e)
         {
-            WriteProbe("YunLan_Popup.txt", "v7.1.9 show failed: " + e.GetType().Name + " " + e.Message);
+            WriteProbe("YunLan_Popup.txt", "v7.1.10 show failed: " + e.GetType().Name + " " + e.Message);
         }
     }
 
@@ -479,11 +570,11 @@ public class YunLanMod : MelonMod
         if (!chainLogged)
         {
             chainLogged = true;
-            MelonLogger.Msg("[YunLan] v7.1.9 world chain ready at " + s);
+            MelonLogger.Msg("[YunLan] v7.1.10 world chain ready at " + s);
         }
         // periodic walk-state probe: proves whether GetPoint changes at all
         if (tickCount % 600 == 0)
-            WriteProbe("YunLan_Tick.txt", "v7.1.9 tick#" + tickCount + " point=" + s + " last=" + (lastPoint == null ? "null" : lastPoint));
+            WriteProbe("YunLan_Tick.txt", "v7.1.10 tick#" + tickCount + " point=" + s + " last=" + (lastPoint == null ? "null" : lastPoint));
 
         // move detection: compare the boxed structs field-by-field
         // (ValueType.Equals works even when ToString does not)
@@ -499,15 +590,24 @@ public class YunLanMod : MelonMod
         {
             lastPoint = s;
             // log EVERY step so the console shows detection even if the tip fails
-            MelonLogger.Msg("[YunLan] v7.1.9 point -> " + s);
-            // NPC-style dialogue popup: fresh line on every step, auto-hide ~6s later
-            ShowDialog();
+            MelonLogger.Msg("[YunLan] v7.1.10 point -> " + s);
             if (!moveFired)
             {
                 moveFired = true;
-                bool tip = CallAddTip("World move event - YunLan v7.1.9");
-                WriteProbe("YunLan_Move_Event.txt", "v7.1.9 move detected: " + s + " tip=" + (tip ? "ok" : "FAILED"));
-                MelonLogger.Msg("[YunLan] v7.1.9 world move event fired, tip=" + (tip ? "ok" : "FAILED"));
+                bool tip = CallAddTip("World move event - YunLan v7.1.10");
+                WriteProbe("YunLan_Move_Event.txt", "v7.1.10 move detected: " + s + " tip=" + (tip ? "ok" : "FAILED"));
+                MelonLogger.Msg("[YunLan] v7.1.10 world move event fired, tip=" + (tip ? "ok" : "FAILED"));
+            }
+            // NPC-style dialogue popup: fresh line on every step, auto-hide ~6s later.
+            // Wrapped: a JIT-time MissingMethod must land in the Popup probe,
+            // not escape to the heartbeat throttle.
+            try
+            {
+                ShowDialog();
+            }
+            catch (Exception e)
+            {
+                WriteProbe("YunLan_Popup.txt", "v7.1.10 show escaped: " + e.GetType().Name + " " + e.Message);
             }
         }
     }
@@ -536,7 +636,7 @@ public class YunLanMod : MelonMod
     private bool DumpDiag()
     {
         StringBuilder sb = new StringBuilder();
-        sb.AppendLine("v7.1.9 runtime diagnostics");
+        sb.AppendLine("v7.1.10 runtime diagnostics");
 
         Type gT = null;
         try
@@ -647,8 +747,51 @@ public class YunLanMod : MelonMod
             sb.AppendLine("tip diag failed: " + e.Message);
         }
 
+        try
+        {
+            // RUNTIME TRUTH for UI creation: which GameObject ctors survive Il2Cpp stripping
+            ConstructorInfo[] ctors = typeof(GameObject).GetConstructors();
+            sb.AppendLine("GameObject ctors: " + ctors.Length);
+            for (int i = 0; i < ctors.Length; i++)
+            {
+                ParameterInfo[] ps = ctors[i].GetParameters();
+                StringBuilder pb = new StringBuilder();
+                for (int k = 0; k < ps.Length; k++)
+                {
+                    if (k > 0) pb.Append(",");
+                    pb.Append(ps[k].ParameterType.Name);
+                }
+                sb.AppendLine("  GameObject(" + pb.ToString() + ")");
+            }
+        }
+        catch (Exception e)
+        {
+            sb.AppendLine("ctor dump failed: " + e.GetType().Name + " " + e.Message);
+        }
+
         WriteProbe("YunLan_Diag.txt", sb.ToString());
         return gT != null;
+    }
+
+    /// <summary>List Mods\ at OUR load time (answers the GGBH question
+    /// definitively: was the file there when MelonLoader started?).</summary>
+    private static void DumpModsDir()
+    {
+        try
+        {
+            string dir = System.IO.Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location);
+            StringBuilder sb = new StringBuilder();
+            sb.AppendLine("Mods dir: " + dir);
+            string[] fs = System.IO.Directory.GetFiles(dir, "*.dll");
+            for (int i = 0; i < fs.Length; i++)
+                sb.AppendLine("  " + System.IO.Path.GetFileName(fs[i]));
+            sb.AppendLine("GGBH present: " + System.IO.File.Exists(System.IO.Path.Combine(dir, "GGBH_MOD.dll")));
+            WriteProbe("YunLan_ModsList.txt", sb.ToString());
+        }
+        catch (Exception e)
+        {
+            WriteProbe("YunLan_ModsList.txt", "mods list failed: " + e.GetType().Name + " " + e.Message);
+        }
     }
 
     /// <summary>Scan Assembly-CSharp for drama/dialogue/tips/message types and
@@ -659,7 +802,7 @@ public class YunLanMod : MelonMod
         if (dramaDumped) return;
         dramaDumped = true;
         StringBuilder sb = new StringBuilder();
-        sb.AppendLine("v7.1.9 drama/dialogue API scan");
+        sb.AppendLine("v7.1.10 drama/dialogue API scan");
         try
         {
             Assembly asm = typeof(g).Assembly;
@@ -788,7 +931,7 @@ public class YunLanMod : MelonMod
             }
             corTick = null;
         }
-        WriteProbe("YunLan_ML_Unload.txt", "v7.1.9 quit");
+        WriteProbe("YunLan_ML_Unload.txt", "v7.1.10 quit");
     }
 
     /// <summary>Write a probe file (multiple locations: game root\MelonLoader\, BaseDirectory\MelonLoader\, next to Mods\)</summary>

@@ -10,11 +10,11 @@ exit /b 0
 :inner
 setlocal enabledelayedexpansion
 chcp 65001 >nul
-title YunLan Mod Build v7.1.9
+title YunLan Mod Build v7.1.10
 set "LOG=%~dp0build_log.txt"
 >>"%LOG%" echo ========== build start %date% %time% ==========
 echo ============================================
-echo    YunLan mod build  v7.1.9  (MelonLoader, editor-free)
+echo    YunLan mod build  v7.1.10  (MelonLoader, editor-free)
 echo ============================================
 
 rem ---------- 1. locate game dir ----------
@@ -94,7 +94,7 @@ call :addreq "0Harmony.dll"
 rem -- UnityEngine.dll(UI) facade refs previously caused
 rem -- MissingMethodException(Debug.Log): keep only UnityEngine.CoreModule.dll
 rem -- (real implementation); logging now uses MelonLogger instead.
-rem -- v7.1.9: REQUIRED now - the dialogue popup UI binds UnityEngine types
+rem -- v7.1.10: REQUIRED now - the dialogue popup UI binds UnityEngine types
 rem -- (GameObject/Canvas/Image/Text). finddll validates every candidate and
 rem -- prefers the UnityDependencies pack, so a readable copy is guaranteed.
 call :addreq "UnityEngine.CoreModule.dll"
@@ -109,7 +109,7 @@ call :addopt "DOTween.dll"
 call :addopt "Assembly-CSharp-firstpass.dll"
 call :addopt "UnityEngine.dll"
 call :addreq "UnityEngine.UI.dll"
-rem -- v7.1.9 dialogue popup also needs these two modules:
+rem -- v7.1.10 dialogue popup also needs these two modules:
 rem -- Font/TextAnchor/wrap modes = TextRenderingModule, Canvas/RenderMode = UIModule
 rem -- (same set Fatury references; without them csc fails the UI build)
 call :addreq "UnityEngine.TextRenderingModule.dll"
@@ -176,15 +176,15 @@ if exist "!EXPROOT!\Mod_DRVmqs" rmdir /s /q "!EXPROOT!\Mod_DRVmqs"
 rem refresh probes from previous runs (both locations; stamp is rewritten after)
 if exist "!GAMEDIR!\MelonLoader" del /q "!GAMEDIR!\MelonLoader\YunLan_*.txt" 2>nul
 if exist "!MODSDIR!" del /q "!MODSDIR!\YunLan_*.txt" 2>nul
-echo built v7.1.9 %DATE% %TIME%>"!MODSDIR!\YunLan_stamp.txt"
+echo built v7.1.10 %DATE% %TIME%>"!MODSDIR!\YunLan_stamp.txt"
 >>"%LOG%" echo [step6] deployed=!MODSDIR!\YunLanXianYuan.dll
 echo [OK] deployed: !MODSDIR!\YunLanXianYuan.dll
 if exist "!EXPROOT!" for /d %%X in ("!EXPROOT!\*") do >>"%LOG%" echo [exp] %%~nxX
 
 echo ============================================
-echo [DONE] mod deployed  (version v7.1.9, MelonLoader direct-load)
+echo [DONE] mod deployed  (version v7.1.10, MelonLoader direct-load)
 echo Prove the build is fresh: Mods\YunLan_stamp.txt must exist
-echo with today's date and "built v7.1.9". If missing, deploy step did not run.
+echo with today's date and "built v7.1.10". If missing, deploy step did not run.
 if exist "!MODSDIR!\GGBH_MOD.dll" echo [ggbh] GGBH_MOD.dll present - console should show "2 Mods Loaded"
 if not exist "!MODSDIR!\GGBH_MOD.dll" echo [ggbh] GGBH_MOD.dll MISSING - get it from the package
 echo.
@@ -194,6 +194,7 @@ echo   MelonLoader\YunLan_ML_Loaded.txt   = code ran at startup
 echo   MelonLoader\YunLan_Move_Event.txt  = move event fired (final test)
 echo   MelonLoader\YunLan_Popup.txt       = dialogue popup shown + font status
 echo   MelonLoader\YunLan_DramaApi.txt    = game dialogue API scan (next step)
+echo   MelonLoader\YunLan_ModsList.txt   = Mods dir + GGBH at game load (send always)
 echo   MelonLoader\YunLan_Diag.txt        = runtime signatures (send if errors)
 echo   MelonLoader\YunLan_TickErr.txt     = unexpected tick errors (if any)
 echo (Mods\ next to the dll has the same two files as backup location)
@@ -287,7 +288,7 @@ rem -- shapes (static field vs property), which caused MissingMethodException
 rem -- (v7.1.3 TimerMgr.Frame) and MissingFieldException (v7.1.4
 rem -- WorldMgr.playerUnit) when we compiled against it. Also some
 rem -- MelonLoader\Managed copies fail csc with CS0008 (unreadable metadata,
-rem -- seen on UnityEngine.CoreModule.dll in v7.1.9). Therefore EVERY
+rem -- seen on UnityEngine.CoreModule.dll in v7.1.10). Therefore EVERY
 rem -- candidate is validated (readable .NET metadata) before it is used.
 rem -- Unity* dlls prefer the UnityDependencies reference pack (the official
 rem -- compile reference); game code prefers MelonLoader\Managed (the
