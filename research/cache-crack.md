@@ -98,3 +98,29 @@
    打包 `ModExportData\Mod_??????\{cache, ModCode\dll\...}` → 列表行＋勾选框。
 5. 届时 dll 需同时兼容两条加载通道：MelonInfo（ML 直载，已通）+ `namespace.ModMain`
    类（列表/包加载器需要，官方教程实锤主类名必须 ModMain）。
+
+## 2026-12-04 第三轮（v7.2.3 后·自主破解线）
+
+### ks 重新推导（旧 hex 全部作废，以下为本轮实算 ct^pt）
+- ks[0:26)  = `4a40481008474a4611140429317917541b415e2f22ee148d94f2`（crib=`{"projectData":{"soleID":"`，游戏实证）
+- ks[33:49) = `e27345df35dbffc4ce29de2d03128fa0`（pt=`","createTicks":` 16B 含前导引号；旧记15B 版本错）
+- ks[66:75) = `ca6c061402fda25d44`（pt=`,"name":"`）
+- ks[1240:1265)=`7472c1c4a1d8eecffad2ccfda1c76d4165d7f1ccced4956cd6`（fat 尾，游戏实证）
+- 非周期：<115 无周期（75 已知字节互检）；ks 字节串不在 GameAssembly/metadata。
+
+### 11 样本共识（fat/modkit×3/425/rtf20K/soft20K/reloaded/z22/z23/e6h）
+- [0:47) 全同、[47:53) 6B 全异、[53:71) 全同、[71+) 异。
+- **旧布局 [26:33)=soleID7、[49:66)=ticks17 与共识冲突**（[47:49) 应为结构位却全异）→ 布局需按
+  11 样本＋游戏347 校验重推；全部样本 [26:33) 相同＝soleID 疑为模板缺省值（跨样本同值）。
+
+### 暴力 v6/v6b（4点 oracle：0/33/66/1240）全 NO HIT，勿重跑
+- C 套件 `research/v6_fingerprint.c`：xs32/xs32le/xs64/splitmix64/mulberry32/pcg32/lcg×3 ×
+  seed0..2M＋派生种子、RC4×26 key、FNV-chain×key → NO HIT。
+- Python：线性/仿射 ks[i]=a*i+b(^c)、hash 链 md5/sha1/sha256/sha512 ×21key ×5enc ×3layout → NO HIT。
+
+## 下一步（第三轮）
+1. 按 11 样本共识＋游戏347 校验**重推字段布局**（[47:53) 6B 变量、[53:71)18B 结构的归属）。
+2. 已知明文扩 ks：items 文件名+大小+md5（FileTool.GetMD5HashFromFile/EncryptTool.Md5 实锤存在）
+   从 fat 尾反向填充；再攻 name/author/desc 值区。
+3. v6c：.NET Random 全域＋xorshift 全2^32（C）＋ChaCha/Salsa(key=hash候选)。
+4. 生成器 native 线见 il2cpp-crack.md（invoker 墙结论）。

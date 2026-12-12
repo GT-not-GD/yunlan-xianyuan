@@ -76,3 +76,54 @@
 2. 行↔entry 映射复核（用 GameConfPack2 63 行内序＋TypeDef t19 methodStart 校准 W）。
 3. keystream：v6＝FNV 派生流暴力；（并行）解密体定位后读生成逻辑。
 4. 解 425B 样本 → 换自有身份 cache。
+
+## 第三轮（2026-12-04）：类型系统标定＋调用机制破壁
+
+### ⭐ TypeDef methodStart 标定（combo: start_off=36 / count_off=64）
+- 三锚定：LoadMod→TypeDef7424 `ModMgr`(methodStart53311,count27)、DecryptBytes→22022
+  `ExcelDataReader.Core.OfficeCrypto.CryptoHelpers`、ReadAllBytes→675 `System.IO.File`。
+- **rowname() 直接按行读名＝可信**（不经 W）；63 模块计数和=139476=总行数 → 行序=模块拼接序、
+  ACS=[50567,139476)、W=50567 结构成立；dummy 行号仍不可映射。
+- **W 行名仅锚点段可信的老结论修正**：错的不是 W 而是"idx→行"中途被 ptr2 first-wins
+  （同指针多模块）污染——重解必须 ACS-only 线性字典。
+
+### ModMgr（ModMgr 行53311-53337）全表＋指针
+- get_pathModExportData→0x184707750(0xc01)、LoadAllMod→0x184709860（体内=计数--＋bool 翻转
+  ＋float 进度＝疑似勾选切换而非目录扫描）、LoadMod/TestModNew/IntoCache/get_loadedModCount
+  **共享** 0x1846f9940=`xor edx,edx; jmp0x18348f400`（0x18348f400=静态字段 getter 形状，
+  pdata 无覆盖）→ 十方法共享 impl＝疑 ICF 折叠的桩，ModMgr.LoadMod 疑非真加载器。
+- InitCacheCheck→0x18222b9b0（pdata gap）、GetLoadOrderData→0x18470c520、
+  SaveLoadOrderData→0x18470c3d0（仅调 Clone）。
+- LoadModExportData 行90011→壳0x182f4d4d0（2×字符串 resolver+`jmp0x1847a13f0`）→
+  真身0x1847a13f0：3字符串+`call0x1831ad4b0`×3+`call0x185cf3cd0`×2+`call0x182fd14b0`(3值)
+  ——0x182fd14b0 被 W 名标成 get_seed1003AddUnitLuck（不可信），待按形状复核。
+
+### 加密/文件类（真类名，行号即真行）
+- **EncryptTool**(TypeDef21546, ns空, 行136187-94)：EncryptDES0x1841ca050、
+  **DecryptDES0x1841ca6f0（13 类解析的大实现）**、ProcessDES0x1841cacf0、Md5(ret0)、
+  **EncryptMult0x1841cb500/0x1841cb5e0**、DecryptMult(ret0)。
+- **FileTool**(TypeDef21550, 行136195-16)：WriteText0x1841cbb50、**ReadText0x1841cbfb0**、
+  **ReadByte0x1841cc5f0**、CopyFile/MakeFolder/GetFiles/**GetMD5HashFromFile**。
+- ExcelDataReader OfficeCrypto：CryptoHelpers.DecryptBytes 行138661/62→0x1812f2a90
+  (`xor edx,edx;jmp ret0` 壳)/0x1827a4910（体内=typeof(GetTypeFromHandle)+Unity+Xml，
+  非字节循环)；XorManaged(行138760-69: CreateXorKey/XorArray/RotateLeft0x182c1d970 真体)
+  多数方法映射 ret0＝疑死代码。
+- **FNV-1a32 UTF16 真身＝0x18470e7d0**（`mov esi,0x811c9dc5; imul …,0x1000193` 逐字符循环，
+  旧记 entry59984 错——那是16B getter）；其 getter0x18470e7c0 有23调用者（UI 名）。
+
+### ⭐ 调用机制结论（本轮最大障碍确认）
+- **methodPointer 数组静态零引用**：对 ReadByte/LoadMod/DecryptBytes2 槽位扫
+  lea/mov(rip)/imm64/绝对 qword 全 0；MethodInfo 实例也不静态存在（运行时由 metadata 构建）。
+- resolver 链0x180279910→0x18023eca0→0x18023eb40：cookie=(kind<<29)|(index<<1)|1、
+  lock xadd 状态机；**kind1=stringLiteral**（22018 个 lea 槽，index=literal 表下标已验证
+  '881340'等）；**方法不走 lea-cookie**；`mov ecx,imm32` 传行/idx=0 命中。
+- ⇒ **FileTool/ModMgr/DecryptBytes 类的"调用者"静态不可寻**（纯运行时派发）；
+  E8 直呼只覆盖非泛型直调目标；继续找缓存读者应改走**语义形状**（谁的体内有
+  路径字面量+ReadByte 形参）或**数据侧**（ks 生成/布局），勿再扫调用者。
+- System.IO 全景的调用者行需 ACS-only 重attr（本轮 rowname 复检出现 Unity.Mathematics
+  等假名＝ptr2 first-wins 污染）。
+
+### 工具
+- TypeDef 扫描器：u32@36=methodStart、u16@64=count；cls_of 二分表已验证。
+- 11 样本路径：fat(1265)/modkit406/dlc421/ui406/rtf20734/425/reloaded2248/z22 404/
+  z23 1265/soft20734/e6h624。
