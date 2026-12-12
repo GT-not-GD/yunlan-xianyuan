@@ -73,7 +73,7 @@ set "DLLDIR=%~dp0dll"
 if not exist "!DLLDIR!" mkdir "!DLLDIR!"
 if not exist "%~dp0bin\Release" mkdir "%~dp0bin\Release"
 set "ARGS=/nologo /target:library /optimize+"
-set "ARGS=!ARGS! /out:"%~dp0bin\Release\MOD_oeEtAh.dll""
+set "ARGS=!ARGS! /out:"%~dp0bin\Release\MOD_DRVmqs.dll""
 set "ARGS=!ARGS! /r:"!FW!\mscorlib.dll""
 set "ARGS=!ARGS! /r:"!FW!\System.dll""
 set "ARGS=!ARGS! /r:"!FW!\System.Core.dll""
@@ -117,57 +117,51 @@ if errorlevel 1 (
     pause
     exit /b 1
 )
-if not exist "%~dp0bin\Release\MOD_oeEtAh.dll" (
-    echo [ERROR] MOD_oeEtAh.dll was not produced.
+if not exist "%~dp0bin\Release\MOD_DRVmqs.dll" (
+    echo [ERROR] MOD_DRVmqs.dll was not produced.
     >>"%LOG%" echo [FAIL] dll not produced
     pause
     exit /b 1
 )
 >>"%LOG%" echo [step5b] built ok
 
-rem ---------- 5. package into ModExportData (no editor needed) ----------
-rem    v6 = soft-sweet-waste mimic: same cache, same dll name, no xml
-rem    Mod_DRVmqs\
-rem      ModExportData.cache     <- borrowed from 2815019297 soft mod (known-good id)
-rem      ModCode\dll\MOD_oeEtAh.dll <- single dll; name matches that cache's identity
-set "EXPROOT=!GAMEDIR!\ModExportData"
-set "EXP=!EXPROOT!\Mod_DRVmqs"
-if not exist "!EXPROOT!" mkdir "!EXPROOT!"
-if not exist "!EXP!\ModCode\dll" mkdir "!EXP!\ModCode\dll"
-rem clean stale dlls from previous builds so only the fresh one ships
-if exist "!EXP!\ModCode\dll" del /q "!EXP!\ModCode\dll\*" 2>nul
-rem remove probe files from previous runs so next run's probes are fresh
-if exist "!GAMEDIR!\MelonLoader\YunLan_TypeCreated.txt" del /q "!GAMEDIR!\MelonLoader\YunLan_TypeCreated.txt" 2>nul
-if exist "!GAMEDIR!\MelonLoader\YunLan_Init_Probe.txt" del /q "!GAMEDIR!\MelonLoader\YunLan_Init_Probe.txt" 2>nul
-copy /y "%~dp0bin\Release\MOD_oeEtAh.dll" "!EXP!\ModCode\dll\MOD_oeEtAh.dll" >nul
+rem ---------- 5. deploy as MelonLoader mod (v7: own identity, no cache) ----------
+rem    evidence: modkit/Latest.log shows ML loading GGBH from Mods\ ("1 Mod
+rem    Loaded ... by GGBH_MOD"). Our dll now carries its own MelonInfo, so ML
+rem    loads it directly -- no ModExportData.cache, no borrowed identity.
+set "MODSDIR=!GAMEDIR!\Mods"
+if not exist "!MODSDIR!" mkdir "!MODSDIR!"
+rem remove our previous dll names from Mods (if any) so only the fresh one stays
+for %%N in (MOD_DRVmqs.dll MOD_BCtMGR.dll MOD_oeEtAh.dll) do if exist "!MODSDIR!\%%N" del /q "!MODSDIR!\%%N"
+copy /y "%~dp0bin\Release\MOD_DRVmqs.dll" "!MODSDIR!\MOD_DRVmqs.dll" >nul
 if errorlevel 1 (
-    echo [ERROR] copy dll into ModExportData failed.
+    echo [ERROR] copy dll into Mods failed.
     >>"%LOG%" echo [FAIL] copy dll
     pause
     exit /b 1
 )
-rem v6: cache must be refreshed every build (template now = soft-sweet's cache)
-copy /y "%~dp0template\ModExportData.cache" "!EXP!\ModExportData.cache" >nul
-echo built v6 %DATE% %TIME%>"!EXP!\package_stamp.txt"
->>"%LOG%" echo [step6] packaged=!EXP!
-echo [OK] package ready: !EXP!
-echo      - ModExportData.cache (borrowed soft-sweet id)
-echo      - ModCode\dll\MOD_oeEtAh.dll
+rem delete the old ModExportData package (borrowed-cache leftovers -- ours to remove)
+set "EXPROOT=!GAMEDIR!\ModExportData"
+if exist "!EXPROOT!\Mod_DRVmqs" rmdir /s /q "!EXPROOT!\Mod_DRVmqs"
+rem refresh probes from previous runs
+if exist "!GAMEDIR!\MelonLoader" del /q "!GAMEDIR!\MelonLoader\YunLan_*.txt" 2>nul
+echo built v7 %DATE% %TIME%>"!MODSDIR!\YunLan_stamp.txt"
+>>"%LOG%" echo [step6] deployed=!MODSDIR!\MOD_DRVmqs.dll
+echo [OK] deployed: !MODSDIR!\MOD_DRVmqs.dll
 if exist "!EXPROOT!" for /d %%X in ("!EXPROOT!\*") do >>"%LOG%" echo [exp] %%~nxX
 
 echo ============================================
-echo [DONE] mod package ready  (version v6, soft-sweet mimic)
-echo Prove the build is fresh: Mod_DRVmqs\package_stamp.txt must exist
-echo with today's date and "built v6". If missing, package step did not run.
-echo IMPORTANT: move folder "2815019297 soft" OUT of ModExportData first
-echo            (our cache now = its cache; duplicate id confuses the list).
-echo            Move it back after the test.
+echo [DONE] mod deployed  (version v7, MelonLoader direct-load)
+echo Prove the build is fresh: Mods\YunLan_stamp.txt must exist
+echo with today's date and "built v7". If missing, deploy step did not run.
 echo.
-echo Next: start the game, check OUR row (detail panel shows Mod_DRVmqs),
-echo tick it, enter world map, walk 2 steps, then quit and check probes:
-echo   YunLan_TypeCreated / YunLan_Init_Probe / YunLan_Move_Event / YunLan_GridEvent
-echo in MelonLoader\ AND in Mod_DRVmqs\ModCode\dll\ (either place counts).
-echo If all missing: screenshot the black MelonLoader console window.
+echo Next: start the game (no 本地模组 checkbox needed for our mod now),
+echo enter world map, walk 2 steps, quit, then check probes:
+echo   MelonLoader\YunLan_ML_Loaded.txt   <- code ran at startup
+echo   MelonLoader\YunLan_Move_Event.txt  <- move event fired (final test)
+echo (Mods\ next to the dll has the same two files as backup location)
+echo The black MelonLoader console should list: 2 Mods Loaded + 云岚仙缘.
+echo If probes missing: screenshot that console.
 echo ============================================
 >>"%LOG%" echo [DONE] packaged ok
 pause
