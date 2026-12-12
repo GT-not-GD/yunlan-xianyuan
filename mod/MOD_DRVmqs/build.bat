@@ -192,6 +192,16 @@ rem ---- e.g. bat extracted into "C:\All\Games\鬼谷八荒 v1.2.113.259" finds
 rem ---- "...\鬼谷八荒 v1.2.113.259\Tale of Immortal\guigubahuang.exe".
 :findnear
 if defined GAMEDIR exit /b 0
+rem -- direct hits with raw strings: plain if exist is the exact pattern that
+rem -- already proved to work with this CJK path (post-prompt validation).
+rem -- covers: bat next to exe / bat in a child of the game dir / bat in a
+rem -- child of the folder that holds "Tale of Immortal" (the usual layout).
+if exist "%~1guigubahuang.exe" set "GAMEDIR=%~1"
+if not defined GAMEDIR if exist "%~1..\guigubahuang.exe" set "GAMEDIR=%~1.."
+if not defined GAMEDIR if exist "%~1..\Tale of Immortal\guigubahuang.exe" set "GAMEDIR=%~1..\Tale of Immortal"
+if defined GAMEDIR exit /b 0
+rem -- then walk UP the tree; at every ancestor check itself, its standard
+rem -- "Tale of Immortal" subfolder, and (best effort) its whole subtree.
 set "CAND=%~1"
 set /a _fnLv=0
 :fn_ascend
@@ -200,10 +210,15 @@ if exist "!CAND!\guigubahuang.exe" (
     set "GAMEDIR=!CAND!"
     exit /b 0
 )
+if exist "!CAND!\Tale of Immortal\guigubahuang.exe" (
+    set "GAMEDIR=!CAND!\Tale of Immortal"
+    exit /b 0
+)
 for /r "!CAND!" %%F in (guigubahuang.exe) do if not defined GAMEDIR if exist "%%~fF" set "GAMEDIR=%%~dpF"
 if defined GAMEDIR exit /b 0
 set "_PREV=!CAND!"
 for %%I in ("!CAND!\..") do set "CAND=%%~fI"
+if not exist "!CAND!\" exit /b 0
 if /i "!CAND!"=="!_PREV!" exit /b 0
 set /a _fnLv+=1
 if !_fnLv! GEQ 6 exit /b 0
