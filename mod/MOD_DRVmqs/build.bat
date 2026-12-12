@@ -87,8 +87,9 @@ set "MISSING="
 call :addreq "Assembly-CSharp.dll"
 call :addreq "MelonLoader.dll"
 call :addreq "0Harmony.dll"
-rem -- UnityEngine.dll(UI) 门面引用曾导致 MissingMethodException(Debug.Log)：
-rem -- 只保留真实实现 UnityEngine.CoreModule.dll，日志已改用 MelonLogger
+rem -- UnityEngine.dll(UI) facade refs previously caused
+rem -- MissingMethodException(Debug.Log): keep only UnityEngine.CoreModule.dll
+rem -- (real implementation); logging now uses MelonLogger instead.
 call :addreq "UnityEngine.CoreModule.dll"
 call :addreq "Il2Cppmscorlib.dll"
 call :addreq "Il2CppSystem.dll"
@@ -212,6 +213,9 @@ rem -- child of the folder that holds "Tale of Immortal" (the usual layout).
 if exist "%~1guigubahuang.exe" set "GAMEDIR=%~1"
 if not defined GAMEDIR if exist "%~1..\guigubahuang.exe" set "GAMEDIR=%~1.."
 if not defined GAMEDIR if exist "%~1..\Tale of Immortal\guigubahuang.exe" set "GAMEDIR=%~1..\Tale of Immortal"
+rem -- no-space folder variants (user renamed game dir to "TaleofImmortal")
+if not defined GAMEDIR if exist "%~1TaleofImmortal\guigubahuang.exe" set "GAMEDIR=%~1TaleofImmortal"
+if not defined GAMEDIR if exist "%~1..\TaleofImmortal\guigubahuang.exe" set "GAMEDIR=%~1..\TaleofImmortal"
 if defined GAMEDIR exit /b 0
 rem -- then walk UP the tree; at every ancestor check itself, its standard
 rem -- "Tale of Immortal" subfolder, and (best effort) its whole subtree.
@@ -225,6 +229,10 @@ if exist "!CAND!\guigubahuang.exe" (
 )
 if exist "!CAND!\Tale of Immortal\guigubahuang.exe" (
     set "GAMEDIR=!CAND!\Tale of Immortal"
+    exit /b 0
+)
+if exist "!CAND!\TaleofImmortal\guigubahuang.exe" (
+    set "GAMEDIR=!CAND!\TaleofImmortal"
     exit /b 0
 )
 for /r "!CAND!" %%F in (guigubahuang.exe) do if not defined GAMEDIR if exist "%%~fF" set "GAMEDIR=%%~dpF"
@@ -246,8 +254,9 @@ set "FOUND="
 if exist "!ILOUT!\%~1" set "FOUND=!ILOUT!\%~1"
 if not defined FOUND if exist "!ML!\%~1" set "FOUND=!ML!\%~1"
 if not defined FOUND if exist "!ML!\Dependencies\%~1" set "FOUND=!ML!\Dependencies\%~1"
-rem -- 游戏真正加载的运行时程序集目录（优先于下面的盲目递归，避免抓到
-rem -- Il2CppAssemblyGenerator 的 UnityDependencies 参考副本）
+rem -- prefer the game's REAL runtime assembly folder (deterministic) before
+rem -- the blind recursive search, so we never pick up the generator's
+rem -- UnityDependencies reference copies by accident.
 if not defined FOUND if exist "!GAMEDIR!\guigubahuang_Data\Managed\%~1" set "FOUND=!GAMEDIR!\guigubahuang_Data\Managed\%~1"
 if not defined FOUND if exist "!GAMEDIR!\Managed\%~1" set "FOUND=!GAMEDIR!\Managed\%~1"
 if not defined FOUND if exist "!GAMEDIR!\%~1" set "FOUND=!GAMEDIR!\%~1"
