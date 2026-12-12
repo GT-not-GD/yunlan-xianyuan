@@ -136,7 +136,7 @@ rem    loads it directly -- no ModExportData.cache, no borrowed identity.
 set "MODSDIR=!GAMEDIR!\Mods"
 if not exist "!MODSDIR!" mkdir "!MODSDIR!"
 rem remove our previous dll names from Mods (if any) so only the fresh one stays
-for %%N in (MOD_DRVmqs.dll MOD_BCtMGR.dll MOD_oeEtAh.dll 【大世界移动事件】云岚仙缘.dll) do if exist "!MODSDIR!\%%N" del /q "!MODSDIR!\%%N"
+for %%N in (MOD_DRVmqs.dll MOD_BCtMGR.dll MOD_oeEtAh.dll 【大世界移动事件】云岚仙缘.dll 【大世界移动事件】云岚仙缘.dll.off) do if exist "!MODSDIR!\%%N" del /q "!MODSDIR!\%%N"
 copy /y "%~dp0bin\Release\MOD_DRVmqs.dll" "!MODSDIR!\【大世界移动事件】云岚仙缘.dll" >nul
 if errorlevel 1 (
     echo [ERROR] copy dll into Mods failed.
@@ -167,6 +167,8 @@ echo   MelonLoader\YunLan_Move_Event.txt  = move event fired (final test)
 echo (Mods\ next to the dll has the same two files as backup location)
 echo The black MelonLoader console should list: 2 Mods Loaded + the mod name.
 echo If probes missing: screenshot that console.
+echo On/Off toggle: double-click 开关云岚模组.bat (takes effect next launch;
+echo 2 Mods = on, 1 Mod = off; game must be closed to switch).
 echo ============================================
 >>"%LOG%" echo [DONE] packaged ok
 pause
