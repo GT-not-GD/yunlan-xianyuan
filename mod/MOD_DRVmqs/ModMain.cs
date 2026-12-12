@@ -4,7 +4,7 @@ using System.Text;
 using MelonLoader;
 
 // ============================================================================
-// YunLan mod v7.1.7 - MelonLoader direct-load route (own identity, no cache).
+// YunLan mod v7.1.8 - MelonLoader direct-load route (own identity, no cache).
 //
 // Design lessons (v7.1.3 - v7.1.6 on-device evidence):
 //   - compile refs MUST be the Unhollowed proxy (MelonLoader\Managed):
@@ -18,7 +18,7 @@ using MelonLoader;
 //       ... .data [property] -> WorldUnitData
 //       ... .unitData [property] -> DataUnit+UnitInfoData
 //       GetPoint() -> UnityEngine.Vector2Int
-//       UITipItem.AddTip(System.String, Single)   <-- TWO params (v7.1.7 fix:
+//       UITipItem.AddTip(System.String, Single)   <-- TWO params (v7.1.8 fix:
 //         the old tutorial showed a 1-arg API; we now match both shapes)
 //   - AddGridEvent(Vector2Int,int,DataObjectData,bool,bool) THREW
 //     ArgumentOutOfRangeException inside game code with our args and is
@@ -36,6 +36,7 @@ public class YunLanMod : MelonMod
     private object corTick;          // TimerCoroutine boxed (no compile-time return binding)
     private bool diagDone;
     private string lastPoint;
+    private object lastPtObj;        // previous GetPoint result (struct Equals for move detection)
     private bool moveFired;
     private bool chainLogged;
     private int tickCount;
@@ -44,10 +45,10 @@ public class YunLanMod : MelonMod
     /// <summary>Write probe as soon as ML loads us (earliest "code is alive" signal)</summary>
     public override void OnApplicationStart()
     {
-        WriteProbe("YunLan_ML_Loaded.txt", "v7.1.7 MelonLoader loaded: YunLan");
+        WriteProbe("YunLan_ML_Loaded.txt", "v7.1.8 MelonLoader loaded: YunLan");
         // Use ML's own logger: UnityEngine.Debug has assembly-binding risk
         // under IL2CPP (MissingMethodException observed on device in v7.1)
-        MelonLogger.Msg("[YunLan] v7.1.7 MelonLoader direct-load OK");
+        MelonLogger.Msg("[YunLan] v7.1.8 MelonLoader direct-load OK");
         try
         {
             if (DumpDiag()) diagDone = true;
@@ -70,7 +71,7 @@ public class YunLanMod : MelonMod
         {
             tickErr++;
             if (tickErr == 1 || tickErr % 100 == 0)
-                WriteProbe("YunLan_TickErr.txt", "v7.1.7 tick error #" + tickErr + ": " + e.GetType().Name + " " + e.Message);
+                WriteProbe("YunLan_TickErr.txt", "v7.1.8 tick error #" + tickErr + ": " + e.GetType().Name + " " + e.Message);
         }
     }
 
@@ -92,13 +93,13 @@ public class YunLanMod : MelonMod
             if (corTick != null) return;
             corTick = StartFrameHeartbeat();
             string how = (corTick != null) ? "Frame-timer" : "OnUpdate-only";
-            WriteProbe("YunLan_Heartbeat.txt", "v7.1.7 heartbeat (" + how + ") at scene " + sceneName);
+            WriteProbe("YunLan_Heartbeat.txt", "v7.1.8 heartbeat (" + how + ") at scene " + sceneName);
         }
         catch (Exception e)
         {
             string m = e.Message;
             if (e.InnerException != null) m += " / inner: " + e.InnerException.Message;
-            WriteProbe("YunLan_Heartbeat.txt", "v7.1.7 heartbeat failed: " + m);
+            WriteProbe("YunLan_Heartbeat.txt", "v7.1.8 heartbeat failed: " + m);
         }
     }
 
@@ -210,7 +211,7 @@ public class YunLanMod : MelonMod
         {
             string m = e.Message;
             if (e.InnerException != null) m = e.InnerException.Message;
-            WriteProbe("YunLan_Move_Event.txt", "v7.1.7 AddTip failed: " + e.GetType().Name + " " + m);
+            WriteProbe("YunLan_Move_Event.txt", "v7.1.8 AddTip failed: " + e.GetType().Name + " " + m);
         }
         return false;
     }
@@ -235,7 +236,7 @@ public class YunLanMod : MelonMod
     // ------------------------------------------------------------------
     // Tick: entire game chain resolved at RUNTIME (field or property)
     //   g -> world -> playerUnit -> data -> unitData -> GetPoint()
-    // AddGridEvent is intentionally NOT called anymore (v7.1.7): it threw
+    // AddGridEvent is intentionally NOT called anymore (v7.1.8): it threw
     // ArgumentOutOfRangeException inside game code and is suspected of
     // breaking the shared map-event system used by content mods.
     // ------------------------------------------------------------------
@@ -251,37 +252,60 @@ public class YunLanMod : MelonMod
         if (ud == null) return;
         object pt = CallNoArg(ud, "GetPoint");
         if (pt == null) return;
-        string s = pt.ToString();
+        // display string via reflection on x/y: the boxed proxy struct's
+        // ToString() returns ONLY the type name (on-device proof: Tick probe
+        // showed "point=UnityEngine.Vector2Int"), so never compare ToString.
+        string s = ExtractPoint(pt);
 
         tickCount++;
         if (!chainLogged)
         {
             chainLogged = true;
-            MelonLogger.Msg("[YunLan] v7.1.7 world chain ready at " + s);
+            MelonLogger.Msg("[YunLan] v7.1.8 world chain ready at " + s);
         }
         // periodic walk-state probe: proves whether GetPoint changes at all
         if (tickCount % 600 == 0)
-            WriteProbe("YunLan_Tick.txt", "v7.1.7 tick#" + tickCount + " point=" + s + " last=" + (lastPoint == null ? "null" : lastPoint));
+            WriteProbe("YunLan_Tick.txt", "v7.1.8 tick#" + tickCount + " point=" + s + " last=" + (lastPoint == null ? "null" : lastPoint));
 
-        // move detection: point string change = moved on the world map
-        if (lastPoint == null)
+        // move detection: compare the boxed structs field-by-field
+        // (ValueType.Equals works even when ToString does not)
+        if (lastPtObj == null)
         {
+            lastPtObj = pt;
             lastPoint = s;
             return;
         }
-        if (!string.Equals(s, lastPoint))
+        bool changed = !pt.Equals(lastPtObj);
+        lastPtObj = pt;
+        if (changed)
         {
             lastPoint = s;
             // log EVERY step so the console shows detection even if the tip fails
-            MelonLogger.Msg("[YunLan] v7.1.7 point -> " + s);
+            MelonLogger.Msg("[YunLan] v7.1.8 point -> " + s);
             if (!moveFired)
             {
                 moveFired = true;
-                bool tip = CallAddTip("World move event - YunLan v7.1.7");
-                WriteProbe("YunLan_Move_Event.txt", "v7.1.7 move detected: " + s + " tip=" + (tip ? "ok" : "FAILED"));
-                MelonLogger.Msg("[YunLan] v7.1.7 world move event fired, tip=" + (tip ? "ok" : "FAILED"));
+                bool tip = CallAddTip("World move event - YunLan v7.1.8");
+                WriteProbe("YunLan_Move_Event.txt", "v7.1.8 move detected: " + s + " tip=" + (tip ? "ok" : "FAILED"));
+                MelonLogger.Msg("[YunLan] v7.1.8 world move event fired, tip=" + (tip ? "ok" : "FAILED"));
             }
         }
+    }
+
+    /// <summary>"x,y" extracted by reflecting the boxed proxy struct's fields.
+    /// Fallback is ToString() (type name only) - detection does not depend on it.</summary>
+    private static string ExtractPoint(object pt)
+    {
+        try
+        {
+            object xo = GetMember(pt, null, "x");
+            object yo = GetMember(pt, null, "y");
+            if (xo != null && yo != null) return xo.ToString() + "," + yo.ToString();
+        }
+        catch
+        {
+        }
+        return pt.ToString();
     }
 
     // ------------------------------------------------------------------
@@ -292,7 +316,7 @@ public class YunLanMod : MelonMod
     private bool DumpDiag()
     {
         StringBuilder sb = new StringBuilder();
-        sb.AppendLine("v7.1.7 runtime diagnostics");
+        sb.AppendLine("v7.1.8 runtime diagnostics");
 
         Type gT = null;
         try
@@ -484,7 +508,7 @@ public class YunLanMod : MelonMod
             }
             corTick = null;
         }
-        WriteProbe("YunLan_ML_Unload.txt", "v7.1.7 quit");
+        WriteProbe("YunLan_ML_Unload.txt", "v7.1.8 quit");
     }
 
     /// <summary>Write a probe file (multiple locations: game root\MelonLoader\, BaseDirectory\MelonLoader\, next to Mods\)</summary>
