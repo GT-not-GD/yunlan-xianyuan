@@ -87,9 +87,9 @@ set "MISSING="
 call :addreq "Assembly-CSharp.dll"
 call :addreq "MelonLoader.dll"
 call :addreq "0Harmony.dll"
-call :addreq "UnityEngine.dll"
+rem -- UnityEngine.dll(UI) 门面引用曾导致 MissingMethodException(Debug.Log)：
+rem -- 只保留真实实现 UnityEngine.CoreModule.dll，日志已改用 MelonLogger
 call :addreq "UnityEngine.CoreModule.dll"
-call :addreq "UnityEngine.UI.dll"
 call :addreq "Il2Cppmscorlib.dll"
 call :addreq "Il2CppSystem.dll"
 call :addreq "UnhollowerRuntimeLib.dll"
@@ -99,6 +99,8 @@ call :addopt "Newtonsoft.Json.dll"
 call :addopt "UnhollowerBaseLib.dll"
 call :addopt "DOTween.dll"
 call :addopt "Assembly-CSharp-firstpass.dll"
+call :addopt "UnityEngine.dll"
+call :addopt "UnityEngine.UI.dll"
 >>"%LOG%" echo [step4] MISSING=[!MISSING!]
 if defined MISSING (
     echo [ERROR] missing required references:%MISSING%
@@ -244,6 +246,9 @@ set "FOUND="
 if exist "!ILOUT!\%~1" set "FOUND=!ILOUT!\%~1"
 if not defined FOUND if exist "!ML!\%~1" set "FOUND=!ML!\%~1"
 if not defined FOUND if exist "!ML!\Dependencies\%~1" set "FOUND=!ML!\Dependencies\%~1"
+rem -- 游戏真正加载的运行时程序集目录（优先于下面的盲目递归，避免抓到
+rem -- Il2CppAssemblyGenerator 的 UnityDependencies 参考副本）
+if not defined FOUND if exist "!GAMEDIR!\guigubahuang_Data\Managed\%~1" set "FOUND=!GAMEDIR!\guigubahuang_Data\Managed\%~1"
 if not defined FOUND if exist "!GAMEDIR!\Managed\%~1" set "FOUND=!GAMEDIR!\Managed\%~1"
 if not defined FOUND if exist "!GAMEDIR!\%~1" set "FOUND=!GAMEDIR!\%~1"
 if not defined FOUND for /f "delims=" %%F in ('dir /b /s /a-d "!GAMEDIR!\%~1" 2^>nul') do if not defined FOUND set "FOUND=%%F"

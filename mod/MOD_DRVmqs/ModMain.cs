@@ -33,7 +33,8 @@ public class YunLanMod : MelonMod
     public override void OnApplicationStart()
     {
         WriteProbe("YunLan_ML_Loaded.txt", "v7.1 MelonLoader loaded: 云岚仙缘");
-        Debug.Log("[云岚仙缘] v7.1 MelonLoader 直载成功");
+        // 用 ML 自己的日志器：UnityEngine.Debug 在 IL2CPP 下有程序集绑定风险（v7.1 实测 MissingMethodException）
+        MelonLogger.Msg("[云岚仙缘] v7.1 MelonLoader 直载成功");
     }
 
     /// <summary>每个场景加载时启动心跳（g.timer 未就绪则等下个场景重试）</summary>
@@ -94,7 +95,7 @@ public class YunLanMod : MelonMod
                     catch
                     {
                     }
-                    Debug.Log("[云岚仙缘] v7.1 大世界移动事件触发");
+                    MelonLogger.Msg("[云岚仙缘] v7.1 大世界移动事件触发");
                 }
             }
         }
