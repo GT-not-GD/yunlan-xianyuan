@@ -1,4 +1,4 @@
-# 云岚仙缘 · MelonLoader 直载模组（v7.1.5 ＝ 自己的身份证）
+# 云岚仙缘 · MelonLoader 直载模组（v7.1.6 ＝ 自己的身份证）
 
 不借任何人的 cache，不打开模组编辑器。dll 自带 `MelonInfo`，由 MelonLoader
 从游戏目录 `Mods\` 直接加载——与 GGBH_MOD 同一条通道（证据：
@@ -34,11 +34,11 @@ ASCII——中文曾在 cmd 里引发行偏移错乱（`pAssemblyGenerator` 伪�
    或直接双击 `build.bat` 也可以）。脚本会自动找游戏目录
    （自己所在目录 → 上级 → `Tale of Immortal` / `TaleofImmortal` → 递归 →
    Steam → 提问），找不到才会问你。
-2. 看到 `[DONE] mod deployed (version v7.1.5)` 即成功
+2. 看到 `[DONE] mod deployed (version v7.1.6)` 即成功
    - dll 落在 `Mods\YunLanXianYuan.dll`（同目录自动带上 `GGBH_MOD.dll`——
      游戏原装加载器，包内附带、Mods\ 缺失时 build 自动补回，
      软甜废/Fatury 等内容模组靠它初始化；黑窗应显示 `2 Mods Loaded`）
-   - 时间戳 `Mods\YunLan_stamp.txt`（built v7.1.5）
+   - 时间戳 `Mods\YunLan_stamp.txt`（built v7.1.6）
    - 旧命名/旧包（MOD_DRVmqs.dll、中文名旧 dll、ModExportData\Mod_DRVmqs\
      等）自动清理（中文名残留用 PowerShell 按"非 ASCII 文件名"清除）
 
@@ -57,7 +57,7 @@ ASCII——中文曾在 cmd 里引发行偏移错乱（`pAssemblyGenerator` 伪�
 ## 运行验收
 
 开游戏 → 进大世界 → **走两步** → 右下角出现
-`World move event - YunLan v7.1.5`；退出后查探针（两处任一）：
+`World move event - YunLan v7.1.6`；退出后查探针（两处任一）：
 
 | 文件 | 含义 |
 |---|---|
@@ -72,7 +72,7 @@ ASCII——中文曾在 cmd 里引发行偏移错乱（`pAssemblyGenerator` 伪�
 位置：`TaleofImmortal\MelonLoader\` 或 `TaleofImmortal\Mods\`。
 
 黑色 MelonLoader 控制台应显示 `2 Mods Loaded`（GGBH + 本模组，
-`[World Move Event] YunLan v7.1.5 by YunLan`），且**没有任何红字刷屏**。
+`[World Move Event] YunLan v7.1.6 by YunLan`），且**没有任何红字刷屏**。
 探针全无 → 截黑窗图。
 
 ## 说明
@@ -83,7 +83,7 @@ ASCII——中文曾在 cmd 里引发行偏移错乱（`pAssemblyGenerator` 伪�
 - 回调签名对照实证：`OnApplicationStart()`（GGBH）、
   `OnSceneWasLoaded(int,string)`（Fatury）、
   `WorldMapEventMgr.AddGridEvent(Vector2Int,int,DataObjectData,bool,bool)`。
-- **v7.1.5 全链运行时反射**：游戏侧每一级（`g→world→playerUnit→data→
+- **v7.1.6 全链运行时反射**：游戏侧每一级（`g→world→playerUnit→data→
   unitData→GetPoint`、`mapEvent→AddGridEvent`、`UITipItem.AddTip`、
   `g.timer.Frame`）都在运行时按名字解析（field/property 形态自适应）——
   编译期引用与运行时成员形态不一致的问题（v7.1.3 `MissingMethodException`、
@@ -92,8 +92,12 @@ ASCII——中文曾在 cmd 里引发行偏移错乱（`pAssemblyGenerator` 伪�
   `OnUpdate` 自带原生 try/catch ＋ 500 次限流，**黑窗永不刷屏**，
   异常只进 `YunLan_TickErr.txt` 探针。
 - C# 5 语法（老 csc）。改 `ModMain.cs` → 重新双击 `StartBuild.bat`。
-- 构建引用顺序：`MelonLoader\Managed\` → `MelonLoader\` →
-  `guigubahuang_Data\Managed\` → 递归（**跳过 cpp2il_out / UnityDependencies
-  原始副本**）→ cpp2il dump 绝对垫底；`build_log.txt` 记录每个候选
-  （`[cand]` 行）与最终选中（`[ref]` 行），与 `YunLan_Diag.txt` 的
+- 构建引用顺序（v7.1.6 起**每个候选先做元数据体检**，坏文件自动跳过并
+  记 `[ref] ... reject=...`）：Unity* 优先 `UnityDependencies` 官方参考包 →
+  `MelonLoader\Managed\`（反混洗代理＝运行时同套）→ 其余已知位置 →
+  递归（跳过 cpp2il_out / UnityDependencies 原始副本）→ cpp2il dump
+  绝对垫底；最终选中记 `[ref] ... = 路径`，与 `YunLan_Diag.txt` 的
   `g location`（运行时真实路径）对比即可定位引用错位。
+  已知坏文件：本机 `MelonLoader\Managed\UnityEngine.CoreModule.dll`
+  csc 报 CS0008（v7.1.5 实证），会被自动拒绝；代码已不依赖任何
+  UnityEngine 类型，全拒绝也能编译。

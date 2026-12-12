@@ -10,11 +10,11 @@ exit /b 0
 :inner
 setlocal enabledelayedexpansion
 chcp 65001 >nul
-title YunLan Mod Build v7.1.5
+title YunLan Mod Build v7.1.6
 set "LOG=%~dp0build_log.txt"
 >>"%LOG%" echo ========== build start %date% %time% ==========
 echo ============================================
-echo    YunLan mod build  v7.1.5  (MelonLoader, editor-free)
+echo    YunLan mod build  v7.1.6  (MelonLoader, editor-free)
 echo ============================================
 
 rem ---------- 1. locate game dir ----------
@@ -35,7 +35,9 @@ if not defined GAMEDIR (
 )
 rem trim quotes, spaces and trailing backslash from input
 set "GAMEDIR=!GAMEDIR:"=!"
-for /f "delims=" %%X in ("!GAMEDIR!") do set "GAMEDIR=%%X"
+rem -- normalize to a clean absolute path (resolves ".." segments: the
+rem -- "MOD_DRVmqs\..\TaleofImmortal" form broke for /r candidate logging)
+for %%I in ("!GAMEDIR!") do set "GAMEDIR=%%~fI"
 if "!GAMEDIR:~-1!"=="\" set "GAMEDIR=!GAMEDIR:~0,-1!"
 >>"%LOG%" echo [step1] GAMEDIR=[!GAMEDIR!]
 if not defined GAMEDIR goto :fail_dir
@@ -92,7 +94,11 @@ call :addreq "0Harmony.dll"
 rem -- UnityEngine.dll(UI) facade refs previously caused
 rem -- MissingMethodException(Debug.Log): keep only UnityEngine.CoreModule.dll
 rem -- (real implementation); logging now uses MelonLogger instead.
-call :addreq "UnityEngine.CoreModule.dll"
+rem -- v7.1.6: OPTIONAL - the code binds no UnityEngine type anymore, and
+rem -- MelonLoader\Managed\UnityEngine.CoreModule.dll on this box fails csc
+rem -- with CS0008 (unreadable metadata). finddll validates every candidate,
+rem -- so a good copy (UnityDependencies pack) still gets referenced if present.
+call :addopt "UnityEngine.CoreModule.dll"
 call :addreq "Il2Cppmscorlib.dll"
 call :addreq "Il2CppSystem.dll"
 call :addreq "UnhollowerRuntimeLib.dll"
@@ -162,15 +168,15 @@ if exist "!EXPROOT!\Mod_DRVmqs" rmdir /s /q "!EXPROOT!\Mod_DRVmqs"
 rem refresh probes from previous runs (both locations; stamp is rewritten after)
 if exist "!GAMEDIR!\MelonLoader" del /q "!GAMEDIR!\MelonLoader\YunLan_*.txt" 2>nul
 if exist "!MODSDIR!" del /q "!MODSDIR!\YunLan_*.txt" 2>nul
-echo built v7.1.5 %DATE% %TIME%>"!MODSDIR!\YunLan_stamp.txt"
+echo built v7.1.6 %DATE% %TIME%>"!MODSDIR!\YunLan_stamp.txt"
 >>"%LOG%" echo [step6] deployed=!MODSDIR!\YunLanXianYuan.dll
 echo [OK] deployed: !MODSDIR!\YunLanXianYuan.dll
 if exist "!EXPROOT!" for /d %%X in ("!EXPROOT!\*") do >>"%LOG%" echo [exp] %%~nxX
 
 echo ============================================
-echo [DONE] mod deployed  (version v7.1.5, MelonLoader direct-load)
+echo [DONE] mod deployed  (version v7.1.6, MelonLoader direct-load)
 echo Prove the build is fresh: Mods\YunLan_stamp.txt must exist
-echo with today's date and "built v7.1.5". If missing, deploy step did not run.
+echo with today's date and "built v7.1.6". If missing, deploy step did not run.
 if exist "!MODSDIR!\GGBH_MOD.dll" echo [ggbh] GGBH_MOD.dll present - console should show "2 Mods Loaded"
 if not exist "!MODSDIR!\GGBH_MOD.dll" echo [ggbh] GGBH_MOD.dll MISSING - get it from the package
 echo.
@@ -264,33 +270,53 @@ exit /b 0
 
 :finddll
 set "FOUND="
+set "ISUNION="
 rem -- The RUNTIME loads the UNHOLLOWED proxy (Il2CppAssemblyUnhollower 0.4.18).
 rem -- The cpp2il_out RAW dump has the same type names but different member
 rem -- shapes (static field vs property), which caused MissingMethodException
 rem -- (v7.1.3 TimerMgr.Frame) and MissingFieldException (v7.1.4
-rem -- WorldMgr.playerUnit) when we compiled against it. So: known homes first,
-rem -- then a recursive search that SKIPS dump/UnityDependencies copies, and
-rem -- the raw dump only as the very last resort.
-if not defined FOUND if exist "!ML!\Managed\%~1" set "FOUND=!ML!\Managed\%~1"
-if not defined FOUND if exist "!ML!\%~1" set "FOUND=!ML!\%~1"
-if not defined FOUND if exist "!ML!\Dependencies\%~1" set "FOUND=!ML!\Dependencies\%~1"
-rem -- prefer the game's REAL runtime assembly folder (deterministic) before
-rem -- the blind recursive search, so we never pick up the generator's
-rem -- UnityDependencies reference copies by accident.
-if not defined FOUND if exist "!GAMEDIR!\guigubahuang_Data\Managed\%~1" set "FOUND=!GAMEDIR!\guigubahuang_Data\Managed\%~1"
-if not defined FOUND if exist "!GAMEDIR!\Managed\%~1" set "FOUND=!GAMEDIR!\Managed\%~1"
-if not defined FOUND if exist "!GAMEDIR!\%~1" set "FOUND=!GAMEDIR!\%~1"
-rem -- recursive: first hit that is NOT a raw dump / UnityDependencies copy
+rem -- WorldMgr.playerUnit) when we compiled against it. Also some
+rem -- MelonLoader\Managed copies fail csc with CS0008 (unreadable metadata,
+rem -- seen on UnityEngine.CoreModule.dll in v7.1.6). Therefore EVERY
+rem -- candidate is validated (readable .NET metadata) before it is used.
+rem -- Unity* dlls prefer the UnityDependencies reference pack (the official
+rem -- compile reference); game code prefers MelonLoader\Managed (the
+rem -- Unhollowed proxy the runtime actually loads).
+echo %~1| findstr /i /b /c:"UnityEngine" >nul && set "ISUNION=1"
+if defined ISUNION call :tryone "!ML!\Dependencies\Il2CppAssemblyGenerator\UnityDependencies\%~1" "%~1"
+if defined ISUNION call :tryone "!ML!\Dependencies\UnityDependencies\%~1" "%~1"
+call :tryone "!ML!\Managed\%~1" "%~1"
+call :tryone "!ML!\%~1" "%~1"
+call :tryone "!ML!\Dependencies\%~1" "%~1"
+call :tryone "!GAMEDIR!\guigubahuang_Data\Managed\%~1" "%~1"
+call :tryone "!GAMEDIR!\Managed\%~1" "%~1"
+call :tryone "!GAMEDIR!\%~1" "%~1"
+rem -- recursive: hits that are NOT a raw dump / UnityDependencies copy
 if not defined FOUND for /f "delims=" %%F in ('dir /b /s /a-d "!GAMEDIR!\%~1" 2^>nul') do if not defined FOUND (
-    echo %%F | findstr /i /c:"cpp2il_out" /c:"UnityDependencies" >nul || set "FOUND=%%F"
+    echo %%F | findstr /i /c:"cpp2il_out" /c:"UnityDependencies" >nul
+    if errorlevel 1 call :tryone "%%F" "%~1"
 )
 rem -- absolute last resort: the raw cpp2il dump (member shapes may drift!)
-if not defined FOUND if exist "!ILOUT!\%~1" set "FOUND=!ILOUT!\%~1"
+if not defined FOUND call :tryone "!ILOUT!\%~1" "%~1"
 rem -- log every Assembly-CSharp candidate + which file was picked
 rem -- (the [ref] vs [cand] comparison diagnoses wrong-reference bugs)
-if /i "%~1"=="Assembly-CSharp.dll" for /r "!GAMEDIR!" %%F in (%~1) do >>"%LOG%" echo [cand] %%~fF
+if /i "%~1"=="Assembly-CSharp.dll" for /r "!GAMEDIR!" %%F in (%~1) do >>"%LOG%" echo [cand] %%F
 if defined FOUND >>"%LOG%" echo [ref] %~1 = !FOUND!
 if not defined FOUND >>"%LOG%" echo [ref] %~1 = NOT FOUND
+exit /b 0
+
+:tryone
+rem -- %1 = candidate path, %2 = dll name; sets FOUND only when the file
+rem -- exists AND has readable .NET metadata (rejects CS0008-class files)
+if defined FOUND exit /b 0
+if not exist "%~1" exit /b 0
+powershell -NoProfile -Command "try { [void][System.Reflection.AssemblyName]::GetAssemblyName('%~1'); exit 0 } catch { exit 1 }" >nul 2>&1
+if errorlevel 1 goto :tryone_bad
+set "FOUND=%~1"
+>>"%LOG%" echo [ref] %~2 OK=%~1
+exit /b 0
+:tryone_bad
+>>"%LOG%" echo [ref] %~2 reject=%~1 unreadable-metadata
 exit /b 0
 
 :addreq

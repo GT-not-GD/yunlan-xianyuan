@@ -4,7 +4,7 @@ using System.Text;
 using MelonLoader;
 
 // ============================================================================
-// YunLan mod v7.1.5 - MelonLoader direct-load route (own identity, no cache).
+// YunLan mod v7.1.6 - MelonLoader direct-load route (own identity, no cache).
 //
 // Lessons from v7.1.3/v7.1.4 console errors:
 //   - MissingMethodException on TimerMgr.Frame  (compile ref != runtime shape)
@@ -17,7 +17,7 @@ using MelonLoader;
 // OnUpdate has a native try/catch + error cap so nothing can ever spam.
 // ============================================================================
 
-[assembly: MelonInfo(typeof(YunLanMod), "[World Move Event] YunLan", "7.1.5", "YunLan")]
+[assembly: MelonInfo(typeof(YunLanMod), "[World Move Event] YunLan", "7.1.6", "YunLan")]
 
 /// <summary>MelonLoader mod entry (ML 0.5.4 callbacks verified against Fatury/GGBH)</summary>
 public class YunLanMod : MelonMod
@@ -32,10 +32,10 @@ public class YunLanMod : MelonMod
     /// <summary>Write probe as soon as ML loads us (earliest "code is alive" signal)</summary>
     public override void OnApplicationStart()
     {
-        WriteProbe("YunLan_ML_Loaded.txt", "v7.1.5 MelonLoader loaded: YunLan");
+        WriteProbe("YunLan_ML_Loaded.txt", "v7.1.6 MelonLoader loaded: YunLan");
         // Use ML's own logger: UnityEngine.Debug has assembly-binding risk
         // under IL2CPP (MissingMethodException observed on device in v7.1)
-        MelonLogger.Msg("[YunLan] v7.1.5 MelonLoader direct-load OK");
+        MelonLogger.Msg("[YunLan] v7.1.6 MelonLoader direct-load OK");
         try
         {
             if (DumpDiag()) diagDone = true;
@@ -58,7 +58,7 @@ public class YunLanMod : MelonMod
         {
             tickErr++;
             if (tickErr == 1 || tickErr % 100 == 0)
-                WriteProbe("YunLan_TickErr.txt", "v7.1.5 tick error #" + tickErr + ": " + e.GetType().Name + " " + e.Message);
+                WriteProbe("YunLan_TickErr.txt", "v7.1.6 tick error #" + tickErr + ": " + e.GetType().Name + " " + e.Message);
         }
     }
 
@@ -80,13 +80,13 @@ public class YunLanMod : MelonMod
             if (corTick != null) return;
             corTick = StartFrameHeartbeat();
             string how = (corTick != null) ? "Frame-timer" : "OnUpdate-only";
-            WriteProbe("YunLan_Heartbeat.txt", "v7.1.5 heartbeat (" + how + ") at scene " + sceneName);
+            WriteProbe("YunLan_Heartbeat.txt", "v7.1.6 heartbeat (" + how + ") at scene " + sceneName);
         }
         catch (Exception e)
         {
             string m = e.Message;
             if (e.InnerException != null) m += " / inner: " + e.InnerException.Message;
-            WriteProbe("YunLan_Heartbeat.txt", "v7.1.5 heartbeat failed: " + m);
+            WriteProbe("YunLan_Heartbeat.txt", "v7.1.6 heartbeat failed: " + m);
         }
     }
 
@@ -195,16 +195,16 @@ public class YunLanMod : MelonMod
                     else a[k] = null;
                 }
                 ms[i].Invoke(mapEvent, a);
-                WriteProbe("YunLan_GridEvent.txt", "v7.1.5 AddGridEvent ok at " + at);
+                WriteProbe("YunLan_GridEvent.txt", "v7.1.6 AddGridEvent ok at " + at);
                 return true;
             }
-            WriteProbe("YunLan_GridEvent.txt", "v7.1.5 AddGridEvent not found on " + mapEvent.GetType().FullName);
+            WriteProbe("YunLan_GridEvent.txt", "v7.1.6 AddGridEvent not found on " + mapEvent.GetType().FullName);
         }
         catch (Exception e)
         {
             string m = e.Message;
             if (e.InnerException != null) m = e.InnerException.Message;
-            WriteProbe("YunLan_GridEvent.txt", "v7.1.5 AddGridEvent failed: " + e.GetType().Name + " " + m);
+            WriteProbe("YunLan_GridEvent.txt", "v7.1.6 AddGridEvent failed: " + e.GetType().Name + " " + m);
         }
         return false;
     }
@@ -272,7 +272,7 @@ public class YunLanMod : MelonMod
             gridPlaced = true;
             object me = GetMember(world, null, "mapEvent");
             if (me == null)
-                WriteProbe("YunLan_GridEvent.txt", "v7.1.5 mapEvent member missing on " + world.GetType().FullName);
+                WriteProbe("YunLan_GridEvent.txt", "v7.1.6 mapEvent member missing on " + world.GetType().FullName);
             else
                 CallAddGridEvent(me, pt, s);
         }
@@ -289,9 +289,9 @@ public class YunLanMod : MelonMod
             if (!moveFired)
             {
                 moveFired = true;
-                WriteProbe("YunLan_Move_Event.txt", "v7.1.5 move detected: " + s);
-                CallAddTip("World move event - YunLan v7.1.5");
-                MelonLogger.Msg("[YunLan] v7.1.5 world move event fired");
+                WriteProbe("YunLan_Move_Event.txt", "v7.1.6 move detected: " + s);
+                CallAddTip("World move event - YunLan v7.1.6");
+                MelonLogger.Msg("[YunLan] v7.1.6 world move event fired");
             }
         }
     }
@@ -304,7 +304,7 @@ public class YunLanMod : MelonMod
     private bool DumpDiag()
     {
         StringBuilder sb = new StringBuilder();
-        sb.AppendLine("v7.1.5 runtime diagnostics");
+        sb.AppendLine("v7.1.6 runtime diagnostics");
 
         Type gT = null;
         try
@@ -484,7 +484,7 @@ public class YunLanMod : MelonMod
             }
             corTick = null;
         }
-        WriteProbe("YunLan_ML_Unload.txt", "v7.1.5 quit");
+        WriteProbe("YunLan_ML_Unload.txt", "v7.1.6 quit");
     }
 
     /// <summary>Write a probe file (multiple locations: game root\MelonLoader\, BaseDirectory\MelonLoader\, next to Mods\)</summary>
