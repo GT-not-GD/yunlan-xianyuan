@@ -10,11 +10,11 @@ exit /b 0
 :inner
 setlocal enabledelayedexpansion
 chcp 65001 >nul
-title YunLan Mod Build v7.1.8
+title YunLan Mod Build v7.1.9
 set "LOG=%~dp0build_log.txt"
 >>"%LOG%" echo ========== build start %date% %time% ==========
 echo ============================================
-echo    YunLan mod build  v7.1.8  (MelonLoader, editor-free)
+echo    YunLan mod build  v7.1.9  (MelonLoader, editor-free)
 echo ============================================
 
 rem ---------- 1. locate game dir ----------
@@ -94,11 +94,10 @@ call :addreq "0Harmony.dll"
 rem -- UnityEngine.dll(UI) facade refs previously caused
 rem -- MissingMethodException(Debug.Log): keep only UnityEngine.CoreModule.dll
 rem -- (real implementation); logging now uses MelonLogger instead.
-rem -- v7.1.8: OPTIONAL - the code binds no UnityEngine type anymore, and
-rem -- MelonLoader\Managed\UnityEngine.CoreModule.dll on this box fails csc
-rem -- with CS0008 (unreadable metadata). finddll validates every candidate,
-rem -- so a good copy (UnityDependencies pack) still gets referenced if present.
-call :addopt "UnityEngine.CoreModule.dll"
+rem -- v7.1.9: REQUIRED now - the dialogue popup UI binds UnityEngine types
+rem -- (GameObject/Canvas/Image/Text). finddll validates every candidate and
+rem -- prefers the UnityDependencies pack, so a readable copy is guaranteed.
+call :addreq "UnityEngine.CoreModule.dll"
 call :addreq "Il2Cppmscorlib.dll"
 call :addreq "Il2CppSystem.dll"
 call :addreq "UnhollowerRuntimeLib.dll"
@@ -109,7 +108,7 @@ call :addopt "UnhollowerBaseLib.dll"
 call :addopt "DOTween.dll"
 call :addopt "Assembly-CSharp-firstpass.dll"
 call :addopt "UnityEngine.dll"
-call :addopt "UnityEngine.UI.dll"
+call :addreq "UnityEngine.UI.dll"
 >>"%LOG%" echo [step4] MISSING=[!MISSING!]
 if defined MISSING (
     echo [ERROR] missing required references:%MISSING%
@@ -149,6 +148,10 @@ if not exist "!MODSDIR!" mkdir "!MODSDIR!"
 rem restore the GGBH loader dll if missing (content mods need it to init)
 if exist "%~dp0GGBH_MOD.dll" if not exist "!MODSDIR!\GGBH_MOD.dll" copy /y "%~dp0GGBH_MOD.dll" "!MODSDIR!\" >nul
 if exist "!MODSDIR!\GGBH_MOD.dll" >>"%LOG%" echo [ggbh] present in Mods
+rem -- dialogue lines for the in-game popup (DATA file: Chinese allowed)
+if exist "%~dp0YunLanDialog.txt" copy /y "%~dp0YunLanDialog.txt" "!MODSDIR!\" >nul
+if exist "!MODSDIR!\YunLanDialog.txt" >>"%LOG%" echo [dlg] present in Mods
+if not exist "!MODSDIR!\YunLanDialog.txt" >>"%LOG%" echo [dlg] MISSING (popup falls back to one English line)
 if not exist "!MODSDIR!\GGBH_MOD.dll" >>"%LOG%" echo [ggbh] MISSING from Mods (source %~dp0GGBH_MOD.dll exists: run if exist check)
 if not exist "!MODSDIR!\GGBH_MOD.dll" echo [WARN] GGBH_MOD.dll missing - content mods will not init.
 rem remove our previous dll names from Mods (if any) so only the fresh one stays
@@ -168,15 +171,15 @@ if exist "!EXPROOT!\Mod_DRVmqs" rmdir /s /q "!EXPROOT!\Mod_DRVmqs"
 rem refresh probes from previous runs (both locations; stamp is rewritten after)
 if exist "!GAMEDIR!\MelonLoader" del /q "!GAMEDIR!\MelonLoader\YunLan_*.txt" 2>nul
 if exist "!MODSDIR!" del /q "!MODSDIR!\YunLan_*.txt" 2>nul
-echo built v7.1.8 %DATE% %TIME%>"!MODSDIR!\YunLan_stamp.txt"
+echo built v7.1.9 %DATE% %TIME%>"!MODSDIR!\YunLan_stamp.txt"
 >>"%LOG%" echo [step6] deployed=!MODSDIR!\YunLanXianYuan.dll
 echo [OK] deployed: !MODSDIR!\YunLanXianYuan.dll
 if exist "!EXPROOT!" for /d %%X in ("!EXPROOT!\*") do >>"%LOG%" echo [exp] %%~nxX
 
 echo ============================================
-echo [DONE] mod deployed  (version v7.1.8, MelonLoader direct-load)
+echo [DONE] mod deployed  (version v7.1.9, MelonLoader direct-load)
 echo Prove the build is fresh: Mods\YunLan_stamp.txt must exist
-echo with today's date and "built v7.1.8". If missing, deploy step did not run.
+echo with today's date and "built v7.1.9". If missing, deploy step did not run.
 if exist "!MODSDIR!\GGBH_MOD.dll" echo [ggbh] GGBH_MOD.dll present - console should show "2 Mods Loaded"
 if not exist "!MODSDIR!\GGBH_MOD.dll" echo [ggbh] GGBH_MOD.dll MISSING - get it from the package
 echo.
@@ -184,6 +187,8 @@ echo Next: start the game (no checkbox needed for our mod),
 echo enter world map, walk 2 steps, quit, then check probes:
 echo   MelonLoader\YunLan_ML_Loaded.txt   = code ran at startup
 echo   MelonLoader\YunLan_Move_Event.txt  = move event fired (final test)
+echo   MelonLoader\YunLan_Popup.txt       = dialogue popup shown + font status
+echo   MelonLoader\YunLan_DramaApi.txt    = game dialogue API scan (next step)
 echo   MelonLoader\YunLan_Diag.txt        = runtime signatures (send if errors)
 echo   MelonLoader\YunLan_TickErr.txt     = unexpected tick errors (if any)
 echo (Mods\ next to the dll has the same two files as backup location)
@@ -277,7 +282,7 @@ rem -- shapes (static field vs property), which caused MissingMethodException
 rem -- (v7.1.3 TimerMgr.Frame) and MissingFieldException (v7.1.4
 rem -- WorldMgr.playerUnit) when we compiled against it. Also some
 rem -- MelonLoader\Managed copies fail csc with CS0008 (unreadable metadata,
-rem -- seen on UnityEngine.CoreModule.dll in v7.1.8). Therefore EVERY
+rem -- seen on UnityEngine.CoreModule.dll in v7.1.9). Therefore EVERY
 rem -- candidate is validated (readable .NET metadata) before it is used.
 rem -- Unity* dlls prefer the UnityDependencies reference pack (the official
 rem -- compile reference); game code prefers MelonLoader\Managed (the

@@ -1,4 +1,4 @@
-# 云岚仙缘 · MelonLoader 直载模组（v7.1.8 ＝ 自己的身份证）
+# 云岚仙缘 · MelonLoader 直载模组（v7.1.9 ＝ 自己的身份证）
 
 不借任何人的 cache，不打开模组编辑器。dll 自带 `MelonInfo`，由 MelonLoader
 从游戏目录 `Mods\` 直接加载——与 GGBH_MOD 同一条通道（证据：
@@ -34,11 +34,11 @@ ASCII——中文曾在 cmd 里引发行偏移错乱（`pAssemblyGenerator` 伪�
    或直接双击 `build.bat` 也可以）。脚本会自动找游戏目录
    （自己所在目录 → 上级 → `Tale of Immortal` / `TaleofImmortal` → 递归 →
    Steam → 提问），找不到才会问你。
-2. 看到 `[DONE] mod deployed (version v7.1.8)` 即成功
+2. 看到 `[DONE] mod deployed (version v7.1.9)` 即成功
    - dll 落在 `Mods\YunLanXianYuan.dll`（同目录自动带上 `GGBH_MOD.dll`——
      游戏原装加载器，包内附带、Mods\ 缺失时 build 自动补回，
      软甜废/Fatury 等内容模组靠它初始化；黑窗应显示 `2 Mods Loaded`）
-   - 时间戳 `Mods\YunLan_stamp.txt`（built v7.1.8）
+   - 时间戳 `Mods\YunLan_stamp.txt`（built v7.1.9）
    - 旧命名/旧包（MOD_DRVmqs.dll、中文名旧 dll、ModExportData\Mod_DRVmqs\
      等）自动清理（中文名残留用 PowerShell 按"非 ASCII 文件名"清除）
 
@@ -56,8 +56,9 @@ ASCII——中文曾在 cmd 里引发行偏移错乱（`pAssemblyGenerator` 伪�
 
 ## 运行验收
 
-开游戏 → 进大世界 → **走两步** → 右下角出现
-`World move event - YunLan v7.1.8`；退出后查探针（两处任一）：
+开游戏 → 进大世界 → **走两步** → 屏幕底部弹出 **NPC 对话框**（黑色
+半透明条、金色名牌、白字台词，每走一步换一句，停步约 6 秒自动收起），
+右下角另有小提示 `World move event - YunLan v7.1.9`；退出后查探针（两处任一）：
 
 | 文件 | 含义 |
 |---|---|
@@ -66,17 +67,19 @@ ASCII——中文曾在 cmd 里引发行偏移错乱（`pAssemblyGenerator` 伪�
 | `YunLan_Heartbeat.txt` | 心跳启动（Frame-timer / OnUpdate-only，在哪个场景就绪） |
 | `YunLan_Tick.txt` | **每 10 秒一行的走位状态**（point/last——证明 GetPoint 是否在变） |
 | `YunLan_Move_Event.txt` | **移动事件是否触发＋提示成败（本测试最终验收）** |
+| `YunLan_Popup.txt` | **对话框创建/弹出行＋字体状态**（font=NULL＝面板在但字看不见） |
+| `YunLan_DramaApi.txt` | 游戏原生剧情对话 API 转储（下一步换原生对话框用） |
 | `YunLan_TickErr.txt` | 心跳异常兜底记录（正常应不存在；存在即发回） |
 | `YunLan_ML_Unload.txt` | 正常退出 |
 
 位置：`TaleofImmortal\MelonLoader\` 或 `TaleofImmortal\Mods\`。
 
 黑色 MelonLoader 控制台应显示 `2 Mods Loaded`（GGBH + 本模组，
-`[World Move Event] YunLan v7.1.8 by YunLan`），且**没有任何红字刷屏**。
+`[World Move Event] YunLan v7.1.9 by YunLan`），且**没有任何红字刷屏**。
 进大世界后控制台依次出现：
-`[YunLan] v7.1.8 world chain ready at x,y` → 每走一步
-`[YunLan] v7.1.8 point -> x,y` → 首次移动
-`[YunLan] v7.1.8 world move event fired, tip=ok`。
+`[YunLan] v7.1.9 world chain ready at x,y` → 每走一步
+`[YunLan] v7.1.9 point -> x,y`，同时底部换一句台词 → 首次移动
+`[YunLan] v7.1.9 world move event fired, tip=ok`。
 探针全无 → 截黑窗图。
 
 ## 说明
@@ -101,6 +104,19 @@ ASCII——中文曾在 cmd 里引发行偏移错乱（`pAssemblyGenerator` 伪�
   **`AddGridEvent` 实验调用已移除**——它在运行时抛
   `ArgumentOutOfRangeException`，且疑似破坏共享的 map 事件系统
   （软甜废等内容模组因此失灵），移动提示不依赖它。
+- **v7.1.9 NPC 对话框（本轮新功能）**：移动触发后在屏幕底部弹出
+  对话样式的弹窗（Canvas＋Image＋Text 自建，与 Fatury 同一套做法），
+  每步换一句、停步约 6 秒自动收起、切场景自动隐藏、DontDestroyOnLoad
+  跨场景存活；台词来自包内 `YunLanDialog.txt`（**数据文件，允许中文**，
+  格式 `名字|台词`，`#` 注释），改完重新 StartBuild 即生效，文件缺失时
+  回退一句英文。字体优先取场景里已有 UI Text，回退内置 Arial；成败与
+  字体状态记入 `YunLan_Popup.txt`。同时新增 `YunLan_DramaApi.txt` 探针：
+  扫描 Assembly-CSharp 的 Drama/Dialog 类型与方法，为下一步接入游戏
+  **原生剧情对话系统**（软甜废同款；Fatury 引用了 UIDramaBase、
+  ConfDramaDialogueItem，原版 DramaDialogue 表已到手）做准备。
+- **v7.1.9 引用调整**：`UnityEngine.CoreModule`＋`UnityEngine.UI` 升为
+  **必选**（对话框 UI 需要）；两者都走元数据体检，实测 CoreModule 选中
+  UnityDependencies 官方包、UI 选中 Managed 代理，均可编译。
 - **v7.1.8 移动检测修复**：`GetPoint()` 返回的代理结构体装箱后
   `ToString()` 只会返回类型名（实机铁证：`YunLan_Tick.txt` 里
   `point=UnityEngine.Vector2Int`），字符串永远不变导致移动永不触发——
@@ -114,5 +130,6 @@ ASCII——中文曾在 cmd 里引发行偏移错乱（`pAssemblyGenerator` 伪�
   绝对垫底；最终选中记 `[ref] ... = 路径`，与 `YunLan_Diag.txt` 的
   `g location`（运行时真实路径）对比即可定位引用错位。
   已知坏文件：本机 `MelonLoader\Managed\UnityEngine.CoreModule.dll`
-  csc 报 CS0008（v7.1.5 实证），会被自动拒绝；代码已不依赖任何
-  UnityEngine 类型，全拒绝也能编译。
+  csc 报 CS0008（v7.1.5 实证），会被自动拒绝——但 v7.1.9 起对话框 UI
+  需要 CoreModule＋UI（均为必选），实测会选中 UnityDependencies 官方包
+  与 Managed 代理（体检通过），本机不受影响。
