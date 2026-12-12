@@ -267,6 +267,8 @@ if not defined FOUND if exist "!GAMEDIR!\%~1" set "FOUND=!GAMEDIR!\%~1"
 rem -- raw cpp2il dump only as a last resort (signatures may drift)
 if not defined FOUND if exist "!ILOUT!\%~1" set "FOUND=!ILOUT!\%~1"
 if not defined FOUND for /f "delims=" %%F in ('dir /b /s /a-d "!GAMEDIR!\%~1" 2^>nul') do if not defined FOUND set "FOUND=%%F"
+rem -- log which file was picked (diagnoses signature-mismatch bugs)
+if defined FOUND (>>"%LOG%" echo [ref] %~1 = !FOUND!) else (>>"%LOG%" echo [ref] %~1 = NOT FOUND)
 exit /b 0
 
 :addreq
