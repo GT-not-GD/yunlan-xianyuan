@@ -136,8 +136,8 @@ rem    loads it directly -- no ModExportData.cache, no borrowed identity.
 set "MODSDIR=!GAMEDIR!\Mods"
 if not exist "!MODSDIR!" mkdir "!MODSDIR!"
 rem remove our previous dll names from Mods (if any) so only the fresh one stays
-for %%N in (MOD_DRVmqs.dll MOD_BCtMGR.dll MOD_oeEtAh.dll 【大世界移动事件】云岚仙缘.dll 【大世界移动事件】云岚仙缘.dll.off) do if exist "!MODSDIR!\%%N" del /q "!MODSDIR!\%%N"
-copy /y "%~dp0bin\Release\MOD_DRVmqs.dll" "!MODSDIR!\【大世界移动事件】云岚仙缘.dll" >nul
+for %%N in (MOD_DRVmqs.dll MOD_BCtMGR.dll MOD_oeEtAh.dll 【大世界移动事件】云岚仙缘.dll 【大世界移动事件】云岚仙缘.dll.off YunLanXianYuan.dll YunLanXianYuan.dll.off) do if exist "!MODSDIR!\%%N" del /q "!MODSDIR!\%%N"
+copy /y "%~dp0bin\Release\MOD_DRVmqs.dll" "!MODSDIR!\YunLanXianYuan.dll" >nul
 if errorlevel 1 (
     echo [ERROR] copy dll into Mods failed.
     >>"%LOG%" echo [FAIL] copy dll
@@ -151,8 +151,8 @@ rem refresh probes from previous runs (both locations; stamp is rewritten after)
 if exist "!GAMEDIR!\MelonLoader" del /q "!GAMEDIR!\MelonLoader\YunLan_*.txt" 2>nul
 if exist "!MODSDIR!" del /q "!MODSDIR!\YunLan_*.txt" 2>nul
 echo built v7.1 %DATE% %TIME%>"!MODSDIR!\YunLan_stamp.txt"
->>"%LOG%" echo [step6] deployed=!MODSDIR!\【大世界移动事件】云岚仙缘.dll
-echo [OK] deployed: !MODSDIR!\【大世界移动事件】云岚仙缘.dll
+>>"%LOG%" echo [step6] deployed=!MODSDIR!\YunLanXianYuan.dll
+echo [OK] deployed: !MODSDIR!\YunLanXianYuan.dll
 if exist "!EXPROOT!" for /d %%X in ("!EXPROOT!\*") do >>"%LOG%" echo [exp] %%~nxX
 
 echo ============================================
@@ -165,10 +165,19 @@ echo enter world map, walk 2 steps, quit, then check probes:
 echo   MelonLoader\YunLan_ML_Loaded.txt   = code ran at startup
 echo   MelonLoader\YunLan_Move_Event.txt  = move event fired (final test)
 echo (Mods\ next to the dll has the same two files as backup location)
-echo The black MelonLoader console should list: 2 Mods Loaded + the mod name.
-echo If probes missing: screenshot that console.
+echo The black MelonLoader console should list: 2 Mods Loaded, then
+echo   "ModName ... by GGBH_MOD" and the YunLan mod (name in Chinese).
+echo If probes missing or the console shows "Illegal byte sequence":
+echo   see the WARNING below, then screenshot the console.
 echo On/Off toggle: double-click 开关云岚模组.bat (takes effect next launch;
 echo 2 Mods = on, 1 Mod = off; game must be closed to switch).
+echo.
+echo WARNING - MelonLoader 0.5.4 cannot read NON-ASCII assembly paths:
+echo if the console throws "Illegal byte sequence ... get_code_base",
+echo the CHINESE characters in the game folder path are the cause.
+echo Fix = rename the game folder to English, e.g.:
+echo   ren "C:\All\Games\鬼谷八荒 v1.2.113.259" "C:\All\Games\ToI"
+echo (instant, reversible; this script re-finds the game automatically.)
 echo ============================================
 >>"%LOG%" echo [DONE] packaged ok
 pause

@@ -21,7 +21,7 @@ if not defined GAMEDIR (
     exit /b 1
 )
 set "MODSDIR=!GAMEDIR!\Mods"
-set "DLLNAME=【大世界移动事件】云岚仙缘.dll"
+set "DLLNAME=YunLanXianYuan.dll"
 set "ON=!MODSDIR!\!DLLNAME!"
 set "OFF=!ON!.off"
 echo 游戏目录: !GAMEDIR!

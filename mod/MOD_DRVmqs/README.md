@@ -6,7 +6,8 @@
 
 ## 命名规则（用户定）
 
-**【功能】名字**，例如 `【大世界移动事件】云岚仙缘.dll`。
+**模组显示名＝【功能】名字**，例如 `【大世界移动事件】云岚仙缘`。
+显示名出现在：MelonInfo（黑窗 Mod 列表）、游戏列表行（cache 做好后）、提示文案。
 代码中没有任何地方要求 `Mod_xxxx` 命名：
 
 - 游戏按 cache 里的显示名认模组，文件夹名随意——实证：软甜废文件夹叫
@@ -14,13 +15,19 @@
 - MelonLoader 只认 dll 里的 `MelonInfo`，与文件名完全无关；
 - 官方样例叫 `Mod_BCtMGR` 只是编辑器默认习惯。
 
+**唯一的例外＝dll 文件名必须纯英文**（`YunLanXianYuan.dll`）：MelonLoader 0.5.4
+读取含非 ASCII 字符的程序集路径时抛 `Illegal byte sequence`（Mono 的
+`Assembly.get_code_base` 转换失败），会把 Mod 加载整体炸掉——这是 ML 的 bug，
+不是我们的规则问题；显示名不受影响。
+
 ## 用法（两步）
 
 1. 双击 `build.bat`（**放哪都行**：脚本会从自己所在目录向上逐级递归找
    `guigubahuang.exe`，比如放在 `C:\All\Games\鬼谷八荒 v1.2.113.259`
    就能找到 `...\Tale of Immortal\guigubahuang.exe`；找不到才会问你）
 2. 看到 `[DONE] mod deployed (version v7.1)` 即成功
-   - dll 落在 `Mods\【大世界移动事件】云岚仙缘.dll`
+   - dll 落在 `Mods\YunLanXianYuan.dll`（文件名纯英文是 ML 0.5.4 的硬限制，
+     显示名仍是 `【大世界移动事件】云岚仙缘`）
    - 时间戳 `Mods\YunLan_stamp.txt`（built v7.1）
    - 旧命名/旧包（MOD_DRVmqs.dll、ModExportData\Mod_DRVmqs\ 等）自动清理
 
