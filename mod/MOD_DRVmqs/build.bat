@@ -10,11 +10,11 @@ exit /b 0
 :inner
 setlocal enabledelayedexpansion
 chcp 65001 >nul
-title YunLan Mod Build v7.1.3
+title YunLan Mod Build v7.1.4
 set "LOG=%~dp0build_log.txt"
 >>"%LOG%" echo ========== build start %date% %time% ==========
 echo ============================================
-echo    YunLan mod build  v7.1.3  (MelonLoader, editor-free)
+echo    YunLan mod build  v7.1.4  (MelonLoader, editor-free)
 echo ============================================
 
 rem ---------- 1. locate game dir ----------
@@ -112,6 +112,9 @@ if defined MISSING (
     pause
     exit /b 1
 )
+rem -- log every Assembly-CSharp.dll candidate (diagnoses wrong-reference bugs)
+for /r "!GAMEDIR!" %%F in (Assembly-CSharp.dll) do >>"%LOG%" echo [cand] %%~fF
+
 set "ARGS=!ARGS! "%~dp0ModMain.cs""
 set "ARGS=!ARGS! "%~dp0AssemblyInfo.cs""
 >>"%LOG%" echo [step4b] args ready
@@ -140,6 +143,8 @@ rem    Loaded ... by GGBH_MOD"). Our dll now carries its own MelonInfo, so ML
 rem    loads it directly -- no ModExportData.cache, no borrowed identity.
 set "MODSDIR=!GAMEDIR!\Mods"
 if not exist "!MODSDIR!" mkdir "!MODSDIR!"
+rem restore the GGBH loader dll if missing (content mods need it to init)
+if exist "%~dp0GGBH_MOD.dll" if not exist "!MODSDIR!\GGBH_MOD.dll" copy /y "%~dp0GGBH_MOD.dll" "!MODSDIR!\" >nul
 rem remove our previous dll names from Mods (if any) so only the fresh one stays
 for %%N in (MOD_DRVmqs.dll MOD_BCtMGR.dll MOD_oeEtAh.dll YunLanXianYuan.dll YunLanXianYuan.dll.off) do if exist "!MODSDIR!\%%N" del /q "!MODSDIR!\%%N"
 rem best-effort: purge leftover non-ASCII-named dll (old Chinese-named builds)
@@ -157,20 +162,21 @@ if exist "!EXPROOT!\Mod_DRVmqs" rmdir /s /q "!EXPROOT!\Mod_DRVmqs"
 rem refresh probes from previous runs (both locations; stamp is rewritten after)
 if exist "!GAMEDIR!\MelonLoader" del /q "!GAMEDIR!\MelonLoader\YunLan_*.txt" 2>nul
 if exist "!MODSDIR!" del /q "!MODSDIR!\YunLan_*.txt" 2>nul
-echo built v7.1.3 %DATE% %TIME%>"!MODSDIR!\YunLan_stamp.txt"
+echo built v7.1.4 %DATE% %TIME%>"!MODSDIR!\YunLan_stamp.txt"
 >>"%LOG%" echo [step6] deployed=!MODSDIR!\YunLanXianYuan.dll
 echo [OK] deployed: !MODSDIR!\YunLanXianYuan.dll
 if exist "!EXPROOT!" for /d %%X in ("!EXPROOT!\*") do >>"%LOG%" echo [exp] %%~nxX
 
 echo ============================================
-echo [DONE] mod deployed  (version v7.1.3, MelonLoader direct-load)
+echo [DONE] mod deployed  (version v7.1.4, MelonLoader direct-load)
 echo Prove the build is fresh: Mods\YunLan_stamp.txt must exist
-echo with today's date and "built v7.1.3". If missing, deploy step did not run.
+echo with today's date and "built v7.1.4". If missing, deploy step did not run.
 echo.
 echo Next: start the game (no checkbox needed for our mod),
 echo enter world map, walk 2 steps, quit, then check probes:
 echo   MelonLoader\YunLan_ML_Loaded.txt   = code ran at startup
 echo   MelonLoader\YunLan_Move_Event.txt  = move event fired (final test)
+echo   MelonLoader\YunLan_Diag.txt        = runtime signatures (send if errors)
 echo (Mods\ next to the dll has the same two files as backup location)
 echo The black MelonLoader console should list: 2 Mods Loaded, then
 echo   "ModName ... by GGBH_MOD" and the YunLan mod ([World Move Event] YunLan).
