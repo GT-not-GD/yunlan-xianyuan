@@ -46,3 +46,17 @@ file  = header(21B) + body
 - **`research/mod_pack.py`**（对标 `toi mod pack`）：`new`（模板）/`pack`/`unpack`/`cook`（拷贝＋写 cache＋剥 ModProject/ModData.cache＋ModExcel json 按 excelEncrypt 加密＋散装 png 加密，ModAssets/ModCode/ModExcel 除外）。cook 实测通过、往返字节精确。
 - **DES 组件定案**：`EncryptDES(validationKey? no—cacheEncryPassword)`＋MD5 派生 Key/IV＋base64 `/`→`@`＝**存档文件名**加解密（Program.cs:457/556），与 mod 内容无关。
 - **存档（CacheData）格式**：minify→**压缩**→EncryptMult(cacheEncryPassword)（Program.cs:545-552），比 mod 多一道压缩。
+
+### 第五轮补遗2：存档线工具（SaveToolDe/En 等价物）
+
+- **存档格式（PC）定案**（toi `RunSaveUnpack/RunSavePack`）：
+  `content = EncryptMult(gzip(minified_json), cacheEncryPassword)`；
+  **文件名**（当原名加密时）＝`EncryptDES(basename, cacheEncryPassword)`＝
+  MD5(key)→DES key=hash[0:8]/IV=hash[8:16]、CBC、PKCS7、base64 且 `/`→`@`。
+- **`research/save_pack.py`**（依赖 pycryptodome）：`unpack`/`pack`，单文件与
+  目录两模式；目录模式写/读 toi 兼容 `unpack_metadata.json`
+  （PascalCase：Files/{IsFileEncrypted,IsOriginalNameEncrypted,IsNameDecrypted}）。
+- **测试**：文件名加解密多例往返（输出恒无 `/`）；单文件 unpack→pack
+  内容逐字节语义相等＋名加密复原；目录模式（加密名存档＋明文旁文件）往返
+  全过，明文文件不被触碰。
+- 三件套齐：`cache_crypto.py`（原语）＋`mod_pack.py`（mod）＋`save_pack.py`（存档）。
