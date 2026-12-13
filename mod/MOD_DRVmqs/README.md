@@ -1,4 +1,4 @@
-# 云岚仙缘 · MelonLoader 直载模组（v7.4.8 ＝ 修发放命令十位数 bug＋回调逐段防护＋背包/物品表定向 dump）
+# 云岚仙缘 · MelonLoader 直载模组（v7.4.9 ＝ 弹窗改单按钮＋修复 Il2Cpp Action 接线（点了没反应的根因））
 
 不借任何人的 cache，不打开模组编辑器。dll 自带 `MelonInfo`，由 MelonLoader
 从游戏目录 `Mods\` 直接加载——与 GGBH_MOD 同一条通道（证据：
@@ -94,6 +94,17 @@ ASCII——中文曾在 cmd 里引发行偏移错乱（`pAssemblyGenerator` 伪�
 探针全无 → 截黑窗图。
 
 ## 说明
+
+- **v7.4.9【点了没反应的根因：Il2Cpp Action 接线失败】（2026-12-14 实测
+  GameApi-7 定位）**：三个前置全通——部署 `bytes=1662`、`conf.itemProps
+  has[973000003]=True`（书行进表！）、`conf.localText has[item_name973000003]=True`
+  （命名进表！）、`bag has10001=1`（发奖管道历史上真发过东西）——但
+  `grant clicked ENTER` 依然零出现。根因：`UICheckPopup.InitData` 的 Action 参数
+  是 **`Il2CppSystem.Action`**，我们 `Delegate.CreateDelegate` 构造 il2cpp 委托
+  必抛 → catch → **传 null** → 弹窗能开、点是没反应、零日志。修复：① 走
+  `op_Implicit`（System.Action→Il2CppSystem.Action 生成的隐式转换）；
+  ② **弹窗改单按钮**（int=1，按用户要求去掉【否】，只能领取）；③ 打开后回读
+  `onYesCall/onNoCall` 打日志（`popup open yes=… no=… btn=1`），接线真假一测便知。
 
 - **v7.4.8【发放命令十位数 bug＋回调零日志】（2026-12-14 实测 GameApi-6 定位）**：
   部署已通（`cache check bytes=1644`、`has973000001=True`）但领到的不是书——
