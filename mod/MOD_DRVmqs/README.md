@@ -1,4 +1,4 @@
-# 云岚仙缘 · MelonLoader 直载模组（v7.4.4 ＝ 全表名清单＋部署缓存直读核对＋集合计数取样＋物品表定向命中）
+# 云岚仙缘 · MelonLoader 直载模组（v7.4.5 ＝ 修复字典枚举解包：hasRow 检测/字典取样此前恒 False）
 
 不借任何人的 cache，不打开模组编辑器。dll 自带 `MelonInfo`，由 MelonLoader
 从游戏目录 `Mods\` 直接加载——与 GGBH_MOD 同一条通道（证据：
@@ -94,6 +94,15 @@ ASCII——中文曾在 cmd 里引发行偏移错乱（`pAssemblyGenerator` 伪�
 探针全无 → 截黑窗图。
 
 ## 说明
+
+- **v7.4.5【测量 bug 热修】EnumerateKeys 解包 KeyValuePair（2026-12-13 自查）**：
+  Dictionary 枚举产出的是 `KeyValuePair`2` 整体——v7.4.3 的 `DumpRewardRowCheck`
+  拿 `k.ToString()=="973000001"` 判行存在 **恒为 False**（探针 sample 里打印
+  `KeyValuePair`2[Int32,...]` 即为铁证），**GameApi-4 的 `has973000001=False`
+  不能证明数据行没加载**；同理 `DumpSampleRows` 对字典 `get_Item(KVP)` 参数类型
+  不匹配抛异常 continue，字典样例出不来。修复：枚举到 KVP 时解包 `Key` 属性
+  （List 枚举无 Key 原样通过）→ hasRow 检测、字典取样、native rewardIDs
+  key 样例全部恢复有效。**行是否加载的结论以 v7.4.5 探针为准。**
 
 - **v7.4.4【数据行为何没加载】四件套（2026-12-13 探针 GameApi-4 分析）**：
   `rewardIDs` 5204 行全是原生、我们的 `973000001` 没进 conf → ① `DumpConfNames`
