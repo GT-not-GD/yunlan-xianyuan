@@ -1,4 +1,4 @@
-# 云岚仙缘 · MelonLoader 直载模组（v7.2.4 ＝ 双通道让位修正＋三诊断探针）
+# 云岚仙缘 · MelonLoader 直载模组（v7.3.0 ＝ 可成长技能 v0.1：走步→游戏原生弹窗→领取）
 
 不借任何人的 cache，不打开模组编辑器。dll 自带 `MelonInfo`，由 MelonLoader
 从游戏目录 `Mods\` 直接加载——与 GGBH_MOD 同一条通道（证据：
@@ -56,9 +56,11 @@ ASCII——中文曾在 cmd 里引发行偏移错乱（`pAssemblyGenerator` 伪�
 
 ## 运行验收
 
-开游戏 → 进大世界 → **走两步** → 屏幕底部弹出 **NPC 对话框**（黑色
-半透明条、金色名牌、白字台词，每走一步换一句，停步约 6 秒自动收起），
-右下角另有小提示 `World move event - YunLan v7.2.3`；退出后查探针（两处任一）：
+开游戏 → 进大世界 → **走一步** → 弹出**游戏原生弹窗**（UICheckPopup 两键框：
+「获得装备：远程攻击+10物理」＋「领取」按钮 → 点击后右下角确认提示；
+弹窗开着期间走步不再触发新弹窗）。若接口不匹配则自动降级为右下角小提示
+`World move event - YunLan v7.3.0`，原因逐行写在 `YunLan_Skill.txt`；
+退出后查探针：
 
 | 文件 | 含义 |
 |---|---|
@@ -66,7 +68,10 @@ ASCII——中文曾在 cmd 里引发行偏移错乱（`pAssemblyGenerator` 伪�
 | `YunLan_Diag.txt` | **运行时真实签名转储**（g/world/playerUnit/mapEvent/TimerMgr/AddTip + 运行时 Assembly-CSharp 路径） |
 | `YunLan_Heartbeat.txt` | 心跳启动（Frame-timer / OnUpdate-only，在哪个场景就绪） |
 | `YunLan_Tick.txt` | **每 10 秒一行的走位状态**（point/last——证明 GetPoint 是否在变） |
-| `YunLan_Move_Event.txt` | **移动事件是否触发＋提示成败（本测试最终验收）** |
+| `YunLan_Move_Event.txt` | **移动事件是否触发＋提示成败** |
+| `YunLan_GameApi.txt` | **游戏 API 一次性 dump**（弹窗/剧情/事件/发奖签名＋物品方法扫描，v0.2 选型依据） |
+| `YunLan_Skill.txt` | **技能流程日志**（状态载入、弹窗尝试与失败原因、领取回调） |
+| `YunLan_Skill.state` | 技能/碎片持久化（与探针同目录） |
 | `YunLan_Popup.txt` | **对话框创建/弹出行＋字体状态**（font=NULL＝面板在但字看不见） |
 | `YunLan_DramaApi.txt` | 游戏原生剧情对话 API 转储（下一步换原生对话框用） |
 | `YunLan_ModsList.txt` | 开局时 Mods 目录清单＋GGBH 是否在（GGBH 问题的铁证） |
@@ -76,17 +81,31 @@ ASCII——中文曾在 cmd 里引发行偏移错乱（`pAssemblyGenerator` 伪�
 位置：`TaleofImmortal\MelonLoader\` 或 `TaleofImmortal\Mods\`。
 
 黑色 MelonLoader 控制台应显示 `2 Mods Loaded`（GGBH + 本模组，
-`[World Move Event] YunLan v7.2.3 by YunLan`），且**没有任何红字刷屏**。
+`[World Move Event] YunLan v7.3.0 by YunLan`），且**没有任何红字刷屏**。
 进大世界后控制台依次出现：
-`[YunLan] v7.2.3 world chain ready at x,y` → 每走一步
-`[YunLan] v7.2.3 point -> x,y`，同时底部换一句台词 → 首次移动
-`[YunLan] v7.2.3 world move event fired, tip=ok`。
+`[YunLan] v7.3.0 world chain ready at x,y` → 每走一步
+`[YunLan] v7.3.0 point -> x,y` → 首次移动
+`[YunLan] v7.3.0 world move event fired` → 弹窗成功时探针出现
+`popup try ... opened UICheckPopup / InitData ok`，失败则是
+`CheckPopup EX/FAIL ...` ＋降级小提示（原因见 YunLan_Skill.txt）。
 若游戏列表通道生效，还会多一条探针 `YunLan_GameChannel.txt`＝
 `game channel Init OK (ModExportData)`。
 探针全无 → 截黑窗图。
 
 ## 说明
 
+- **v7.3.0 可成长技能 v0.1（走一步 → 游戏原生弹窗 → 领取；正式内容制作开篇）**：
+  按用户新阶段指示——新功能一律**游戏原生弹窗**、弃黑色弹窗，并遵守"每步最多
+  触发 1 个"语义。首步移动改调 `UICheckPopup`（软甜废 TestUI 反解模板：
+  `g.ui.OpenUI<UICheckPopup>(UIType.CheckPopup)` + `InitData(标题,正文,按钮数,
+  Action,Action)`，全反射装配、按参数类型自动填值），`popupActive` 锁保证同时
+  只开一个；失败逐行写原因并降级 AddTip。**一次性游戏 API dump** →
+  `YunLan_GameApi.txt`（DramaData/DramaTool/UICustomDramaDyn/UICheckPopup/
+  UIMgr.OpenUI/WorldMapEventMgr.AddGridEvent/DramaFunctionTool 签名 ＋
+  item/bag/reward/equip/prop 类的 add/gain/reward 方法扫描＝v0.2 真实装备发放
+  选型依据）。技能状态持久化 `YunLan_Skill.state`（基础词条"远程攻击+10物理"
+  ＋预设 3 个【功法碎片】+冰属性10），流程日志 `YunLan_Skill.txt`；分片设计
+  见 `SkillDesign.md`。黑色逐条 ShowDialog 退役（用户：不要黑色弹窗）。
 - **v7.2.5 字体解析加固（第二轮实测反馈：弹窗链全通、font=NULL）**：实测
   `world chain ready` ✓ → `move detected tip=ok` ✓ → `dialog shown` ✓
   （走位 4,1→5,1→5,2→6,2→7,2→7,1 全跟踪）——v7.2.4 让位修正生效，唯一

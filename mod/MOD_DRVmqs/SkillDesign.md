@@ -1,0 +1,83 @@
+# YunLan 可成长技能系统 — 设计文档（随想法迭代）
+
+> 版本线：v0.1（v7.3.0 起）· 状态：**进行中**
+> 原则：游戏原生弹窗优先、每步最多触发 1 个、融合 UI 自做、数据可持久化。
+
+## 1. 总体模型
+
+```
+技能（Skill） = 基础效果 + 词条列表（Affix[]）
+  例：远程攻击（基础） + [+10物理] + [+10冰属性] ...
+
+功法碎片（Fragment） = 携带 1 条词条的可消耗道具
+  例：【功法碎片】+冰属性10
+
+融合（Fusion） = 技能吞碎片，把碎片词条并进技能词条表
+  融合后：远程攻击 +10物理 +10冰属性
+```
+
+### 数据结构（v0.1 内存态 + 文件持久化）
+```
+skill:
+  name: 远程攻击
+  affixes: ["+10物理"]            # 基础自带，预设
+fragments:                          # 预设送几个
+  ["【功法碎片】+冰属性10", "【功法碎片】+冰属性10", ...]
+```
+- 持久化文件：`Mods/YunLan_Skill.json`（无 JSON 库 → 自定义行式格式 `K=V` / `affix=<词>`，读写对称即可）
+- 位置：与 `YunLan_Font.txt` 同目录（ModExportData 所在目录）
+
+## 2. 触发流（v0.1 = 第一片）
+
+```
+地图走一步（GetPoint 变化，已有实现）
+  └─ 若无弹窗在开（popupActive 锁）→ 游戏原生弹窗（每步最多 1 个）
+       ├─ 路线A（首选）UICheckPopup：g.ui.OpenUI<UICheckPopup>(UIType.CheckPopup)
+       │     .InitData(标题, 正文, 2按钮, Action=领取, Action=null)
+       ├─ 路线B（备选）UICustomDramaDyn(剧情行ID) + SetOptionCall + OpenUI
+       └─ 路线C（兜底）UITipItem.AddTip（已验证可用）
+            └─ 点击"领取" → GrantAttempt()
+                  ├─ v0.1：写状态文件 + AddTip「已获得」+ 探针
+                  └─ v0.2：接入真实物品发放 API（等 YunLan_GameApi.txt 定点选型）
+```
+
+**弹窗互斥语义**：`popupActive` 置位期间（含回调前），后续走步不再触发 →
+等价"游戏事件队列每步只触发 1 个"的手动实现；后续如验证
+`WorldMapEventMgr.AddGridEvent(GetPoint(), type, null, false, true)` 的
+type=6 行为（软甜废 TestWorld 实测参数），可切换为游戏原生队列。
+
+## 3. 物品发放（第二片的前置）
+
+- 候选来源（按优先级）：
+  1. 运行时 dump：Assembly-CSharp 中 `*Item*/*Bag*/*Reward*/*Prop*/*Equip*` 类的
+     `Add/Gain/Get/Receive/Reward` 方法 → **`YunLan_GameApi.txt`（v7.3.0 已埋）**
+  2. `DramaFunctionTool.OptionsFunction("rewardCount_<表ID>_<n>")`（游戏剧情奖励链，
+     需配套 GameItemReward 表行 → ModExcel 补丁，加密算法已破解）
+  3. 装备本体定义：Item 表新增行（"远程攻击+10物理" 自定义装备）→ 需先 dump Item 表 schema
+- 分发方式：点击弹窗按钮即发；发完 AddTip 确认 + 状态文件记账。
+
+## 4. 碎片与融合（第三片）
+
+- 碎片发放：预设进 `fragments` 列表（v0.1），获取方式后续按想法接入（走步/事件/商店）。
+- **融合 UI（自做，不复用游戏框架）**：
+  - 自建 Canvas：技能词条列表（当前） + 碎片池（可选中） + [融合] 按钮
+  - 技术沿用本模组黑面板配方（Canvas→CanvasGroup→Image→TextMeshProUGUI，中文字体
+    YunLan_Font.txt 四源方案），但布局/交互重新设计（列表、多选、动态词条行）。
+  - 融合动作：选中碎片 → 点融合 → 词条从 fragments 移入 skill.affixes → 存盘。
+  - 入口：游戏内按键（F2 级）或弹窗按钮打开。
+
+## 5. 探针与文件
+
+| 文件 | 语义 | 轮次 |
+|---|---|---|
+| `YunLan_GameApi.txt` | 游戏 API dump（弹窗/发奖/事件类签名 + 物品方法扫描） | v7.3.0 首埋 |
+| `YunLan_Skill.txt` | 技能系统流程日志（触发/弹窗尝试/领取/融合） | v7.3.0 起 |
+| `YunLan_Skill.json`（Mods/） | 技能+碎片持久化状态 | v7.3.0 起 |
+| `YunLan_Font.txt` | 字体四源解析（遗留验证） | v7.2.5 起 |
+
+## 6. 分片计划
+
+- [x] 第一片 v0.1（v7.3.0）：走一步 → 游戏原生弹窗 → 领取（tip 级）+ dump 发奖 API
+- [ ] 第一片 v0.2：真实装备发放（按 GameApi 选型）+ Item 表数据轨（可选）
+- [ ] 第二片：碎片发放进列表（预设几个 + 获取方式待定）
+- [ ] 第三片：融合 UI（自做 Canvas）+ 词条并入 + 存盘

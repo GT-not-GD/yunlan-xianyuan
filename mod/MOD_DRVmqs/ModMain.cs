@@ -7,7 +7,7 @@ using UnityEngine.UI;
 using MelonLoader;
 
 // ============================================================================
-// YunLan mod v7.2.5 - MelonLoader direct-load route (own identity, no cache).
+// YunLan mod v7.3.0 - MelonLoader direct-load route (own identity, no cache).
 //
 // Design lessons (v7.1.3 - v7.1.8 on-device evidence):
 //   - compile refs MUST be the Unhollowed proxy (MelonLoader\Managed):
@@ -49,6 +49,11 @@ public class YunLanMod : MelonMod
     private string lastPoint;
     private object lastPtObj;        // previous GetPoint result (struct Equals for move detection)
     private bool moveFired;
+    private bool popupActive;     // game popup open (max 1 per step, v7.3.0)
+    private bool apiDumped;       // GameApi dump done once (v7.3.0)
+    private bool skillLoaded;     // skill state loaded (v7.3.0)
+    private readonly List<string> skillAffixes = new List<string>();  // skill affixes
+    private readonly List<string> skillFrags = new List<string>();    // fragment pool
     private bool chainLogged;
     private int tickCount;
     private int tickErr;
@@ -69,7 +74,7 @@ public class YunLanMod : MelonMod
     public static bool GameChannelActive;
     /// <summary>True on the instance created by the game channel.</summary>
     public bool isGameCore;
-    /// <summary>v7.2.5: true only once the game-channel ModMain.OnUpdate has
+    /// <summary>v7.3.0: true only once the game-channel ModMain.OnUpdate has
     /// actually been called. The ML instance yields ONLY when this is proven —
     /// v7.2.3 yielded on GameChannelActive alone and ended up with zero ticks
     /// (no chain ready / no popup) when the game never drove us.</summary>
@@ -82,10 +87,10 @@ public class YunLanMod : MelonMod
     /// <summary>Write probe as soon as ML loads us (earliest "code is alive" signal)</summary>
     public override void OnApplicationStart()
     {
-        WriteProbe("YunLan_ML_Loaded.txt", "v7.2.5 MelonLoader loaded: YunLan");
+        WriteProbe("YunLan_ML_Loaded.txt", "v7.3.0 MelonLoader loaded: YunLan");
         // Use ML's own logger: UnityEngine.Debug has assembly-binding risk
         // under IL2CPP (MissingMethodException observed on device in v7.1)
-        MelonLogger.Msg("[YunLan] v7.2.5 MelonLoader direct-load OK");
+        MelonLogger.Msg("[YunLan] v7.3.0 MelonLoader direct-load OK");
         try
         {
             if (DumpDiag()) diagDone = true;
@@ -113,7 +118,7 @@ public class YunLanMod : MelonMod
     /// (survives JIT inlining, unlike a callee's handler) + throttle = no console spam.</summary>
     public override void OnUpdate()
     {
-        // v7.2.5: yield ONLY when the game channel is PROVEN to drive
+        // v7.3.0: yield ONLY when the game channel is PROVEN to drive
         // (GameDriving set by ModMain.OnUpdate first call). Otherwise keep
         // ticking — double-tick for one frame at most is benign (move
         // detection is idempotent: the second caller sees no change).
@@ -121,7 +126,7 @@ public class YunLanMod : MelonMod
         {
             yieldCount++;
             if (yieldCount == 1 || yieldCount % 600 == 0)
-                WriteProbe("YunLan_MLYield.txt", "v7.2.5 ML instance yielding #" + yieldCount + " (game channel driving)");
+                WriteProbe("YunLan_MLYield.txt", "v7.3.0 ML instance yielding #" + yieldCount + " (game channel driving)");
             return;
         }
         if (tickErr >= 500) return;
@@ -133,7 +138,7 @@ public class YunLanMod : MelonMod
         {
             tickErr++;
             if (tickErr == 1 || tickErr % 100 == 0)
-                WriteProbe("YunLan_TickErr.txt", "v7.2.5 tick error #" + tickErr + ": " + e.GetType().Name + " " + e.Message);
+                WriteProbe("YunLan_TickErr.txt", "v7.3.0 tick error #" + tickErr + ": " + e.GetType().Name + " " + e.Message);
         }
     }
 
@@ -164,13 +169,13 @@ public class YunLanMod : MelonMod
             if (corTick != null) return;
             corTick = StartFrameHeartbeat();
             string how = (corTick != null) ? "Frame-timer" : "OnUpdate-only";
-            WriteProbe("YunLan_Heartbeat.txt", "v7.2.5 heartbeat (" + how + ") at scene " + sceneName);
+            WriteProbe("YunLan_Heartbeat.txt", "v7.3.0 heartbeat (" + how + ") at scene " + sceneName);
         }
         catch (Exception e)
         {
             string m = e.Message;
             if (e.InnerException != null) m += " / inner: " + e.InnerException.Message;
-            WriteProbe("YunLan_Heartbeat.txt", "v7.2.5 heartbeat failed: " + m);
+            WriteProbe("YunLan_Heartbeat.txt", "v7.3.0 heartbeat failed: " + m);
         }
     }
 
@@ -282,7 +287,7 @@ public class YunLanMod : MelonMod
         {
             string m = e.Message;
             if (e.InnerException != null) m = e.InnerException.Message;
-            WriteProbe("YunLan_Move_Event.txt", "v7.2.5 AddTip failed: " + e.GetType().Name + " " + m);
+            WriteProbe("YunLan_Move_Event.txt", "v7.3.0 AddTip failed: " + e.GetType().Name + " " + m);
         }
         return false;
     }
@@ -389,12 +394,12 @@ public class YunLanMod : MelonMod
         try
         {
             BuildDialogParts();
-            WriteProbe("YunLan_Popup.txt", "v7.2.5 UI created font=" + (dlgBodyText != null && dlgBodyText.font != null ? "ok" : "NULL"));
+            WriteProbe("YunLan_Popup.txt", "v7.3.0 UI created font=" + (dlgBodyText != null && dlgBodyText.font != null ? "ok" : "NULL"));
             return true;
         }
         catch (Exception e)
         {
-            WriteProbe("YunLan_Popup.txt", "v7.2.5 build failed: " + e.GetType().Name + " " + e.Message);
+            WriteProbe("YunLan_Popup.txt", "v7.3.0 build failed: " + e.GetType().Name + " " + e.Message);
             return false;
         }
     }
@@ -444,7 +449,7 @@ public class YunLanMod : MelonMod
         }
         catch (Exception e)
         {
-            WriteProbe("YunLan_Popup.txt", "v7.2.5 font resolve failed: " + e.GetType().Name + " " + e.Message);
+            WriteProbe("YunLan_Popup.txt", "v7.3.0 font resolve failed: " + e.GetType().Name + " " + e.Message);
         }
         nt.fontSize = 24;
         nt.color = new Color(1f, 0.84f, 0.35f);
@@ -453,7 +458,7 @@ public class YunLanMod : MelonMod
         bt.color = new Color(0.95f, 0.95f, 0.95f);
         bt.alignment = TextAnchor.UpperLeft;
         TrySetFont(nt, bt, f);
-        // v7.2.5: verify the assignment STUCK; if not, walk every Font loaded
+        // v7.3.0: verify the assignment STUCK; if not, walk every Font loaded
         // in memory (CJK-preferred first) until one takes.
         if (nt.font == null)
         {
@@ -511,7 +516,7 @@ public class YunLanMod : MelonMod
         UnityEngine.Object.DontDestroyOnLoad(c);
     }
 
-    /// <summary>Font candidates for the Chinese dialogue. v7.2.5: EVERY source
+    /// <summary>Font candidates for the Chinese dialogue. v7.3.0: EVERY source
     /// logs to YunLan_Font.txt (separate file — later probes cannot overwrite
     /// it), two new sources added (all Fonts loaded in memory / OS font array),
     /// and callers re-try until the assignment actually sticks.</summary>
@@ -627,11 +632,11 @@ public class YunLanMod : MelonMod
             dlgBodyText.text = dlgTexts[idx];
             dlgRoot.SetActive(true);
             hideAtTick = tickCount + 360; // ~6s at 60fps; refreshed by every step
-            WriteProbe("YunLan_Popup.txt", "v7.2.5 dialog shown idx=" + idx + " font=" + (dlgBodyText.font != null ? "ok" : "NULL"));
+            WriteProbe("YunLan_Popup.txt", "v7.3.0 dialog shown idx=" + idx + " font=" + (dlgBodyText.font != null ? "ok" : "NULL"));
         }
         catch (Exception e)
         {
-            WriteProbe("YunLan_Popup.txt", "v7.2.5 show failed: " + e.GetType().Name + " " + e.Message);
+            WriteProbe("YunLan_Popup.txt", "v7.3.0 show failed: " + e.GetType().Name + " " + e.Message);
         }
     }
 
@@ -680,12 +685,12 @@ public class YunLanMod : MelonMod
         {
             chainLogged = true;
             chainStopped = false;
-            MelonLogger.Msg("[YunLan] v7.2.5 world chain ready at " + s);
-            WriteProbe("YunLan_Chain.txt", "v7.2.5 chain OK at " + s);
+            MelonLogger.Msg("[YunLan] v7.3.0 world chain ready at " + s);
+            WriteProbe("YunLan_Chain.txt", "v7.3.0 chain OK at " + s);
         }
         // periodic walk-state probe: proves whether GetPoint changes at all
         if (tickCount % 600 == 0)
-            WriteProbe("YunLan_Tick.txt", "v7.2.5 tick#" + tickCount + " point=" + s + " last=" + (lastPoint == null ? "null" : lastPoint));
+            WriteProbe("YunLan_Tick.txt", "v7.3.0 tick#" + tickCount + " point=" + s + " last=" + (lastPoint == null ? "null" : lastPoint));
 
         // move detection: compare the boxed structs field-by-field
         // (ValueType.Equals works even when ToString does not)
@@ -701,35 +706,30 @@ public class YunLanMod : MelonMod
         {
             lastPoint = s;
             // log EVERY step so the console shows detection even if the tip fails
-            MelonLogger.Msg("[YunLan] v7.2.5 point -> " + s);
+            MelonLogger.Msg("[YunLan] v7.3.0 point -> " + s);
             if (!moveFired)
             {
                 moveFired = true;
-                bool tip = CallAddTip("World move event - YunLan v7.2.5");
-                WriteProbe("YunLan_Move_Event.txt", "v7.2.5 move detected: " + s + " tip=" + (tip ? "ok" : "FAILED"));
-                MelonLogger.Msg("[YunLan] v7.2.5 world move event fired, tip=" + (tip ? "ok" : "FAILED"));
+                bool tip = CallAddTip("World move event - YunLan v7.3.0");
+                WriteProbe("YunLan_Move_Event.txt", "v7.3.0 move detected: " + s + " tip=" + (tip ? "ok" : "FAILED"));
+                MelonLogger.Msg("[YunLan] v7.3.0 world move event fired, tip=" + (tip ? "ok" : "FAILED"));
+                // v7.3.0: first step -> game-native popup (walk -> popup -> grant).
+                TryGamePopup(s);
             }
-            // NPC-style dialogue popup: fresh line on every step, auto-hide ~6s later.
-            // Wrapped: a JIT-time MissingMethod must land in the Popup probe,
-            // not escape to the heartbeat throttle.
-            try
-            {
-                ShowDialog();
-            }
-            catch (Exception e)
-            {
-                WriteProbe("YunLan_Popup.txt", "v7.2.5 show escaped: " + e.GetType().Name + " " + e.Message);
-            }
+            // Black per-step dialog retired in v7.3.0: the walk feature now uses
+            // the game-native popup above (user requirement: no black popup).
+            // try { ShowDialog(); } catch (Exception e) { ... } -> removed;
+            // per-step game popup is gated by popupActive (one at a time).
         }
     }
 
-    /// <summary>v7.2.5: one-shot probe of WHERE the world chain broke
+    /// <summary>v7.3.0: one-shot probe of WHERE the world chain broke
     /// (recovers: a later successful chain resets the latch).</summary>
     private void ChainStop(string why)
     {
         if (chainStopped) return;
         chainStopped = true;
-        WriteProbe("YunLan_Chain.txt", "v7.2.5 chain stop: " + why);
+        WriteProbe("YunLan_Chain.txt", "v7.3.0 chain stop: " + why);
     }
 
     /// <summary>"x,y" extracted by reflecting the boxed proxy struct's fields.
@@ -756,7 +756,7 @@ public class YunLanMod : MelonMod
     private bool DumpDiag()
     {
         StringBuilder sb = new StringBuilder();
-        sb.AppendLine("v7.2.5 runtime diagnostics");
+        sb.AppendLine("v7.3.0 runtime diagnostics");
 
         Type gT = null;
         try
@@ -922,7 +922,7 @@ public class YunLanMod : MelonMod
         if (dramaDumped) return;
         dramaDumped = true;
         StringBuilder sb = new StringBuilder();
-        sb.AppendLine("v7.2.5 drama/dialogue API scan");
+        sb.AppendLine("v7.3.0 drama/dialogue API scan");
         try
         {
             Assembly asm = typeof(g).Assembly;
@@ -1051,10 +1051,284 @@ public class YunLanMod : MelonMod
             }
             corTick = null;
         }
-        WriteProbe("YunLan_ML_Unload.txt", "v7.2.5 quit");
+        WriteProbe("YunLan_ML_Unload.txt", "v7.3.0 quit");
     }
 
     /// <summary>Write a probe file (multiple locations: game root\MelonLoader\, BaseDirectory\MelonLoader\, next to Mods\)</summary>
+    // ── YunLan Skill v0.1 (v7.3.0): walk -> game-native popup -> grant ──
+    // Design doc: SkillDesign.md. Probes: YunLan_GameApi.txt / YunLan_Skill.txt.
+    // Black panel popup is retired for this flow (user requirement: game popup).
+
+    private void SkillProbe(string content)
+    {
+        WriteProbe("YunLan_Skill.txt", "[v7.3.0] " + content);
+    }
+
+    private static string[] ProbeDirs()
+    {
+        List<string> d = new List<string>();
+        try { d.Add(System.IO.Path.Combine(Environment.CurrentDirectory, "MelonLoader")); }
+        catch { }
+        try { d.Add(System.IO.Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "MelonLoader")); }
+        catch { }
+        try { d.Add(System.IO.Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location)); }
+        catch { }
+        return d.ToArray();
+    }
+
+    private static string ParamsOf(MethodBase m)
+    {
+        StringBuilder p = new StringBuilder();
+        foreach (ParameterInfo pi in m.GetParameters())
+        {
+            if (p.Length > 0) p.Append(", ");
+            p.Append(pi.ParameterType.Name);
+        }
+        return p.ToString();
+    }
+
+    private static void DumpTypeSig(StringBuilder sb, Type t)
+    {
+        sb.AppendLine("== " + t.FullName + " ==");
+        try
+        {
+            foreach (ConstructorInfo c in t.GetConstructors(BindingFlags.Public | BindingFlags.Instance))
+                sb.AppendLine("  .ctor(" + ParamsOf(c) + ")");
+            foreach (MethodInfo m in t.GetMethods(BindingFlags.Public | BindingFlags.Static | BindingFlags.Instance | BindingFlags.DeclaredOnly))
+                sb.AppendLine("  " + (m.IsStatic ? "static " : "") + m.Name + (m.IsGenericMethod ? "<>" : "") + "(" + ParamsOf(m) + ")");
+        }
+        catch (Exception e) { sb.AppendLine("  dump FAIL " + e.Message); }
+    }
+
+    /// <summary>One-shot runtime dump: popup/grant/event API surface + item-like
+    /// classes with grant methods (drives the v0.2 wiring decision).</summary>
+    private void DumpGameApi()
+    {
+        if (apiDumped) return;
+        apiDumped = true;
+        StringBuilder sb = new StringBuilder();
+        sb.AppendLine("YunLan GameApi dump v7.3.0 " + DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss"));
+        string[] exact = {
+            "g", "DramaData", "DramaTool", "UICustomDramaDyn", "UICustomDramaBase",
+            "UICheckPopup", "UITextInfo", "UITextInfoLong", "UIMgr", "UIType",
+            "WorldMapEventMgr", "DramaFunctionTool", "UITipItem"
+        };
+        foreach (string n in exact)
+        {
+            Type t = FindType(n);
+            if (t == null) sb.AppendLine("== " + n + " == NOT FOUND");
+            else DumpTypeSig(sb, t);
+        }
+        sb.AppendLine("== keyword scan: item/bag/reward/equip/prop ==");
+        int typeCap = 0, lineCap = 0;
+        foreach (Assembly asm in AppDomain.CurrentDomain.GetAssemblies())
+        {
+            if (typeCap >= 40 || lineCap >= 500) break;
+            Type[] arr;
+            try { arr = asm.GetTypes(); }
+            catch { continue; }
+            foreach (Type t in arr)
+            {
+                if (typeCap >= 40 || lineCap >= 500) break;
+                string nm;
+                try { nm = t.Name.ToLower(); }
+                catch { continue; }
+                if (nm.IndexOf("item") < 0 && nm.IndexOf("bag") < 0 && nm.IndexOf("reward") < 0 &&
+                    nm.IndexOf("equip") < 0 && nm.IndexOf("prop") < 0 && nm.IndexOf("inventor") < 0) continue;
+                MethodInfo[] ms;
+                try { ms = t.GetMethods(BindingFlags.Public | BindingFlags.Static | BindingFlags.Instance | BindingFlags.DeclaredOnly); }
+                catch { continue; }
+                bool interesting = false;
+                foreach (MethodInfo m in ms)
+                {
+                    string mn = m.Name.ToLower();
+                    if (mn.StartsWith("add") || mn.StartsWith("gain") || mn.StartsWith("give") ||
+                        mn.StartsWith("receive") || mn.StartsWith("reward") || mn.StartsWith("getitem") ||
+                        mn.StartsWith("put"))
+                    { interesting = true; break; }
+                }
+                if (!interesting) continue;
+                typeCap++;
+                sb.AppendLine("== " + t.FullName + " ==");
+                foreach (MethodInfo m in ms)
+                {
+                    string mn = m.Name.ToLower();
+                    if (!(mn.StartsWith("add") || mn.StartsWith("gain") || mn.StartsWith("give") ||
+                          mn.StartsWith("receive") || mn.StartsWith("reward") || mn.StartsWith("getitem") ||
+                          mn.StartsWith("put"))) continue;
+                    sb.AppendLine("  " + (m.IsStatic ? "static " : "") + m.Name + "(" + ParamsOf(m) + ")");
+                    lineCap++;
+                }
+            }
+        }
+        WriteProbe("YunLan_GameApi.txt", sb.ToString());
+        MelonLogger.Msg("[YunLan] GameApi dump written, types=" + typeCap);
+    }
+
+    private static object StaticProp(Type t, string name)
+    {
+        try
+        {
+            PropertyInfo p = t.GetProperty(name, BindingFlags.Public | BindingFlags.Static | BindingFlags.Instance | BindingFlags.FlattenHierarchy);
+            if (p != null) return p.GetValue(null);
+        }
+        catch { }
+        return null;
+    }
+
+    private void EnsureSkillState()
+    {
+        if (skillLoaded) return;
+        skillLoaded = true;
+        skillAffixes.Add("+10\u7269\u7406"); // base skill affix (preset): +10 physical
+        try
+        {
+            foreach (string dir in ProbeDirs())
+            {
+                if (dir == null) continue;
+                string path = System.IO.Path.Combine(dir, "YunLan_Skill.state");
+                if (!System.IO.File.Exists(path)) continue;
+                foreach (string raw in System.IO.File.ReadAllLines(path))
+                {
+                    string line = raw.Trim();
+                    if (line.StartsWith("affix=") && line.Length > 6) skillAffixes.Add(line.Substring(6));
+                    else if (line.StartsWith("frag=") && line.Length > 5) skillFrags.Add(line.Substring(5));
+                }
+                break;
+            }
+            if (skillFrags.Count == 0) // preset fragments (feature 2, kept ready)
+            {
+                skillFrags.Add("\u3010\u529f\u6cd5\u788e\u7247\u3011+\u51b0\u5c5e\u602710");
+                skillFrags.Add("\u3010\u529f\u6cd5\u788e\u7247\u3011+\u51b0\u5c5e\u602710");
+                skillFrags.Add("\u3010\u529f\u6cd5\u788e\u7247\u3011+\u51b0\u5c5e\u602710");
+            }
+            SkillProbe("state loaded affixes=" + skillAffixes.Count + " frags=" + skillFrags.Count);
+        }
+        catch (Exception e) { SkillProbe("state load FAIL " + e.Message); }
+    }
+
+    private void SaveSkillState()
+    {
+        try
+        {
+            StringBuilder sb = new StringBuilder();
+            foreach (string a in skillAffixes) sb.AppendLine("affix=" + a);
+            foreach (string f in skillFrags) sb.AppendLine("frag=" + f);
+            foreach (string dir in ProbeDirs())
+            {
+                if (dir == null) continue;
+                try { System.IO.File.WriteAllText(System.IO.Path.Combine(dir, "YunLan_Skill.state"), sb.ToString()); }
+                catch { }
+            }
+            SkillProbe("state saved affixes=" + skillAffixes.Count + " frags=" + skillFrags.Count);
+        }
+        catch (Exception e) { SkillProbe("state save FAIL " + e.Message); }
+    }
+
+    /// <summary>Walk step -> game-native popup. Max one at a time (popupActive).
+    /// Route A: UICheckPopup (game's own two-button dialog). Fallback: AddTip.</summary>
+    private void TryGamePopup(string point)
+    {
+        EnsureSkillState();
+        if (!apiDumped) DumpGameApi();
+        if (popupActive) { SkillProbe("popup skip active step=" + stepCount + " pt=" + point); return; }
+        StringBuilder log = new StringBuilder();
+        log.AppendLine("popup try step=" + stepCount + " pt=" + point);
+        if (!TryCheckPopup(log))
+        {
+            log.AppendLine("CheckPopup FAIL -> tip fallback");
+            CallAddTip("\u83b7\u5f97\u88c5\u5907\uff1a\u8fdc\u7a0b\u653b\u51fb+10\u7269\u7406\uff08\u5f39\u7a97\u63a5\u53e3\u89c1 YunLan_GameApi.txt\uff09");
+        }
+        SkillProbe(log.ToString().Trim());
+    }
+
+    private bool TryCheckPopup(StringBuilder log)
+    {
+        try
+        {
+            object uiMgr = null;
+            Type gT = FindType("g");
+            if (gT != null) uiMgr = StaticProp(gT, "ui");
+            log.AppendLine("g=" + (gT != null) + " ui=" + (uiMgr != null));
+            if (uiMgr == null)
+            {
+                Type umT = FindType("UIMgr");
+                if (umT != null)
+                {
+                    uiMgr = StaticProp(umT, "ui");
+                    if (uiMgr == null) uiMgr = StaticProp(umT, "instance");
+                    if (uiMgr == null) uiMgr = StaticProp(umT, "Instance");
+                    log.AppendLine("UIMgr fallback=" + (uiMgr != null));
+                }
+            }
+            if (uiMgr == null) { log.AppendLine("uiMgr null"); return false; }
+            Type uiTypeT = FindType("UIType");
+            object checkT = uiTypeT != null ? StaticProp(uiTypeT, "CheckPopup") : null;
+            Type popupT = FindType("UICheckPopup");
+            log.AppendLine("UIType=" + (uiTypeT != null) + " CheckPopup=" + (checkT != null) + " UICheckPopup=" + (popupT != null));
+            if (checkT == null || popupT == null) return false;
+            MethodInfo open = null;
+            foreach (MethodInfo m in uiMgr.GetType().GetMethods(BindingFlags.Public | BindingFlags.Instance))
+                if (m.Name == "OpenUI" && m.IsGenericMethodDefinition && m.GetParameters().Length == 1)
+                { open = m; break; }
+            if (open == null) { log.AppendLine("OpenUI<T> not found"); return false; }
+            object popup = open.MakeGenericMethod(popupT).Invoke(uiMgr, new object[] { checkT });
+            if (popup == null) { log.AppendLine("OpenUI null"); return false; }
+            log.AppendLine("opened " + popup.GetType().Name);
+            MethodInfo init = null;
+            foreach (MethodInfo m in popup.GetType().GetMethods(BindingFlags.Public | BindingFlags.Instance))
+            {
+                if (m.Name != "InitData") continue;
+                int strs = 0;
+                foreach (ParameterInfo p in m.GetParameters()) if (p.ParameterType == typeof(string)) strs++;
+                if (strs >= 2) { init = m; break; }
+            }
+            if (init == null) { log.AppendLine("InitData(string,string,...) not found"); return false; }
+            Queue<string> text = new Queue<string>(new string[] {
+                "\u83b7\u5f97\u88c5\u5907\uff1a\u8fdc\u7a0b\u653b\u51fb+10\u7269\u7406",
+                "\u70b9\u51fb\u300c\u9886\u53d6\u300d\u6536\u5165\u56ca\u4e2d",
+                "" });
+            ParameterInfo[] ps = init.GetParameters();
+            object[] vals = new object[ps.Length];
+            for (int i = 0; i < ps.Length; i++)
+            {
+                Type pt = ps[i].ParameterType;
+                if (pt == typeof(string)) vals[i] = text.Count > 0 ? text.Dequeue() : "";
+                else if (pt == typeof(int)) vals[i] = 2;
+                else if (pt == typeof(bool)) vals[i] = false;
+                else if (pt == typeof(Action)) vals[i] = (Action)OnGrantClicked;
+                else if (typeof(Delegate).IsAssignableFrom(pt))
+                {
+                    try { vals[i] = Delegate.CreateDelegate(pt, this, "OnGrantClicked"); }
+                    catch { vals[i] = null; }
+                }
+                else vals[i] = null;
+            }
+            init.Invoke(popup, vals);
+            popupActive = true;
+            log.AppendLine("InitData ok args=" + ps.Length);
+            return true;
+        }
+        catch (Exception e)
+        {
+            log.AppendLine("CheckPopup EX " + e.GetType().Name + " " + e.Message);
+            if (e.InnerException != null) log.AppendLine("inner " + e.InnerException.Message);
+            return false;
+        }
+    }
+
+    /// <summary>Popup "grant" callback: release the lock, bookkeep, confirm tip.
+    /// Real item injection lands in v0.2 once GameApi dump picks the API.</summary>
+    public void OnGrantClicked()
+    {
+        popupActive = false;
+        EnsureSkillState();
+        SaveSkillState();
+        CallAddTip("\u5df2\u83b7\u5f97\uff1a\u8fdc\u7a0b\u653b\u51fb+10\u7269\u7406");
+        SkillProbe("grant clicked affixes=" + skillAffixes.Count + " frags=" + skillFrags.Count);
+        MelonLogger.Msg("[YunLan] grant clicked (popup callback)");
+    }
+
     public static void WriteProbe(string fileName, string body)
     {
         string stamp = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss") + "  " + body;
@@ -1117,11 +1391,11 @@ namespace YunLan
                 core.isGameCore = true;
                 core.OnApplicationStart();
                 YunLanMod.GameChannelActive = true;
-                YunLanMod.WriteProbe("YunLan_GameChannel.txt", "v7.2.5 game channel Init OK (ModExportData)");
+                YunLanMod.WriteProbe("YunLan_GameChannel.txt", "v7.3.0 game channel Init OK (ModExportData)");
             }
             catch (System.Exception e)
             {
-                YunLanMod.WriteProbe("YunLan_GameChannel.txt", "v7.2.5 game channel Init FAILED: " + e.GetType().Name + " " + e.Message);
+                YunLanMod.WriteProbe("YunLan_GameChannel.txt", "v7.3.0 game channel Init FAILED: " + e.GetType().Name + " " + e.Message);
             }
         }
 
@@ -1136,7 +1410,7 @@ namespace YunLan
                     if (gameUpd == 0)
                     {
                         gameUpd = -1; // one-shot: core never created
-                        YunLanMod.WriteProbe("YunLan_GameTick.txt", "v7.2.5 game OnUpdate called but core is NULL");
+                        YunLanMod.WriteProbe("YunLan_GameTick.txt", "v7.3.0 game OnUpdate called but core is NULL");
                     }
                     return;
                 }
@@ -1144,17 +1418,17 @@ namespace YunLan
                 if (!YunLanMod.GameDriving)
                 {
                     YunLanMod.GameDriving = true;
-                    YunLanMod.WriteProbe("YunLan_GameTick.txt", "v7.2.5 game OnUpdate driving #" + gameUpd);
+                    YunLanMod.WriteProbe("YunLan_GameTick.txt", "v7.3.0 game OnUpdate driving #" + gameUpd);
                 }
                 else if (gameUpd % 600 == 0)
                 {
-                    YunLanMod.WriteProbe("YunLan_GameTick.txt", "v7.2.5 game OnUpdate #" + gameUpd);
+                    YunLanMod.WriteProbe("YunLan_GameTick.txt", "v7.3.0 game OnUpdate #" + gameUpd);
                 }
                 core.OnUpdate();
             }
             catch (System.Exception e)
             {
-                YunLanMod.WriteProbe("YunLan_GameTick.txt", "v7.2.5 game OnUpdate threw " + e.GetType().Name + ": " + e.Message);
+                YunLanMod.WriteProbe("YunLan_GameTick.txt", "v7.3.0 game OnUpdate threw " + e.GetType().Name + ": " + e.Message);
             }
         }
 
