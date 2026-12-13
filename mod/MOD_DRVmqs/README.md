@@ -1,4 +1,4 @@
-# 云岚仙缘 · MelonLoader 直载模组（v7.5.0 ＝ 打开书学会清风剑：领取即领悟入包，武技面板装备后普攻飞剑）
+# 云岚仙缘 · MelonLoader 直载模组（v7.5.1 ＝ 自创技能「云岚·飞剑」973000101：三张战斗表行全部自己写入 cache）
 
 不借任何人的 cache，不打开模组编辑器。dll 自带 `MelonInfo`，由 MelonLoader
 从游戏目录 `Mods\` 直接加载——与 GGBH_MOD 同一条通道（证据：
@@ -94,6 +94,21 @@ ASCII——中文曾在 cmd 里引发行偏移错乱（`pAssemblyGenerator` 伪�
 探针全无 → 截黑窗图。
 
 ## 说明
+
+- **v7.5.1【技能改自创：三张战斗表行全部自己写】（2026-12-14 用户纠偏）**：
+  v7.5.0 图快用了原版技能 14111「清风剑」＝拿游戏的数据，被用户否决——本项目
+  就是**改数据**，数据必须自创。重写为新 id **973000101「云岚·飞剑」**：cache
+  `items` 新增三表各一行——`BattleSkillAttack`（name/desc 键自造、type=1 普攻
+  槽、grade 1-1、basType/basRequire=0 无武器前置、icon 引用资源 dao_001）、
+  `BattleSkillBase`（phycicalDmg=100 平铺不走公式、weaponType=3、
+  missileID=973000101、shotCD=500、effect/sub 全 0）、`BattleMissile`
+  （speed=1200、range=1000、lifecycle=5000、throughPower=0；model=AttackJian
+  ＋trail10011＋shot99001 为**资源/特效引用**——3D 模型与图标无法凭空生成，
+  同书图标 baicaojing 的道理）；`LocalText` +2（`skill_name_middle973000101`
+  ＝**云岚·飞剑**、`skill_attack_desc973000101`＝凝剑气成飞剑……）。探针升级：
+  `conf.battleSkillAttack/battleSkillBase/battleMissile[973000101]` 三行存在性
+  ——**cache 能否注入战斗表一测便知**；若表没进，下一步上 GBH 式自装加载。
+  cache 3310 B（6 表），探针指纹 bytes=3289。
 
 - **v7.5.0【打开书→学会飞剑：领取即领悟清风剑】（2026-12-14 游戏代码逆向
   定案）**：本地 `Assembly-CSharp.dll`（11.8 MB）用 dnfile/dncil 反解出系统骨架——
