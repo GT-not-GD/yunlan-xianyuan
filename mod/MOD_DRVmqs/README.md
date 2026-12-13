@@ -1,4 +1,4 @@
-# 云岚仙缘 · MelonLoader 直载模组（v7.2.3 ＝ fat基底cache＋YunLan入口）
+# 云岚仙缘 · MelonLoader 直载模组（v7.2.4 ＝ 双通道让位修正＋三诊断探针）
 
 不借任何人的 cache，不打开模组编辑器。dll 自带 `MelonInfo`，由 MelonLoader
 从游戏目录 `Mods\` 直接加载——与 GGBH_MOD 同一条通道（证据：
@@ -87,6 +87,18 @@ ASCII——中文曾在 cmd 里引发行偏移错乱（`pAssemblyGenerator` 伪�
 
 ## 说明
 
+- **v7.2.4 双通道让位修正（第一轮实测反馈：列表行 ✓、弹窗 ✗）**：实测
+  列表行出现、GameChannel Init OK、但走位零反应——探针证明存在 ML 实例
+  （Heartbeat＝OnSceneWasLoaded 是 ML 回调，尽管 build 里 ML 通道是 .off：
+  包树里的 dll 仍被注册），而 `OnUpdate` 在 `GameChannelActive`（Init 即
+  true）时**无条件让位**，游戏侧 `ModMain.OnUpdate` 是否每帧驱动又从未被
+  证明（全程零 `world chain ready`）→ 两头都不 Tick = 弹窗死。修正：
+  **只有游戏驱动被证实才让位**（`GameDriving` 由 `ModMain.OnUpdate` 首调
+  置位），否则 ML 实例继续 Tick（至多双跑一帧，变更检测幂等无害）。
+  新增探针：`YunLan_GameTick.txt`（游戏是否调 OnUpdate＋次数/异常）、
+  `YunLan_Chain.txt`（链断在哪一环 or chain OK）、`YunLan_MLYield.txt`
+  （让位状态）。诊断判读：GameTick 有行＝游戏在驱动；Chain stop 行＝断链
+  环节；两者皆无而 Tick/Move_Event 出现＝ ML 实例独立驱动成功。
 - **cache 真算法重建（加密全解后，取代 XOR 尾补丁）**：ModExportData.cache
   加密已彻底破解（`research/cache_crypto.py`：21B 头＝validationKey XOR 3
   ＋ 23B 滚动加法 `modEncryPassword`；8/8 真实样本＋往返恒等验证，算法源
