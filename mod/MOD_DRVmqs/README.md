@@ -1,4 +1,4 @@
-# 云岚仙缘 · MelonLoader 直载模组（v7.4.0 ＝ 游戏原生事件队列：AddGridEvent 注册，游戏决定何时触发）
+# 云岚仙缘 · MelonLoader 直载模组（v7.4.1 ＝ 发奖管道：弹窗领取 → rewardCount → 物品入包）
 
 不借任何人的 cache，不打开模组编辑器。dll 自带 `MelonInfo`，由 MelonLoader
 从游戏目录 `Mods\` 直接加载——与 GGBH_MOD 同一条通道（证据：
@@ -95,6 +95,17 @@ ASCII——中文曾在 cmd 里引发行偏移错乱（`pAssemblyGenerator` 伪�
 
 ## 说明
 
+- **v7.4.1 发奖管道（用户：先看能不能拿到物品）**：从软甜废数据缓存反解出
+  **完整原生发奖链**：`DramaDialogue.function = "rewardCount_<rewardID>_<n>"`
+  → `GameItemReward{rewardID, item, numMin/numMax}` → 物品入包（其样本行
+  `item=10001 ×1000`）。落地：① 我们的数据缓存 `items.GameItemReward` 新增
+  自有行 `rewardID=9730000001 → item10001 ×1`；② 点击领取 →
+  `DramaFunctionTool.OptionsFunction("rewardCount_9730000001_1", null)`（备选
+  软甜废样本行），成败写 `YunLan_Skill.txt`。顺带三修：手动触发改为**每步重
+  武装**（busy 跳过后下一步还能触发，补齐文档语义）；网格注册成败加控制台
+  日志；GameApi 关键词扫描修 `ReflectionTypeLoadException`（此前 Assembly-
+  CSharp 整库被跳过＝零游戏类型）＋跳过框架程序集＋dump `g.cache/g.data/
+  g.conf` 成员面（背包 API 下轮定位）。
 - **v7.4.0 游戏原生事件队列（用户定：由游戏来决定）**：不再手动轮询判定，
   改为把一次性任务**注册进游戏自己的地图事件系统**——`AddGridEvent(当前格,
   type=6, DataObjectData=null, false, true)`（实参模式取自软甜废 TestWorld 的

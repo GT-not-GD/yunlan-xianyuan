@@ -49,14 +49,19 @@ fragments:                          # 预设送几个
 （让同一步的游戏任务先弹出来）。`grantDone`＝本局只发放一次。
 （曾实现"排队等空闲再开"，用户澄清为"本步不触发"。）
 
-## 3. 物品发放（第二片的前置）
+## 3. 物品发放（已打通，v7.4.1）
 
-- 候选来源（按优先级）：
-  1. 运行时 dump：Assembly-CSharp 中 `*Item*/*Bag*/*Reward*/*Prop*/*Equip*` 类的
-     `Add/Gain/Get/Receive/Reward` 方法 → **`YunLan_GameApi.txt`（v7.3.0 已埋）**
-  2. `DramaFunctionTool.OptionsFunction("rewardCount_<表ID>_<n>")`（游戏剧情奖励链，
-     需配套 GameItemReward 表行 → ModExcel 补丁，加密算法已破解）
-  3. 装备本体定义：Item 表新增行（"远程攻击+10物理" 自定义装备）→ 需先 dump Item 表 schema
+- **原生链（软甜废数据反解）**：
+  `DramaFunctionTool.OptionsFunction("rewardCount_<rewardID>_<n>", null)`
+  → 查 `GameItemReward{rewardID, itemType, item, numMin, numMax, weight, condition}`
+  → 物品入包。样本：软甜废 `rewardID=1036953978 → item10001 ×1000`。
+- **我们的数据行**（ModExportData.cache `items.GameItemReward`，已加密入库）：
+  `rewardID=9730000001 → item10001 ×1`（首测用已知可发的 id，之后换真装备 id）。
+- 触发：点击弹窗「领取」→ `TryGrantReward()`（先我们的行、后备选样本行）→
+  探针 `grant issued/FAIL`，用户开背包验收。
+- 下一步：① dump `g.cache/g.data/g.conf` 定位背包 API 与 Item 表 schema；
+  ② 把 `item=10001` 换成"远程攻击+10物理"真装备 id（需 Item 表行定义）；
+  ③ 完整剧情链（FortuitousEvent → callDrama → DramaOptions → rewardCount）。
 - 分发方式：点击弹窗按钮即发；发完 AddTip 确认 + 状态文件记账。
 
 ## 4. 碎片与融合（第三片）
