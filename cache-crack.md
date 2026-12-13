@@ -36,3 +36,13 @@ file  = header(21B) + body
 **此前"XOR 全局流"结论修正**：真实变换为逐字节**加法**滚动（周期 23）；跨样本 ct[0:26] 全同＝固定头 21B＋JSON 开头 5 字节相同；此前 XOR-ks 为差积伪影。全部生成器穷举（xs128/64、LCG、hash、AES…）针对的是错误模型，结果作废但不误导（真算法已定）。
 
 **清理**：rand_brute2(skip3)/mt_brute 等后台暴力全部 kill。
+
+### 第五轮补遗：全 corpus 验证 + 离线 packer
+
+- **普适性**：8/8 真实样本（fatury、fatury-reloaded、e6h 软甜废、soft、modkit、tale-check×2、zs-mod）解密→合法 JSON；z22/z23＝自建测试残留（utf-8 半截），排除。
+- **schema**：顶层恒为 `{projectData, items, modNamespace}`；**items＝Excel 数据表**（表名→行 dict 数组，如 LocalText/DramaDialogue/ModNpcAddWorld），**非**文件清单（旧"length/md5"说法＝XOR 模型伪影，作废）。
+- **projectData 17 字段**：soleID/createTicks/name/author/desc/ver/autoSave(恒true)/isCreateNPC/exportVer(6..416)/accountID/publishedFileID/visibleState(0|2)/openCode(恒0)/curUpdateDesc/tags/addPreviewPaths/excelEncrypt。本地 mod 档案：accountID=publishedFileID=0、visibleState=0。
+- **格式**：游戏导出＝minified（全样本 nl=0）；toi CookMod 写 pretty——两者均可解析。
+- **`research/mod_pack.py`**（对标 `toi mod pack`）：`new`（模板）/`pack`/`unpack`/`cook`（拷贝＋写 cache＋剥 ModProject/ModData.cache＋ModExcel json 按 excelEncrypt 加密＋散装 png 加密，ModAssets/ModCode/ModExcel 除外）。cook 实测通过、往返字节精确。
+- **DES 组件定案**：`EncryptDES(validationKey? no—cacheEncryPassword)`＋MD5 派生 Key/IV＋base64 `/`→`@`＝**存档文件名**加解密（Program.cs:457/556），与 mod 内容无关。
+- **存档（CacheData）格式**：minify→**压缩**→EncryptMult(cacheEncryPassword)（Program.cs:545-552），比 mod 多一道压缩。
