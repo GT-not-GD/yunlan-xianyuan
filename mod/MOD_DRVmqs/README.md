@@ -1,4 +1,4 @@
-# 云岚仙缘 · MelonLoader 直载模组（v7.4.2 ＝ 发奖管道修 ID 溢出：Int32 内重发）
+# 云岚仙缘 · MelonLoader 直载模组（v7.4.3 ＝ 弹窗改【武技/灵技】措辞＋去黑框＋Item 表定向 dump）
 
 不借任何人的 cache，不打开模组编辑器。dll 自带 `MelonInfo`，由 MelonLoader
 从游戏目录 `Mods\` 直接加载——与 GGBH_MOD 同一条通道（证据：
@@ -95,6 +95,15 @@ ASCII——中文曾在 cmd 里引发行偏移错乱（`pAssemblyGenerator` 伪�
 
 ## 说明
 
+- **v7.4.3【武技/灵技】措辞＋移除黑框＋定向 dump（用户：要领的是我们自己做的
+  技能书；开局黑框 worldevent 别再显示）**：① 弹窗标题/领取提示改为
+  `获得【武技/灵技】远程攻击+10物理`（技能书正名）；② 删除走步首触的
+  `CallAddTip("World move event …")`（＝那个黑框，`UITipItem.AddTip`），
+  检测只留探针/控制台；③ GameApi 三大定向 dump：**ConfMgr 过滤深挖**
+  （item/book/martial/skill/props/reward 表 × 类型签名＋3 行样例＝自造技能书
+  所需 schema）、**rewardIDs 加载校验**（`has973000001=我们的行在不在`＋软甜废
+  `has1036953978` 基线，定位数据行没生效的原因）、**data.globle 成员面**
+  （玩家背包最可能的家）。
 - **v7.4.2 发奖行 ID 溢出修复（实测：游戏弹 load mod error）**：
   `System.OverflowException at ModImportTool.LoadTableItemCheck(ParseInt32)` ——
   自有 `GameItemReward` 行 `id/rewardID=9730000001` **超过 Int32 上限**
