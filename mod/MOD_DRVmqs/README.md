@@ -87,6 +87,17 @@ ASCII——中文曾在 cmd 里引发行偏移错乱（`pAssemblyGenerator` 伪�
 
 ## 说明
 
+- **v7.2.5 字体解析加固（第二轮实测反馈：弹窗链全通、font=NULL）**：实测
+  `world chain ready` ✓ → `move detected tip=ok` ✓ → `dialog shown` ✓
+  （走位 4,1→5,1→5,2→6,2→7,2→7,1 全跟踪）——v7.2.4 让位修正生效，唯一
+  残留＝`font=NULL`（面板/名牌在、字看不见）。旧三路回退（场景 Text 复制 →
+  单名微软雅黑 → 内置 Arial）**全部落空且无痕迹**。v7.2.5：① 每路来源
+  逐个写 `YunLan_Font.txt`（独立文件，不被 Popup 探针覆盖）；② 新增
+  `Resources.FindObjectsOfTypeAll<Font>()`（内存中已加载的任意字体，
+  CJK 优先 PickBestFont）；③ OS 字体改**数组重载**（YaHei/SimHei/SimSun/
+  JhengHei/Arial 任一命中）；④ 赋值后**验证粘住**，没粘住就遍历内存字体
+  逐个重试直到成功（同样 CJK 优先）。判读：Font.txt 的 `src=` 行给出真实
+  失败点；`retry stuck=` 给出最终用字。
 - **v7.2.4 双通道让位修正（第一轮实测反馈：列表行 ✓、弹窗 ✗）**：实测
   列表行出现、GameChannel Init OK、但走位零反应——探针证明存在 ML 实例
   （Heartbeat＝OnSceneWasLoaded 是 ML 回调，尽管 build 里 ML 通道是 .off：
