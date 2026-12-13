@@ -1,4 +1,4 @@
-# 云岚仙缘 · MelonLoader 直载模组（v7.4.9 ＝ 弹窗改单按钮＋修复 Il2Cpp Action 接线（点了没反应的根因））
+# 云岚仙缘 · MelonLoader 直载模组（v7.5.0 ＝ 打开书学会清风剑：领取即领悟入包，武技面板装备后普攻飞剑）
 
 不借任何人的 cache，不打开模组编辑器。dll 自带 `MelonInfo`，由 MelonLoader
 从游戏目录 `Mods\` 直接加载——与 GGBH_MOD 同一条通道（证据：
@@ -94,6 +94,20 @@ ASCII——中文曾在 cmd 里引发行偏移错乱（`pAssemblyGenerator` 伪�
 探针全无 → 截黑窗图。
 
 ## 说明
+
+- **v7.5.0【打开书→学会飞剑：领取即领悟清风剑】（2026-12-14 游戏代码逆向
+  定案）**：本地 `Assembly-CSharp.dll`（11.8 MB）用 dnfile/dncil 反解出系统骨架——
+  `UIType.MartialInfo`＝【武技/灵技】面板、`UnitActionMartialEquip`＝装备动作、
+  `MartialTool.CreateSkillData(id,grade)`＋`propData.AddProps`＝社区实证领悟配方
+  （GBH `WUnitHelper`）、`UnitCtrlPlayer.CreateSkillAttack(martialType)`＝普攻
+  发射器；`BattleSkillAttack`×`BattleSkillBase`×`BattleMissile` 三表关联定案飞剑
+  技能＝**14111「清风剑」**（`skill_name_middle14111`，typ=1 普攻槽、grade 1-10、
+  `basSword`、物理公式伤害、弹道 `qingfengjian` 参数化速度/射程、trail 11052）。
+  实装：**点击「领取」＝打开书**——发奖后自动 `CreateSkillData(14111,1)`→
+  `AddProps` 入包，四段日志（`learn ok sid=14111 grade=1 added=N`、入包行
+  id/class/count、`actionMartials count=N`＋前8个 key、`conf.battleSkillAttack
+  [14111]`/`conf.battleSkillBase[14111]` 行存在性）；弹窗文案同步改「秘籍·清风剑
+  ／点击领取收入囊中并领悟」。全反射＋逐段 try/catch，领悟失败不影响发奖。
 
 - **v7.4.9【点了没反应的根因：Il2Cpp Action 接线失败】（2026-12-14 实测
   GameApi-7 定位）**：三个前置全通——部署 `bytes=1662`、`conf.itemProps
