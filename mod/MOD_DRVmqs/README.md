@@ -1,4 +1,4 @@
-# 云岚仙缘 · MelonLoader 直载模组（v7.4.7 ＝ 发行 zip 带上 cache＋部署字节数硬校验：上轮三表包没进游戏目录）
+# 云岚仙缘 · MelonLoader 直载模组（v7.4.8 ＝ 修发放命令十位数 bug＋回调逐段防护＋背包/物品表定向 dump）
 
 不借任何人的 cache，不打开模组编辑器。dll 自带 `MelonInfo`，由 MelonLoader
 从游戏目录 `Mods\` 直接加载——与 GGBH_MOD 同一条通道（证据：
@@ -94,6 +94,18 @@ ASCII——中文曾在 cmd 里引发行偏移错乱（`pAssemblyGenerator` 伪�
 探针全无 → 截黑窗图。
 
 ## 说明
+
+- **v7.4.8【发放命令十位数 bug＋回调零日志】（2026-12-14 实测 GameApi-6 定位）**：
+  部署已通（`cache check bytes=1644`、`has973000001=True`）但领到的不是书——
+  ① **主犯**：`TryGrantReward` 命令串写的是 `rewardCount_9730000001_1`
+  （**10 位数**，v7.4.1 被拒 id 的残留），cache 里 rewardID＝`973000001`（9 位）
+  → 查表必空、静默无事；② **全历史日志从未出现 `grant clicked`**——回调要么
+  没触发要么首行日志前就死：`OnGrantClicked` 改为**首行 ENTER 日志＋每段独立
+  try/catch**（state/save/tip 任一失败不再阻断发放）；③ 发放前打印
+  `grant pre-check rewardIDs has973000001=`（反射实测键存在性）＋ `ret=` 返回值；
+  ④ 新增三 dump：`DumpBag`（`unitData.propData.allProps` 背包行 id/count＋
+  has973000003/has10001）、`DumpOneConf(itemProps/localText)`（**按名直取绕过
+  cap60**，报 `has[973000003]`/`has[item_name973000003]`）、`ConfHasKey` 成员扫描。
 
 - **v7.4.7【部署断链修复】zip 带 cache＋硬校验（2026-12-14 实测 GameApi-5 定位）**：
   实测三结论——① `cache check bytes=690 hasRow=True`：游戏目录里还是
