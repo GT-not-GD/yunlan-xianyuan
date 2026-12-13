@@ -51,7 +51,7 @@ int main(int argc, char **argv) {
 
     int skip = (argc > 1) ? atoi(argv[1]) : 0;
     int vmask = (argc > 2) ? (int)strtol(argv[2], NULL, 0) : 0xF;
-    if (vmask <= 0 || vmask > 0xF) vmask = 0xF;
+    if (vmask <= 0 || vmask > 0x1F) vmask = 0x1F;
 
     long long hits = 0;
     int found = 0;
@@ -67,11 +67,15 @@ int main(int argc, char **argv) {
             for (int i = 0; i < skip; i++) isample(SA, &inext, &inextp);
 
             int v0 = isample(SA, &inext, &inextp);
+            uint8_t b0_16 = (uint8_t)(v0 >> 16), b0_0 = (uint8_t)v0;
+            uint8_t b0_24 = (uint8_t)(v0 >> 24), b0_8 = (uint8_t)(v0 >> 8);
+            uint8_t b0_nb = (uint8_t)(((uint64_t)(uint32_t)v0 << 8) / MBIG);
             int pick = 0;
-            if ((vmask & 1) && (uint8_t)(v0 >> 16) == target0[0]) pick |= 1;
-            if ((vmask & 2) && (uint8_t)v0 == target0[0]) pick |= 2;
-            if ((vmask & 4) && (uint8_t)(v0 >> 24) == target0[0]) pick |= 4;
-            if ((vmask & 8) && (uint8_t)(v0 >> 8) == target0[0]) pick |= 8;
+            if ((vmask & 1) && b0_16 == target0[0]) pick |= 1;
+            if ((vmask & 2) && b0_0 == target0[0]) pick |= 2;
+            if ((vmask & 4) && b0_24 == target0[0]) pick |= 4;
+            if ((vmask & 8) && b0_8 == target0[0]) pick |= 8;
+            if ((vmask & 16) && b0_nb == target0[0]) pick |= 16;
             if (!pick) continue;
 
             int ok = 1;
@@ -82,6 +86,7 @@ int main(int argc, char **argv) {
                 if ((pick & 2) && (uint8_t)v == target0[i]) good = 1;
                 if ((pick & 4) && (uint8_t)(v >> 24) == target0[i]) good = 1;
                 if ((pick & 8) && (uint8_t)(v >> 8) == target0[i]) good = 1;
+                if ((pick & 16) && (uint8_t)(((uint64_t)(uint32_t)v << 8) / MBIG) == target0[i]) good = 1;
                 if (!good) ok = 0;
             }
             if (!ok) continue;
@@ -90,12 +95,14 @@ int main(int argc, char **argv) {
             ok = 1;
             for (int i = 0; i < 8 && ok; i++) {
                 int v = isample(SA, &inext, &inextp);
-                uint8_t b;
-                if (pick & 1) b = (uint8_t)(v >> 16);
-                else if (pick & 2) b = (uint8_t)v;
-                else if (pick & 4) b = (uint8_t)(v >> 24);
-                else b = (uint8_t)(v >> 8);
-                if (b != target402[i]) ok = 0;
+                uint8_t b = 0;
+                int got = 0;
+                if ((pick & 1) && (uint8_t)(v >> 16) == target402[i]) got = 1;
+                if ((pick & 2) && (uint8_t)v == target402[i]) got = 1;
+                if ((pick & 4) && (uint8_t)(v >> 24) == target402[i]) got = 1;
+                if ((pick & 8) && (uint8_t)(v >> 8) == target402[i]) got = 1;
+                if ((pick & 16) && (uint8_t)(((uint64_t)(uint32_t)v << 8) / MBIG) == target402[i]) got = 1;
+                if (!got) ok = 0;
             }
             if (ok) {
                 #pragma omp critical

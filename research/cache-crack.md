@@ -170,3 +170,17 @@
 - `.NET Random` 暴力首次白跑：`atoi("0xF")=0`→mask0 全跳过；**已修**（strtol base0＋越界回填 0xF）→ 重启 `net-random-036bb1ab`（skip=0 mask=0xF，输出 /tmp/rb_rand2_s0.txt）。
 
 **下一步**：① rand_brute2 结果（HIT→全量 ks；NO HIT→skip 相位＋换 PRNG 家族）；② 追 `0x183ecd0a0` 发现后的真实读取调用（`0x1853f7f70`/虚调用）；③ 中段反向链 306 总和剪枝、ticks/soleID（须标示非自有）；④ 备胎 RC4 扩 `/tmp/acs_strings.txt`。
+
+## 第四轮 B（续）：PRNG 双杀＋引用扫描修正
+
+**PRNG 暴力（均 skip=0，首8B@0＋402B 检查点，全 2^31 种子）**：
+- `.NET Random`（Knuth subtractive，ctor(int)）5 变体（>>16/&0xFF/>>24/>>8/NextBytes=`v*256/MBIG`）＝**NO HIT**（`/tmp/rb_rand2_s0b.txt`）。4 变体版先跑过＝同样 NO HIT。
+- **Unity Random＝Xorshift128＋MT19937 播种**（`x=seed; y=1812433253*x+1; z=…; w=…`；`t=x^(x<<11); w=w^(w>>19)^(t^(t>>8))`）——`research/xs128_brute.c`，族 A（同字节位跨输出）/D（`w%MBIG` 字节位）/B/C（双输出 LE/BE 交错，检查点 404）×skip0-4 ＝**全 NO HIT**。
+- 在跑：`.NET Random skip=1`（bg `net-random-skip-1-5a1728b7` → `/tmp/rb_rand2_s1.txt`）。备选后续：skip2-4、xorshift64/PCG 族、Unity skip5+。
+
+**rip-rel 引用扫描修正**（code→data 需按节 delta 调整，旧算法错位 0x1200）：目标＝`tgt_VA=va(off)+7+disp`，再按节反算 file。修正后 cache 路径字符串使用点全图：
+- `'ModExportData.cache'`（0x186e61138）仅 `0x183ecd1a8/0x183ecd531`（loader 本体）。
+- `'/ModExportData.cache'`（0x186d5e2b8）簇：**`0x182b14f80-0x182b15xxx`（17+ cookie 大函数）**、`0x183017722/76f`、loader 内 `0x183ecd1fc/301/350`、**`0x183ecfxxx-0x183ed0503`（17+ cookie 邻接大函数）**、`0x18475d4fe/92e`。
+- `'/../'、'/..'` 等另有 `0x182fd008d/bb`（path-selector 邻区）、`0x183f3efc2/d5`、`0x1800bxxxx`（runtime）。
+- 两个新大函数（0x182b14f80、0x183ecfc40）体＝对象字段装配＋路径 EndsWith/Exists＋反射 invoker（0x1829fa6d0/0x182fe5060 记录构造）——**仍未见字节循环**；`0x1820f0870` 原始体复核＝cookie 静态字段写辅助（`this[0x10]=*slot; this[0x28]=slot; this[0x20]=value`）非变换。
+- kind1/kind6 cookie＝配置行 ID（'1525'/'2823017'…），kind5＝stringLiteral，kind2＝另一字面表；TypeDef 反查 exact-start 仅命中共享指针（ConfDLCStoreBaseBase 存疑）。
