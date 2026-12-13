@@ -1,8 +1,0 @@
-game_path.txt
-build_log.txt
-build.rsp
-bin/
-obj/
-dll/
-*.dll
-*.user
