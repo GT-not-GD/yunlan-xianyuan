@@ -1,4 +1,4 @@
-# 云岚仙缘 · MelonLoader 直载模组（v7.4.1 ＝ 发奖管道：弹窗领取 → rewardCount → 物品入包）
+# 云岚仙缘 · MelonLoader 直载模组（v7.4.2 ＝ 发奖管道修 ID 溢出：Int32 内重发）
 
 不借任何人的 cache，不打开模组编辑器。dll 自带 `MelonInfo`，由 MelonLoader
 从游戏目录 `Mods\` 直接加载——与 GGBH_MOD 同一条通道（证据：
@@ -95,6 +95,12 @@ ASCII——中文曾在 cmd 里引发行偏移错乱（`pAssemblyGenerator` 伪�
 
 ## 说明
 
+- **v7.4.2 发奖行 ID 溢出修复（实测：游戏弹 load mod error）**：
+  `System.OverflowException at ModImportTool.LoadTableItemCheck(ParseInt32)` ——
+  自有 `GameItemReward` 行 `id/rewardID=9730000001` **超过 Int32 上限**
+  （2147483647），整份缓存加载失败。改 `973000001`（≈9.7 亿，<2.1B 上限），
+  并对行内全部数值字段加 Int32 范围断言（脚本化，复发即 fail-fast）。
+  算法注意：游戏表字段一律 Int32 解析，**表 id 别超 2147483647**。
 - **v7.4.1 发奖管道（用户：先看能不能拿到物品）**：从软甜废数据缓存反解出
   **完整原生发奖链**：`DramaDialogue.function = "rewardCount_<rewardID>_<n>"`
   → `GameItemReward{rewardID, item, numMin/numMax}` → 物品入包（其样本行
