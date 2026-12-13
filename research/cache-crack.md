@@ -153,3 +153,20 @@
 **ticks [71:87)**：顺序枚举（/tmp/ticks_brute.c，sec∈[6.3e10,6.46e10)×10^7 subsec=0）0命中→subsec≠0；末7位0跨族假设False。
 
 **写入策略（满ks后）**：自有cache≤1265B任意值按位置覆盖即成；等长替换零位移；超长用长文件walk扩覆盖。
+
+## 第四轮（2026-12-04）：读写函数定位战＋验伪记录
+
+**定位进展（真/假阳定案）**：
+- `0x183ecd0a0`＝**真实 cache 文件定位函数**：后缀链依次尝试 `/ModExportData.cache`→`/../`→`/..`→`/../../`→`/../..`→`/../../..`→`/../../../ModExportData.cache`（EndsWith+Exists），其后调用链 `0x1853f6db0→0x1853f6790`（内容逐字符 tokenizer，`cmp ax,0x3A`）——**读取点（字节从哪来）未定**，候选＝发现后 `0x1853f7f70(r12)`、虚调用 `[r8+0x1a8]`。
+- **假阳弃**：`0x1856570a0`＝GetCurrentGameLanguage switch（tchinese/english/koreana→后缀）；`0x1847a12a0/13f0/1540`＝本地化路径选择器（base/_Hant/_En＋File.Exists×3）；ReadCache/WriteCache thunk（50846/52864/126989/126990）＝UI 组件（textAllRead_En/goKeyLeft/882006…）；LoadFileAndEncry(89997)＝字段 setter；Save/Create/Load(90041-43)＝imgIconBg conf；JsonToData 7 调用者全薄包装；TFB137877＝SharpZipLib ZipAESTransform（zip AES，无关）。
+- **方法名扫 Export|Cache|…** → 上述 ReadCache 系全假阳；真正 loader 名未现。
+
+**验伪（勿重跑）**：
+- ks 自身周期 L1-1264（每 L≥30 约束）＝**无** → 非 repeating-key。
+- ks 已知段（863B 连续＋200B 窗×多处）在 GA/MD **原样 NOT FOUND** → 非静态数组（含逐位取反变体）。
+- XOR 字节循环机器码：`pxor xmm,m128` **0 命中**（无 SIMD XOR）；标量 `xor m8,r8`+SIB 扫描 45,238 噪声不可用。
+- DES IP/PC2/E、TEA delta、Blowfish P 表在 GA/MD 全 0（无 DES/TEA/Blowfish 字节表）；CRC32 表在 GA@0x65460e4、SHA256 H0@code、SHA1 H0@code、MD5 A@MD＝哈希实现存在，但 keyless 族（crc32/fnv1a/fnv1×LE/BE/i8）@6 位全 0。
+- 密码库全为第三方：SharpZipLib（PkzipClassic/ZipAESTransform）、ExcelDataReader OfficeCrypto、EncryptedXml——与 cache 无关。
+- `.NET Random` 暴力首次白跑：`atoi("0xF")=0`→mask0 全跳过；**已修**（strtol base0＋越界回填 0xF）→ 重启 `net-random-036bb1ab`（skip=0 mask=0xF，输出 /tmp/rb_rand2_s0.txt）。
+
+**下一步**：① rand_brute2 结果（HIT→全量 ks；NO HIT→skip 相位＋换 PRNG 家族）；② 追 `0x183ecd0a0` 发现后的真实读取调用（`0x1853f7f70`/虚调用）；③ 中段反向链 306 总和剪枝、ticks/soleID（须标示非自有）；④ 备胎 RC4 扩 `/tmp/acs_strings.txt`。
