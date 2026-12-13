@@ -1,4 +1,4 @@
-# YunLan 可成长技能系统 — 设计文档（随想法迭代）
+# YunLan【武技/灵技】系统 — 设计文档（随想法迭代）
 
 > 版本线：v0.1（v7.3.0 起）· 状态：**进行中**
 > 原则：游戏原生弹窗优先、每步最多触发 1 个、融合 UI 自做、数据可持久化。
@@ -31,7 +31,7 @@ fragments:                          # 预设送几个
 
 ```
 地图走一步（GetPoint 变化，已有实现）
-  └─ 若无弹窗在开（popupActive 锁）→ 游戏原生弹窗（每步最多 1 个）
+  └─ 触发判定（15 tick 后）：他任务弹窗占用 → **本步直接跳过**；空闲 → 游戏原生弹窗
        ├─ 路线A（首选）UICheckPopup：g.ui.OpenUI<UICheckPopup>(UIType.CheckPopup)
        │     .InitData(标题, 正文, 2按钮, Action=领取, Action=null)
        ├─ 路线B（备选）UICustomDramaDyn(剧情行ID) + SetOptionCall + OpenUI
@@ -41,10 +41,12 @@ fragments:                          # 预设送几个
                   └─ v0.2：接入真实物品发放 API（等 YunLan_GameApi.txt 定点选型）
 ```
 
-**弹窗互斥语义**：`popupActive` 置位期间（含回调前），后续走步不再触发 →
-等价"游戏事件队列每步只触发 1 个"的手动实现；后续如验证
-`WorldMapEventMgr.AddGridEvent(GetPoint(), type, null, false, true)` 的
-type=6 行为（软甜废 TestWorld 实测参数），可切换为游戏原生队列。
+**每步一任务语义（v7.3.2，用户定义）**：走一步只允许触发一个任务——
+触发前检查游戏弹窗占用（`DramaTool.isOpenDrama` ＋ `UIMgr.GetUI` 轮询
+10 个任务/文本弹窗类型）：**其他任务弹窗出现 → 本步直接不触发**（不排队、
+不补开、无超时强开）；屏幕空闲的后续步骤仍可再触发。判定前等 15 tick
+（让同一步的游戏任务先弹出来）。`grantDone`＝本局只发放一次。
+（曾实现"排队等空闲再开"，用户澄清为"本步不触发"。）
 
 ## 3. 物品发放（第二片的前置）
 

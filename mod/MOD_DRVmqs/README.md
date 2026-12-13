@@ -1,4 +1,4 @@
-# 云岚仙缘 · MelonLoader 直载模组（v7.3.1 ＝ 弹窗排队：等其他任务弹窗关完再开）
+# 云岚仙缘 · MelonLoader 直载模组（v7.3.2 ＝ 每步一任务：他任务弹窗开着则本步不触发）
 
 不借任何人的 cache，不打开模组编辑器。dll 自带 `MelonInfo`，由 MelonLoader
 从游戏目录 `Mods\` 直接加载——与 GGBH_MOD 同一条通道（证据：
@@ -94,6 +94,13 @@ ASCII——中文曾在 cmd 里引发行偏移错乱（`pAssemblyGenerator` 伪�
 
 ## 说明
 
+- **v7.3.2 每步一任务语义（用户澄清：不是排队等，是本步不触发）＋版本号进
+  游戏描述＋正名【武技/灵技】**：走步触发改为"武装 → 15 tick 判定"——
+  `DramaTool.isOpenDrama` ＋ `UIMgr.GetUI` 十类弹窗任一占用 → **本步直接跳过**
+  （不排队、不补开、无 30 秒强开），屏幕空闲的后续步骤仍可触发；开成功/失败
+  均置 `grantDone`（每局只发放一次）。**规则（用户定）：每次更新必须同步 bump
+  游戏内描述里的版本号**——`ModExportData.cache` 的 `desc` 以 `vX.Y.Z · `
+  开头且 `ver` 字段同步。系统正名【武技/灵技】（SkillDesign.md 同步）。
 - **v7.3.1 弹窗排队（实测反馈：弹窗成功，但与其他任务弹窗同时冒出）**：
   首步弹窗改为**入队** `popupQueue`，每次心跳 `PumpPopupQueue` 只在**屏幕空闲**
   时开下一个——占用检测＝`DramaTool.isOpenDrama` 静态标志 ＋ `UIMgr.GetUI`
