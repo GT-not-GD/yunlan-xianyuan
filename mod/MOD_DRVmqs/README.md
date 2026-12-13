@@ -1,4 +1,4 @@
-# 云岚仙缘 · MelonLoader 直载模组（v7.3.0 ＝ 可成长技能 v0.1：走步→游戏原生弹窗→领取）
+# 云岚仙缘 · MelonLoader 直载模组（v7.3.1 ＝ 弹窗排队：等其他任务弹窗关完再开）
 
 不借任何人的 cache，不打开模组编辑器。dll 自带 `MelonInfo`，由 MelonLoader
 从游戏目录 `Mods\` 直接加载——与 GGBH_MOD 同一条通道（证据：
@@ -94,6 +94,16 @@ ASCII——中文曾在 cmd 里引发行偏移错乱（`pAssemblyGenerator` 伪�
 
 ## 说明
 
+- **v7.3.1 弹窗排队（实测反馈：弹窗成功，但与其他任务弹窗同时冒出）**：
+  首步弹窗改为**入队** `popupQueue`，每次心跳 `PumpPopupQueue` 只在**屏幕空闲**
+  时开下一个——占用检测＝`DramaTool.isOpenDrama` 静态标志 ＋ `UIMgr.GetUI`
+  轮询 10 个任务/文本弹窗类型（CheckPopup、CheckPopup1、TextInfo、
+  TextInfoLong、TextInfoLongWindow、DramaDialogue、DramaFortuitous、
+  IntoGameDrama、GetReward、StartGameTip）。被占用就推迟（状态变化才写探针），
+  **占用满 30 秒强开**防误判死锁；开失败转队尾重试、连续 3 次降级提示。
+  首个占用弹窗会连带 dump 其 bool 属性（`ui open sample` 行）供下轮精化
+  开/关判定。实测 `InitData(String,String,Int32,Action,Action)` args=5 ✓
+  （YunLan_Skill.txt：`enqueued → busy/wait → opened`）。
 - **v7.3.0 可成长技能 v0.1（走一步 → 游戏原生弹窗 → 领取；正式内容制作开篇）**：
   按用户新阶段指示——新功能一律**游戏原生弹窗**、弃黑色弹窗，并遵守"每步最多
   触发 1 个"语义。首步移动改调 `UICheckPopup`（软甜废 TestUI 反解模板：
