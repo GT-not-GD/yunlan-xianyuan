@@ -1,4 +1,4 @@
-# 云岚仙缘 · MelonLoader 直载模组（v7.3.2 ＝ 每步一任务：他任务弹窗开着则本步不触发）
+# 云岚仙缘 · MelonLoader 直载模组（v7.4.0 ＝ 游戏原生事件队列：AddGridEvent 注册，游戏决定何时触发）
 
 不借任何人的 cache，不打开模组编辑器。dll 自带 `MelonInfo`，由 MelonLoader
 从游戏目录 `Mods\` 直接加载——与 GGBH_MOD 同一条通道（证据：
@@ -70,7 +70,8 @@ ASCII——中文曾在 cmd 里引发行偏移错乱（`pAssemblyGenerator` 伪�
 | `YunLan_Tick.txt` | **每 10 秒一行的走位状态**（point/last——证明 GetPoint 是否在变） |
 | `YunLan_Move_Event.txt` | **移动事件是否触发＋提示成败** |
 | `YunLan_GameApi.txt` | **游戏 API 一次性 dump**（弹窗/剧情/事件/发奖签名＋物品方法扫描，v0.2 选型依据） |
-| `YunLan_Skill.txt` | **技能流程日志**（状态载入、弹窗尝试与失败原因、领取回调） |
+| `YunLan_Skill.txt` | **技能流程日志**（状态载入、注册/触发/弹窗尝试与失败原因、领取回调） |
+| `YunLan_GridEvent.txt` | **地图事件对象全成员 dump**（回调接线依据，v7.4.0 起） |
 | `YunLan_Skill.state` | 技能/碎片持久化（与探针同目录） |
 | `YunLan_Popup.txt` | **对话框创建/弹出行＋字体状态**（font=NULL＝面板在但字看不见） |
 | `YunLan_DramaApi.txt` | 游戏原生剧情对话 API 转储（下一步换原生对话框用） |
@@ -94,6 +95,16 @@ ASCII——中文曾在 cmd 里引发行偏移错乱（`pAssemblyGenerator` 伪�
 
 ## 说明
 
+- **v7.4.0 游戏原生事件队列（用户定：由游戏来决定）**：不再手动轮询判定，
+  改为把一次性任务**注册进游戏自己的地图事件系统**——`AddGridEvent(当前格,
+  type=6, DataObjectData=null, false, true)`（实参模式取自软甜废 TestWorld 的
+  IL 反解，当初裸调失败就是参数没构造对）。链路就绪时注册一次＋每步跟随到
+  当前所站格（他事件占格则跳过）；**触发回调接到事件对象的 Action 字段/
+  属性上**，游戏何时触发＝我们何时弹窗（触发即直开，不再判定占用）。事件
+  对象全成员 dump → `YunLan_GridEvent.txt`（下轮按真实回调面精化接线）；
+  dump 清单增补 EventsMgr/MapEventBase/EventData/DataObjectData。注册抛异常
+  → 本局自动回落 v7.3.2 手动触发（每步一任务判定保留为兜底）。
+  **版本号规则（用户定）**：每次更新 desc 以 `vX.Y.Z · ` 开头且 ver 同步。
 - **v7.3.2 每步一任务语义（用户澄清：不是排队等，是本步不触发）＋版本号进
   游戏描述＋正名【武技/灵技】**：走步触发改为"武装 → 15 tick 判定"——
   `DramaTool.isOpenDrama` ＋ `UIMgr.GetUI` 十类弹窗任一占用 → **本步直接跳过**

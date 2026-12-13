@@ -30,8 +30,9 @@ fragments:                          # 预设送几个
 ## 2. 触发流（v0.1 = 第一片）
 
 ```
-地图走一步（GetPoint 变化，已有实现）
-  └─ 触发判定（15 tick 后）：他任务弹窗占用 → **本步直接跳过**；空闲 → 游戏原生弹窗
+链就绪 → AddGridEvent(当前格, 6, null, false, true) 注册进游戏事件队列（v7.4.0）
+  └─ **游戏决定何时触发**（他任务占格/占步则轮不到我们）→ 回调 → 游戏原生弹窗
+     （注册失败 → 回落 v7.3.2 手动每步判定）
        ├─ 路线A（首选）UICheckPopup：g.ui.OpenUI<UICheckPopup>(UIType.CheckPopup)
        │     .InitData(标题, 正文, 2按钮, Action=领取, Action=null)
        ├─ 路线B（备选）UICustomDramaDyn(剧情行ID) + SetOptionCall + OpenUI
