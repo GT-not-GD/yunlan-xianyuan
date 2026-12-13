@@ -1231,9 +1231,9 @@ public class YunLanMod : MelonMod
     {
         EnsureSkillState();
         if (!apiDumped) DumpGameApi();
-        if (popupActive) { SkillProbe("popup skip active step=" + stepCount + " pt=" + point); return; }
+        if (popupActive) { SkillProbe("popup skip active step=" + tickCount + " pt=" + point); return; }
         StringBuilder log = new StringBuilder();
-        log.AppendLine("popup try step=" + stepCount + " pt=" + point);
+        log.AppendLine("popup try step=" + tickCount + " pt=" + point);
         if (!TryCheckPopup(log))
         {
             log.AppendLine("CheckPopup FAIL -> tip fallback");
