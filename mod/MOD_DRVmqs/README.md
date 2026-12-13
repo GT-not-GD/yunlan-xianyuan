@@ -1,4 +1,4 @@
-# 云岚仙缘 · MelonLoader 直载模组（v7.4.5 ＝ 修复字典枚举解包：hasRow 检测/字典取样此前恒 False）
+# 云岚仙缘 · MelonLoader 直载模组（v7.4.6 ＝ 自定义技能书三表齐发：补全行字段＋自造 ItemProps 书＋LocalText 命名）
 
 不借任何人的 cache，不打开模组编辑器。dll 自带 `MelonInfo`，由 MelonLoader
 从游戏目录 `Mods\` 直接加载——与 GGBH_MOD 同一条通道（证据：
@@ -94,6 +94,19 @@ ASCII——中文曾在 cmd 里引发行偏移错乱（`pAssemblyGenerator` 伪�
 探针全无 → 截黑窗图。
 
 ## 说明
+
+- **v7.4.6【自定义技能书落地】三表齐发（2026-12-13 GitHub 逆向取证）**：
+  从 `4azuo/GuiGuBaHuang-ModLib`（鬼谷八荒 mod 框架文档）与 `creater0822/TOI_Mods`
+  实装 mod 取得三份铁证——① **原生 GameItemReward 行 12 字段**（31,844 行全量
+  下载比对）：我们缺 `group/firstRewardGroup/layMax/noLuckAffect` 四字段，按
+  原生众数补齐（group=1, layMax=-1, firstRewardGroup=0, noLuckAffect=0），
+  `id=rewardID` 为 mod 社区通行写法（Malware mod 同款，实测能领）；
+  ② **ItemProps 自造书**（17 字段照抄 Malware 实装行）：id=973000003、
+  className=110（秘籍类）、icon=baicaojing（原生图标库在册）；
+  ③ **LocalText 命名**（key/ch 两行）：`云岚·武技秘籍`＋效果描述——
+  领取后背包里出现**我们自己命名的技能书**，不再是无感的 item10001。
+  另证：`rewardIDs` 字典按 rewardID 索引（函数串 `rewardCount_973000001_1` 无误）；
+  背包＝`unitData.propData.AddProps(id,n)`（备选直发通道，缓存路线失败时启用）。
 
 - **v7.4.5【测量 bug 热修】EnumerateKeys 解包 KeyValuePair（2026-12-13 自查）**：
   Dictionary 枚举产出的是 `KeyValuePair`2` 整体——v7.4.3 的 `DumpRewardRowCheck`
