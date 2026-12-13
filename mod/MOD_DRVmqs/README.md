@@ -1,4 +1,4 @@
-# 云岚仙缘 · MelonLoader 直载模组（v7.4.6 ＝ 自定义技能书三表齐发：补全行字段＋自造 ItemProps 书＋LocalText 命名）
+# 云岚仙缘 · MelonLoader 直载模组（v7.4.7 ＝ 发行 zip 带上 cache＋部署字节数硬校验：上轮三表包没进游戏目录）
 
 不借任何人的 cache，不打开模组编辑器。dll 自带 `MelonInfo`，由 MelonLoader
 从游戏目录 `Mods\` 直接加载——与 GGBH_MOD 同一条通道（证据：
@@ -94,6 +94,16 @@ ASCII——中文曾在 cmd 里引发行偏移错乱（`pAssemblyGenerator` 伪�
 探针全无 → 截黑窗图。
 
 ## 说明
+
+- **v7.4.7【部署断链修复】zip 带 cache＋硬校验（2026-12-14 实测 GameApi-5 定位）**：
+  实测三结论——① `cache check bytes=690 hasRow=True`：游戏目录里还是
+  **v7.4.3 的旧包**（711 B 密文），v7.4.6 三表包**从没部署进去**（发行 zip 的
+  排除规则把 `*.cache` 也排了，解压构建时源文件缺失、`[pkg]` 拷贝失败但构建
+  继续）→ 领取发的仍是旧 item10001；② `rewardIDs … has973000001=True`：
+  **行加载本身没问题**（v7.4.5 修完枚举后首次可信读数）；③ 弹窗正常开
+  （`popupActive=True`，skip 行是防重复开的正确行为）。修复：**zip 收录
+  ModExportData.cache**、build.bat 拷贝前后**字节数比对**（`[pkg] OK (dll+cache NB)`
+  /`FAIL size`/`FAIL no source cache`）、grid 注册异常补打 inner exception。
 
 - **v7.4.6【自定义技能书落地】三表齐发（2026-12-13 GitHub 逆向取证）**：
   从 `4azuo/GuiGuBaHuang-ModLib`（鬼谷八荒 mod 框架文档）与 `creater0822/TOI_Mods`
