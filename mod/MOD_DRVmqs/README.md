@@ -1,4 +1,4 @@
-# 云岚仙缘 · MelonLoader 直载模组（v7.4.3 ＝ 弹窗改【武技/灵技】措辞＋去黑框＋Item 表定向 dump）
+# 云岚仙缘 · MelonLoader 直载模组（v7.4.4 ＝ 全表名清单＋部署缓存直读核对＋集合计数取样＋物品表定向命中）
 
 不借任何人的 cache，不打开模组编辑器。dll 自带 `MelonInfo`，由 MelonLoader
 从游戏目录 `Mods\` 直接加载——与 GGBH_MOD 同一条通道（证据：
@@ -94,6 +94,17 @@ ASCII——中文曾在 cmd 里引发行偏移错乱（`pAssemblyGenerator` 伪�
 探针全无 → 截黑窗图。
 
 ## 说明
+
+- **v7.4.4【数据行为何没加载】四件套（2026-12-13 探针 GameApi-4 分析）**：
+  `rewardIDs` 5204 行全是原生、我们的 `973000001` 没进 conf → ① `DumpConfNames`
+  全表属性名分块输出（拿全表地图，定向 cap60 仍被声明序截断）；②
+  `DumpCacheDeployCheck`＋内联 `DecryptModCache`/`ContainsBytes`（密钥字节数组、纯
+  ASCII）：直读游戏目录 `ModExportData/*/ModExportData.cache`，报
+  `hasRow973000001`＋`YunLan`——数据行到底有没有部署落盘，一测便知；③
+  `DumpSampleRows` v2：表的全部集合成员逐个报 `Count`＋有货取样（旧版只看第一个
+  空壳字典）；④ `DumpConfTargeted` 加 `ConfItem*/ConfProps*` 类型命中、cap 60。
+  精确类型加 `ModImportTool/UnitInfoData/DataObject/DataUnit/PropsData`（背包假设
+  `UnitInfoData.itemProps`）；`DumpTypeSig` 尾部列举实例属性 cap60。
 
 - **v7.4.3【武技/灵技】措辞＋移除黑框＋定向 dump（用户：要领的是我们自己做的
   技能书；开局黑框 worldevent 别再显示）**：① 弹窗标题/领取提示改为
