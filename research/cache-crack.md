@@ -124,3 +124,32 @@
    从 fat 尾反向填充；再攻 name/author/desc 值区。
 3. v6c：.NET Random 全域＋xorshift 全2^32（C）＋ChaCha/Salsa(key=hash候选)。
 4. 生成器 native 线见 il2cpp-crack.md（invoker 墙结论）。
+
+## ⭐布局 v2 ＋ items 区破解（2026-12-04 实测定案）
+
+**布局 v2（7 unique 族全验证，旧布局[33:49)/[66:75) 作废）**：
+```
+[0:26)   {"projectData":{"soleID":"
+[26:53)  soleID 27字符（21固定+6变体）
+[53:69)  ","createTicks":
+[69:87)  ticks 18位（首2位'63'，全族共享ks[69:71)）
+[87:96)  ,"name":"
+[96:402) 中段17字段（JSON序，链终点401）
+[402:413) },\"items\":{   （crib实为11字节，key起点413）
+[413:1238) items 8条目（键=包内相对路径，值={"length":N,"md5":"H"}，序=OS walk序）
+[1238)   }
+[1239:1265) ,"modNamespace":"<ns>"}}
+```
+- ProjectData 17字段权威序（metadata fs57562）：soleID(i64?str) createTicks(i64) name author desc ver autoSave isCreateNPC excelEncrypt exportVer visibleState openCode accountID(i64) publishedFileID(i64) curUpdateDesc tags(List) addPreviewPaths(List)
+- closers=2；items schema=`{"length":N,"md5":"<32hex>"}`；键路径含 `#U8fd9#U4e2a...` 转义原样
+- z23=字节级fat拷贝（ns改YunLan）；e6h=624B独立包；soft=20734B超大包
+
+**ks 覆盖（research/ks_fat.bin + ks_fat.known，916/1265）**：
+- 已知 [0:26) [53:71) [87:96) [402:1265)
+- 缺口 [26:53) soleID27（全库21字节滑窗扫描0命中=生成值）、[71:87) ticks末16字节（subsec枚举未破）、[96:402) 中段（见下）
+
+**[96:402) 中段欠定分析**：反向链（从402按字段序 addPrev→tags→cud→pfid→aid→oc→vs→ev→excel→iscn→auto→ver→desc→author→name→96）结构全对（crib长度/引号规则/逗号规则均已定案），但 [96:402) 全fresh无冲突→单和式方程多自由度（desc/ver/bools/aid/oc/vs/ev 长度未知）→纯fat无法定；跨文件反填被长度发散阻断（name长度不同→后续位置全移）。crib 规则：prev=数字/bool→逗号开头；prev=字符串→引号开头（该引号=prev的闭引号）；publishedFileID=15字符（crib=19非18）。
+
+**ticks [71:87)**：顺序枚举（/tmp/ticks_brute.c，sec∈[6.3e10,6.46e10)×10^7 subsec=0）0命中→subsec≠0；末7位0跨族假设False。
+
+**写入策略（满ks后）**：自有cache≤1265B任意值按位置覆盖即成；等长替换零位移；超长用长文件walk扩覆盖。
