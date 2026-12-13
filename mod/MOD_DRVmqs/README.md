@@ -87,6 +87,16 @@ ASCII——中文曾在 cmd 里引发行偏移错乱（`pAssemblyGenerator` 伪�
 
 ## 说明
 
+- **cache 真算法重建（加密全解后，取代 XOR 尾补丁）**：ModExportData.cache
+  加密已彻底破解（`research/cache_crypto.py`：21B 头＝validationKey XOR 3
+  ＋ 23B 滚动加法 `modEncryPassword`；8/8 真实样本＋往返恒等验证，算法源
+  自开源 `toi` 工具 EncryptTool.cs）。此前 v7.2.3 的 XOR 尾补丁在真算法下
+  解出垃圾（pt@1240 utf-8 炸＝游戏必拒收，与 v7.2.2 的
+  `JsonReaderException` 同类死法），已全量重建为**自有身份**：
+  soleID/author=`YunLan`、name=`【大世界移动事件】云岚仙缘`（＝
+  PackageName.txt）、accountID=publishedFileID=0（不再借 fat 工坊 ID）、
+  ns=`YunLan`（对齐 `YunLan.ModMain`）、exportVer=416 沿用已实测值、
+  items={}、536B。打包器＝`research/mod_pack.py`（对标 `toi mod pack`）。
 - **列表行实验（v7.2.3 关键一测）**：cache 改用 **fat 基底**（Fatury 的
   cache 在游戏里实测能加载＝明文合法），尾部25字节等长替换
   `modNamespace: Fatury→YunLan`（6字符等长，零布局位移；密钥流从 fat
@@ -119,8 +129,8 @@ ASCII——中文曾在 cmd 里引发行偏移错乱（`pAssemblyGenerator` 伪�
   来自 Fatury.dll TypeDef 实锤；**等长替换**（Fatury/YunLan 均6字符→
   文件1265B 不变、结构零位移），密钥流[1240:1265)从 fat 自身已知明文
   直解。游戏入口类 `MOD_YunLan.ModMain` → **`YunLan.ModMain`**（与
-  cache ns 对齐）。cache 内部 name/author/soleID 暂沿用 fat（列表显示
-  走文件夹名＝自有命名；完全自有身份待明文全解后替换）。
+  cache ns 对齐）。cache 内部 name/author/soleID 原暂沿用 fat——
+  **明文已全解，已替换为自有身份（见本节首条）**。
 - **v7.2.2 自签 cache＋纯勾选控制**：尾锚法锻造 `ModExportData.cache`——
   官方模板 modkit 的命名空间 `ModNamespace` 源码实锤 → 模板 cache 尾部
   31 字节密钥流直接可解 → 只改签 `modNamespace=MOD_YunLan`（loader 执行

@@ -15,7 +15,7 @@
 ## 当前状态
 
 - **位置轨**：已验收（样例模组进游戏列表）
-- **管线轨**：免编辑器路线就绪——`mod/MOD_DRVmqs/build.bat` 一键编译＋打包进 `ModExportData\Mod_DRVmqs`（借样例 cache 做身份证），待本机实测
+- **管线轨**：免编辑器路线就绪——`mod/MOD_DRVmqs/build.bat` 一键编译＋打包进 `ModExportData\【大世界移动事件】云岚仙缘`；**cache 加密已破解**（research/cache_crypto.py，21B 头＋23B 滚动加法），自有身份 cache 已重建（ns=YunLan、536B，不再借样例身份证），待本机实测
 - **内容轨**：参考模组解剖完成，走 **DLL 运行时注入** 路线（绕开加密数据表），见 `mod/references/README.md`
 
 ## 历史
