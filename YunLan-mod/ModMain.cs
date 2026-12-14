@@ -7,7 +7,7 @@ using UnityEngine.UI;
 using MelonLoader;
 
 // ============================================================================
-// YunLan mod v7.5.5 - MelonLoader direct-load route (own identity, no cache).
+// YunLan mod v7.6.0 - MelonLoader direct-load route (own identity, no cache).
 //
 // Design lessons (v7.1.3 - v7.1.8 on-device evidence):
 //   - compile refs MUST be the Unhollowed proxy (MelonLoader\Managed):
@@ -97,10 +97,10 @@ public class YunLanMod : MelonMod
     /// <summary>Write probe as soon as ML loads us (earliest "code is alive" signal)</summary>
     public override void OnApplicationStart()
     {
-        WriteProbe("YunLan_ML_Loaded.txt", "v7.5.5 MelonLoader loaded: YunLan");
+        WriteProbe("YunLan_ML_Loaded.txt", "v7.6.0 MelonLoader loaded: YunLan");
         // Use ML's own logger: UnityEngine.Debug has assembly-binding risk
         // under IL2CPP (MissingMethodException observed on device in v7.1)
-        MelonLogger.Msg("[YunLan] v7.5.5 MelonLoader direct-load OK");
+        MelonLogger.Msg("[YunLan] v7.6.0 MelonLoader direct-load OK");
         try
         {
             if (DumpDiag()) diagDone = true;
@@ -122,6 +122,8 @@ public class YunLanMod : MelonMod
         catch
         {
         }
+        // v7.6.0: native realize (CanWu) hooks - cost swap + flow probes
+        TryInitHarmony();
     }
 
     /// <summary>Primary heartbeat: ML native per-frame callback. Native try/catch
@@ -1093,7 +1095,7 @@ public class YunLanMod : MelonMod
     // Design doc: SkillDesign.md. Probes: YunLan_GameApi.txt / YunLan_Skill.txt.
     // Black panel popup is retired for this flow (user requirement: game popup).
 
-    private void SkillProbe(string content)
+    private static void SkillProbe(string content)
     {
         WriteProbe("YunLan_Skill.txt", "[v7.5.5] " + content);
     }
@@ -2375,6 +2377,61 @@ public class YunLanMod : MelonMod
         InjectBattleRow("battleSkillValue", "ConfBattleSkillValueItem", 973000114, new string[] {
             "id=973000114", "key=&973000101_mpCost", "value1=0", "value2=0", "value3=0", "value4=0", "value5=0", "value6=0", "value7=0", "value8=0", "value9=0", "value10=0",
             "valueMon=Disable", "colorBind=0", "icon=lingli", "valueScale=x1|f0" });
+        // v7.6.0: native realize support - prefix pool (4 designed affixes)
+        // + bonus value rows (the ladders D applies) + reference fields.
+        InjectRowToItems("battleSkillPrefixValue", "ConfBattleSkillPrefixValueItem", 973000201, new string[] {
+            "id=973000201", "skillType=1", "skillID=973000101", "number=1", "require=0", "multi=1",
+            "basRequire=&zizhiAdd_2", "talent=&talentZuoAdd_1", "abilityPoint=0",
+            "weight1=30", "weight2=30", "weight3=30", "weight4=30", "weight5=30", "weight6=30",
+            "weight7=30", "weight8=30", "weight9=30", "weight10=30", "weight11=30",
+            "desc=prefix_desc973000201", "equipEffect=0", "skillEffect=0",
+            "prefixKey=&973000101_w_fengrui", "selectType=1" });
+        InjectRowToItems("battleSkillPrefixValue", "ConfBattleSkillPrefixValueItem", 973000202, new string[] {
+            "id=973000202", "skillType=1", "skillID=973000101", "number=2", "require=0", "multi=1",
+            "basRequire=&zizhiAdd_2", "talent=&talentZuoAdd_1", "abilityPoint=0",
+            "weight1=30", "weight2=30", "weight3=30", "weight4=30", "weight5=30", "weight6=30",
+            "weight7=30", "weight8=30", "weight9=30", "weight10=30", "weight11=30",
+            "desc=prefix_desc973000202", "equipEffect=0", "skillEffect=0",
+            "prefixKey=&973000101_w_range", "selectType=1" });
+        InjectRowToItems("battleSkillPrefixValue", "ConfBattleSkillPrefixValueItem", 973000203, new string[] {
+            "id=973000203", "skillType=1", "skillID=973000101", "number=3", "require=0", "multi=1",
+            "basRequire=&zizhiAdd_2", "talent=&talentZuoAdd_1", "abilityPoint=0",
+            "weight1=30", "weight2=30", "weight3=30", "weight4=30", "weight5=30", "weight6=30",
+            "weight7=30", "weight8=30", "weight9=30", "weight10=30", "weight11=30",
+            "desc=prefix_desc973000203", "equipEffect=0", "skillEffect=0",
+            "prefixKey=&973000101_w_cd", "selectType=1" });
+        InjectRowToItems("battleSkillPrefixValue", "ConfBattleSkillPrefixValueItem", 973000204, new string[] {
+            "id=973000204", "skillType=1", "skillID=973000101", "number=4", "require=0", "multi=1",
+            "basRequire=&zizhiAdd_2", "talent=&talentZuoAdd_1", "abilityPoint=0",
+            "weight1=30", "weight2=30", "weight3=30", "weight4=30", "weight5=30", "weight6=30",
+            "weight7=30", "weight8=30", "weight9=30", "weight10=30", "weight11=30",
+            "desc=prefix_desc973000204", "equipEffect=0", "skillEffect=0",
+            "prefixKey=&973000101_w_mp", "selectType=1" });
+        InjectBattleRow("battleSkillValue", "ConfBattleSkillValueItem", 973000121, new string[] {
+            "id=973000121", "key=&973000101_w_fengrui",
+            "value1=2", "value2=4", "value3=6", "value4=8", "value5=10", "value6=12", "value7=14", "value8=16", "value9=18", "value10=20",
+            "valueMon=Disable", "colorBind=1", "icon=shanghaiweili", "valueScale=x1|f0" });
+        InjectBattleRow("battleSkillValue", "ConfBattleSkillValueItem", 973000122, new string[] {
+            "id=973000122", "key=&973000101_w_range",
+            "value1=50", "value2=100", "value3=150", "value4=200", "value5=250", "value6=300", "value7=350", "value8=400", "value9=450", "value10=500",
+            "valueMon=Disable", "colorBind=1", "icon=fanwei", "valueScale=x1|f0" });
+        InjectBattleRow("battleSkillValue", "ConfBattleSkillValueItem", 973000123, new string[] {
+            "id=973000123", "key=&973000101_w_cd",
+            "value1=25", "value2=50", "value3=75", "value4=100", "value5=125", "value6=150", "value7=175", "value8=200", "value9=225", "value10=250",
+            "valueMon=Disable", "colorBind=1", "icon=jinenglengque", "valueScale=x1|f0" });
+        InjectBattleRow("battleSkillValue", "ConfBattleSkillValueItem", 973000124, new string[] {
+            "id=973000124", "key=&973000101_w_mp",
+            "value1=1", "value2=2", "value3=3", "value4=4", "value5=5", "value6=6", "value7=7", "value8=8", "value9=9", "value10=10",
+            "valueMon=Disable", "colorBind=1", "icon=lingli", "valueScale=x1|f0" });
+        TryRefBattleFields();
+        ConfRowLog("battleSkillValue", 973000121);
+        ConfRowLog("battleSkillValue", 973000124);
+        ConfSampleLog("battleSkillPrefixValue", 3);
+        ConfSampleLog("battleSkillPrefixLevel", 6);
+        ConfSampleLog("battleSkillPrefixName", 3);
+        ConfSampleLog("battleSkillRealizeCost", 3);
+        ConfHasIdLog("itemProps", 5021462);
+        ConfHasIdLog("itemProps", 973000004);
         ValueProbe("post-inject");
         // Phase 1b: verdict again after injection
         ConfRowLog("battleSkillAttack", SID);
@@ -2404,6 +2461,10 @@ public class YunLanMod : MelonMod
                 return;
             }
             MelonLogger.Msg("[YunLan] learn: CreateSkillData(973000101,1) ok data=" + sdata.GetType().Name);
+            // v7.6.0: roll the initial prefix set, then bake bonuses into the
+            // four BattleSkillValue rows (desc + battle &key& read the same rows).
+            PrefixAutoDraw(sdata);
+            RewriteValuesFromPrefixes(sdata, "learn");
         }
         catch (Exception e)
         {
@@ -2448,6 +2509,7 @@ public class YunLanMod : MelonMod
             try { n = ((System.Collections.ICollection)added).Count; } catch { }
             MelonLogger.Msg("[YunLan] learn 973000101 grade1 added=" + n);
             SkillProbe("learn ok sid=973000101 grade=1 added=" + n);
+            GrantFragments(pd, 100);   // v7.6.0: realize material for our skill
             if (added != null)
             {
                 int i = 0;
@@ -2474,6 +2536,761 @@ public class YunLanMod : MelonMod
         }
         DumpActionMartials("after-learn");
     }
+
+    // ---------------- v7.6.0: native realize (CanWu) support ----------------
+    // Flow (names read from the reference assembly):
+    //   UIMartialTrain/UIMartialUpGrade btnRealize -> UIMartialRealize popup ->
+    //   OnRealizeClick -> UnitActionMartialRealize(actionMartialData) ->
+    //   OnCreate (martialData + realm cost row) -> CostItem (consume).
+    // Every handler is gated on baseID == 973000101 so vanilla skills keep
+    // their native sand cost and pools. No CJK in this file (ASCII rule).
+
+    private const int RealizeSid = 973000101;
+    private const int FragId = 973000004;
+    private static int realizeUiLogs;
+
+    /// <summary>Install the realize hooks (ctor/OnCreate postfix + CostItem
+    /// prefix swap the realm cost row to our fragment; the UI/flow methods
+    /// only log probes and re-apply our value rows).</summary>
+    private void TryInitHarmony()
+    {
+        try
+        {
+            HarmonyLib.Harmony h = new HarmonyLib.Harmony("com.yunlan.skill.realize");
+            int n = 0;
+            MethodInfo postInit = typeof(YunLanMod).GetMethod("RealizeActionInitPostfix", BindingFlags.Static | BindingFlags.NonPublic);
+            MethodInfo preSwap = typeof(YunLanMod).GetMethod("RealizeCostSwapPrefix", BindingFlags.Static | BindingFlags.NonPublic);
+            MethodInfo postProbe = typeof(YunLanMod).GetMethod("RealizeCostProbePostfix", BindingFlags.Static | BindingFlags.NonPublic);
+            Type ta = FindType("UnitActionMartialRealize");
+            if (ta != null)
+            {
+                foreach (ConstructorInfo ci in ta.GetConstructors(BindingFlags.Public | BindingFlags.Instance))
+                {
+                    if (ci.GetParameters().Length != 1) continue;
+                    h.Patch(ci, null, new HarmonyLib.HarmonyMethod(postInit));
+                    n++;
+                    break;
+                }
+                MethodInfo m1 = FindMethodBySig(ta, "OnCreate", 0);
+                if (m1 != null) { h.Patch(m1, null, new HarmonyLib.HarmonyMethod(postInit)); n++; }
+                MethodInfo m2 = FindMethodBySig(ta, "CostItem", 0);
+                if (m2 != null) { h.Patch(m2, new HarmonyLib.HarmonyMethod(preSwap), new HarmonyLib.HarmonyMethod(postProbe)); n++; }
+                else MelonLogger.Msg("[YunLan] realize hooks: CostItem not found");
+            }
+            else MelonLogger.Msg("[YunLan] realize hooks: UnitActionMartialRealize missing");
+            Type tr = FindType("UIMartialRealize");
+            if (tr != null)
+            {
+                MethodInfo m3 = FindMethodBySig(tr, "OnRealizeClick", 0);
+                if (m3 != null) { h.Patch(m3, new HarmonyLib.HarmonyMethod(typeof(YunLanMod).GetMethod("RealizeClickPrefix", BindingFlags.Static | BindingFlags.NonPublic)), null); n++; }
+                MethodInfo m4 = FindMethodBySig(tr, "UpdateRealizeResult", 0);
+                if (m4 != null) { h.Patch(m4, null, new HarmonyLib.HarmonyMethod(typeof(YunLanMod).GetMethod("RealizeResultPostfix", BindingFlags.Static | BindingFlags.NonPublic))); n++; }
+                MethodInfo m5 = FindMethodBySig(tr, "UpdateUI", 0);
+                if (m5 != null) { h.Patch(m5, null, new HarmonyLib.HarmonyMethod(typeof(YunLanMod).GetMethod("RealizeUiProbePostfix", BindingFlags.Static | BindingFlags.NonPublic))); n++; }
+            }
+            else MelonLogger.Msg("[YunLan] realize hooks: UIMartialRealize missing");
+            Type ti = FindType("UIMartialInfo");
+            if (ti != null)
+            {
+                MethodInfo m6 = FindMethodBySig(ti, "InitData", 3);
+                if (m6 != null) { h.Patch(m6, null, new HarmonyLib.HarmonyMethod(typeof(YunLanMod).GetMethod("InfoInitDataPostfix", BindingFlags.Static | BindingFlags.NonPublic))); n++; }
+            }
+            MelonLogger.Msg("[YunLan] realize hooks installed=" + n);
+            SkillProbe("realize hooks installed=" + n);
+        }
+        catch (Exception e)
+        {
+            Exception ie = e.InnerException != null ? e.InnerException : e;
+            MelonLogger.Msg("[YunLan] realize hooks EX " + ie.GetType().Name + " " + ie.Message);
+            SkillProbe("realize hooks EX " + ie.GetType().Name + " " + ie.Message);
+        }
+    }
+
+    private static MethodInfo FindMethodBySig(Type t, string name, int paramCount)
+    {
+        if (t == null) return null;
+        BindingFlags F = BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.Static;
+        foreach (MethodInfo m in t.GetMethods(F))
+        {
+            if (m.Name != name) continue;
+            if (m.GetParameters().Length != paramCount) continue;
+            return m;
+        }
+        return null;
+    }
+
+    private static void RealizeActionInitPostfix(object __instance)
+    {
+        RealizeCostSwap(__instance, "init");
+    }
+
+    private static void RealizeCostSwapPrefix(object __instance)
+    {
+        RealizeCostSwap(__instance, "cost");
+    }
+
+    /// <summary>Replace the realm cost row with a clone that consumes our
+    /// fragment (973000004 x10). Clone keeps the vanilla row shared state
+    /// untouched; isCostItem is forced true because our learn flow grants a
+    /// stack of fragments up front.</summary>
+    private static void RealizeCostSwap(object act, string tag)
+    {
+        try
+        {
+            object md = GetMemberDeep(act, "martialData");
+            if (md == null)
+            {
+                MelonLogger.Msg("[YunLan] realize " + tag + ": martialData not ready");
+                return;
+            }
+            int baseId = AsIntMember(md, "baseID");
+            if (baseId != RealizeSid) return;
+            object cur = GetMemberDeep(act, "realizeCostItem");
+            object clone = null;
+            if (cur != null)
+            {
+                MethodInfo cm = null;
+                foreach (MethodInfo m in cur.GetType().GetMethods(BindingFlags.Public | BindingFlags.Instance))
+                {
+                    if (m.Name == "Clone" && m.GetParameters().Length == 0) { cm = m; break; }
+                }
+                if (cm != null) clone = cm.Invoke(cur, null);
+            }
+            if (clone == null)
+            {
+                MelonLogger.Msg("[YunLan] realize " + tag + ": cost clone failed (cur=" + (cur == null ? "null" : cur.GetType().Name) + ")");
+                return;
+            }
+            SetMemberDeep(clone, "item", FragId);
+            SetMemberDeep(clone, "num", 10);
+            SetMemberDeep(act, "realizeCostItem", clone);
+            SetMemberDeep(act, "isCostItem", true);
+            MelonLogger.Msg("[YunLan] realize " + tag + ": cost -> frag x10 (" + DescribeCost(clone) + ")");
+            SkillProbe("realize cost swap via " + tag + " item=" + FragId + " num=10");
+        }
+        catch (Exception e)
+        {
+            Exception ie = e.InnerException != null ? e.InnerException : e;
+            MelonLogger.Msg("[YunLan] realize " + tag + " swap EX " + ie.GetType().Name + " " + ie.Message);
+        }
+    }
+
+    private static void RealizeCostProbePostfix(object __instance)
+    {
+        try
+        {
+            object cost = GetMemberDeep(__instance, "realizeCostItem");
+            object ici = GetMemberDeep(__instance, "isCostItem");
+            MelonLogger.Msg("[YunLan] realize CostItem ran: " + DescribeCost(cost) + " isCostItem=" + (ici == null ? "?" : ici.ToString()));
+        }
+        catch { }
+    }
+
+    private static string DescribeCost(object cost)
+    {
+        if (cost == null) return "null";
+        object it = GetMemberDeep(cost, "item");
+        object nu = GetMemberDeep(cost, "num");
+        object mo = GetMemberDeep(cost, "money");
+        return "item=" + (it == null ? "?" : it.ToString()) + " num=" + (nu == null ? "?" : nu.ToString()) + " money=" + (mo == null ? "?" : mo.ToString());
+    }
+
+    private static void RealizeClickPrefix(object __instance)
+    {
+        try
+        {
+            object md = GetMemberDeep(__instance, "martialData");
+            int baseId = md != null ? AsIntMember(md, "baseID") : -1;
+            int pc = CountPrefixes(md);
+            MelonLogger.Msg("[YunLan] realize click: baseID=" + baseId + " prefixes=" + pc);
+            if (baseId == RealizeSid) SkillProbe("realize click ours prefixes=" + pc);
+        }
+        catch (Exception e)
+        {
+            MelonLogger.Msg("[YunLan] realize click probe EX " + e.GetType().Name + " " + e.Message);
+        }
+    }
+
+    private static void RealizeResultPostfix(object __instance)
+    {
+        try
+        {
+            object md = GetMemberDeep(__instance, "martialData");
+            int baseId = md != null ? AsIntMember(md, "baseID") : -1;
+            int pc = CountPrefixes(md);
+            MelonLogger.Msg("[YunLan] realize result: baseID=" + baseId + " prefixes=" + pc);
+            if (baseId != RealizeSid) return;
+            RewriteValuesFromPrefixes(md, "realize");
+            SkillProbe("realize reroll prefixes=" + pc);
+        }
+        catch (Exception e)
+        {
+            Exception ie = e.InnerException != null ? e.InnerException : e;
+            MelonLogger.Msg("[YunLan] realize result EX " + ie.GetType().Name + " " + ie.Message);
+        }
+    }
+
+    private static void RealizeUiProbePostfix(object __instance)
+    {
+        try
+        {
+            if (realizeUiLogs >= 8) return;
+            realizeUiLogs++;
+            object md = GetMemberDeep(__instance, "martialData");
+            int baseId = md != null ? AsIntMember(md, "baseID") : -1;
+            object tp = GetMemberDeep(__instance, "textCostProps");
+            object tt = GetMemberDeep(__instance, "textCostTitle");
+            object ci = GetMemberDeep(__instance, "goCostIcon");
+            string tps = "null";
+            if (tp != null)
+            {
+                object v = GetMemberDeep(tp, "text");
+                tps = v == null ? "null" : v.ToString();
+            }
+            string tts = "null";
+            if (tt != null)
+            {
+                object v = GetMemberDeep(tt, "text");
+                tts = v == null ? "null" : v.ToString();
+            }
+            MelonLogger.Msg("[YunLan] realize ui#" + realizeUiLogs + ": baseID=" + baseId + " costTitle='" + tts + "' costText='" + tps + "' iconGo=" + (ci == null ? "null" : ci.GetType().Name));
+            if (baseId == RealizeSid && realizeUiLogs <= 2) SkillProbe("realize ui ours title=" + tts + " text=" + tps);
+        }
+        catch { }
+    }
+
+    private static void InfoInitDataPostfix(object __0, object __1, object __2)
+    {
+        try
+        {
+            object md = __1 != null ? GetMemberDeep(__1, "data") : null;
+            if (md == null) return;
+            int baseId = AsIntMember(md, "baseID");
+            if (baseId != RealizeSid) return;
+            int pc = CountPrefixes(md);
+            MelonLogger.Msg("[YunLan] skill info open: baseID=" + baseId + " prefixes=" + pc);
+            SkillProbe("skill info open prefixes=" + pc);
+            RewriteValuesFromPrefixes(md, "info");
+        }
+        catch (Exception e)
+        {
+            MelonLogger.Msg("[YunLan] skill info probe EX " + e.GetType().Name + " " + e.Message);
+        }
+    }
+
+    /// <summary>Draw the first prefix set when CreateSkillData came back with
+    /// an empty pool. Signatures from the reference assembly: RandomPrefixs
+    /// (martialType, skillID, grade, level, seed) -> rows, SetPrefixsID
+    /// (martialData, int[]). Tries numbers first (SetPrefixID names its arg
+    /// "number"), then row ids when GetPrefixs stays empty.</summary>
+    private void PrefixAutoDraw(object sdata)
+    {
+        try
+        {
+            int before = CountPrefixes(sdata);
+            if (before > 0)
+            {
+                MelonLogger.Msg("[YunLan] prefix draw: already " + before + " prefixes");
+                SkillProbe("prefix draw skip already=" + before);
+                return;
+            }
+            object table = ConfGetTable("battleSkillPrefixValue");
+            if (table == null) { MelonLogger.Msg("[YunLan] prefix draw: table missing"); return; }
+            MethodInfo rp = null;
+            foreach (MethodInfo m in table.GetType().GetMethods(BindingFlags.Public | BindingFlags.Instance))
+            {
+                if (m.Name != "RandomPrefixs") continue;
+                if (m.GetParameters().Length == 5) { rp = m; break; }
+            }
+            if (rp == null) { MelonLogger.Msg("[YunLan] prefix draw: RandomPrefixs(5) missing"); SkillProbe("prefix draw no RandomPrefixs"); return; }
+            int seed = Environment.TickCount & 0x7fffffff;
+            int[][] typeAttempts = new int[][] { new int[] { 1 }, new int[] { 0 } };
+            for (int ai = 0; ai < typeAttempts.Length; ai++)
+            {
+                object rolled = null;
+                try { rolled = rp.Invoke(table, new object[] { typeAttempts[ai][0], RealizeSid, 1, 1, seed }); }
+                catch (Exception e)
+                {
+                    Exception ie = e.InnerException != null ? e.InnerException : e;
+                    MelonLogger.Msg("[YunLan] prefix draw: RandomPrefixs EX " + ie.GetType().Name + " " + ie.Message);
+                    SkillProbe("prefix draw RandomPrefixs EX " + ie.GetType().Name + " " + ie.Message);
+                    return;
+                }
+                if (rolled == null) { MelonLogger.Msg("[YunLan] prefix draw: rolled null (martialType=" + typeAttempts[ai][0] + ")"); continue; }
+                List<int> numbers = new List<int>();
+                List<int> ids = new List<int>();
+                foreach (object row in EnumerateKeys(rolled))
+                {
+                    object num = GetMemberDeep(row, "number");
+                    object idm = GetMemberDeep(row, "id");
+                    int nv = num != null ? Convert.ToInt32(num) : -1;
+                    int iv = idm != null ? Convert.ToInt32(idm) : -1;
+                    numbers.Add(nv);
+                    ids.Add(iv);
+                    MelonLogger.Msg("[YunLan] prefix draw row: id=" + iv + " number=" + nv + " (martialType=" + typeAttempts[ai][0] + ")");
+                }
+                if (numbers.Count == 0) { MelonLogger.Msg("[YunLan] prefix draw: 0 rows (martialType=" + typeAttempts[ai][0] + ")"); continue; }
+                MethodInfo sp = null;
+                foreach (MethodInfo m in table.GetType().GetMethods(BindingFlags.Public | BindingFlags.Instance))
+                {
+                    if (m.Name != "SetPrefixsID") continue;
+                    ParameterInfo[] ps = m.GetParameters();
+                    if (ps.Length == 2 && ps[1].ParameterType == typeof(int[])) { sp = m; break; }
+                }
+                if (sp == null) { MelonLogger.Msg("[YunLan] prefix draw: SetPrefixsID missing"); SkillProbe("prefix draw no SetPrefixsID"); return; }
+                try { sp.Invoke(table, new object[] { sdata, numbers.ToArray() }); }
+                catch (Exception e)
+                {
+                    Exception ie = e.InnerException != null ? e.InnerException : e;
+                    MelonLogger.Msg("[YunLan] prefix draw: SetPrefixsID(numbers) EX " + ie.GetType().Name + " " + ie.Message);
+                }
+                int after = CountPrefixes(sdata);
+                if (after == 0)
+                {
+                    try { sp.Invoke(table, new object[] { sdata, ids.ToArray() }); }
+                    catch (Exception e)
+                    {
+                        Exception ie = e.InnerException != null ? e.InnerException : e;
+                        MelonLogger.Msg("[YunLan] prefix draw: SetPrefixsID(ids) EX " + ie.GetType().Name + " " + ie.Message);
+                    }
+                    after = CountPrefixes(sdata);
+                }
+                MelonLogger.Msg("[YunLan] prefix draw: rolled=" + numbers.Count + " after=" + after);
+                SkillProbe("prefix draw rolled=" + numbers.Count + " after=" + after);
+                if (after > 0) return;
+            }
+        }
+        catch (Exception e)
+        {
+            Exception ie = e.InnerException != null ? e.InnerException : e;
+            MelonLogger.Msg("[YunLan] prefix draw EX " + ie.GetType().Name + " " + ie.Message);
+            SkillProbe("prefix draw EX " + ie.GetType().Name + " " + ie.Message);
+        }
+    }
+
+    /// <summary>Bake our four param prefixes into the four BattleSkillValue
+    /// rows. The base constants are fixed here (they are the values this mod
+    /// injects) so repeated runs stay idempotent: final = base +/- sum of the
+    /// bonus ladders (rows 121-124, prefixKey of prefix rows 201-204).
+    /// Desc placeholders and the &amp;key&amp; battle fields read the same
+    /// rows, so display and damage stay in sync.</summary>
+    private static void RewriteValuesFromPrefixes(object md, string tag)
+    {
+        try
+        {
+            if (md == null) return;
+            object prefixes = CallNoArg(md, "GetPrefixs");
+            if (prefixes == null) { MelonLogger.Msg("[YunLan] value rewrite[" + tag + "]: GetPrefixs null"); return; }
+            int[] baseDmg = new int[10] { 100, 100, 100, 100, 100, 100, 100, 100, 100, 100 };
+            int[] baseRange = new int[10] { 1000, 1000, 1000, 1000, 1000, 1000, 1000, 1000, 1000, 1000 };
+            int[] baseCd = new int[10] { 500, 500, 500, 500, 500, 500, 500, 500, 500, 500 };
+            int[] baseMp = new int[10] { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
+            int[] addDmg = new int[10];
+            int[] addRange = new int[10];
+            int[] subCd = new int[10];
+            int[] subMp = new int[10];
+            int total = 0;
+            int ours = 0;
+            foreach (object p in EnumerateKeys(prefixes))
+            {
+                total++;
+                object row = GetMemberDeep(p, "prefixValueItem");
+                if (row == null) continue;
+                int rid = AsIntMember(row, "id");
+                int bonusRowId = -1;
+                int[] target = null;
+                if (rid == 973000201) { bonusRowId = 973000121; target = addDmg; }
+                else if (rid == 973000202) { bonusRowId = 973000122; target = addRange; }
+                else if (rid == 973000203) { bonusRowId = 973000123; target = subCd; }
+                else if (rid == 973000204) { bonusRowId = 973000124; target = subMp; }
+                if (target == null) continue;
+                ours++;
+                object brow = ConfGetItem("battleSkillValue", bonusRowId);
+                if (brow == null) continue;
+                for (int i = 0; i < 10; i++)
+                {
+                    int bv = AsIntMember(brow, "value" + (i + 1));
+                    target[i] += bv;
+                }
+            }
+            WriteValueRow(973000111, baseDmg, addDmg, false);
+            WriteValueRow(973000112, baseRange, addRange, false);
+            WriteValueRow(973000113, baseCd, subCd, true);
+            WriteValueRow(973000114, baseMp, subMp, true);
+            MelonLogger.Msg("[YunLan] value rewrite[" + tag + "]: prefixes=" + total + " ours=" + ours
+                + " dmg+" + addDmg[0] + " range+" + addRange[0] + " cd-" + subCd[0] + " mp-" + subMp[0]);
+            SkillProbe("value rewrite " + tag + " ours=" + ours + " dmg+" + addDmg[0]);
+        }
+        catch (Exception e)
+        {
+            Exception ie = e.InnerException != null ? e.InnerException : e;
+            MelonLogger.Msg("[YunLan] value rewrite[" + tag + "] EX " + ie.GetType().Name + " " + ie.Message);
+        }
+    }
+
+    private static void WriteValueRow(int rowId, int[] baseVals, int[] bonus, bool subtract)
+    {
+        try
+        {
+            object row = ConfGetItem("battleSkillValue", rowId);
+            if (row == null) { MelonLogger.Msg("[YunLan] value rewrite: row " + rowId + " missing"); return; }
+            for (int i = 0; i < 10; i++)
+            {
+                int v = baseVals[i];
+                if (subtract)
+                {
+                    v = v - bonus[i];
+                    if (v < 0) v = 0;
+                }
+                else v = v + bonus[i];
+                SetMemberDeep(row, "value" + (i + 1), v);
+            }
+        }
+        catch (Exception e)
+        {
+            Exception ie = e.InnerException != null ? e.InnerException : e;
+            MelonLogger.Msg("[YunLan] value rewrite row " + rowId + " EX " + ie.GetType().Name + " " + ie.Message);
+        }
+    }
+
+    /// <summary>Point battle fields at our value rows (vanilla pattern:
+    /// BattleSkillBase.phycicalDmg = "&amp;12111_dmg"). A non-string field
+    /// keeps its literal - logged either way.</summary>
+    private void TryRefBattleFields()
+    {
+        try
+        {
+            object baserow = ConfGetItem("battleSkillBase", RealizeSid);
+            if (baserow == null) { MelonLogger.Msg("[YunLan] ref fields: base row missing"); return; }
+            SetMemberDeep(baserow, "phycicalDmg", "&973000101_dmg");
+            SetMemberDeep(baserow, "shotCD", "&973000101_cd");
+            object mrow = ConfGetItem("battleMissile", RealizeSid);
+            if (mrow != null) SetMemberDeep(mrow, "range", "&973000101_range");
+            MelonLogger.Msg("[YunLan] ref fields: phycicalDmg=" + GetMemberDeep(baserow, "phycicalDmg")
+                + " shotCD=" + GetMemberDeep(baserow, "shotCD")
+                + " range=" + (mrow == null ? "row missing" : "" + GetMemberDeep(mrow, "range")));
+            SkillProbe("ref fields attempted dmg/cd/range");
+        }
+        catch (Exception e)
+        {
+            Exception ie = e.InnerException != null ? e.InnerException : e;
+            MelonLogger.Msg("[YunLan] ref fields EX " + ie.GetType().Name + " " + ie.Message);
+        }
+    }
+
+    /// <summary>Grant the fragment consumable used as our realize material.</summary>
+    private void GrantFragments(object pd, int count)
+    {
+        try
+        {
+            if (pd == null) { MelonLogger.Msg("[YunLan] grant frag: propData null"); return; }
+            MethodInfo add = null;
+            foreach (MethodInfo am in pd.GetType().GetMethods(BindingFlags.Public | BindingFlags.Instance))
+            {
+                if (am.Name != "AddProps") continue;
+                ParameterInfo[] aps = am.GetParameters();
+                if (aps.Length == 2 && aps[0].ParameterType == typeof(int) && aps[1].ParameterType == typeof(int)) { add = am; break; }
+            }
+            if (add == null) { MelonLogger.Msg("[YunLan] grant frag: AddProps(int,int) missing"); SkillProbe("grant frag AddProps missing"); return; }
+            object r = add.Invoke(pd, new object[] { FragId, count });
+            MelonLogger.Msg("[YunLan] grant frag " + FragId + " x" + count + " -> " + (r == null ? "null" : r.GetType().Name));
+            SkillProbe("grant frag ok id=" + FragId + " n=" + count);
+        }
+        catch (Exception e)
+        {
+            Exception ie = e.InnerException != null ? e.InnerException : e;
+            MelonLogger.Msg("[YunLan] grant frag EX " + ie.GetType().Name + " " + ie.Message);
+            SkillProbe("grant frag EX " + ie.GetType().Name + " " + ie.Message);
+        }
+    }
+
+    /// <summary>Insert a row into a conf table that has no AddItem method
+    /// (battleSkillPrefixValue keeps rows in an "items" field - List or
+    /// Dictionary). Construction mirrors InjectBattleRow.</summary>
+    private void InjectRowToItems(string confProp, string itemTypeName, int sid, string[] pairs)
+    {
+        try
+        {
+            object table = ConfGetTable(confProp);
+            if (table == null) { MelonLogger.Msg("[YunLan] inject2 " + confProp + ": table missing"); return; }
+            object items = GetMemberDeep(table, "items");
+            if (items == null) { MelonLogger.Msg("[YunLan] inject2 " + confProp + ": items field missing"); return; }
+            System.Collections.IDictionary dict = items as System.Collections.IDictionary;
+            if (dict != null)
+            {
+                Type[] ga = items.GetType().GetGenericArguments();
+                object key = ga.Length > 0 ? Convert.ChangeType(sid, ga[0]) : (object)sid;
+                if (dict.Contains(key)) { MelonLogger.Msg("[YunLan] inject2 " + confProp + ": already present, skip"); return; }
+            }
+            else
+            {
+                foreach (object existing in EnumerateKeys(items))
+                {
+                    if (existing == null) continue;
+                    object eid = GetMemberDeep(existing, "id");
+                    if (eid != null && AsIntMember(existing, "id") == sid)
+                    { MelonLogger.Msg("[YunLan] inject2 " + confProp + ": already present, skip"); return; }
+                }
+            }
+            Dictionary<string, string> vals = new Dictionary<string, string>();
+            foreach (string pr in pairs)
+            {
+                int eq = pr.IndexOf('=');
+                if (eq > 0) vals[pr.Substring(0, eq)] = pr.Substring(eq + 1);
+            }
+            Type it = FindType(itemTypeName);
+            if (it == null) { MelonLogger.Msg("[YunLan] inject2 " + confProp + ": type " + itemTypeName + " not found"); return; }
+            ConstructorInfo best = null;
+            bool bestFull = false;
+            foreach (ConstructorInfo ci in it.GetConstructors(BindingFlags.Public | BindingFlags.Instance))
+            {
+                ParameterInfo[] ps = ci.GetParameters();
+                if (ps.Length < 3) continue;
+                bool all = true;
+                foreach (ParameterInfo pp in ps)
+                    if (pp.Name == null || !vals.ContainsKey(pp.Name)) { all = false; break; }
+                if (all)
+                {
+                    if (best == null || !bestFull || ps.Length > best.GetParameters().Length) { best = ci; bestFull = true; }
+                }
+                else if (!bestFull && (best == null || ps.Length > best.GetParameters().Length))
+                {
+                    best = ci;
+                }
+            }
+            if (best == null) { MelonLogger.Msg("[YunLan] inject2 " + confProp + ": no ctor found"); return; }
+            ParameterInfo bp = best.GetParameters();
+            object[] args = new object[bp.Length];
+            for (int i = 0; i < bp.Length; i++)
+            {
+                string v = null;
+                bool have = bp[i].Name != null && vals.TryGetValue(bp[i].Name, out v);
+                if (!have) v = "0";
+                args[i] = CoerceArg(confProp, bp[i].Name, v, bp[i].ParameterType);
+            }
+            object row = best.Invoke(args);
+            foreach (KeyValuePair<string, string> kv in vals)
+            {
+                try
+                {
+                    FieldInfo fi2 = it.GetField(kv.Key, BindingFlags.Public | BindingFlags.Instance);
+                    if (fi2 != null) { fi2.SetValue(row, CoerceArg(confProp, kv.Key, kv.Value, fi2.FieldType)); continue; }
+                    PropertyInfo ppi = it.GetProperty(kv.Key, BindingFlags.Public | BindingFlags.Instance);
+                    if (ppi != null && ppi.CanWrite) ppi.SetValue(row, CoerceArg(confProp, kv.Key, kv.Value, ppi.PropertyType), null);
+                }
+                catch { }
+            }
+            if (dict != null)
+            {
+                Type[] ga = items.GetType().GetGenericArguments();
+                object key = ga.Length > 0 ? Convert.ChangeType(sid, ga[0]) : (object)sid;
+                dict.Add(key, row);
+            }
+            else
+            {
+                System.Collections.IList list = items as System.Collections.IList;
+                if (list == null) { MelonLogger.Msg("[YunLan] inject2 " + confProp + ": items not list/dict"); return; }
+                list.Add(row);
+            }
+            MelonLogger.Msg("[YunLan] inject2 " + confProp + " " + itemTypeName + " OK (" + bp.Length + " ctor fields)");
+            SkillProbe("inject2 " + confProp + " OK");
+        }
+        catch (Exception e)
+        {
+            Exception ie = e.InnerException != null ? e.InnerException : e;
+            MelonLogger.Msg("[YunLan] inject2 " + confProp + " EX " + ie.GetType().Name + " " + ie.Message);
+            SkillProbe("inject2 " + confProp + " EX " + ie.GetType().Name + " " + ie.Message);
+        }
+    }
+
+    /// <summary>Log the first rows of a conf table (pool semantics probe).</summary>
+    private void ConfSampleLog(string prop, int max)
+    {
+        try
+        {
+            object table = ConfGetTable(prop);
+            if (table == null) { MelonLogger.Msg("[YunLan] confSample " + prop + ": table missing"); return; }
+            object items = GetMemberDeep(table, "items");
+            if (items == null) { MelonLogger.Msg("[YunLan] confSample " + prop + ": items missing"); return; }
+            int n = 0;
+            System.Collections.IDictionary dict = items as System.Collections.IDictionary;
+            System.Collections.IEnumerable enumr = dict != null ? dict.Values : (items as System.Collections.IEnumerable);
+            if (enumr == null) { MelonLogger.Msg("[YunLan] confSample " + prop + ": not enumerable"); return; }
+            foreach (object row in enumr)
+            {
+                if (n >= max) break;
+                n++;
+                StringBuilder sb = new StringBuilder();
+                sb.Append("[YunLan] confSample ").Append(prop).Append("#").Append(n).Append(":");
+                foreach (FieldInfo f in row.GetType().GetFields(BindingFlags.Public | BindingFlags.Instance))
+                {
+                    if (sb.Length > 760) break;
+                    object v = null;
+                    try { v = f.GetValue(row); } catch { }
+                    sb.Append(" ").Append(f.Name).Append("=").Append(v == null ? "null" : v.ToString());
+                }
+                MelonLogger.Msg(sb.ToString());
+            }
+            MelonLogger.Msg("[YunLan] confSample " + prop + ": rows=" + n);
+        }
+        catch (Exception e)
+        {
+            MelonLogger.Msg("[YunLan] confSample " + prop + " EX " + e.GetType().Name + " " + e.Message);
+        }
+    }
+
+    /// <summary>Membership test for tables without GetItem(int).</summary>
+    private void ConfHasIdLog(string prop, int id)
+    {
+        try
+        {
+            object table = ConfGetTable(prop);
+            if (table == null) { MelonLogger.Msg("[YunLan] confHasId " + prop + ": table missing"); return; }
+            object items = GetMemberDeep(table, "items");
+            if (items == null) { MelonLogger.Msg("[YunLan] confHasId " + prop + ": items missing"); return; }
+            bool found = false;
+            System.Collections.IDictionary dict = items as System.Collections.IDictionary;
+            if (dict != null)
+            {
+                Type[] ga = items.GetType().GetGenericArguments();
+                object key = ga.Length > 0 ? Convert.ChangeType(id, ga[0]) : (object)id;
+                found = dict.Contains(key);
+            }
+            else
+            {
+                foreach (object row in EnumerateKeys(items))
+                {
+                    if (row == null) continue;
+                    object eid = GetMemberDeep(row, "id");
+                    if (eid != null && AsIntMember(row, "id") == id) { found = true; break; }
+                }
+            }
+            MelonLogger.Msg("[YunLan] confHasId " + prop + "[" + id + "]=" + found);
+        }
+        catch (Exception e)
+        {
+            MelonLogger.Msg("[YunLan] confHasId " + prop + " EX " + e.GetType().Name + " " + e.Message);
+        }
+    }
+
+    private static object ConfGetTable(string prop)
+    {
+        try
+        {
+            Type gT = FindType("g");
+            object conf = gT != null ? StaticProp(gT, "conf") : null;
+            if (conf == null) return null;
+            foreach (PropertyInfo p in conf.GetType().GetProperties(BindingFlags.Public | BindingFlags.Instance))
+            {
+                if (p.GetIndexParameters().Length > 0 || !p.CanRead) continue;
+                if (!string.Equals(p.Name, prop, StringComparison.OrdinalIgnoreCase)) continue;
+                try { return p.GetValue(conf, null); } catch { return null; }
+            }
+        }
+        catch { }
+        return null;
+    }
+
+    private static object ConfGetItem(string prop, int id)
+    {
+        try
+        {
+            object table = ConfGetTable(prop);
+            if (table == null) return null;
+            foreach (MethodInfo mm in table.GetType().GetMethods(BindingFlags.Public | BindingFlags.Instance))
+            {
+                if (mm.Name != "GetItem") continue;
+                ParameterInfo[] ps = mm.GetParameters();
+                if (ps.Length == 1 && ps[0].ParameterType == typeof(int))
+                    return mm.Invoke(table, new object[] { id });
+            }
+        }
+        catch (Exception e)
+        {
+            MelonLogger.Msg("[YunLan] ConfGetItem " + prop + "[" + id + "] EX " + e.GetType().Name + " " + e.Message);
+        }
+        return null;
+    }
+
+    /// <summary>GetMember that walks base types (UI widget fields live on the
+    /// generated Base class).</summary>
+    private static object GetMemberDeep(object target, string name)
+    {
+        if (target == null) return null;
+        const BindingFlags F = BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.Static;
+        Type t = target.GetType();
+        while (t != null)
+        {
+            try
+            {
+                FieldInfo fi = t.GetField(name, F | BindingFlags.DeclaredOnly);
+                if (fi != null) return fi.GetValue(target);
+                PropertyInfo pi = t.GetProperty(name, F | BindingFlags.DeclaredOnly);
+                if (pi != null) return pi.GetValue(target, null);
+            }
+            catch { }
+            t = t.BaseType;
+        }
+        return null;
+    }
+
+    private static void SetMemberDeep(object target, string name, object value)
+    {
+        if (target == null) return;
+        const BindingFlags F = BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.Static;
+        Type t = target.GetType();
+        while (t != null)
+        {
+            try
+            {
+                FieldInfo fi = t.GetField(name, F | BindingFlags.DeclaredOnly);
+                if (fi != null)
+                {
+                    object cv = value;
+                    if (value != null && fi.FieldType != value.GetType()) cv = Convert.ChangeType(value, fi.FieldType);
+                    fi.SetValue(target, cv);
+                    return;
+                }
+                PropertyInfo pi = t.GetProperty(name, F | BindingFlags.DeclaredOnly);
+                if (pi != null && pi.CanWrite)
+                {
+                    object cv = value;
+                    if (value != null && pi.PropertyType != value.GetType()) cv = Convert.ChangeType(value, pi.PropertyType);
+                    pi.SetValue(target, cv, null);
+                    return;
+                }
+            }
+            catch (Exception e)
+            {
+                MelonLogger.Msg("[YunLan] SetMemberDeep " + name + " EX " + e.GetType().Name + " " + e.Message);
+                return;
+            }
+            t = t.BaseType;
+        }
+        MelonLogger.Msg("[YunLan] SetMemberDeep " + name + " not found on " + target.GetType().Name);
+    }
+
+    private static int AsIntMember(object target, string name)
+    {
+        object v = GetMemberDeep(target, name);
+        if (v == null) return 0;
+        try { return Convert.ToInt32(v); } catch { return 0; }
+    }
+
+    private static int CountPrefixes(object md)
+    {
+        try
+        {
+            if (md == null) return -1;
+            object list = CallNoArg(md, "GetPrefixs");
+            if (list == null) return -1;
+            int n = 0;
+            foreach (object x in EnumerateKeys(list)) n++;
+            return n;
+        }
+        catch { return -1; }
+    }
+
 
     /// <summary>v7.5.5: inject one battle-conf row at RUNTIME (cache whitelist
     /// is closed, ModData* only). pairs = "field=value" matched to ctor param
@@ -2553,6 +3370,19 @@ public class YunLanMod : MelonMod
             }
             object row = best.Invoke(args);
             try { FieldInfo fm = it.GetField("isModExtend"); if (fm != null) fm.SetValue(row, true); } catch { }
+            // v7.6.0: mirror ctor pairs onto public fields/properties the ctor
+            // did not carry (id frequently lives only as a field).
+            foreach (KeyValuePair<string, string> kv in vals)
+            {
+                try
+                {
+                    FieldInfo fi2 = it.GetField(kv.Key, BindingFlags.Public | BindingFlags.Instance);
+                    if (fi2 != null) { fi2.SetValue(row, CoerceArg(confProp, kv.Key, kv.Value, fi2.FieldType)); continue; }
+                    PropertyInfo ppi = it.GetProperty(kv.Key, BindingFlags.Public | BindingFlags.Instance);
+                    if (ppi != null && ppi.CanWrite) ppi.SetValue(row, CoerceArg(confProp, kv.Key, kv.Value, ppi.PropertyType), null);
+                }
+                catch { }
+            }
             MethodInfo add = null;
             foreach (MethodInfo am in table.GetType().GetMethods(BindingFlags.Public | BindingFlags.Instance))
             {
