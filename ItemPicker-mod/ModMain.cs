@@ -7,7 +7,7 @@ using UnityEngine.UI;
 using MelonLoader;
 
 // ============================================================================
-// ItemPicker v1.3.0 - standalone "all game items" browser tool mod.
+// ItemPicker v1.4.0 - standalone "all game items" browser tool mod.
 //
 // Load channel: ModExportData package ONLY (game list + checkbox). The game
 // instantiates namespace ItemPicker / class ModMain (namespace == cache
@@ -115,8 +115,8 @@ namespace ItemPicker
             entryRt.anchorMin = new Vector2(1f, 1f);
             entryRt.anchorMax = new Vector2(1f, 1f);
             entryRt.pivot = new Vector2(1f, 1f);
-            entryRt.anchoredPosition = new Vector2(-24f, -70f);
-            entryRt.sizeDelta = new Vector2(146f, 42f);
+            entryRt.anchoredPosition = new Vector2(-EntryRight, -EntryTop);
+            entryRt.sizeDelta = new Vector2(EntryW, EntryH);
             GameObject t = new GameObject("Label");
             t.transform.SetParent(p.transform, false);
             Text txt = t.AddComponent<Text>();
@@ -135,10 +135,21 @@ namespace ItemPicker
             Log("entry built font=" + (uiFont != null ? uiFont.name : "null"));
         }
 
+        private static void TickStatic()
+        {
+            ModMain m = inst;
+            if (m != null) m.Tick();
+        }
+
         private void HookFrameTimer()
         {
             try
             {
+                if (frameHooked)
+                {
+                    Log("frame hook reuse (already registered)");
+                    return;
+                }
                 Type gT = FindType("g");
                 object timer = gT != null ? StaticProp(gT, "timer") : null;
                 if (timer == null)
@@ -169,7 +180,7 @@ namespace ItemPicker
                 string how = "";
                 if (ps[0].ParameterType == typeof(System.Action))
                 {
-                    del = new System.Action(this.Tick);
+                    del = new System.Action(TickStatic);
                     how = "System.Action";
                 }
                 if (del == null)
@@ -179,7 +190,7 @@ namespace ItemPicker
                         MethodInfo conv = ps[0].ParameterType.GetMethod("op_Implicit", BindingFlags.Public | BindingFlags.Static, null, new Type[] { typeof(System.Action) }, null);
                         if (conv != null)
                         {
-                            del = conv.Invoke(null, new object[] { new System.Action(this.Tick) });
+                            del = conv.Invoke(null, new object[] { new System.Action(TickStatic) });
                             how = "op_Implicit";
                         }
                     }
@@ -220,6 +231,7 @@ namespace ItemPicker
                     else args[i] = 1;
                 }
                 frame.Invoke(timer, args);
+                frameHooked = true;
                 Log("frame hook OK via " + how + " -> " + tm.Name + ".Frame");
             }
             catch (Exception e)
@@ -237,6 +249,230 @@ namespace ItemPicker
             return n.IndexOf("Action") >= 0 || n.IndexOf("Delegate") >= 0 || n.IndexOf("Func") >= 0;
         }
 
+        private void UpdateEntryVisibility()
+        {
+            if (entryGo == null) return;
+            if (Time.unscaledTime - lastBagCheck < 0.5f) return;
+            lastBagCheck = Time.unscaledTime;
+            try
+            {
+                if (!bagProbed) DiscoverBagUi();
+                bool show = bagFallback;
+                if (!bagFallback && bagFieldNames != null && bagFieldNames.Length > 0)
+                {
+                    show = false;
+                    for (int i = 0; i < bagFieldNames.Length; i++)
+                    {
+                        if (IsBagUiActive(bagFieldNames[i])) { show = true; break; }
+                    }
+                }
+                bool cur = entryGo.activeSelf;
+                if (cur != show)
+                {
+                    entryGo.SetActive(show);
+                    Log("pill " + (show ? "show" : "hide"));
+                }
+            }
+            catch (Exception e)
+            {
+                if (!bagVisErrLogged)
+                {
+                    bagVisErrLogged = true;
+                    Log("bagvis EX " + e.GetType().Name + " " + e.Message);
+                }
+            }
+        }
+
+        private void DiscoverBagUi()
+        {
+            bagProbed = true;
+            try
+            {
+                uiTypeT = FindType("UIType");
+                Type uiMgrT = FindType("UIMgr");
+                if (uiMgrT != null)
+                {
+                    getUiMethod = null;
+                    MethodInfo[] ms = uiMgrT.GetMethods(BindingFlags.Public | BindingFlags.Static | BindingFlags.Instance);
+                    for (int i = 0; i < ms.Length; i++)
+                    {
+                        if (ms[i].Name == "GetUI" && !ms[i].IsGenericMethodDefinition)
+                        {
+                            ParameterInfo[] pp = ms[i].GetParameters();
+                            if (pp.Length == 1)
+                            {
+                                getUiMethod = ms[i];
+                                getUiParamT = pp[0].ParameterType;
+                                break;
+                            }
+                        }
+                    }
+                    if (getUiMethod != null && !getUiMethod.IsStatic)
+                    {
+                        Type gT2 = FindType("g");
+                        uiMgrInstance = FindOfTypeInstance(gT2, uiMgrT);
+                        if (uiMgrInstance == null) uiMgrInstance = FindOfTypeInstance(uiMgrT, uiMgrT);
+                    }
+                }
+                List<string> cands = new List<string>();
+                StringBuilder all = new StringBuilder();
+                if (uiTypeT != null)
+                {
+                    if (uiTypeT.IsEnum)
+                    {
+                        string[] ns = Enum.GetNames(uiTypeT);
+                        for (int i = 0; i < ns.Length; i++)
+                        {
+                            if (all.Length > 0) all.Append('|');
+                            all.Append(ns[i]);
+                            if (BagName(ns[i])) cands.Add(ns[i]);
+                        }
+                    }
+                    else
+                    {
+                        FieldInfo[] fis = uiTypeT.GetFields(BindingFlags.Public | BindingFlags.Static);
+                        for (int i = 0; i < fis.Length; i++)
+                        {
+                            if (all.Length > 0) all.Append('|');
+                            all.Append(fis[i].Name);
+                            if (BagName(fis[i].Name)) cands.Add(fis[i].Name);
+                        }
+                    }
+                }
+                bagFieldNames = cands.ToArray();
+                Log("bag discover: uitype=" + (uiTypeT != null ? uiTypeT.FullName : "null") + " getui=" + (getUiMethod != null ? (getUiMethod.IsStatic ? "static" : "inst") : "null"));
+                Log("bag fields: " + all);
+                Log("bag candidates: " + (bagFieldNames.Length == 0 ? "(none)" : string.Join("|", bagFieldNames)));
+                if (bagFieldNames.Length > 0 && getUiMethod != null)
+                {
+                    bagFallback = false;
+                }
+                else
+                {
+                    bagFallback = true;
+                    Log("pill: always visible (no bag type)");
+                }
+            }
+            catch (Exception e)
+            {
+                Log("bag discover EX " + e.GetType().Name + " " + e.Message);
+                bagFallback = true;
+            }
+        }
+
+        private static bool BagName(string n)
+        {
+            string s = n.ToLower();
+            if (s.IndexOf("bag") >= 0 || s.IndexOf("knapsack") >= 0) return true;
+            if (s.IndexOf("pack") >= 0 || s.IndexOf("chest") >= 0 || s.IndexOf("box") >= 0) return true;
+            if (s == "item" || s.IndexOf("item") == 0 || s.IndexOf("prop") == 0) return true;
+            return false;
+        }
+
+        private bool IsBagUiActive(string fieldName)
+        {
+            try
+            {
+                if (uiTypeT == null || getUiMethod == null) return false;
+                object arg;
+                if (getUiParamT == typeof(Type))
+                {
+                    if (!bagClassSearched)
+                    {
+                        bagClassSearched = true;
+                        bagClassT = FindBagType();
+                        Log("bag class=" + (bagClassT != null ? bagClassT.FullName : "null"));
+                    }
+                    if (bagClassT == null) return false;
+                    arg = bagClassT;
+                }
+                else if (getUiParamT == typeof(string))
+                {
+                    arg = fieldName;
+                }
+                else if (uiTypeT.IsEnum)
+                {
+                    arg = Enum.Parse(uiTypeT, fieldName);
+                }
+                else
+                {
+                    FieldInfo fi = uiTypeT.GetField(fieldName, BindingFlags.Public | BindingFlags.Static);
+                    if (fi == null) return false;
+                    arg = fi.GetValue(null);
+                }
+                object ui;
+                if (getUiMethod.IsStatic)
+                {
+                    ui = getUiMethod.Invoke(null, new object[] { arg });
+                }
+                else
+                {
+                    if (uiMgrInstance == null) return false;
+                    ui = getUiMethod.Invoke(uiMgrInstance, new object[] { arg });
+                }
+                if (ui == null) return false;
+                object go = GetMember(ui, null, "gameObject");
+                if (go == null) return false;
+                object act = GetMember(go, null, "activeInHierarchy");
+                if (act == null) act = GetMember(go, null, "activeSelf");
+                return act is bool && (bool)act;
+            }
+            catch (Exception e)
+            {
+                if (!bagVisErrLogged)
+                {
+                    bagVisErrLogged = true;
+                    Log("bag active EX " + e.GetType().Name + " " + e.Message);
+                }
+                return false;
+            }
+        }
+
+        private static object FindOfTypeInstance(Type holder, Type want)
+        {
+            if (holder == null || want == null) return null;
+            try
+            {
+                FieldInfo[] fis = holder.GetFields(BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Static);
+                for (int i = 0; i < fis.Length; i++)
+                {
+                    if (fis[i].FieldType == want) return fis[i].GetValue(null);
+                }
+                PropertyInfo[] pis = holder.GetProperties(BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Static);
+                for (int i = 0; i < pis.Length; i++)
+                {
+                    if (pis[i].PropertyType == want)
+                    {
+                        try { return pis[i].GetValue(null, null); }
+                        catch { }
+                    }
+                }
+            }
+            catch { }
+            return null;
+        }
+
+        private Type FindBagType()
+        {
+            try
+            {
+                Type gT2 = FindType("g");
+                if (gT2 == null) return null;
+                Assembly asm = gT2.Assembly;
+                Type[] ts = asm.GetTypes();
+                for (int i = 0; i < ts.Length; i++)
+                {
+                    if (ts[i] == null) continue;
+                    if (BagName(ts[i].Name)) return ts[i];
+                }
+            }
+            catch (Exception e)
+            {
+                Log("FindBagType EX " + e.GetType().Name + " " + e.Message);
+            }
+            return null;
+        }
+
         private void ToggleOpen()
         {
             if (open) Close();
@@ -245,14 +481,15 @@ namespace ItemPicker
 
         private bool InEntry(Vector3 screen)
         {
-            if (entryRt == null) return false;
-            Vector3[] corners = new Vector3[4];
-            entryRt.GetWorldCorners(corners);
-            float minX = corners[0].x < corners[3].x ? corners[0].x : corners[3].x;
-            float maxX = corners[0].x > corners[3].x ? corners[0].x : corners[3].x;
-            float minY = corners[0].y < corners[1].y ? corners[0].y : corners[1].y;
-            float maxY = corners[0].y > corners[1].y ? corners[0].y : corners[1].y;
-            return screen.x >= minX && screen.x <= maxX && screen.y >= minY && screen.y <= maxY;
+            if (entryGo == null || !entryGo.activeSelf) return false;
+            float w = Screen.width;
+            float h = Screen.height;
+            float s = (w / 1600f) * 0.5f + (h / 900f) * 0.5f;
+            float pw = EntryW * s;
+            float ph = EntryH * s;
+            float x0 = w - EntryRight * s - pw;
+            float y0 = h - EntryTop * s - ph;
+            return screen.x >= x0 && screen.x <= x0 + pw && screen.y >= y0 && screen.y <= y0 + ph;
         }
 
         // ---------------- state ----------------
@@ -276,6 +513,24 @@ namespace ItemPicker
         internal static ModMain inst;
         private Text entryTxt;
         private float lastFontTry;
+        private int fontLogCount;
+        private int tickErrCount;
+        private bool bagProbed;
+        private bool bagFallback = true;
+        private float lastBagCheck = -999f;
+        private string[] bagFieldNames;
+        private Type uiTypeT;
+        private MethodInfo getUiMethod;
+        private Type getUiParamT;
+        private object uiMgrInstance;
+        private bool bagVisErrLogged;
+        private bool bagClassSearched;
+        private Type bagClassT;
+        private static bool frameHooked;
+        private const float EntryRight = 24f;
+        private const float EntryTop = 70f;
+        private const float EntryW = 146f;
+        private const float EntryH = 42f;
 
         private GameObject canvasGo;
         private GameObject panelGo;
@@ -327,6 +582,23 @@ namespace ItemPicker
         // ---------------- per-frame loop ----------------
         internal void Tick()
         {
+            try
+            {
+                TickInner();
+            }
+            catch (Exception e)
+            {
+                tickErrCount++;
+                if (tickErrCount <= 5 || tickErrCount % 300 == 0)
+                {
+                    Exception ie = e.InnerException != null ? e.InnerException : e;
+                    Log("tick EX #" + tickErrCount + " " + ie.GetType().Name + " " + ie.Message);
+                }
+            }
+        }
+
+        private void TickInner()
+        {
             if (!tickLogged)
             {
                 tickLogged = true;
@@ -339,10 +611,23 @@ namespace ItemPicker
                 {
                     if (uiFont == null) uiFont = PickFont();
                     entryTxt.font = uiFont;
+                    if (entryTxt.font != null)
+                    {
+                        Log("entry font set " + entryTxt.font.name);
+                    }
+                    else
+                    {
+                        fontLogCount++;
+                        if (fontLogCount % 6 == 1) Log("entry font still null try=" + fontLogCount);
+                    }
                 }
-                catch { }
+                catch (Exception fe)
+                {
+                    Log("entry font EX " + fe.GetType().Name + " " + fe.Message);
+                }
             }
             if (!inited) return;
+            UpdateEntryVisibility();
             if (Input.GetKeyDown(KeyCode.F9))
             {
                 ToggleOpen();
@@ -1288,6 +1573,27 @@ namespace ItemPicker
         // ---------------- font (stolen from loaded game fonts) ----------------
         private Font PickFont()
         {
+            try
+            {
+                Text[] ts = UnityEngine.Object.FindObjectsOfType<Text>();
+                if (ts != null)
+                {
+                    for (int i = 0; i < ts.Length; i++)
+                    {
+                        if (ts[i] == null) continue;
+                        Font f = ts[i].font;
+                        if (f != null)
+                        {
+                            Log("font pick (uiText) " + f.name);
+                            return f;
+                        }
+                    }
+                }
+            }
+            catch (Exception e)
+            {
+                Log("font uitext EX " + e.GetType().Name + " " + e.Message);
+            }
             try
             {
                 Font[] fs = Resources.FindObjectsOfTypeAll<Font>();
