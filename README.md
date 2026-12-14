@@ -7,6 +7,7 @@
 | 路径 | 说明 |
 |---|---|
 | `YunLan-mod/` | **我们的模组工程**：`build.bat` 一键编译打包（用法见其 README）；最新发布 zip 也在其中 |
+| `ItemPicker-mod/` | **独立工具模组「道具提取」**（v1.0.0）：F9 打开全道具浏览 UI，搜索＋点击入包；纯游戏通道，与 YunLan-mod 完全分开 |
 | `reference-mods/` | **参考模组库（别人的）**：Fatury 框架（已解包）＋ 参考模组分卷与解剖笔记（见其 README） |
 | `research/` | cache 加密破解与研究工具：`cache_crypto.py`（`d\|e <src> <dst>` 加解密）、`cache-crack.md`（完整破解文档）、il2cpp 逆向笔记与各暴力破解工具 |
 | `cache-crack.md` | 快速版破解笔记（速查）；完整版在 `research/cache-crack.md`，两份并存 |
