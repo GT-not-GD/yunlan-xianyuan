@@ -7,7 +7,7 @@ using UnityEngine.UI;
 using MelonLoader;
 
 // ============================================================================
-// YunLan mod v7.6.1 - MelonLoader direct-load route (own identity, no cache).
+// YunLan mod v7.6.2 - MelonLoader direct-load route (own identity, no cache).
 //
 // Design lessons (v7.1.3 - v7.1.8 on-device evidence):
 //   - compile refs MUST be the Unhollowed proxy (MelonLoader\Managed):
@@ -97,10 +97,10 @@ public class YunLanMod : MelonMod
     /// <summary>Write probe as soon as ML loads us (earliest "code is alive" signal)</summary>
     public override void OnApplicationStart()
     {
-        WriteProbe("YunLan_ML_Loaded.txt", "v7.6.1 MelonLoader loaded: YunLan");
+        WriteProbe("YunLan_ML_Loaded.txt", "v7.6.2 MelonLoader loaded: YunLan");
         // Use ML's own logger: UnityEngine.Debug has assembly-binding risk
         // under IL2CPP (MissingMethodException observed on device in v7.1)
-        MelonLogger.Msg("[YunLan] v7.6.1 MelonLoader direct-load OK");
+        MelonLogger.Msg("[YunLan] v7.6.2 MelonLoader direct-load OK");
         try
         {
             if (DumpDiag()) diagDone = true;
@@ -1097,7 +1097,7 @@ public class YunLanMod : MelonMod
 
     private static void SkillProbe(string content)
     {
-        WriteProbe("YunLan_Skill.txt", "[v7.6.1] " + content);
+        WriteProbe("YunLan_Skill.txt", "[v7.6.2] " + content);
     }
 
     private static string[] ProbeDirs()
@@ -2407,6 +2407,7 @@ public class YunLanMod : MelonMod
             "weight7=30", "weight8=30", "weight9=30", "weight10=30", "weight11=30",
             "desc=prefix_desc973000204", "equipEffect=0", "skillEffect=0",
             "prefixKey=&973000101_w_mp", "selectType=1" });
+        PrefixPoolProbe();
         InjectBattleRow("battleSkillValue", "ConfBattleSkillValueItem", 973000121, new string[] {
             "id=973000121", "key=&973000101_w_fengrui",
             "value1=2", "value2=4", "value3=6", "value4=8", "value5=10", "value6=12", "value7=14", "value8=16", "value9=18", "value10=20",
@@ -3183,8 +3184,14 @@ public class YunLanMod : MelonMod
             {
                 try
                 {
-                    if (gget.Invoke(table, new object[] { vSkillType, vSkillID, vNumber }) != null)
+                    object hit = gget.Invoke(table, new object[] { vSkillType, vSkillID, vNumber });
+                    // v7.6.2: GetItem matches the native universal rows (skillID=[0])
+                    // for ANY skillID, so a foreign hit must not skip - only OUR row
+                    // (same id) counts as already present.
+                    if (hit != null && AsIntMember(hit, "id") == sid)
                     { MelonLogger.Msg("[YunLan] inject2 " + confProp + ": already present via GetItem, skip"); return; }
+                    if (hit != null)
+                    MelonLogger.Msg("[YunLan] inject2 " + confProp + ": precheck hit foreign id=" + AsIntMember(hit, "id") + " -> proceed");
                 }
                 catch { }
             }
@@ -3261,10 +3268,11 @@ public class YunLanMod : MelonMod
             // Try the game's own GetItems accessor first (may be a live list),
             // then a generic dict walk with rollback; verify every add with
             // GetItem(skillType, skillID, number).
+            // v7.6.2: GetItem-based verify false-positives on universal rows -
+            // verify by locating OUR id inside the live items container instead.
             Func<bool> verify = delegate
             {
-                if (gget == null) return true;
-                try { return gget.Invoke(table, new object[] { vSkillType, vSkillID, vNumber }) != null; }
+                try { return FindRowById(items, sid, 0) != null; }
                 catch { return false; }
             };
             bool added = false;
@@ -3366,6 +3374,23 @@ public class YunLanMod : MelonMod
             {
                 System.Collections.IList top = items as System.Collections.IList;
                 if (top != null) { top.Add(row); added = true; }
+                else
+                {
+                    // v7.6.2: Il2Cpp List<T> implements neither IList nor IDictionary -
+                    // call its own Add(T) via reflection.
+                    MethodInfo addM = null;
+                    foreach (MethodInfo am in items.GetType().GetMethods(BindingFlags.Public | BindingFlags.Instance))
+                    {
+                        if (am.Name != "Add") continue;
+                        ParameterInfo[] aps = am.GetParameters();
+                        if (aps.Length == 1 && aps[0].ParameterType.IsAssignableFrom(row.GetType())) { addM = am; break; }
+                    }
+                    if (addM != null)
+                    {
+                        try { addM.Invoke(items, new object[] { row }); added = true; MelonLogger.Msg("[YunLan] inject2 " + confProp + " added via Add()"); }
+                        catch (Exception ae) { MelonLogger.Msg("[YunLan] inject2 " + confProp + " Add FAIL " + ae.GetType().Name + " " + ae.Message); }
+                    }
+                }
             }
             if (!added)
             {
@@ -3373,9 +3398,19 @@ public class YunLanMod : MelonMod
                 SkillProbe("inject2 " + confProp + " ADD FAILED");
                 return;
             }
-            if (gget != null && !verify())
+            if (!verify())
             {
-                MelonLogger.Msg("[YunLan] inject2 " + confProp + " added but GetItem miss (wrong key?)");
+                // v7.6.2: id-based verify failed - roll the row back so a dead
+                // container never counts as injected.
+                try
+                {
+                    MethodInfo rm = items.GetType().GetMethod("Remove", new Type[] { row.GetType() });
+                    if (rm != null) rm.Invoke(items, new object[] { row });
+                }
+                catch { }
+                MelonLogger.Msg("[YunLan] inject2 " + confProp + " added but id-verify miss -> rollback / ADD FAILED");
+                SkillProbe("inject2 " + confProp + " verify miss");
+                return;
             }
             MelonLogger.Msg("[YunLan] inject2 " + confProp + " " + itemTypeName + " OK (" + bp.Length + " ctor fields)");
             SkillProbe("inject2 " + confProp + " OK");
@@ -3385,6 +3420,75 @@ public class YunLanMod : MelonMod
             Exception ie = e.InnerException != null ? e.InnerException : e;
             MelonLogger.Msg("[YunLan] inject2 " + confProp + " EX " + ie.GetType().Name + " " + ie.Message);
             SkillProbe("inject2 " + confProp + " EX " + ie.GetType().Name + " " + ie.Message);
+        }
+    }
+
+    /// <summary>v7.6.2: locate a row by id across list / dict / nested
+    /// (skillType -> skillID -> list) item shapes. Dicts are walked via their
+    /// Values property, everything else via EnumerateKeys (reflection
+    /// GetEnumerator also works on Il2Cpp lists).</summary>
+    private object FindRowById(object container, int id, int depth)
+    {
+        if (container == null || depth > 6) return null;
+        try
+        {
+            FieldInfo fid = container.GetType().GetField("id", BindingFlags.Public | BindingFlags.Instance);
+            if (fid != null) return AsIntMember(container, "id") == id ? container : null;
+        }
+        catch { }
+        object seq = null;
+        try
+        {
+            PropertyInfo vp = container.GetType().GetProperty("Values", BindingFlags.Public | BindingFlags.Instance);
+            if (vp != null) seq = vp.GetValue(container, null);
+        }
+        catch { }
+        if (seq == null) seq = container;
+        foreach (object e in EnumerateKeys(seq))
+        {
+            object r = FindRowById(e, id, depth + 1);
+            if (r != null) return r;
+        }
+        return null;
+    }
+
+    /// <summary>v7.6.2: end-to-end pool probe at load time - draws with the
+    /// same args PrefixAutoDraw uses so an inject failure is visible in the
+    /// boot log instead of only when the realize window opens.</summary>
+    private void PrefixPoolProbe()
+    {
+        try
+        {
+            object table = ConfGetTable("battleSkillPrefixValue");
+            if (table == null) { MelonLogger.Msg("[YunLan] prefix pool probe: table missing"); return; }
+            MethodInfo rp = null;
+            foreach (MethodInfo m in table.GetType().GetMethods(BindingFlags.Public | BindingFlags.Instance))
+            {
+                if (m.Name != "RandomPrefixs") continue;
+                if (m.GetParameters().Length == 5) { rp = m; break; }
+            }
+            if (rp == null) { MelonLogger.Msg("[YunLan] prefix pool probe: RandomPrefixs missing"); return; }
+            Type sdt = FindType("RandomSeedData");
+            if (sdt == null) { MelonLogger.Msg("[YunLan] prefix pool probe: RandomSeedData missing"); return; }
+            object seedObj = Activator.CreateInstance(sdt);
+            SetMemberDeep(seedObj, "seed", Environment.TickCount & 0x7fffffff);
+            object rolled = rp.Invoke(table, new object[] { 1, RealizeSid, 1, 1, seedObj });
+            int n = 0;
+            string ids = "";
+            if (rolled != null)
+            {
+                foreach (object row in EnumerateKeys(rolled))
+                {
+                    n++;
+                    if (ids.Length < 60) ids = ids + "," + AsIntMember(row, "id");
+                }
+            }
+            MelonLogger.Msg("[YunLan] prefix pool probe: rows=" + n + (ids.Length > 0 ? " ids=" + ids.Substring(1) : ""));
+        }
+        catch (Exception e)
+        {
+            Exception ie = e.InnerException != null ? e.InnerException : e;
+            MelonLogger.Msg("[YunLan] prefix pool probe EX " + ie.GetType().Name + " " + ie.Message);
         }
     }
 

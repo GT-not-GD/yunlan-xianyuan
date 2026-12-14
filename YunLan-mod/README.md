@@ -1,4 +1,4 @@
-# 云岚仙缘 · MelonLoader 直载模组（v7.6.1 ⋯ 原生【参悟心法】实测修复批：词池注入通、UI 开窗画词、碎片发放修好，参悟链路可用）
+# 云岚仙缘 · MelonLoader 直载模组（v7.6.2 ⋯ 词池注入误判修复：预检识破原生通用行，参悟词条链路真正打通）
 
 不借任何人的 cache，不打开模组编辑器。dll 自带 `MelonInfo`，由 MelonLoader
 从游戏目录 `Mods\` 直接加载——与 GGBH_MOD 同一条通道（证据：
@@ -95,6 +95,14 @@ ASCII——中文曾在 cmd 里引发行偏移错乱（`pAssemblyGenerator` 伪�
 
 ## 说明
 
+- **v7.6.2【词池注入误判修复：预检被原生通用行骗过】（2026-12-04 实测 Latest-18 定位）**：
+  - **根因**：`InjectRowToItems` 的 GetItem 预检 `(skillType, skillID, number)` 会被原生**通用词条行**（`skillID=[0]` 对任意 skillID 都命中——如 skillType=1 number=1 的 id=1 行）误判「已存在」→ 我方 4 条参数词条 973000201-204 **从未注入** → `RandomPrefixs(1, 973000101, 1, 1, seed)` 抽 0 行（Latest-18 实录：`already present via GetItem, skip`×4、`prefix draw: 0 rows`×2）→ 参悟窗口空列表、原生 `UpdateUI/InitData/OnRealizeClick` 空词 NRE。
+  - **修①预检**：命中后核对行 `id==sid` 才 skip；外来行记 `precheck hit foreign id=N -> proceed` 继续注入。
+  - **修②验证**：GetItem 验证同样被通用行假阳 → 换成 **`FindRowById(items, sid)`**（递归走 list／dict Values／嵌套 skillType→skillID→list）；失败回滚 `Remove` 并报 `id-verify miss -> rollback / ADD FAILED`。
+  - **修③添加**：items 是 Il2Cpp `List<T>`（既非 IList 也非 IDictionary）→ 反射调它自己的 **`Add(T)`**（日志 `added via Add()`），原 dict 走查／IList 路保留。
+  - **修④载入探针**：4 行注入后立刻 **`prefix pool probe: rows=N ids=…`**（与开窗画词同参数抽一次）——注入成败在 boot 日志即可见，不用等开窗。
+  - **预期日志链**：`precheck hit foreign id=1 -> proceed` → `inject2 … items shape …` → `added via Add() / OK (25 ctor fields)` ×4 → `prefix pool probe: rows>0 ids=973000201,…` → 开窗 `prefix draw` 非 0 行 → `rolled=N after=N` → `realize ui# … prefixDatas=N` → 参悟点击不再 NRE、词条与数值（121-124 加成）出现。
+  - Latest-18 其它判读：`direct-load OK`／`installed=8`／`cost -> frag x10`／`frag topup`／`realize click baseID=ours` 全部正常；`DataProps.AddPropsItem`、`TMPro.OnPreRenderCanvas` 的 Harmony 异常来自**其它模组**（我方未打这些补丁），非本模组问题。
 - **v7.6.1【原生参悟实测修复批：首跑五连败全修】（2026-12-14 实测 build_log-19＋Latest-17 定位）**：
   - **编译修复（PR #67）**：`InjectRowToItems` 构造器绑定 `ParameterInfo bp` 漏 `[]` → CS0029/CS1061/CS0021 八连错（build_log-19），补 `[]` 后编译过。
   - **词池注入通**：运行时 `ConfBattleSkillPrefixValueItem.skillID` 实为 `Il2CppStructArray<int>`（stub 元数据写 string，**不可信**）→ `CoerceArg` 新增 Il2CppStructArray 分支（按 `,|空格` 切分建数组，ctor/op_Implicit 双路）；`InjectRowToItems` 重写＝GetItem 预检幂等 → 行构造失败退参数less ctor＋逐字段兜底 → **items shape 探测日志** → 先试游戏自己的 `GetItems(skillType,skillID)` 活列表，再泛型 dict 走查（key 顺序 skillType+skillID→skillID→skillType，**建桶可回滚**），每次落子用 `GetItem(skillType,skillID,number)` 验证。
