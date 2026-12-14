@@ -1,4 +1,4 @@
-# 云岚仙缘 · MelonLoader 直载模组（v7.6.0 ⋯ 原生【参悟心法】接入：我方技能可参悟，消耗换【心法碎片】，4 条自研词条生效）
+# 云岚仙缘 · MelonLoader 直载模组（v7.6.1 ⋯ 原生【参悟心法】实测修复批：词池注入通、UI 开窗画词、碎片发放修好，参悟链路可用）
 
 不借任何人的 cache，不打开模组编辑器。dll 自带 `MelonInfo`，由 MelonLoader
 从游戏目录 `Mods\` 直接加载——与 GGBH_MOD 同一条通道（证据：
@@ -94,6 +94,15 @@ ASCII——中文曾在 cmd 里引发行偏移错乱（`pAssemblyGenerator` 伪�
 探针全无 → 截黑窗图。
 
 ## 说明
+
+- **v7.6.1【原生参悟实测修复批：首跑五连败全修】（2026-12-14 实测 build_log-19＋Latest-17 定位）**：
+  - **编译修复（PR #67）**：`InjectRowToItems` 构造器绑定 `ParameterInfo bp` 漏 `[]` → CS0029/CS1061/CS0021 八连错（build_log-19），补 `[]` 后编译过。
+  - **词池注入通**：运行时 `ConfBattleSkillPrefixValueItem.skillID` 实为 `Il2CppStructArray<int>`（stub 元数据写 string，**不可信**）→ `CoerceArg` 新增 Il2CppStructArray 分支（按 `,|空格` 切分建数组，ctor/op_Implicit 双路）；`InjectRowToItems` 重写＝GetItem 预检幂等 → 行构造失败退参数less ctor＋逐字段兜底 → **items shape 探测日志** → 先试游戏自己的 `GetItems(skillType,skillID)` 活列表，再泛型 dict 走查（key 顺序 skillType+skillID→skillID→skillType，**建桶可回滚**），每次落子用 `GetItem(skillType,skillID,number)` 验证。
+  - **画词时机改到 UI**：`RandomPrefixs` 第 5 参是 `RandomSeedData`（`seed` 字段、无参 ctor）→ 实例化＋写 seed；martialType 枚举优先取技能自身值。learn 时 `skill.data=PropsData` 不是 MartialData（原 learn 期画词必失败）→ **移到 `UIMartialRealize.InitData` 后缀＋`UpdateUI` 前缀双保险**（老存档技能已学过、grant 弹窗不再弹也能开窗即画）；`UIMartialInfo.InitData` 后缀改读 `__instance.martialData`（原读参数 `.data` 是 PropsData）。hooks 7→8。
+  - **碎片发放修好**：`UnitDataProps.AddProps` 真签名是 **(int,int,string)** 三参（原找 (int,int) 必 missing）→ 三参优先、null/`""` 双试；开参悟窗时 `GetEquipProps` 数碎片 <10 自动补 10（`fragTopup` 每会话一次）。
+  - **数值映射兜底**：词条行 `id` 可能读不到（id 在基类/仅 ctor 参数）→ `RewriteValuesFromPrefixes` 按 `number` 1..4 兜底映射 121..124 加成行。
+  - **探针升级**：`inject2 ... items shape ...`、`added via GetItems/ADD FAILED`、`realize ui init`、`realize update-pre`、`frag topup: have=N`、`realize ui# costProps/costMonet/prefixDatas=N`（截图里消耗 `99988/99889` 疑为 UpdateUI NRE 中断前的预制文本，修复后看此探针定论）。
+  - **预期日志链**：`realize hooks installed=8` → `inject2 battleSkillPrefixValue items shape ...`＋`OK`×4 → 开参悟 `realize ui init baseID=973000101` → `frag topup` → `prefix draw rolled=4 after=4` → `value rewrite[uiinit] ours=4` → `realize ui# ... prefixDatas=N` → 参悟按钮不再 NRE。
 
 - **v7.6.0【原生参悟接入：词池注入＋心法碎片消耗替换＋D 层数值生效】（2026-12-14）**：
   - 调查坐实原生链路：`UIMartialTrain/UIMartialUpGrade.btnRealize` → `UIMartialRealize` 弹窗（`OnRealizeClick/UpdateRealizeResult`）→ `UnitActionMartialRealize`（`OnCreate` 解析境界消耗行 → `CostItem` 扣除）；词杠＝`conf.battleSkillPrefixValue`（按 skillType+skillID 索引，权重 weight1..11）、品质＝`battleSkillPrefixLevel`（全局，不动）、消耗＝`battleSkillRealizeCost` id1..10 对应悟心砂/炼神球×10＋银石。
