@@ -1,6 +1,6 @@
 # Release Notes 归档（CHANGELOG）
 
-> 本文件是 GitHub Releases 全部说明文字的存档。Release 页面只保留最新版 v7.5.3，
+> 本文件是 GitHub Releases 全部说明文字的存档。Release 页面只保留最新版 v7.5.4，
 > 其余 Release 已删除；本存档保证其内容不丢失。按创建时间排序，全文照抄未改。
 
 ## `il2cpp-static-0549bc5` — il2cpp-static-0549bc5
@@ -399,5 +399,30 @@ main 不合并；Release 附件走分支 blob 直链。
 创建于 2026-12-13
 
 ModExportData.cache encryption fully reversed from nozwock/tale-of-immortal-tool (src/EncryptTool.cs): header = validationKey XOR 3 (21B) + rolling per-byte ADD with 23B modEncryPassword. Verified: decrypt -> valid JSON, encrypt(decrypt(x)) == x. Assets: cache_crypto.py, our_cache/ModExportData.cache (own identity), plain JSON, cache-crack.md round5.
+
+---
+
+## `v7.5.4` — YunLan mod v7.5.4 - 修老编译器 CS0165（注入逻辑同 v7.5.3）
+
+创建于 2026-12-14
+
+## v7.5.4 · 修老编译器 CS0165：string v 初始化（注入逻辑与 v7.5.3 完全一致）
+
+### 实测判决（build-13，用户侧 build.bat）
+- v7.5.3 源码在 .NET Framework csc（v4.0.30319）下**编译失败**：
+  `ModMain.cs(2539,59): error CS0165: 使用了未赋值的局部变量"v"`
+- 根因＝两-pass 构造器循环里的短路赋值模式：
+  `string v; bool have = Name != null && vals.TryGetValue(Name, out v);`
+  老 csc 的 definite-assignment 分析对 `&&` 短路＋out 组合判不过——`!have` 分支
+  之外的路径上 `v` 被判未赋值。
+
+### 修复
+- `string v = null;` 声明即初始化，运行语义完全不变（命中取字典值，否则 `"0"` 兜底）
+- 顺手把注入区 477 行行尾统一为 CRLF（执行约束；.gitattributes 本就要求 `*.cs eol=crlf`）
+
+### 不变的部分
+- 注入逻辑（两-pass ctor ＋ CoerceArg）、三表自创数据、cache 全部与 v7.5.3 一致
+- cache 1951 B，探针指纹 bytes=1930
+- 诊断口令不变：`inject battleSkillAttack/base OK`×2 → `learn: CreateSkillData(973000101,1) ok` → `learn ok added=N`
 
 ---
