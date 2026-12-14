@@ -152,7 +152,7 @@ rem    checkbox is ON (namespace == cache modNamespace). No MelonLoader Mods\
 rem    install at all: this mod stays 100% separate from YunLan-mod.
 rem    Folder name comes from PackageName.txt (DATA file, UTF-8, Chinese OK).
 powershell -NoProfile -Command "$n=[IO.File]::ReadAllText('%~dp0PackageName.txt',[Text.Encoding]::UTF8).Trim(); $root=Join-Path '%GAMEDIR%' ('ModExportData\'+$n); $d=Join-Path $root 'ModCode\dll'; New-Item -ItemType Directory -Force -Path $d | Out-Null; Copy-Item -Force '%~dp0bin\Release\ItemPicker.dll' (Join-Path $d 'ItemPicker.dll'); $src='%~dp0ModExportData.cache'; if (Test-Path $src) { $sz=(Get-Item $src).Length; Copy-Item -Force $src (Join-Path $root 'ModExportData.cache'); $dz=(Get-Item (Join-Path $root 'ModExportData.cache')).Length; if ($sz -eq $dz) { '[pkg] OK (dll+cache '+$sz+'B)' } else { '[pkg] FAIL size src='+$sz+' dst='+$dz } } else { '[pkg] FAIL no source cache (ModExportData.cache missing next to build.bat)' }" >>"%LOG%" 2>&1
->>"%LOG%" echo [step6] packaged to ModExportData\<PackageName>
+>>"%LOG%" echo [step6] packaged to ModExportData\[PackageName]
 echo ============================================
 echo [DONE] ItemPicker packaged  (version v1.0.1, ModExportData package mode)
 echo.
