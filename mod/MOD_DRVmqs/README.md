@@ -1,4 +1,4 @@
-# 云岚仙缘 · MelonLoader 直载模组（v7.5.1 ＝ 自创技能「云岚·飞剑」973000101：三张战斗表行全部自己写入 cache）
+# 云岚仙缘 · MelonLoader 直载模组（v7.5.2 ＝ cache 白名单封死→改运行时 conf.AddItem 注入「云岚·飞剑」三行）
 
 不借任何人的 cache，不打开模组编辑器。dll 自带 `MelonInfo`，由 MelonLoader
 从游戏目录 `Mods\` 直接加载——与 GGBH_MOD 同一条通道（证据：
@@ -94,6 +94,21 @@ ASCII——中文曾在 cmd 里引发行偏移错乱（`pAssemblyGenerator` 伪�
 探针全无 → 截黑窗图。
 
 ## 说明
+
+- **v7.5.2【战斗表进不了 cache→运行时注入】（2026-12-14 实测 GameApi-8/Skill-8
+  定位）**：实测三判决——① 部署成功（`cache check bytes=3289`＝v7.5.1 指纹）；
+  ② **战斗表没进游戏**（`conf.battleSkillBase _allConfList Count=2044`＝原版行数，
+  我们的973000101 不在、`isModExtend=True` 零出现）；③ `learn EX …
+  NullReferenceException`＝CreateSkillData 查不到行抛空（v7.5.1 的探针排在 create
+  之后，失败即全跳过——本版**探针前置**）。根因：cache 导入是**封闭白名单**——
+  `ModData*` 类全集只有 GameItemReward/ItemProps/LocalText/Drama*/Task*/Npc*
+  等（**无 BattleSkill\*/BattleMissile**），未知表键静默丢弃。修复＝**运行时注入**：
+  三张表 Base 类全有 `AddItem(ConfBaseItem)`＋`GetItem(Int32)`，行构造器参数齐全
+  （Attack19/Base16/Missile18 参）——`InjectBattleRow` 按**构造器参数名配对
+  field=value**（Convert.ChangeType 自动转型）、置 `isModExtend=true`、AddItem 后
+  GetItem 复核；流程＝**判决→注入→再判决→CreateSkillData（独立 try）→AddProps→
+  actionMartials**，每段单独日志。cache 撤掉三张死表回归3表（LocalText 4 行保留
+  =技能名/描述），1969 B，探针指纹 bytes=1948。
 
 - **v7.5.1【技能改自创：三张战斗表行全部自己写】（2026-12-14 用户纠偏）**：
   v7.5.0 图快用了原版技能 14111「清风剑」＝拿游戏的数据，被用户否决——本项目
