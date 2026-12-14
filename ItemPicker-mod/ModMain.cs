@@ -7,7 +7,7 @@ using UnityEngine.UI;
 using MelonLoader;
 
 // ============================================================================
-// ItemPicker v1.0.1 - standalone "all game items" browser tool mod.
+// ItemPicker v1.1.0 - standalone "all game items" browser tool mod.
 //
 // Load channel: ModExportData package ONLY (game list + checkbox). The game
 // instantiates namespace ItemPicker / class ModMain (namespace == cache
@@ -35,6 +35,15 @@ namespace ItemPicker
             if (inited) return;
             inited = true;
             Log("game channel Init OK (ModExportData, checkbox)");
+            try
+            {
+                BuildEntry();
+            }
+            catch (Exception e)
+            {
+                Exception ie = e.InnerException != null ? e.InnerException : e;
+                Log("entry EX " + ie.GetType().Name + " " + ie.Message);
+            }
         }
 
         public void OnUpdate()
@@ -58,11 +67,94 @@ namespace ItemPicker
                 if (canvasGo != null) UnityEngine.Object.Destroy(canvasGo);
                 canvasGo = null;
                 built = false;
+                if (entryGo != null) UnityEngine.Object.Destroy(entryGo);
+                entryGo = null;
+                entryRt = null;
+                inited = false;
+                tickLogged = false;
                 Log("destroyed");
             }
             catch
             {
             }
+        }
+
+        // ---------------- entry pill (in-game button, MUSI wardrobe style) ----------------
+        private void BuildEntry()
+        {
+            if (entryGo != null) UnityEngine.Object.Destroy(entryGo);
+            entryGo = null;
+            entryRt = null;
+            if (uiFont == null)
+            {
+                try { uiFont = PickFont(); }
+                catch { uiFont = null; }
+            }
+            GameObject c = new GameObject("ItemPickerEntry");
+            UnityEngine.Object.DontDestroyOnLoad(c);
+            Canvas ec = c.AddComponent<Canvas>();
+            ec.renderMode = RenderMode.ScreenSpaceOverlay;
+            ec.sortingOrder = 4500;
+            CanvasScaler es = c.AddComponent<CanvasScaler>();
+            es.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+            es.referenceResolution = new Vector2(1600f, 900f);
+            es.screenMatchMode = CanvasScaler.ScreenMatchMode.MatchWidthOrHeight;
+            es.matchWidthOrHeight = 0.5f;
+            c.AddComponent<GraphicRaycaster>();
+            GameObject p = new GameObject("Pill");
+            p.transform.SetParent(c.transform, false);
+            Image img = p.AddComponent<Image>();
+            img.color = new Color(0f, 0f, 0f, 0.62f);
+            entryRt = p.GetComponent<RectTransform>();
+            entryRt.anchorMin = new Vector2(1f, 1f);
+            entryRt.anchorMax = new Vector2(1f, 1f);
+            entryRt.pivot = new Vector2(1f, 1f);
+            entryRt.anchoredPosition = new Vector2(-22f, -64f);
+            entryRt.sizeDelta = new Vector2(126f, 38f);
+            GameObject t = new GameObject("Label");
+            t.transform.SetParent(p.transform, false);
+            Text txt = t.AddComponent<Text>();
+            txt.font = uiFont;
+            txt.text = "\u9053\u5177\u63d0\u53d6";
+            txt.fontSize = 22;
+            txt.alignment = TextAnchor.MiddleCenter;
+            txt.color = new Color(0.95f, 0.9f, 0.7f, 1f);
+            txt.raycastTarget = false;
+            RectTransform tr = txt.GetComponent<RectTransform>();
+            tr.anchorMin = Vector2.zero;
+            tr.anchorMax = Vector2.one;
+            tr.offsetMin = Vector2.zero;
+            tr.offsetMax = Vector2.zero;
+            Button btn = p.AddComponent<Button>();
+            btn.transition = Selectable.Transition.None;
+            btn.onClick.AddListener(EntryClicked);
+            entryGo = c;
+            Log("entry built font=" + (uiFont != null ? uiFont.name : "null"));
+        }
+
+        private void EntryClicked()
+        {
+            if (Time.unscaledTime - entryStamp < 0.3f) return;
+            entryStamp = Time.unscaledTime;
+            ToggleOpen();
+        }
+
+        private void ToggleOpen()
+        {
+            if (open) Close();
+            else Open();
+        }
+
+        private bool InEntry(Vector3 screen)
+        {
+            if (entryRt == null) return false;
+            Vector3[] corners = new Vector3[4];
+            entryRt.GetWorldCorners(corners);
+            float minX = corners[0].x < corners[3].x ? corners[0].x : corners[3].x;
+            float maxX = corners[0].x > corners[3].x ? corners[0].x : corners[3].x;
+            float minY = corners[0].y < corners[1].y ? corners[0].y : corners[1].y;
+            float maxY = corners[0].y > corners[1].y ? corners[0].y : corners[1].y;
+            return screen.x >= minX && screen.x <= maxX && screen.y >= minY && screen.y <= maxY;
         }
 
         // ---------------- state ----------------
@@ -79,6 +171,10 @@ namespace ItemPicker
         private float boundY = -99999f;
         private Vector3 downPos;
         private float downTime;
+        private GameObject entryGo;
+        private RectTransform entryRt;
+        private float entryStamp = -10f;
+        private bool tickLogged;
 
         private GameObject canvasGo;
         private GameObject panelGo;
@@ -130,12 +226,39 @@ namespace ItemPicker
         // ---------------- per-frame loop ----------------
         private void Tick()
         {
+            if (!tickLogged)
+            {
+                tickLogged = true;
+                Log("tick #1 (OnUpdate alive)");
+            }
             if (!inited) return;
             if (Input.GetKeyDown(KeyCode.F9))
             {
-                if (open) Close();
-                else Open();
+                ToggleOpen();
                 return;
+            }
+            if (Input.GetMouseButtonDown(0))
+            {
+                downPos = Input.mousePosition;
+                downTime = Time.unscaledTime;
+            }
+            if (Input.GetMouseButtonUp(0))
+            {
+                Vector3 cur = Input.mousePosition;
+                float dx = cur.x - downPos.x;
+                float dy = cur.y - downPos.y;
+                if (dx * dx + dy * dy < 225f && Time.unscaledTime - downTime < 0.5f)
+                {
+                    if (Time.unscaledTime - entryStamp > 0.3f && InEntry(cur))
+                    {
+                        entryStamp = Time.unscaledTime;
+                        ToggleOpen();
+                    }
+                    else if (open)
+                    {
+                        HandleClick(cur);
+                    }
+                }
             }
             if (!open) return;
 
@@ -156,21 +279,6 @@ namespace ItemPicker
                 if (Mathf.Abs(y - boundY) > 0.5f) Rebind();
             }
 
-            if (Input.GetMouseButtonDown(0))
-            {
-                downPos = Input.mousePosition;
-                downTime = Time.unscaledTime;
-            }
-            if (Input.GetMouseButtonUp(0))
-            {
-                Vector3 cur = Input.mousePosition;
-                float dx = cur.x - downPos.x;
-                float dy = cur.y - downPos.y;
-                if (dx * dx + dy * dy < 225f && Time.unscaledTime - downTime < 0.5f)
-                {
-                    HandleClick(cur);
-                }
-            }
         }
 
         private void Open()
@@ -219,6 +327,7 @@ namespace ItemPicker
             try
             {
                 canvasGo = new GameObject("ItemPickerCanvas");
+                UnityEngine.Object.DontDestroyOnLoad(canvasGo);
                 Canvas cv = canvasGo.AddComponent<Canvas>();
                 cv.renderMode = RenderMode.ScreenSpaceOverlay;
                 cv.sortingOrder = 5000;
