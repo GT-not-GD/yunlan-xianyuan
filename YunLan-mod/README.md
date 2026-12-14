@@ -1,4 +1,4 @@
-# 云岚仙缘 · MelonLoader 直载模组（v7.5.3 ＝ 注入构造器两-pass＋Il2CppStringArray 反射建组＋缺参默认兜底）
+# 云岚仙缘 · MelonLoader 直载模组（v7.5.4 ＝ 修老编译器 CS0165：string v 初始化；注入逻辑同 v7.5.3）
 
 不借任何人的 cache，不打开模组编辑器。dll 自带 `MelonInfo`，由 MelonLoader
 从游戏目录 `Mods\` 直接加载——与 GGBH_MOD 同一条通道（证据：
@@ -94,6 +94,17 @@ ASCII——中文曾在 cmd 里引发行偏移错乱（`pAssemblyGenerator` 伪�
 探针全无 → 截黑窗图。
 
 ## 说明
+
+- **v7.5.4【修老编译器 CS0165，注入逻辑不变】（2026-12-14 build-13 定位）**：
+  用户侧 build.bat（.NET Framework csc v4.0.30319）编译 v7.5.3 源码报
+  `ModMain.cs(2539,59): error CS0165 使用了未赋值的局部变量"v"`——两-pass 循环里
+  `string v; ... Name != null && TryGetValue(..., out v)` 的短路＋out 组合在老 csc
+  的 definite-assignment 分析下判不过。修复＝**`string v = null;` 声明即初始化**
+  （运行语义完全不变：命中取字典值，否则 `"0"` 兜底），并把注入区 477 行行尾
+  统一为 CRLF（.gitattributes 本就要求 `*.cs eol=crlf`）。**注入逻辑、三表自创
+  数据、cache 与 v7.5.3 完全一致**（cache 1951 B，探针指纹 bytes=1930），诊断
+  口令不变：`inject battleSkillAttack/base OK`×2 → `learn: CreateSkillData
+  (973000101,1) ok` → `learn ok added=N`。
 
 - **v7.5.3【注入通了，差两个构造器细节】（2026-12-14 实测 GameApi-9/Skill-9
   定位）**：判决序列全按设计跑——三表前置判决 `null`→注入→再判决，其中
