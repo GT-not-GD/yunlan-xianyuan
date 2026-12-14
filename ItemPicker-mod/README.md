@@ -1,13 +1,15 @@
-# 道具提取 (ItemPicker) — 独立全道具 UI 模组 · v1.5.0
+# 道具提取 (ItemPicker) — 独立全道具 UI 模组 · v1.5.1
 
 ModExportData 通道的「道具提取」独立工具模组：打开一个 UI，里面有**全部游戏道具**，选中即可直接取得放进背包。
 
 ## 入口（v1.5.0：复刻 MUSI 更衣入口）
-- **面板嵌入式按钮**：Harmony 后置补丁 `UIPlayerInfoProperty.UpdateUI` → 从面板实例反射锚点
-  `textInTrait`（"中庸/天伦/义气"标签行，同 MUSI）→ 从该游戏 `Text` 偷字体 → 在锚点左侧 (−52,0)
-  建 70×70 按钮（两行文字"道具提取"）——按钮是面板**子物体**，打开角色面板（含物品/背包页）才出现，
-  关面板自动消失（`DestroyUI` 补丁清理）。
-- 点击检测＝每帧原生鼠标位移（`position/rect/lossyScale` 数学矩形；无 onClick 委托——实测不可用）。
+- **面板嵌入式按钮（v1.5.1＝背包侧）**：Harmony 后置补丁 `UIPlayerInfoProperty.UpdateUI` → 反射锚点
+  `textInTrait` → **向上 BFS 搜索背包/物品页节点**（关键词 gird/grid/bag/backpack/chest > pageitem/itempage…
+  > 精确 item/prop，探针 `bag node candidates/chosen`）→ 找到就挂该节点左上角 (12,−12) 64×64（仅背包页
+  打开时可见），找不到回退锚点左侧 (−52,0) 70×70；字体偷锚点 `Text.font`（缓存 `panelFont` 供窗口复用），
+  关面板 `DestroyUI` 清理。
+- 点击检测（v1.5.1 坐标系修正）＝`TransformPoint` 投影按钮两角→世界坐标；面板 canvas 非 Overlay 时
+  再经 `worldCamera.WorldToScreenPoint` 转屏幕像素；无 onClick 委托（实测不可用）。探针 `entry hit probe`。
 - **F9 仍为备用开关**（锚点缺失等异常时兜底）。
 - 右上常驻 pill **已移除**（v1.4.0 遗留）。
 
@@ -26,7 +28,10 @@ game channel Init OK (ModExportData, checkbox)   ← ModExportData 通道+勾选
 patch: UpdateUI postfix installed                ← Harmony 挂上 UpdateUI（入口前提）
 frame hook OK via op_Implicit -> TimerMgr.Frame  ← 每帧驱动已装
 tick #1 (frame driver alive)                     ← 驱动已在跑
-panel entry built anchor=textInTrait font=<name> parent=<name>   ← 嵌入入口建成（锚点/字体/父级）
+panel entry built anchor=... node=<bag节点> moved=True/False font=heiti canvas=<name> mode=<0/1/2> ← 入口建成
+bag node candidates: ...(t1,d2,lv3)              ← 背包节点候选（校准用）
+bag node chosen: <name> tier=1 depth=2           ← 实际挂载点
+entry hit probe: mode=<0/1/2> rect=x,y-x,y mouse=x,y ← 点击坐标系诊断
 panel entry released                             ← 关面板时清理
 data loaded rows=7007                            ← 全道具数据
 icon probe: n=7007 fail=0                        ← 图标加载统计
@@ -44,4 +49,4 @@ patch EX / panel entry EX / entry hit EX         ← 补丁/建钮/点击诊断�
 ## 文件
 - `ItemPicker-mod/ModMain.cs`（C#5，纯 ASCII 中文全走 `\uXXXX`，CRLF）+ `build.bat` + `ModExportData.cache`
 - `AssemblyInfo.cs` / `ModMain.csproj` / `PackageName.txt` / `README.md` / `game_path.txt`
-- 交付 zip：`ItemPicker-mod/ItemPicker-mod-v1.5.0.zip`（8 文件）
+- 交付 zip：`ItemPicker-mod/ItemPicker-mod-v1.5.1.zip`（8 文件）

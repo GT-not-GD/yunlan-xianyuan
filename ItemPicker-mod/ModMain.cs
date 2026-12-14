@@ -7,7 +7,7 @@ using UnityEngine.UI;
 using MelonLoader;
 
 // ============================================================================
-// ItemPicker v1.5.0 - standalone "all game items" browser tool mod.
+// ItemPicker v1.5.1 - standalone "all game items" browser tool mod.
 //
 // Load channel: ModExportData package ONLY (game list + checkbox). The game
 // instantiates namespace ItemPicker / class ModMain (namespace == cache
@@ -230,8 +230,11 @@ namespace ItemPicker
         private bool tickLogged;
         private static GameObject panelEntry;
         private static RectTransform panelEntryRt;
+        private static Font panelFont;
+        private static Canvas panelCanvas;
         private static bool entryEnabled;
         private bool entryHitErrLogged;
+        private bool entryHitProbeLogged;
         internal static ModMain inst;
         private int tickErrCount;
         private static bool frameHooked;
@@ -393,7 +396,7 @@ namespace ItemPicker
             built = true;
             try
             {
-                uiFont = PickFont();
+                uiFont = panelFont != null ? panelFont : PickFont();
             }
             catch
             {
@@ -1361,6 +1364,7 @@ namespace ItemPicker
             }
         }
 
+        
         private static void PanelPostfix(object __instance)
         {
             if (!entryEnabled) return;
@@ -1391,6 +1395,15 @@ namespace ItemPicker
                     Log("panel entry: anchor not a Component (" + anchor.GetType().Name + ")");
                     return;
                 }
+                Transform anchorT = anchorComp.transform;
+                // v1.5.1: move entry onto the bag/item page node (user: backpack side)
+                Transform bagT = FindBagNode(anchorT);
+                bool moved = false;
+                if (bagT != null)
+                {
+                    anchorT = bagT;
+                    moved = true;
+                }
                 Font f = null;
                 Text at = anchor as Text;
                 if (at != null) f = at.font;
@@ -1399,23 +1412,35 @@ namespace ItemPicker
                     try { f = PickFont(); }
                     catch { f = null; }
                 }
+                panelFont = f;
                 GameObject b = new GameObject("ItemPickerPanelEntry");
-                b.transform.SetParent(anchorComp.transform, false);
+                b.transform.SetParent(anchorT, false);
                 Image img = b.AddComponent<Image>();
                 img.color = new Color(0.93f, 0.88f, 0.74f, 0.96f);
                 img.raycastTarget = false;
                 RectTransform rt = b.GetComponent<RectTransform>();
-                rt.anchorMin = new Vector2(0f, 0.5f);
-                rt.anchorMax = new Vector2(0f, 0.5f);
-                rt.pivot = new Vector2(0.5f, 0.5f);
-                rt.anchoredPosition = new Vector2(-52f, 0f);
-                rt.sizeDelta = new Vector2(70f, 70f);
+                if (moved)
+                {
+                    rt.anchorMin = new Vector2(0f, 1f);
+                    rt.anchorMax = new Vector2(0f, 1f);
+                    rt.pivot = new Vector2(0f, 1f);
+                    rt.anchoredPosition = new Vector2(12f, -12f);
+                    rt.sizeDelta = new Vector2(64f, 64f);
+                }
+                else
+                {
+                    rt.anchorMin = new Vector2(0f, 0.5f);
+                    rt.anchorMax = new Vector2(0f, 0.5f);
+                    rt.pivot = new Vector2(0.5f, 0.5f);
+                    rt.anchoredPosition = new Vector2(-52f, 0f);
+                    rt.sizeDelta = new Vector2(70f, 70f);
+                }
                 GameObject tgo = new GameObject("Label");
                 tgo.transform.SetParent(b.transform, false);
                 Text txt = tgo.AddComponent<Text>();
                 txt.font = f;
                 txt.text = "\u9053\u5177\n\u63d0\u53d6";
-                txt.fontSize = 22;
+                txt.fontSize = 20;
                 txt.alignment = TextAnchor.MiddleCenter;
                 txt.color = new Color(0.16f, 0.10f, 0.04f, 1f);
                 txt.raycastTarget = false;
@@ -1426,7 +1451,18 @@ namespace ItemPicker
                 trt.offsetMax = Vector2.zero;
                 panelEntry = b;
                 panelEntryRt = rt;
-                Log("panel entry built anchor=" + anchorName + " font=" + (f != null ? f.name : "null") + " parent=" + anchorComp.transform.name);
+                // canvas above entry: hit-test must map world rect to screen coords
+                panelCanvas = null;
+                Transform tt = b.transform;
+                while (tt != null)
+                {
+                    panelCanvas = tt.GetComponent<Canvas>();
+                    if (panelCanvas != null) break;
+                    tt = tt.parent;
+                }
+                Log("panel entry built anchor=" + anchorName + " node=" + anchorT.name + " moved=" + moved +
+                    " font=" + (f != null ? f.name : "null") +
+                    " canvas=" + (panelCanvas != null ? panelCanvas.name + " mode=" + ((int)panelCanvas.renderMode).ToString() : "none"));
             }
             catch (Exception e)
             {
@@ -1442,10 +1478,85 @@ namespace ItemPicker
                 if (panelEntry != null) UnityEngine.Object.Destroy(panelEntry);
                 panelEntry = null;
                 panelEntryRt = null;
+                panelCanvas = null;
                 Log("panel entry released");
             }
             catch
             {
+            }
+        }
+
+        
+        // ---------------- bag-node search + canvas-aware hit test (v1.5.1) ----------------
+        private static bool ContainsAny(string low, string[] keys)
+        {
+            for (int i = 0; i < keys.Length; i++)
+            {
+                if (low.IndexOf(keys[i]) >= 0) return true;
+            }
+            return false;
+        }
+
+        private static Transform FindBagNode(Transform start)
+        {
+            try
+            {
+                string[] t1 = { "gird", "grid", "bag", "backpack", "chest" };
+                string[] t2 = { "pageitem", "itempage", "itemroot", "itemview", "contentitem", "tabitem", "itemtab" };
+                Transform best = null;
+                int bestTier = 99;
+                int bestDepth = 99;
+                List<string> report = new List<string>();
+                Transform up = start;
+                for (int lv = 0; lv < 6 && up != null; lv++)
+                {
+                    Queue<Transform> q = new Queue<Transform>();
+                    Dictionary<Transform, int> seen = new Dictionary<Transform, int>();
+                    q.Enqueue(up);
+                    seen[up] = 0;
+                    int processed = 0;
+                    while (q.Count > 0 && processed < 400)
+                    {
+                        Transform cur = q.Dequeue();
+                        processed++;
+                        int d = seen[cur];
+                        string low = cur.name.ToLower();
+                        int tier = 0;
+                        if (ContainsAny(low, t1)) tier = 1;
+                        else if (ContainsAny(low, t2)) tier = 2;
+                        else if (low == "item" || low == "prop") tier = 3;
+                        if (tier > 0)
+                        {
+                            if (report.Count < 10) report.Add(cur.name + "(t" + tier + ",d" + d + ",lv" + lv + ")");
+                            if (tier < bestTier || (tier == bestTier && d < bestDepth))
+                            {
+                                best = cur;
+                                bestTier = tier;
+                                bestDepth = d;
+                            }
+                        }
+                        if (d < 4)
+                        {
+                            for (int c = 0; c < cur.childCount; c++)
+                            {
+                                Transform ch = cur.GetChild(c);
+                                if (ch != null && !seen.ContainsKey(ch))
+                                {
+                                    seen[ch] = d + 1;
+                                    q.Enqueue(ch);
+                                }
+                            }
+                        }
+                    }
+                }
+                if (report.Count > 0) Log("bag node candidates: " + string.Join(", ", report.ToArray()));
+                if (best != null) Log("bag node chosen: " + best.name + " tier=" + bestTier + " depth=" + bestDepth);
+                return best;
+            }
+            catch (Exception e)
+            {
+                Log("bagnode EX " + e.GetType().Name + " " + e.Message);
+                return null;
             }
         }
 
@@ -1455,13 +1566,31 @@ namespace ItemPicker
             {
                 if (panelEntry == null || panelEntryRt == null) return false;
                 if (!panelEntry.activeInHierarchy) return false;
-                Vector3 pos = panelEntryRt.position;
                 Rect r = panelEntryRt.rect;
-                Vector3 ls = panelEntryRt.lossyScale;
-                float hw = r.width * ls.x * 0.5f;
-                float hh = r.height * ls.y * 0.5f;
-                return screen.x >= pos.x - hw && screen.x <= pos.x + hw &&
-                       screen.y >= pos.y - hh && screen.y <= pos.y + hh;
+                Vector3 w0 = panelEntryRt.TransformPoint(new Vector3(r.xMin, r.yMin, 0f));
+                Vector3 w1 = panelEntryRt.TransformPoint(new Vector3(r.xMax, r.yMax, 0f));
+                if (panelCanvas != null && panelCanvas.renderMode != RenderMode.ScreenSpaceOverlay)
+                {
+                    Camera cam = panelCanvas.worldCamera;
+                    if (cam == null) cam = Camera.main;
+                    if (cam != null)
+                    {
+                        w0 = cam.WorldToScreenPoint(w0);
+                        w1 = cam.WorldToScreenPoint(w1);
+                    }
+                }
+                float minX = w0.x < w1.x ? w0.x : w1.x;
+                float maxX = w0.x > w1.x ? w0.x : w1.x;
+                float minY = w0.y < w1.y ? w0.y : w1.y;
+                float maxY = w0.y > w1.y ? w0.y : w1.y;
+                if (!entryHitProbeLogged)
+                {
+                    entryHitProbeLogged = true;
+                    Log("entry hit probe: mode=" + (panelCanvas != null ? ((int)panelCanvas.renderMode).ToString() : "none") +
+                        " rect=" + minX.ToString("F0") + "," + minY.ToString("F0") + "-" + maxX.ToString("F0") + "," + maxY.ToString("F0") +
+                        " mouse=" + screen.x.ToString("F0") + "," + screen.y.ToString("F0"));
+                }
+                return screen.x >= minX && screen.x <= maxX && screen.y >= minY && screen.y <= maxY;
             }
             catch (Exception e)
             {
