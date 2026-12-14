@@ -6,17 +6,18 @@
 
 | 路径 | 说明 |
 |---|---|
-| `mod/MOD_DRVmqs/` | 模组代码工程：`build.bat` 一键编译出 `MOD_DRVmqs.dll`（用法见其 README） |
-| `mod/references/` | **参考模组库**：Fatury 框架（已解包）＋ 全部参考模组的解剖笔记与位置索引 |
-| `mod/examples/`（本地未提交） | 官方示例模组 `Mod_BCtMGR`／`Mod_BpOnHa`（从游戏解包） |
-| `ModProject_DRVmqs/` | 游戏内模组编辑器的工程文件 |
+| `YunLan-mod/` | **我们的模组工程**：`build.bat` 一键编译打包（用法见其 README）；最新发布 zip 也在其中 |
+| `reference-mods/` | **参考模组库（别人的）**：Fatury 框架（已解包）＋ 参考模组分卷与解剖笔记（见其 README） |
+| `research/` | cache 加密破解与研究工具：`cache_crypto.py`（`d\|e <src> <dst>` 加解密）、`cache-crack.md`（完整破解文档）、il2cpp 逆向笔记与各暴力破解工具 |
+| `cache-crack.md` | 快速版破解笔记（速查）；完整版在 `research/cache-crack.md`，两份并存 |
 
+## 当前状态（v7.5.3）
 
-## 当前状态
-
-- **位置轨**：已验收（样例模组进游戏列表）
-- **管线轨**：免编辑器路线就绪——`mod/MOD_DRVmqs/build.bat` 一键编译＋打包进 `ModExportData\【大世界移动事件】云岚仙缘`；**cache 加密已破解**（research/cache_crypto.py，21B 头＋23B 滚动加法），自有身份 cache 已重建（ns=YunLan、536B，不再借样例身份证）。实测第一轮：列表行 ✓ 出现（cache 线闭环）；弹窗 ✗ → 诊断＝双通道让位问题，v7.2.4 修正（GameDriving 证实才让位）＋三探针，待第二轮实测
-- **内容轨**：参考模组解剖完成，走 **DLL 运行时注入** 路线（绕开加密数据表），见 `mod/references/README.md`
+- **自创技能线**：点书弹窗「领取」→ 领悟**自创**技能 `973000101`「云岚·飞剑」→ 装备武技槽 → 平A 放飞剑。技能三表（Attack/Base/Missile）数据**全部自写**（不复用游戏原版 id）；模型／图标／音效等**资源**引用游戏资源名。
+- **注入机制**（v7.5.2 打通、v7.5.3 补全）：三表行经 DLL 运行时反射注入——missile 18 参全成；attack/base 走**两-pass ctor**＋`CoerceArg` 参数强制转换（兜底运行时 `className` 参数与 `Il2CppStringArray`）。cache 只承载 `LocalText` 与 `ItemProps` 白名单。
+- **管线轨**：`YunLan-mod/build.bat` 一键编译＋打包 `ModExportData`；cache 加密已破解（21B 头＋23B 滚动加法），自有身份 cache（ns=YunLan），不再借样例身份证。
+- **待实测**：v7.5.3 诊断口令＝`inject battleSkillAttack/base OK`×2 → `learn: CreateSkillData(973000101,1) ok` → `learn ok added=N`。
+- **内容轨**：参考模组解剖完成，走 **DLL 运行时注入** 路线（绕开加密数据表），见 `reference-mods/README.md`。
 
 ## 历史
 
