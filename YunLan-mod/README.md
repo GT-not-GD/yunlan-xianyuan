@@ -1,4 +1,4 @@
-# 云岚仙缘 · MelonLoader 直载模组（v7.5.5 ＝ BattleSkillValue 四参数行＋desc 实时占位符——技能面板出数值）
+# 云岚仙缘 · MelonLoader 直载模组（v7.6.0 ⋯ 原生【参悟心法】接入：我方技能可参悟，消耗换【心法碎片】，4 条自研词条生效）
 
 不借任何人的 cache，不打开模组编辑器。dll 自带 `MelonInfo`，由 MelonLoader
 从游戏目录 `Mods\` 直接加载——与 GGBH_MOD 同一条通道（证据：
@@ -95,6 +95,14 @@ ASCII——中文曾在 cmd 里引发行偏移错乱（`pAssemblyGenerator` 伪�
 
 ## 说明
 
+- **v7.6.0【原生参悟接入：词池注入＋心法碎片消耗替换＋D 层数值生效】（2026-12-14）**：
+  - 调查坐实原生链路：`UIMartialTrain/UIMartialUpGrade.btnRealize` → `UIMartialRealize` 弹窗（`OnRealizeClick/UpdateRealizeResult`）→ `UnitActionMartialRealize`（`OnCreate` 解析境界消耗行 → `CostItem` 扣除）；词杠＝`conf.battleSkillPrefixValue`（按 skillType+skillID 索引，权重 weight1..11）、品质＝`battleSkillPrefixLevel`（全局，不动）、消耗＝`battleSkillRealizeCost` id1..10 对应悟心砂/炼神球×10＋银石。
+  - 词杠注入 4 条自研词条（973000201-204）：锋锐/远射/疾手/蓄灵（`skillID=973000101`，`prefixKey` 指向自己的加成值行 973000121-124）；`InjectRowToItems` 新路径处理无 `AddItem` 的表（items 字段 List/Dictionary 双路）。
+  - 【心法碎片】（道具 973000004）：照抄凡品悟心砂行（type=5/className=502/icon=wuxinsha/isOverlay=1，不可卖不掉落），纯消耗品；学习时发 100 个。
+  - 消耗替换：Harmony 补丁 `UnitActionMartialRealize` 构造/`OnCreate` 后置＋`CostItem` 前置，`baseID==973000101` 时克隆原境界行临时行并改写为碎片×10（`isCostItem=true`）；其他技能原样。
+  - D 层：`RewriteValuesFromPrefixes` 把词条加成烙进 4 条参数值行（111 伤害加/112 射程加/113 冷却减/114 内力减，底值常量固定可重入）；`TryRefBattleFields` 把 `phycicalDmg/shotCD/range` 改为 `&973000101_*&` 引用（原生模式，战斗与描述同源）。
+  - 探针：`realize hooks installed=N`、`prefix draw`、`realize cost swap`、`value rewrite`、`confSample`（原生词条/消耗样例）、`realize ui/click/CostItem` 流程日志。
+  - 破甲/冰锐号（原生 skillEffect 路线）待探针出 `typeID` 语义后第二批；`battleSkillPrefixName` 词条名层同样待定。
 - **v7.5.5【技能面板出数值：BattleSkillValue 参数行＋desc 实时占位符】（2026-12-14
   用户反馈「拿到了云岚·飞剑，可是上面没有数值」定位）**：原版技能数值全部走
   **`BattleSkillValue` 参数表**（key=`&技能id_参数`、value1-10＝十品级、`valueScale`
