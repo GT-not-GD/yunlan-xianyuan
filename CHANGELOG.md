@@ -1,6 +1,6 @@
 # Release Notes 归档（CHANGELOG）
 
-> 本文件是 GitHub Releases 全部说明文字的存档。Release 页面只保留最新版 v7.5.4，
+> 本文件是 GitHub Releases 全部说明文字的存档。Release 页面只保留最新版 v7.5.5，
 > 其余 Release 已删除；本存档保证其内容不丢失。按创建时间排序，全文照抄未改。
 
 ## `il2cpp-static-0549bc5` — il2cpp-static-0549bc5
@@ -424,5 +424,32 @@ ModExportData.cache encryption fully reversed from nozwock/tale-of-immortal-tool
 - 注入逻辑（两-pass ctor ＋ CoerceArg）、三表自创数据、cache 全部与 v7.5.3 一致
 - cache 1951 B，探针指纹 bytes=1930
 - 诊断口令不变：`inject battleSkillAttack/base OK`×2 → `learn: CreateSkillData(973000101,1) ok` → `learn ok added=N`
+
+---
+
+## `v7.5.5` — YunLan mod v7.5.5 - 技能面板出数值（BattleSkillValue＋desc 占位符）
+
+创建于 2026-12-14
+
+## v7.5.5 · 技能面板出数值：BattleSkillValue 四参数行＋desc 实时占位符
+
+### 用户反馈（v7.5.4 实测）
+拿到了「云岚·飞剑」，**技能上面没有数值**。
+
+### 机制定位
+原版技能数值全部走 **`BattleSkillValue` 参数表**：
+- 行 schema＝`id / key=&技能id_参数 / value1..value10（十品级）/ valueMon / colorBind / icon / valueScale`
+- desc 文本用 `&id_字段&` 占位符**实时替换**（如原版：射程&14111_range&、威力&14111_dmg&、冷却时间&12111_cd&秒）
+- `valueScale` 控显示：cd 行 `x0.001|f2` 把 620ms 显示成 0.62 秒；图标＝面板属性行图标（shanghaiweili/fanwei/jinenglengque/lingli）
+- 我们的三表行本来就是**平铺数值**（不依赖参数表），所以技能能用但面板无值可显示
+
+### 本版四处改动
+1. **运行时注入 4 条参数行**（id=973000111-114，key=`&973000101_*`）：dmg=100、range=1000、cd=500ms（x0.001|f2→0.50秒）、mpCost=0——value1-10 同值，图标/scale 照原版惯例
+2. **cache desc 换成实时文案**：`凝剑气成飞剑，出手即至。射程&973000101_range&，造成威力&973000101_dmg&的物理伤害，冷却&973000101_cd&秒，内力消耗&973000101_mpCost&点。`（cache **2054 B**）
+3. **`CoerceArg` 补 enum 解析**（`Enum.Parse`——valueMon=Disable 是枚举，防注入 EX）
+4. **新增 `ValueProbe` 判决**：`valueProbe post-inject: rows 4/4` ＋ 试调用表上 (string) 查询方法回显结果——面板若仍不显数，日志直接给出查询链线索
+
+### 诊断口令
+`valueProbe post-inject: rows 4/4` → `inject battleSkillAttack/base OK`×2 → `learn: CreateSkillData(973000101,1) ok` → `learn ok added=N`，然后面板/描述应显示实时数值。
 
 ---

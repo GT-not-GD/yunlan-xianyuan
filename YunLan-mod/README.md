@@ -1,4 +1,4 @@
-# 云岚仙缘 · MelonLoader 直载模组（v7.5.4 ＝ 修老编译器 CS0165：string v 初始化；注入逻辑同 v7.5.3）
+# 云岚仙缘 · MelonLoader 直载模组（v7.5.5 ＝ BattleSkillValue 四参数行＋desc 实时占位符——技能面板出数值）
 
 不借任何人的 cache，不打开模组编辑器。dll 自带 `MelonInfo`，由 MelonLoader
 从游戏目录 `Mods\` 直接加载——与 GGBH_MOD 同一条通道（证据：
@@ -94,6 +94,17 @@ ASCII——中文曾在 cmd 里引发行偏移错乱（`pAssemblyGenerator` 伪�
 探针全无 → 截黑窗图。
 
 ## 说明
+
+- **v7.5.5【技能面板出数值：BattleSkillValue 参数行＋desc 实时占位符】（2026-12-14
+  用户反馈「拿到了云岚·飞剑，可是上面没有数值」定位）**：原版技能数值全部走
+  **`BattleSkillValue` 参数表**（key=`&技能id_参数`、value1-10＝十品级、`valueScale`
+  控显示格式——cd 行用 `x0.001|f2` 把 500ms 显示成 0.50 秒），desc 文本用
+  `&id_字段&` 占位符**实时替换**。本版四处：① 运行时注入 4 条参数行（id=973000111-114
+  ＝dmg 100 `shanghaiweili`／range 1000 `fanwei`／cd 500ms `jinenglengque`／mpCost 0
+  `lingli`，各 value1-10 同值）；② cache desc 改为带占位符的实时文案（**cache 2054 B**）；
+  ③ `CoerceArg` 补 **enum 解析**（valueMon=Disable 是枚举）；④ 新增 **`ValueProbe`**
+  判决：`valueProbe post-inject: rows 4/4` ＋ 表上 (string) 查询方法试调用回显。
+  若面板仍不显数→看 valueProbe 日志里查询方法命中情况，下一步补 desc 解析链。
 
 - **v7.5.4【修老编译器 CS0165，注入逻辑不变】（2026-12-14 build-13 定位）**：
   用户侧 build.bat（.NET Framework csc v4.0.30319）编译 v7.5.3 源码报

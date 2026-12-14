@@ -11,12 +11,13 @@
 | `research/` | cache 加密破解与研究工具：`cache_crypto.py`（`d\|e <src> <dst>` 加解密）、`cache-crack.md`（完整破解文档）、il2cpp 逆向笔记与各暴力破解工具 |
 | `cache-crack.md` | 快速版破解笔记（速查）；完整版在 `research/cache-crack.md`，两份并存 |
 
-## 当前状态（v7.5.4）
+## 当前状态（v7.5.5）
 
 - **自创技能线**：点书弹窗「领取」→ 领悟**自创**技能 `973000101`「云岚·飞剑」→ 装备武技槽 → 平A 放飞剑。技能三表（Attack/Base/Missile）数据**全部自写**（不复用游戏原版 id）；模型／图标／音效等**资源**引用游戏资源名。
 - **注入机制**（v7.5.2 打通、v7.5.3 补全）：三表行经 DLL 运行时反射注入——missile 18 参全成；attack/base 走**两-pass ctor**＋`CoerceArg` 参数强制转换（兜底运行时 `className` 参数与 `Il2CppStringArray`）。cache 只承载 `LocalText` 与 `ItemProps` 白名单。
 - **管线轨**：`YunLan-mod/build.bat` 一键编译＋打包 `ModExportData`；cache 加密已破解（21B 头＋23B 滚动加法），自有身份 cache（ns=YunLan），不再借样例身份证。
-- **待实测**：v7.5.4 诊断口令＝`inject battleSkillAttack/base OK`×2 → `learn: CreateSkillData(973000101,1) ok` → `learn ok added=N`。
+- **面板数值（v7.5.5）**：技能数值＝`BattleSkillValue` 参数表（key=`&973000101_*`，四行 dmg/range/cd/mpCost 已运行时注入）＋ desc `&id_字段&` 实时占位符；cache 2054 B。
+- **待实测**：v7.5.5 诊断口令＝`valueProbe post-inject: rows 4/4` → `inject battleSkillAttack/base OK`×2 → `learn: CreateSkillData(973000101,1) ok` → `learn ok added=N`。
 - **内容轨**：参考模组解剖完成，走 **DLL 运行时注入** 路线（绕开加密数据表），见 `reference-mods/README.md`。
 
 ## 历史
