@@ -1,33 +1,47 @@
-# 【测试工具】道具提取 · ItemPicker
+# 道具提取 (ItemPicker) — 独立全道具 UI 模组 · v1.5.0
 
-独立小模组（**与 YunLan-mod 完全分开**）：打开一个 UI 浏览**游戏全部道具**，搜索并点击卡片，道具**直接进背包**。
+ModExportData 通道的「道具提取」独立工具模组：打开一个 UI，里面有**全部游戏道具**，选中即可直接取得放进背包。
 
-## 用法
+## 入口（v1.5.0：复刻 MUSI 更衣入口）
+- **面板嵌入式按钮**：Harmony 后置补丁 `UIPlayerInfoProperty.UpdateUI` → 从面板实例反射锚点
+  `textInTrait`（"中庸/天伦/义气"标签行，同 MUSI）→ 从该游戏 `Text` 偷字体 → 在锚点左侧 (−52,0)
+  建 70×70 按钮（两行文字"道具提取"）——按钮是面板**子物体**，打开角色面板（含物品/背包页）才出现，
+  关面板自动消失（`DestroyUI` 补丁清理）。
+- 点击检测＝每帧原生鼠标位移（`position/rect/lossyScale` 数学矩形；无 onClick 委托——实测不可用）。
+- **F9 仍为备用开关**（锚点缺失等异常时兜底）。
+- 右上常驻 pill **已移除**（v1.4.0 遗留）。
 
-1. 双击 `build.bat`（自动找游戏目录、编译、打包进 `ModExportData\【测试工具】道具提取`）
-2. 启动游戏 → 模组列表 → **勾选「道具提取」**
-3. **打开游戏背包时，右上角出现「道具提取」米黄色按钮**（v1.4.0：不常驻，背包关了就隐藏）→ 点击开窗
-4. 右上搜索框按**名称或 ID** 过滤；**点击卡片**＝道具入包（左下角计数 + 屏幕提示「已获得：xxx」）
-5. 滚轮/拖动翻页；点 X、F9 或点窗外关闭（F9 为备用开关）
+## 核心
+- 全量 `conf.itemProps` 数据 + `conf.localText` 中文名（中文仅以 \uXXXX 转义出现在源码）
+- 窗口可拖动、滚动、搜索（每帧读 InputField.text）
+- 42 cell 池，图标缺失降级为纯文字（icon 空探测已加）
+- 取道具走 `g.world.playerUnit.data.unitData.propData.AddProps(id, count)` 反射
+- 提示＝`UITipItem.AddTip(text, 1f)`；toast 失败原因落日志 `ItemPicker toast EX`
+- 帧驱动＝**已验证**：`g.timer.Frame(Action,1,1)`，探针 `frame hook OK via op_Implicit`
+- 点击命中＝原生鼠标位移＋0.3~0.5s 节流＋15px 位移阈值（无 UnityAction/onClick——实测不可用）
 
-## 说明
+## 探针（`MelonLoader\ItemPicker.txt`，按序读）
+```
+game channel Init OK (ModExportData, checkbox)   ← ModExportData 通道+勾选=激活
+patch: UpdateUI postfix installed                ← Harmony 挂上 UpdateUI（入口前提）
+frame hook OK via op_Implicit -> TimerMgr.Frame  ← 每帧驱动已装
+tick #1 (frame driver alive)                     ← 驱动已在跑
+panel entry built anchor=textInTrait font=<name> parent=<name>   ← 嵌入入口建成（锚点/字体/父级）
+panel entry released                             ← 关面板时清理
+data loaded rows=7007                            ← 全道具数据
+icon probe: n=7007 fail=0                        ← 图标加载统计
+patch EX / panel entry EX / entry hit EX         ← 补丁/建钮/点击诊断（正常应为零）
+```
 
-- **帧驱动＝Fatury 原路**：`Init` 里 `g.timer` → `TimerMgr.Frame(委托,1,1)` 注册每帧回调（探针 `frame hook OK via op_Implicit`，v1.3.0 实测命中），静态单次注册＋实例走 `inst`，Destroy 后自动静默
-- **背包联动显隐（v1.4.0）**：反射枚举 `UIType` 静态字段，按 bag/item/box 等关键词筛选候选，经 `UIMgr.GetUI` 查实例 `activeInHierarchy`；找不到类型时回退为常驻（探针 `bag fields:` 列出全部字段便于校准）
-- **点击命中**：纯数学矩形（不走 `GetWorldCorners`——il2cpp 门面签名不匹配会抛 MissingMethod），`raycastTarget=false` 不挡游戏 UI
-- **字体**：优先偷游戏现有 `Text.font`（YunLan 已验证配方），其次内存 Font 扫描＋CJK 偏好，5 秒重试直到赋值成功（探针 `entry font set <name>`）
-- 入包走游戏自己的背包 API（`propData.AddProps(id, 1)`）；数据每次开窗从 `conf.itemProps` 全量读取；图标探测失败仅影响卡片图片
-- 包内附带 `UnityEngine.InputLegacyModule.dll`；纯游戏通道，**不碰 YunLan 的任何文件**
+## 构建
+- 在游戏目录运行 `build.bat`：自动定位 `Assembly-CSharp.dll`、用 `csc` 编译
+  `ItemPicker-mod\ModMain.cs` → `ItemPicker-mod\bin\Release\ItemPicker.dll`
+- 依赖 DLL 自动从 `MelonLoader\` 与游戏 `Managed\` 收集（含 0Harmony）
+- 资源源码目录：`ItemPicker-mod\`（与 YunLan-mod 完全分离）
+- **zip 必须包含 `ModExportData.cache`**（mod 卡数据）；校验＝zip 内文件数＋`ItemPicker.dll` 大小
+- 重新加密 cache：`python3 research/cache_crypto.py e <明文json> <输出cache>`
 
-## 探针
-
-`MelonLoader\ItemPicker.txt`：
-
-- `game channel Init OK` ＝模组被游戏加载
-- `frame hook OK via ... -> TimerMgr.Frame` ＝每帧回调已注册
-- `tick #1 (frame driver alive)` ＝第一帧到达
-- `bag discover: uitype=... getui=...` / `bag fields: ...` / `bag candidates: ...` ＝背包检测配置（v1.4.0）
-- `pill show` / `pill hide` ＝按钮显隐切换（应与背包开关同步）
-- `entry built font=...` ＝按钮创建；`entry font set <name>` ＝字体落位
-- `window built / data loaded / icon probe / grant ok` ＝开窗、数据、图标、入包
-- `tick EX #N ...` ＝帧回调异常（前5次＋每300次记录一次）
+## 文件
+- `ItemPicker-mod/ModMain.cs`（C#5，纯 ASCII 中文全走 `\uXXXX`，CRLF）+ `build.bat` + `ModExportData.cache`
+- `AssemblyInfo.cs` / `ModMain.csproj` / `PackageName.txt` / `README.md` / `game_path.txt`
+- 交付 zip：`ItemPicker-mod/ItemPicker-mod-v1.5.0.zip`（8 文件）
