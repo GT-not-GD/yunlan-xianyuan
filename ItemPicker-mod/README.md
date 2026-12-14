@@ -12,10 +12,11 @@
 
 ## 说明
 
-- **帧驱动**：游戏通道只回调 `Init/Destroy`（v1.1.0 实测无 `OnUpdate`），故 v1.2.0 用 Fatury/MUSI 同款
-  `ClassInjector.RegisterTypeInIl2Cpp` 挂载托管 `MonoBehaviour.Update` 驱动每帧逻辑（探针 `tick driver attached`）
-- 入口按钮**不挂 onClick 委托**（Il2Cpp 下 `UnityAction` 构造缺失，v1.1.0 实测 `MissingMethodException`），
-  改为帧驱动里的原生鼠标位命中，`raycastTarget=false` 不挡游戏 UI
+- **帧驱动＝Fatury 原路**：实测游戏通道只回调 `Init/Destroy`（不调 `OnUpdate`）。Fatury 的做法是在 `Init` 里
+  `g.timer` → **`TimerMgr.Frame(委托, 1, 1)`** 把自己的 OnUpdate 注册成每帧回调——v1.3.0 用纯反射复刻这条路
+  （探针 `frame hook OK via ...`），4 级委托回退（System.Action / op_Implicit / CreateDelegate / (obj,ptr) 构造）
+- 入口按钮**不挂 onClick 委托**（Il2Cpp 下 UnityAction 构造缺失），点击由帧驱动里的原生鼠标位命中，
+  `raycastTarget=false` 不挡游戏 UI
 - 入包走游戏自己的背包 API（`propData.AddProps(id, 1)`，与社区 WUnitHelper 同路），任意道具均可
 - 数据每次开窗前从 `conf.itemProps` 全量读取（约 3000+ 行），名字来自 `LocalText`
 - 图标：启动时探测游戏的取图 API（日志 `icon probe:` 行）；探测不到则卡片仅显示名称/ID（不影响入包）
@@ -27,9 +28,9 @@
 `MelonLoader\ItemPicker.txt`：
 
 - `game channel Init OK` ＝模组被游戏加载
-- `tick driver attached` ＝MonoBehaviour 帧驱动已挂载（v1.2.0）
-- `entry built font=...` ＝右上入口按钮已创建（字体 null 会在 5 秒后自动重试）
-- `tick #1 (frame driver alive)` ＝第一帧回调到达（**缺失＝驱动没生效**）
+- `frame hook OK via <how> -> TimerMgr.Frame` ＝每帧回调已注册（v1.3.0 关键行；失败则显示 `frame hook ...` 诊断）
+- `entry built font=...` ＝右上入口按钮已创建（字体 null 每 5 秒自动重试）
+- `tick #1 (frame driver alive)` ＝第一帧回调到达（**缺失＝TimerMgr 注册没生效**）
 - `window built pool=42 font=...` ＝ UI 构建 + 选用字体
 - `data loaded items=NNN nameKeys=NNN ms=NN` ＝道具表读取
 - `icon probe: BOUND ... / none found ...` ＝图标 API 探测结果

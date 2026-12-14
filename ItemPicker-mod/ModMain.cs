@@ -5,10 +5,9 @@ using System.Text;
 using UnityEngine;
 using UnityEngine.UI;
 using MelonLoader;
-using UnhollowerBaseLib;
 
 // ============================================================================
-// ItemPicker v1.2.0 - standalone "all game items" browser tool mod.
+// ItemPicker v1.3.0 - standalone "all game items" browser tool mod.
 //
 // Load channel: ModExportData package ONLY (game list + checkbox). The game
 // instantiates namespace ItemPicker / class ModMain (namespace == cache
@@ -39,7 +38,7 @@ namespace ItemPicker
             Log("game channel Init OK (ModExportData, checkbox)");
             try
             {
-                EnsureTickDriver();
+                HookFrameTimer();
                 BuildEntry();
             }
             catch (Exception e)
@@ -70,8 +69,6 @@ namespace ItemPicker
                 if (canvasGo != null) UnityEngine.Object.Destroy(canvasGo);
                 canvasGo = null;
                 built = false;
-                if (tickGo != null) UnityEngine.Object.Destroy(tickGo);
-                tickGo = null;
                 if (entryGo != null) UnityEngine.Object.Destroy(entryGo);
                 entryGo = null;
                 entryRt = null;
@@ -138,13 +135,106 @@ namespace ItemPicker
             Log("entry built font=" + (uiFont != null ? uiFont.name : "null"));
         }
 
-        private void EnsureTickDriver()
+        private void HookFrameTimer()
         {
-            if (tickGo != null) return;
-            tickGo = new GameObject("ItemPickerTick");
-            UnityEngine.Object.DontDestroyOnLoad(tickGo);
-            tickGo.AddComponent<ItemPickerTick>();
-            Log("tick driver attached");
+            try
+            {
+                Type gT = FindType("g");
+                object timer = gT != null ? StaticProp(gT, "timer") : null;
+                if (timer == null)
+                {
+                    Log("frame hook: g.timer missing");
+                    return;
+                }
+                Type tm = timer.GetType();
+                MethodInfo frame = null;
+                foreach (MethodInfo m in tm.GetMethods(BindingFlags.Public | BindingFlags.Instance))
+                {
+                    if (m.Name != "Frame") continue;
+                    ParameterInfo[] ps0 = m.GetParameters();
+                    if (ps0.Length >= 1 && ps0.Length <= 3 && IsDelegateType(ps0[0].ParameterType))
+                    {
+                        frame = m;
+                        break;
+                    }
+                }
+                if (frame == null)
+                {
+                    Log("frame hook: Frame(delegate) not found on " + tm.Name);
+                    return;
+                }
+                ParameterInfo[] ps = frame.GetParameters();
+                MethodInfo tickMi = typeof(ModMain).GetMethod("Tick", BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public);
+                object del = null;
+                string how = "";
+                if (ps[0].ParameterType == typeof(System.Action))
+                {
+                    del = new System.Action(this.Tick);
+                    how = "System.Action";
+                }
+                if (del == null)
+                {
+                    try
+                    {
+                        MethodInfo conv = ps[0].ParameterType.GetMethod("op_Implicit", BindingFlags.Public | BindingFlags.Static, null, new Type[] { typeof(System.Action) }, null);
+                        if (conv != null)
+                        {
+                            del = conv.Invoke(null, new object[] { new System.Action(this.Tick) });
+                            how = "op_Implicit";
+                        }
+                    }
+                    catch (Exception ce) { Log("frame hook: conv EX " + ce.GetType().Name + " " + ce.Message); }
+                }
+                if (del == null && tickMi != null)
+                {
+                    try
+                    {
+                        del = Delegate.CreateDelegate(ps[0].ParameterType, this, tickMi);
+                        how = "CreateDelegate";
+                    }
+                    catch (Exception ce) { Log("frame hook: cdeleg EX " + ce.GetType().Name + " " + ce.Message); }
+                }
+                if (del == null && tickMi != null)
+                {
+                    try
+                    {
+                        IntPtr fp = tickMi.MethodHandle.GetFunctionPointer();
+                        del = Activator.CreateInstance(ps[0].ParameterType, new object[] { this, fp });
+                        how = "ctor(obj,ptr)";
+                    }
+                    catch (Exception ce) { Log("frame hook: ctor EX " + ce.GetType().Name + " " + ce.Message); }
+                }
+                if (del == null)
+                {
+                    Log("frame hook: no delegate for " + ps[0].ParameterType.FullName);
+                    return;
+                }
+                object[] args = new object[ps.Length];
+                args[0] = del;
+                for (int i = 1; i < ps.Length; i++)
+                {
+                    Type pt = ps[i].ParameterType;
+                    if (pt == typeof(bool)) args[i] = true;
+                    else if (pt == typeof(float)) args[i] = 1f;
+                    else if (pt == typeof(double)) args[i] = 1.0;
+                    else args[i] = 1;
+                }
+                frame.Invoke(timer, args);
+                Log("frame hook OK via " + how + " -> " + tm.Name + ".Frame");
+            }
+            catch (Exception e)
+            {
+                Exception ie = e.InnerException != null ? e.InnerException : e;
+                Log("frame hook EX " + ie.GetType().Name + " " + ie.Message);
+            }
+        }
+
+        private static bool IsDelegateType(Type t)
+        {
+            if (t == null) return false;
+            if (typeof(Delegate).IsAssignableFrom(t)) return true;
+            string n = t.Name;
+            return n.IndexOf("Action") >= 0 || n.IndexOf("Delegate") >= 0 || n.IndexOf("Func") >= 0;
         }
 
         private void ToggleOpen()
@@ -184,7 +274,6 @@ namespace ItemPicker
         private float entryStamp = -10f;
         private bool tickLogged;
         internal static ModMain inst;
-        private GameObject tickGo;
         private Text entryTxt;
         private float lastFontTry;
 
@@ -1259,23 +1348,5 @@ namespace ItemPicker
         private static readonly string SEARCH_PH = "\u641c\u7d22\uff1a\u540d\u79f0\u6216 ID";
         private static readonly string HINT = "F9 \u5173\u95ed \u00b7 \u70b9\u51fb\u5361\u7247\u5165\u5305 \u00b7 \u6eda\u8f6e\u7ffb\u9875";
         private static readonly string TOAST_GET = "\u5df2\u83b7\u5f97\uff1a";
-    }
-
-    public class ItemPickerTick : MonoBehaviour
-    {
-        static ItemPickerTick()
-        {
-            ClassInjector.RegisterTypeInIl2Cpp<ItemPickerTick>();
-        }
-
-        public ItemPickerTick(IntPtr ptr) : base(ptr)
-        {
-        }
-
-        public void Update()
-        {
-            ModMain m = ModMain.inst;
-            if (m != null) m.Tick();
-        }
     }
 }
