@@ -1,4 +1,4 @@
-# 云岚仙缘 · MelonLoader 直载模组（v7.5.2 ＝ cache 白名单封死→改运行时 conf.AddItem 注入「云岚·飞剑」三行）
+# 云岚仙缘 · MelonLoader 直载模组（v7.5.3 ＝ 注入构造器两-pass＋Il2CppStringArray 反射建组＋缺参默认兜底）
 
 不借任何人的 cache，不打开模组编辑器。dll 自带 `MelonInfo`，由 MelonLoader
 从游戏目录 `Mods\` 直接加载——与 GGBH_MOD 同一条通道（证据：
@@ -94,6 +94,19 @@ ASCII——中文曾在 cmd 里引发行偏移错乱（`pAssemblyGenerator` 伪�
 探针全无 → 截黑窗图。
 
 ## 说明
+
+- **v7.5.3【注入通了，差两个构造器细节】（2026-12-14 实测 GameApi-9/Skill-9
+  定位）**：判决序列全按设计跑——三表前置判决 `null`→注入→再判决，其中
+  **battleMissile `OK (18 fields)`＋判决 `OK ConfBattleMissileItem`＝运行时注入
+  机制实证打通**；剩两处：① `battleSkillAttack EX InvalidCast String→
+  Il2CppStringArray`——运行时构造器的 `sounds` 是 **Il2CppStringArray**（参考
+  dll 没标出来），新增 `CoerceArg`：数组参数**反射建组**（`Activator` 按长度
+  构造＋`set_Item` 逐个填；值 `0`＝空组）；② `battleSkillBase: no ctor matches`——
+  运行时行比参考 dll 多 **`className`** 字段，补 `className=0`＋改**两-pass
+  构造器选择**（先全参匹配，退化取参数最多者、缺参打日志给默认值 0），彻底
+  免疫 interop 签名漂移。`CreateSkillData` 仍 NRE＝attack/base 两行还没进，
+  本版注入修完即到 `learn: CreateSkillData ok`。cache 1951 B，探针指纹
+  bytes=1930。
 
 - **v7.5.2【战斗表进不了 cache→运行时注入】（2026-12-14 实测 GameApi-8/Skill-8
   定位）**：实测三判决——① 部署成功（`cache check bytes=3289`＝v7.5.1 指纹）；

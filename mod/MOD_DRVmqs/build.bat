@@ -10,11 +10,11 @@ exit /b 0
 :inner
 setlocal enabledelayedexpansion
 chcp 65001 >nul
-title YunLan Mod Build v7.5.2
+title YunLan Mod Build v7.5.3
 set "LOG=%~dp0build_log.txt"
 >>"%LOG%" echo ========== build start %date% %time% ==========
 echo ============================================
-echo    YunLan mod build  v7.5.2  (ModExportData package mode)
+echo    YunLan mod build  v7.5.3  (ModExportData package mode)
 echo ============================================
 
 rem ---------- 1. locate game dir ----------
@@ -166,7 +166,7 @@ rem remove our previous dll names from Mods (if any) so only the fresh one stays
 for %%N in (MOD_DRVmqs.dll MOD_BCtMGR.dll MOD_oeEtAh.dll YunLanXianYuan.dll YunLanXianYuan.dll.off) do if exist "!MODSDIR!\%%N" del /q "!MODSDIR!\%%N"
 rem best-effort: purge leftover non-ASCII-named dll (old Chinese-named builds)
 powershell -NoProfile -Command "Get-ChildItem -LiteralPath '!MODSDIR!' -File -ErrorAction SilentlyContinue | Where-Object { $_.Name -match '[^\x00-\x7F]' } | Remove-Item -Force"
-rem -- v7.5.2: package-only mode (user requirement: checkbox OFF = nothing loads).
+rem -- v7.5.3: package-only mode (user requirement: checkbox OFF = nothing loads).
 rem    ML channel stays disabled (.off); the game channel is the only runner.
 rem    Emergency fallback: run ToggleMod.bat to re-enable the ML channel.
 copy /y "%~dp0bin\Release\MOD_DRVmqs.dll" "!MODSDIR!\YunLanXianYuan.dll.off" >nul
@@ -177,7 +177,7 @@ if errorlevel 1 (
     pause
     exit /b 1
 )
-rem -- v7.5.2: deploy as ModExportData package (game list + checkbox channel).
+rem -- v7.5.3: deploy as ModExportData package (game list + checkbox channel).
 rem    Folder name comes from PackageName.txt (DATA file, UTF-8, Chinese OK) -
 rem    the bat itself stays pure ASCII (user rule). PowerShell reads UTF-8.
 powershell -NoProfile -Command "$n=[IO.File]::ReadAllText('%~dp0PackageName.txt',[Text.Encoding]::UTF8).Trim(); $root=Join-Path '%GAMEDIR%' ('ModExportData\'+$n); $d=Join-Path $root 'ModCode\dll'; New-Item -ItemType Directory -Force -Path $d | Out-Null; Copy-Item -Force '%~dp0bin\Release\MOD_DRVmqs.dll' (Join-Path $d 'YunLanXianYuan.dll'); $src='%~dp0ModExportData.cache'; if (Test-Path $src) { $sz=(Get-Item $src).Length; Copy-Item -Force $src (Join-Path $root 'ModExportData.cache'); $dz=(Get-Item (Join-Path $root 'ModExportData.cache')).Length; if ($sz -eq $dz) { '[pkg] OK (dll+cache '+$sz+'B)' } else { '[pkg] FAIL size src='+$sz+' dst='+$dz } } else { '[pkg] FAIL no source cache (ModExportData.cache missing next to build.bat)' }" >>"%LOG%" 2>&1
@@ -191,15 +191,15 @@ if exist "!EXPROOT!\Mod_DRVmqs" rmdir /s /q "!EXPROOT!\Mod_DRVmqs"
 rem refresh probes from previous runs (both locations; stamp is rewritten after)
 if exist "!GAMEDIR!\MelonLoader" del /q "!GAMEDIR!\MelonLoader\YunLan_*.txt" 2>nul
 if exist "!MODSDIR!" del /q "!MODSDIR!\YunLan_*.txt" 2>nul
-echo built v7.5.2 %DATE% %TIME%>"!MODSDIR!\YunLan_stamp.txt"
+echo built v7.5.3 %DATE% %TIME%>"!MODSDIR!\YunLan_stamp.txt"
 >>"%LOG%" echo [step6] deployed=!MODSDIR!\YunLanXianYuan.dll
 echo [OK] deployed: !MODSDIR!\YunLanXianYuan.dll
 if exist "!EXPROOT!" for /d %%X in ("!EXPROOT!\*") do >>"%LOG%" echo [exp] %%~nxX
 
 echo ============================================
-echo [DONE] mod deployed  (version v7.5.2, ModExportData package mode)
+echo [DONE] mod deployed  (version v7.5.3, ModExportData package mode)
 echo Prove the build is fresh: Mods\YunLan_stamp.txt must exist
-echo with today's date and "built v7.5.2". If missing, deploy step did not run.
+echo with today's date and "built v7.5.3". If missing, deploy step did not run.
 rem -- FINAL GUARD: re-copy GGBH right before the summary so whatever
 rem -- happened mid-run, the build always exits with the file in place.
 if exist "%~dp0GGBH_MOD.dll" copy /y "%~dp0GGBH_MOD.dll" "%GAMEDIR%\Mods\" >nul
