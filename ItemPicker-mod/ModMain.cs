@@ -7,7 +7,7 @@ using UnityEngine.UI;
 using MelonLoader;
 
 // ============================================================================
-// ItemPicker v1.5.1 - standalone "all game items" browser tool mod.
+// ItemPicker v1.5.2 - standalone "all game items" browser tool mod.
 //
 // Load channel: ModExportData package ONLY (game list + checkbox). The game
 // instantiates namespace ItemPicker / class ModMain (namespace == cache
@@ -234,7 +234,6 @@ namespace ItemPicker
         private static Canvas panelCanvas;
         private static bool entryEnabled;
         private bool entryHitErrLogged;
-        private bool entryHitProbeLogged;
         internal static ModMain inst;
         private int tickErrCount;
         private static bool frameHooked;
@@ -1396,13 +1395,22 @@ namespace ItemPicker
                     return;
                 }
                 Transform anchorT = anchorComp.transform;
-                // v1.5.1: move entry onto the bag/item page node (user: backpack side)
-                Transform bagT = FindBagNode(anchorT);
-                bool moved = false;
-                if (bagT != null)
+                // v1.5.2: exact placement - centered above the equip-items label (u88c5 u5907 u9053 u5177)
+                string placeMode = "head";
+                Transform equipT = FindTextNode(anchorT, "\u88c5\u5907\u9053\u5177");
+                if (equipT != null)
                 {
-                    anchorT = bagT;
-                    moved = true;
+                    anchorT = equipT;
+                    placeMode = "equip";
+                }
+                else
+                {
+                    Transform bagT = FindBagNode(anchorT);
+                    if (bagT != null)
+                    {
+                        anchorT = bagT;
+                        placeMode = "bag";
+                    }
                 }
                 Font f = null;
                 Text at = anchor as Text;
@@ -1419,7 +1427,16 @@ namespace ItemPicker
                 img.color = new Color(0.93f, 0.88f, 0.74f, 0.96f);
                 img.raycastTarget = false;
                 RectTransform rt = b.GetComponent<RectTransform>();
-                if (moved)
+                if (placeMode == "equip")
+                {
+                    // centered above the label: button bottom sits 6px over label top
+                    rt.anchorMin = new Vector2(0.5f, 1f);
+                    rt.anchorMax = new Vector2(0.5f, 1f);
+                    rt.pivot = new Vector2(0.5f, 0f);
+                    rt.anchoredPosition = new Vector2(0f, 6f);
+                    rt.sizeDelta = new Vector2(64f, 64f);
+                }
+                else if (placeMode == "bag")
                 {
                     rt.anchorMin = new Vector2(0f, 1f);
                     rt.anchorMax = new Vector2(0f, 1f);
@@ -1460,7 +1477,7 @@ namespace ItemPicker
                     if (panelCanvas != null) break;
                     tt = tt.parent;
                 }
-                Log("panel entry built anchor=" + anchorName + " node=" + anchorT.name + " moved=" + moved +
+                Log("panel entry built anchor=" + anchorName + " node=" + anchorT.name + " place=" + placeMode +
                     " font=" + (f != null ? f.name : "null") +
                     " canvas=" + (panelCanvas != null ? panelCanvas.name + " mode=" + ((int)panelCanvas.renderMode).ToString() : "none"));
             }
@@ -1487,7 +1504,98 @@ namespace ItemPicker
         }
 
         
-        // ---------------- bag-node search + canvas-aware hit test (v1.5.1) ----------------
+        // ---------------- equip-label search + per-click hit probe (v1.5.2) ----------------
+        private static Transform FindTextNode(Transform start, string want)
+        {
+            try
+            {
+                Transform up = start;
+                for (int lv = 0; lv < 6 && up != null; lv++)
+                {
+                    Queue<Transform> q = new Queue<Transform>();
+                    Dictionary<Transform, int> seen = new Dictionary<Transform, int>();
+                    q.Enqueue(up);
+                    seen[up] = 0;
+                    int processed = 0;
+                    while (q.Count > 0 && processed < 600)
+                    {
+                        Transform cur = q.Dequeue();
+                        processed++;
+                        int d = seen[cur];
+                        Text tx = cur.GetComponent<Text>();
+                        if (tx != null)
+                        {
+                            string t = tx.text;
+                            if (t != null && t.IndexOf(want) >= 0)
+                            {
+                                Log("equip label found: node=" + cur.name + " lv=" + lv + " d=" + d + " text=" + t);
+                                return cur;
+                            }
+                        }
+                        if (d < 5)
+                        {
+                            for (int c = 0; c < cur.childCount; c++)
+                            {
+                                Transform ch = cur.GetChild(c);
+                                if (ch != null && !seen.ContainsKey(ch))
+                                {
+                                    seen[ch] = d + 1;
+                                    q.Enqueue(ch);
+                                }
+                            }
+                        }
+                    }
+                }
+                Log("equip label not found: " + want);
+                return null;
+            }
+            catch (Exception e)
+            {
+                Log("findtext EX " + e.GetType().Name + " " + e.Message);
+                return null;
+            }
+        }
+
+        private bool EntryBtnHit(Vector3 screen)
+        {
+            try
+            {
+                if (panelEntry == null || panelEntryRt == null) return false;
+                bool active = panelEntry.activeInHierarchy;
+                Rect r = panelEntryRt.rect;
+                Vector3 w0 = panelEntryRt.TransformPoint(new Vector3(r.xMin, r.yMin, 0f));
+                Vector3 w1 = panelEntryRt.TransformPoint(new Vector3(r.xMax, r.yMax, 0f));
+                if (panelCanvas != null && panelCanvas.renderMode != RenderMode.ScreenSpaceOverlay)
+                {
+                    Camera cam = panelCanvas.worldCamera;
+                    if (cam == null) cam = Camera.main;
+                    if (cam != null)
+                    {
+                        w0 = cam.WorldToScreenPoint(w0);
+                        w1 = cam.WorldToScreenPoint(w1);
+                    }
+                }
+                float minX = w0.x < w1.x ? w0.x : w1.x;
+                float maxX = w0.x > w1.x ? w0.x : w1.x;
+                float minY = w0.y < w1.y ? w0.y : w1.y;
+                float maxY = w0.y > w1.y ? w0.y : w1.y;
+                bool hit = active && screen.x >= minX && screen.x <= maxX && screen.y >= minY && screen.y <= maxY;
+                Log("entry click: active=" + active +
+                    " rect=" + minX.ToString("F0") + "," + minY.ToString("F0") + "-" + maxX.ToString("F0") + "," + maxY.ToString("F0") +
+                    " mouse=" + screen.x.ToString("F0") + "," + screen.y.ToString("F0") + " hit=" + hit);
+                return hit;
+            }
+            catch (Exception e)
+            {
+                if (!entryHitErrLogged)
+                {
+                    entryHitErrLogged = true;
+                    Log("entry hit EX " + e.GetType().Name + " " + e.Message);
+                }
+                return false;
+            }
+        }
+
         private static bool ContainsAny(string low, string[] keys)
         {
             for (int i = 0; i < keys.Length; i++)
@@ -1560,49 +1668,7 @@ namespace ItemPicker
             }
         }
 
-        private bool EntryBtnHit(Vector3 screen)
-        {
-            try
-            {
-                if (panelEntry == null || panelEntryRt == null) return false;
-                if (!panelEntry.activeInHierarchy) return false;
-                Rect r = panelEntryRt.rect;
-                Vector3 w0 = panelEntryRt.TransformPoint(new Vector3(r.xMin, r.yMin, 0f));
-                Vector3 w1 = panelEntryRt.TransformPoint(new Vector3(r.xMax, r.yMax, 0f));
-                if (panelCanvas != null && panelCanvas.renderMode != RenderMode.ScreenSpaceOverlay)
-                {
-                    Camera cam = panelCanvas.worldCamera;
-                    if (cam == null) cam = Camera.main;
-                    if (cam != null)
-                    {
-                        w0 = cam.WorldToScreenPoint(w0);
-                        w1 = cam.WorldToScreenPoint(w1);
-                    }
-                }
-                float minX = w0.x < w1.x ? w0.x : w1.x;
-                float maxX = w0.x > w1.x ? w0.x : w1.x;
-                float minY = w0.y < w1.y ? w0.y : w1.y;
-                float maxY = w0.y > w1.y ? w0.y : w1.y;
-                if (!entryHitProbeLogged)
-                {
-                    entryHitProbeLogged = true;
-                    Log("entry hit probe: mode=" + (panelCanvas != null ? ((int)panelCanvas.renderMode).ToString() : "none") +
-                        " rect=" + minX.ToString("F0") + "," + minY.ToString("F0") + "-" + maxX.ToString("F0") + "," + maxY.ToString("F0") +
-                        " mouse=" + screen.x.ToString("F0") + "," + screen.y.ToString("F0"));
-                }
-                return screen.x >= minX && screen.x <= maxX && screen.y >= minY && screen.y <= maxY;
-            }
-            catch (Exception e)
-            {
-                if (!entryHitErrLogged)
-                {
-                    entryHitErrLogged = true;
-                    Log("entry hit EX " + e.GetType().Name + " " + e.Message);
-                }
-                return false;
-            }
-        }
-
+        
         // ---------------- logging ----------------
         private static void Log(string msg)
         {
