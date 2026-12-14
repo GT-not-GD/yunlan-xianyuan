@@ -3059,7 +3059,7 @@ public class YunLanMod : MelonMod
                 }
             }
             if (best == null) { MelonLogger.Msg("[YunLan] inject2 " + confProp + ": no ctor found"); return; }
-            ParameterInfo bp = best.GetParameters();
+            ParameterInfo[] bp = best.GetParameters();
             object[] args = new object[bp.Length];
             for (int i = 0; i < bp.Length; i++)
             {
