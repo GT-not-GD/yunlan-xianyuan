@@ -7,7 +7,7 @@ using UnityEngine.UI;
 using MelonLoader;
 
 // ============================================================================
-// ItemPicker v1.5.3 - standalone "all game items" browser tool mod.
+// ItemPicker v1.5.4 - standalone "all game items" browser tool mod.
 //
 // Load channel: ModExportData package ONLY (game list + checkbox). The game
 // instantiates namespace ItemPicker / class ModMain (namespace == cache
@@ -1473,12 +1473,15 @@ namespace ItemPicker
                 trt.offsetMax = Vector2.zero;
                 panelEntry = b;
                 panelEntryRt = rt;
-                // MUSI recipe: AddComponent<Button> + targetGraphic + onClick.AddListener(
-                // UnityAction.op_Implicit(new System.Action(...))) - EventSystem does the hit-test
+                // MUSI/Fatury recipe: AddComponent<Button> + targetGraphic + onClick
+                // .AddListener(UnityAction). Direct construction yields the same final
+                // delegate state as their Action -> op_Implicit conversion (that operator
+                // is plain managed wrapping inside the Unity assembly), and it compiles
+                // against this machine UnityDependencies which declares no op_Implicit.
                 Button ub = b.AddComponent<Button>();
                 ub.targetGraphic = img;
-                ub.onClick.AddListener(UnityEngine.Events.UnityAction.op_Implicit(new Action(EntryClick)));
-                Log("entry click wired: Button.onClick + UnityAction.op_Implicit");
+                ub.onClick.AddListener(new UnityEngine.Events.UnityAction(EntryClick));
+                Log("entry click wired: Button.onClick + new UnityAction");
                 // canvas above entry: hit-test must map world rect to screen coords
                 panelCanvas = null;
                 Transform tt = b.transform;

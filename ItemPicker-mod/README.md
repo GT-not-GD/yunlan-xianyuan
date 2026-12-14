@@ -1,4 +1,4 @@
-# 道具提取 (ItemPicker) — 独立全道具 UI 模组 · v1.5.3
+# 道具提取 (ItemPicker) — 独立全道具 UI 模组 · v1.5.4
 
 ModExportData 通道的「道具提取」独立工具模组：打开一个 UI，里面有**全部游戏道具**，选中即可直接取得放进背包。
 
@@ -8,9 +8,11 @@ ModExportData 通道的「道具提取」独立工具模组：打开一个 UI，
   标题，游戏代码实锤）**，文字校验后按钮居中挂其正上方 (0,6) 64×64；失败则从面板根 BFS 找"装备道具"
   Text（预算 2500）→ bag 节点搜索 → 锚点左侧兜底；**物品页懒初始化时 Tick 每秒重试**（`equip retry #N`），
   成功后 `equip anchor relocated`。字体偷锚点 `Text.font`（缓存 `panelFont`），关面板 `DestroyUI` 清理。
-- 点击＝**原样复刻 MUSI 更衣脚本**（v1.5.3）：`AddComponent<Button>()`＋`targetGraphic`＋
-  `raycastTarget=true`＋`onClick.AddListener(UnityAction.op_Implicit(new System.Action(EntryClick)))`
-  ——点击由游戏 EventSystem 射线判定，数学轮询已删。**无任何快捷键，唯一入口＝点图标**（F9 已移除）。
+- 点击＝**复刻 MUSI/Fatury 更衣脚本**（v1.5.4）：`AddComponent<Button>()`＋`targetGraphic`＋
+  `raycastTarget=true`＋`onClick.AddListener(new UnityAction(EntryClick))`——与两模组的
+  `Action→op_Implicit→AddListener` 最终委托状态相同（op_Implicit 只是 Unity 程序集内的纯托管包装），
+  且能在本机 UnityDependencies（无 op_Implicit 声明）下编译；点击由游戏 EventSystem 射线判定，
+  数学轮询已删。**无任何快捷键，唯一入口＝点图标**（F9 已移除）。
 - **F9 仍为备用开关**（锚点缺失等异常时兜底）。
 - 右上常驻 pill **已移除**（v1.4.0 遗留）。
 
@@ -29,7 +31,7 @@ game channel Init OK (ModExportData, checkbox)   ← ModExportData 通道+勾选
 patch: UpdateUI postfix installed                ← Harmony 挂上 UpdateUI（入口前提）
 frame hook OK via op_Implicit -> TimerMgr.Frame  ← 每帧驱动已装
 tick #1 (frame driver alive)                     ← 驱动已在跑
-entry click wired: Button.onClick + UnityAction.op_Implicit    ← 真 Button 接线成功（v1.5.3）
+entry click wired: Button.onClick + new UnityAction            ← 真 Button 接线成功（v1.5.4）
 equip anchor via title1 text=装备道具                           ← 字段级命中装备道具标题（最佳）
 equip anchor pending: <原因>                                    ← 尚未就绪，Tick 每秒重试
 equip anchor relocated via <原因> node=<名>                     ← 重试后迁移成功
