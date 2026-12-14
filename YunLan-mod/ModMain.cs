@@ -1,0 +1,2795 @@
+using System;
+using System.Collections.Generic;
+using System.Reflection;
+using System.Text;
+using UnityEngine;
+using UnityEngine.UI;
+using MelonLoader;
+
+// ============================================================================
+// YunLan mod v7.5.3 - MelonLoader direct-load route (own identity, no cache).
+//
+// Design lessons (v7.1.3 - v7.1.8 on-device evidence):
+//   - compile refs MUST be the Unhollowed proxy (MelonLoader\Managed):
+//     raw cpp2il dump shapes differ -> MissingMethod/MissingField exceptions.
+//     Verified closed: [ref] path == runtime g location (YunLan_Diag.txt).
+//   - every game-side member is resolved at RUNTIME via reflection
+//     (field or property, any shape). Runtime truth:
+//       g.world [property] -> WorldMgr -> playerUnit [property]
+//       -> data [property] -> unitData [property] -> GetPoint()
+//   - GetPoint() boxed proxy struct ToString() returns ONLY the type name
+//     (proof: "point=UnityEngine.Vector2Int") -> detect moves with struct
+//     Equals; display by reflecting the x/y fields.
+//   - UITipItem.AddTip(String, Single durTime) runs but is easy to miss;
+//     v7.1.9 adds an NPC-style dialogue panel built with Unity UI (the
+//     same approach Fatury uses: Canvas + Image + Text). Texts come from
+//     YunLanDialog.txt (DATA file - Chinese allowed there, not in code).
+//   - RUNTIME STRIPPING (v7.1.9 on-device): the Il2Cpp proxy GameObject has
+//     NO ctor(string, Type[]) -> MissingMethodException at JIT of the whole
+//     method. Creation must use only game-proven members, each strategy in
+//     its own method so one missing member cannot poison the rest.
+//   - AddGridEvent THREW ArgumentOutOfRangeException inside game code and
+//     is suspected of breaking the shared map-event system -> REMOVED in
+//     v7.1.7. Do not call it.
+//   - OnUpdate has a native try/catch + 500-error throttle: console never
+//     spams; failures go to YunLan_TickErr.txt.
+//   - DumpDramaApi() scans Assembly-CSharp for drama/dialogue types into
+//     YunLan_DramaApi.txt: path toward the game's own story-dialogue UI
+//     (the system RuanTianFei uses; Fatury references UIDramaBase).
+// ============================================================================
+
+[assembly: MelonInfo(typeof(YunLanMod), "[World Move Event] YunLan", "7.2.5", "YunLan")]
+
+/// <summary>MelonLoader mod entry (ML 0.5.4 callbacks verified against Fatury/GGBH)</summary>
+public class YunLanMod : MelonMod
+{
+    private object corTick;          // TimerCoroutine boxed (no compile-time return binding)
+    private bool diagDone;
+    private bool dramaDumped;
+    private string lastPoint;
+    private object lastPtObj;        // previous GetPoint result (struct Equals for move detection)
+    private bool moveFired;
+    private bool popupActive;     // game popup open (max 1 per step, v7.5.3)
+    private bool apiDumped;       // GameApi dump done once (v7.5.3)
+    private bool skillLoaded;     // skill state loaded (v7.5.3)
+    private readonly List<string> skillAffixes = new List<string>();  // skill affixes
+    private readonly List<string> skillFrags = new List<string>();    // fragment pool
+    private bool triggerPending;    // a step armed the grant trigger (manual fallback)
+    private string triggerPt = "";
+    private int triggerWait;        // settle ticks before deciding (let same-step task popups open first)
+    private bool grantDone;         // grant popup opened once this session
+    private string busyWhat = "";   // current blocking popup (state-change probe)
+    private readonly HashSet<string> uiDumpedTypes = new HashSet<string>();
+    private bool nativeMode;        // grid event registered -> GAME decides (v7.5.3)
+    private bool gridDumped;        // grid event object member dump done (once)
+    private bool gridWiredLogged;   // callback wiring success logged once
+    private readonly HashSet<string> ourGridPts = new HashSet<string>();  // tiles we own
+    private bool chainLogged;
+    private int tickCount;
+    private int tickErr;
+
+    // NPC-style dialogue panel (Unity UI, created lazily on first move)
+    private GameObject dlgRoot;
+    private Text dlgNameText;
+    private Text dlgBodyText;
+    private int hideAtTick = -1;
+    private string[] dlgNames;
+    private string[] dlgTexts;
+    private int dlgLastIndex = -1;
+    private System.Random rnd = new System.Random();
+
+    // --- dual-channel coordination (ML channel vs ModExportData game channel) ---
+    /// <summary>Set by YunLan.ModMain.Init: the game's package loader now
+    /// drives execution; the MelonLoader-channel instance must yield.</summary>
+    public static bool GameChannelActive;
+    /// <summary>True on the instance created by the game channel.</summary>
+    public bool isGameCore;
+    /// <summary>v7.5.3: true only once the game-channel ModMain.OnUpdate has
+    /// actually been called. The ML instance yields ONLY when this is proven —
+    /// v7.2.3 yielded on GameChannelActive alone and ended up with zero ticks
+    /// (no chain ready / no popup) when the game never drove us.</summary>
+    public static bool GameDriving;
+    /// <summary>Frames this instance spent yielding (probe cadence).</summary>
+    private int yieldCount;
+    /// <summary>One-shot latch for the chain-stop probe.</summary>
+    private bool chainStopped;
+
+    /// <summary>Write probe as soon as ML loads us (earliest "code is alive" signal)</summary>
+    public override void OnApplicationStart()
+    {
+        WriteProbe("YunLan_ML_Loaded.txt", "v7.5.3 MelonLoader loaded: YunLan");
+        // Use ML's own logger: UnityEngine.Debug has assembly-binding risk
+        // under IL2CPP (MissingMethodException observed on device in v7.1)
+        MelonLogger.Msg("[YunLan] v7.5.3 MelonLoader direct-load OK");
+        try
+        {
+            if (DumpDiag()) diagDone = true;
+        }
+        catch
+        {
+        }
+        try
+        {
+            DumpDramaApi();
+        }
+        catch
+        {
+        }
+        try
+        {
+            DumpModsDir();
+        }
+        catch
+        {
+        }
+    }
+
+    /// <summary>Primary heartbeat: ML native per-frame callback. Native try/catch
+    /// (survives JIT inlining, unlike a callee's handler) + throttle = no console spam.</summary>
+    public override void OnUpdate()
+    {
+        // v7.5.3: yield ONLY when the game channel is PROVEN to drive
+        // (GameDriving set by ModMain.OnUpdate first call). Otherwise keep
+        // ticking — double-tick for one frame at most is benign (move
+        // detection is idempotent: the second caller sees no change).
+        if (GameChannelActive && !isGameCore && GameDriving)
+        {
+            yieldCount++;
+            if (yieldCount == 1 || yieldCount % 600 == 0)
+                WriteProbe("YunLan_MLYield.txt", "v7.5.3 ML instance yielding #" + yieldCount + " (game channel driving)");
+            return;
+        }
+        if (tickErr >= 500) return;
+        try
+        {
+            Tick();
+        }
+        catch (Exception e)
+        {
+            tickErr++;
+            if (tickErr == 1 || tickErr % 100 == 0)
+                WriteProbe("YunLan_TickErr.txt", "v7.5.3 tick error #" + tickErr + ": " + e.GetType().Name + " " + e.Message);
+        }
+    }
+
+    /// <summary>Scene load: dump runtime signatures (retry until available) + reflection heartbeat</summary>
+    public override void OnSceneWasLoaded(int buildIndex, string sceneName)
+    {
+        try
+        {
+            if (!diagDone)
+            {
+                try
+                {
+                    diagDone = DumpDiag();
+                }
+                catch
+                {
+                }
+            }
+            // hide the dialogue panel when the scene changes (it may be gone anyway)
+            hideAtTick = -1;
+            try
+            {
+                if (dlgRoot != null) dlgRoot.SetActive(false);
+            }
+            catch
+            {
+            }
+            if (corTick != null) return;
+            corTick = StartFrameHeartbeat();
+            string how = (corTick != null) ? "Frame-timer" : "OnUpdate-only";
+            WriteProbe("YunLan_Heartbeat.txt", "v7.5.3 heartbeat (" + how + ") at scene " + sceneName);
+        }
+        catch (Exception e)
+        {
+            string m = e.Message;
+            if (e.InnerException != null) m += " / inner: " + e.InnerException.Message;
+            WriteProbe("YunLan_Heartbeat.txt", "v7.5.3 heartbeat failed: " + m);
+        }
+    }
+
+    /// <summary>Reflection: find any Frame(Action,...) overload and invoke it.
+    /// Runtime shape is Frame(Il2CppSystem.Action, Int32, Boolean) so the
+    /// System.Action match normally fails and we stay OnUpdate-only (fine).</summary>
+    private object StartFrameHeartbeat()
+    {
+        object timer = GetMember(null, typeof(g), "timer");
+        if (timer == null) return null;
+        Type t = timer.GetType();
+        MethodInfo best = null;
+        MethodInfo[] ms = t.GetMethods(BindingFlags.Public | BindingFlags.Instance);
+        for (int i = 0; i < ms.Length; i++)
+        {
+            MethodInfo m = ms[i];
+            if (m.Name != "Frame") continue;
+            ParameterInfo[] ps = m.GetParameters();
+            if (ps.Length < 1) continue;
+            if (ps[0].ParameterType != typeof(Action)) continue;
+            best = m;
+            if (ps.Length == 3) break;
+        }
+        if (best == null) return null;
+        ParameterInfo[] ps2 = best.GetParameters();
+        object[] args = new object[ps2.Length];
+        for (int i = 0; i < ps2.Length; i++)
+        {
+            Type pt = ps2[i].ParameterType;
+            if (i == 0) args[i] = new Action(Tick);
+            else if (pt == typeof(int)) args[i] = 10;
+            else if (pt == typeof(float)) args[i] = (float)10;
+            else if (pt == typeof(double)) args[i] = (double)10;
+            else if (pt == typeof(bool)) args[i] = true;
+            else if (pt.IsValueType) args[i] = Activator.CreateInstance(pt);
+            else args[i] = null;
+        }
+        return best.Invoke(timer, args);
+    }
+
+    // ------------------------------------------------------------------
+    // Runtime reflection helpers: adaptive to field-or-property, any shape
+    // ------------------------------------------------------------------
+
+    /// <summary>Get a member value (field first, then property; instance or static). Null on any failure.</summary>
+    private static object GetMember(object target, Type targetType, string name)
+    {
+        try
+        {
+            Type t = (target != null) ? target.GetType() : targetType;
+            if (t == null) return null;
+            const BindingFlags F = BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.Static;
+            FieldInfo fi = t.GetField(name, F);
+            if (fi != null) return fi.GetValue(target);
+            PropertyInfo pi = t.GetProperty(name, F);
+            if (pi != null) return pi.GetValue(target, null);
+        }
+        catch
+        {
+        }
+        return null;
+    }
+
+    /// <summary>Invoke a no-arg method by name on target. Result object or null.</summary>
+    private static object CallNoArg(object target, string name)
+    {
+        try
+        {
+            if (target == null) return null;
+            MethodInfo[] ms = target.GetType().GetMethods(BindingFlags.Public | BindingFlags.Instance | BindingFlags.Static);
+            for (int i = 0; i < ms.Length; i++)
+            {
+                if (ms[i].Name != name) continue;
+                if (ms[i].GetParameters().Length != 0) continue;
+                return ms[i].Invoke(target, null);
+            }
+        }
+        catch
+        {
+        }
+        return null;
+    }
+
+    /// <summary>UITipItem.AddTip via runtime type lookup. Runtime shape is
+    /// (String, Single) [v7.1.6 Diag]; the old tutorial used (String) only --
+    /// match BOTH so either API works. Float = durTime seconds (2f).</summary>
+    private static bool CallAddTip(string text)
+    {
+        try
+        {
+            Type t = FindType("UITipItem");
+            if (t == null) return false;
+            MethodInfo[] ms = t.GetMethods(BindingFlags.Public | BindingFlags.Static);
+            for (int i = 0; i < ms.Length; i++)
+            {
+                if (ms[i].Name != "AddTip") continue;
+                ParameterInfo[] ps = ms[i].GetParameters();
+                object[] a = null;
+                if (ps.Length == 1 && ps[0].ParameterType == typeof(string))
+                    a = new object[] { text };
+                else if (ps.Length == 2 && ps[0].ParameterType == typeof(string) && ps[1].ParameterType == typeof(float))
+                    a = new object[] { text, 2f };
+                if (a == null) continue;
+                ms[i].Invoke(null, a);
+                return true;
+            }
+        }
+        catch (Exception e)
+        {
+            string m = e.Message;
+            if (e.InnerException != null) m = e.InnerException.Message;
+            WriteProbe("YunLan_Move_Event.txt", "v7.5.3 AddTip failed: " + e.GetType().Name + " " + m);
+        }
+        return false;
+    }
+
+    private static Type FindType(string fullName)
+    {
+        try
+        {
+            Assembly[] asms = AppDomain.CurrentDomain.GetAssemblies();
+            for (int i = 0; i < asms.Length; i++)
+            {
+                Type t = asms[i].GetType(fullName, false);
+                if (t != null) return t;
+            }
+        }
+        catch
+        {
+        }
+        return null;
+    }
+
+    // ------------------------------------------------------------------
+    // NPC-style dialogue panel (built once with Unity UI, like Fatury)
+    // ------------------------------------------------------------------
+
+    /// <summary>Load lines from YunLanDialog.txt next to the dll (DATA file:
+    /// format "Speaker|Line", # comments; English fallback if missing).</summary>
+    private void LoadDialogue()
+    {
+        if (dlgTexts != null) return;
+        List<string> names = new List<string>();
+        List<string> texts = new List<string>();
+        string path = null;
+        try
+        {
+            // ML 0.5.4 leaves Assembly.Location empty ("Invalid path" on
+            // GetDirectoryName) - BaseDirectory is the game root and works
+            // (WriteProbe dirs[1] has always landed there).
+            path = System.IO.Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Mods", "YunLanDialog.txt");
+        }
+        catch
+        {
+        }
+        try
+        {
+            if (path == null || !System.IO.File.Exists(path))
+            {
+                string dir = System.IO.Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location);
+                if (!string.IsNullOrEmpty(dir)) path = System.IO.Path.Combine(dir, "YunLanDialog.txt");
+            }
+            if (path != null && System.IO.File.Exists(path))
+            {
+                string[] ls = System.IO.File.ReadAllLines(path);
+                for (int i = 0; i < ls.Length; i++)
+                {
+                    string line = ls[i].Trim();
+                    if (line.Length == 0 || line[0] == '#') continue;
+                    int bar = line.IndexOf('|');
+                    if (bar > 0)
+                    {
+                        names.Add(line.Substring(0, bar).Trim());
+                        texts.Add(line.Substring(bar + 1).Trim());
+                    }
+                    else
+                    {
+                        names.Add("YunLan");
+                        texts.Add(line);
+                    }
+                }
+            }
+        }
+        catch
+        {
+        }
+        if (texts.Count == 0)
+        {
+            names.Add("YunLan");
+            texts.Add("You took a step - the mountains stir around you.");
+        }
+        dlgNames = names.ToArray();
+        dlgTexts = texts.ToArray();
+    }
+
+    /// <summary>Create the dialogue panel. RUNTIME TRUTH accumulated:
+    ///   v7.1.9: GameObject(String,Type[]) is stripped -> MissingMethod.
+    ///   v7.1.10: AddComponent&lt;RectTransform&gt;() does NOT convert a
+    ///   Transform -> InvalidCastException; ML gives Assembly no Location.
+    ///   v7.1.11 (transcribed from Fatury.dll IL for THIS game): new
+    ///   GameObject(name) + AddComponent of a UI component -> Unity's
+    ///   RequireComponent adds the RectTransform natively -> then
+    ///   GetComponent&lt;RectTransform&gt;(). Every member used here appears
+    ///   in Fatury's real IL (name-ctor x12, AddComponent, GetComponent,
+    ///   anchor*/color/text/fontSize/alignment setters, Canvas renderMode).</summary>
+    private bool EnsureDialogueUi()
+    {
+        if (dlgRoot != null) return true;
+        try
+        {
+            LoadDialogue();
+        }
+        catch
+        {
+        }
+        try
+        {
+            BuildDialogParts();
+            WriteProbe("YunLan_Popup.txt", "v7.5.3 UI created font=" + (dlgBodyText != null && dlgBodyText.font != null ? "ok" : "NULL"));
+            return true;
+        }
+        catch (Exception e)
+        {
+            WriteProbe("YunLan_Popup.txt", "v7.5.3 build failed: " + e.GetType().Name + " " + e.Message);
+            return false;
+        }
+    }
+
+    /// <summary>Fatury pattern: GO with name ctor, add UI component (its
+    /// RequireComponent supplies the RectTransform), SetParent, then
+    /// GetComponent&lt;RectTransform&gt; for anchors.</summary>
+    private void BuildDialogParts()
+    {
+        GameObject c = new GameObject("YunLanDialogCanvas");
+        Canvas canvas = c.AddComponent<Canvas>();
+        canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+        TryBoostCanvas(canvas);
+
+        GameObject p = new GameObject("YunLanDialogPanel");
+        Image img = p.AddComponent<Image>();
+        p.transform.SetParent(c.transform, false);
+        RectTransform pr = p.GetComponent<RectTransform>();
+        pr.anchorMin = new Vector2(0.02f, 0.03f);
+        pr.anchorMax = new Vector2(0.98f, 0.24f);
+        pr.anchoredPosition = new Vector2(0f, 0f);
+        pr.sizeDelta = new Vector2(0f, 0f);
+        img.color = new Color(0.04f, 0.05f, 0.08f, 0.87f);
+
+        GameObject n = new GameObject("YunLanDialogName");
+        Text nt = n.AddComponent<Text>();
+        n.transform.SetParent(p.transform, false);
+        RectTransform nr = n.GetComponent<RectTransform>();
+        nr.anchorMin = new Vector2(0.02f, 0.70f);
+        nr.anchorMax = new Vector2(0.98f, 0.95f);
+        nr.anchoredPosition = new Vector2(0f, 0f);
+        nr.sizeDelta = new Vector2(0f, 0f);
+
+        GameObject b = new GameObject("YunLanDialogBody");
+        Text bt = b.AddComponent<Text>();
+        b.transform.SetParent(p.transform, false);
+        RectTransform br = b.GetComponent<RectTransform>();
+        br.anchorMin = new Vector2(0.02f, 0.08f);
+        br.anchorMax = new Vector2(0.98f, 0.68f);
+        br.anchoredPosition = new Vector2(0f, 0f);
+        br.sizeDelta = new Vector2(0f, 0f);
+
+        Font f = null;
+        try
+        {
+            f = GetUiFont();
+        }
+        catch (Exception e)
+        {
+            WriteProbe("YunLan_Popup.txt", "v7.5.3 font resolve failed: " + e.GetType().Name + " " + e.Message);
+        }
+        nt.fontSize = 24;
+        nt.color = new Color(1f, 0.84f, 0.35f);
+        nt.alignment = TextAnchor.MiddleLeft;
+        bt.fontSize = 26;
+        bt.color = new Color(0.95f, 0.95f, 0.95f);
+        bt.alignment = TextAnchor.UpperLeft;
+        TrySetFont(nt, bt, f);
+        // v7.5.3: verify the assignment STUCK; if not, walk every Font loaded
+        // in memory (CJK-preferred first) until one takes.
+        if (nt.font == null)
+        {
+            try
+            {
+                Font[] fs = Resources.FindObjectsOfTypeAll<Font>();
+                Font first = PickBestFont(fs);
+                if (first != null)
+                {
+                    try { nt.font = first; bt.font = first; } catch { }
+                    WriteProbe("YunLan_Font.txt", "retry first=" + first.name + " stuck=" + (nt.font != null));
+                }
+                if (nt.font == null && fs != null)
+                {
+                    for (int i = 0; i < fs.Length; i++)
+                    {
+                        if (fs[i] == null || fs[i] == first) continue;
+                        try { nt.font = fs[i]; bt.font = fs[i]; } catch { continue; }
+                        if (nt.font != null)
+                        {
+                            WriteProbe("YunLan_Font.txt", "retry stuck=" + fs[i].name);
+                            break;
+                        }
+                    }
+                }
+            }
+            catch (Exception e)
+            {
+                WriteProbe("YunLan_Font.txt", "retry ex=" + e.GetType().Name + " " + e.Message);
+            }
+        }
+
+        dlgNameText = nt;
+        dlgBodyText = bt;
+        dlgRoot = c;
+        SetupDontDestroy(c);
+    }
+
+    /// <summary>Isolated methods: a JIT-time missing member in them must not
+    /// poison BuildDialogParts (v7.1.9 lesson).</summary>
+    private static void TryBoostCanvas(Canvas canvas)
+    {
+        canvas.sortingOrder = 32000;
+    }
+
+    private static void TrySetFont(Text nt, Text bt, Font f)
+    {
+        if (f == null) return;
+        nt.font = f;
+        bt.font = f;
+    }
+
+    private static void SetupDontDestroy(GameObject c)
+    {
+        UnityEngine.Object.DontDestroyOnLoad(c);
+    }
+
+    /// <summary>Font candidates for the Chinese dialogue. v7.5.3: EVERY source
+    /// logs to YunLan_Font.txt (separate file — later probes cannot overwrite
+    /// it), two new sources added (all Fonts loaded in memory / OS font array),
+    /// and callers re-try until the assignment actually sticks.</summary>
+    private static Font GetUiFont()
+    {
+        try
+        {
+            Text[] ts = UnityEngine.Object.FindObjectsOfType<Text>();
+            int noFont = 0;
+            for (int i = 0; i < ts.Length; i++)
+            {
+                if (ts[i] == null) continue;
+                if (ts[i].font != null)
+                {
+                    WriteProbe("YunLan_Font.txt", "src=uiText font=" + ts[i].font.name);
+                    return ts[i].font;
+                }
+                noFont++;
+            }
+            WriteProbe("YunLan_Font.txt", "uiText no-font count=" + noFont + " total=" + ts.Length);
+        }
+        catch (Exception e)
+        {
+            WriteProbe("YunLan_Font.txt", "uiText ex=" + e.GetType().Name + " " + e.Message);
+        }
+        try
+        {
+            // any Font object already loaded in memory (game UI / builtin)
+            Font[] fs = Resources.FindObjectsOfTypeAll<Font>();
+            Font best = PickBestFont(fs);
+            if (best != null)
+            {
+                WriteProbe("YunLan_Font.txt", "src=loaded font=" + best.name + " total=" + fs.Length);
+                return best;
+            }
+            WriteProbe("YunLan_Font.txt", "loaded none total=" + (fs == null ? -1 : fs.Length));
+        }
+        catch (Exception e)
+        {
+            WriteProbe("YunLan_Font.txt", "loaded ex=" + e.GetType().Name + " " + e.Message);
+        }
+        try
+        {
+            // Windows Chinese-capable OS fonts (array overload: any one name)
+            string[] names = new string[] { "Microsoft YaHei", "SimHei", "SimSun", "Microsoft JhengHei", "Arial" };
+            Font os = Font.CreateDynamicFontFromOSFont(names, 24);
+            if (os != null)
+            {
+                WriteProbe("YunLan_Font.txt", "src=os font=" + os.name);
+                return os;
+            }
+            WriteProbe("YunLan_Font.txt", "os=null");
+        }
+        catch (Exception e)
+        {
+            WriteProbe("YunLan_Font.txt", "os ex=" + e.GetType().Name + " " + e.Message);
+        }
+        try
+        {
+            Font b = TryBuiltinFont();
+            WriteProbe("YunLan_Font.txt", "src=builtin " + (b == null ? "null" : b.name));
+            return b;
+        }
+        catch (Exception e)
+        {
+            WriteProbe("YunLan_Font.txt", "builtin ex=" + e.GetType().Name + " " + e.Message);
+        }
+        return null;
+    }
+
+    /// <summary>Prefer a CJK-capable face (dialogue is Chinese), else any.</summary>
+    private static Font PickBestFont(Font[] fs)
+    {
+        if (fs == null || fs.Length == 0) return null;
+        string[] prefer = new string[] { "YaHei", "SimHei", "SimSun", "JhengHei", "Noto", "Han", "Hei", "Song" };
+        for (int p = 0; p < prefer.Length; p++)
+            for (int i = 0; i < fs.Length; i++)
+                if (fs[i] != null && fs[i].name != null && fs[i].name.IndexOf(prefer[p]) >= 0)
+                    return fs[i];
+        for (int i = 0; i < fs.Length; i++)
+            if (fs[i] != null) return fs[i];
+        return null;
+    }
+
+    private static Font TryBuiltinFont()
+    {
+        try { return Resources.GetBuiltinResource<Font>("Arial.ttf"); }
+        catch { }
+        try { return Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf"); }
+        catch { }
+        return null;
+    }
+
+    /// <summary>Show a fresh random dialogue line at the bottom of the screen.</summary>
+    private void ShowDialog()
+    {
+        if (!EnsureDialogueUi()) return;
+        try
+        {
+            LoadDialogue();
+            int idx = rnd.Next(dlgTexts.Length);
+            if (dlgTexts.Length > 1)
+            {
+                int guard = 0;
+                while (idx == dlgLastIndex && guard < 8)
+                {
+                    idx = rnd.Next(dlgTexts.Length);
+                    guard++;
+                }
+            }
+            dlgLastIndex = idx;
+            dlgNameText.text = dlgNames[idx];
+            dlgBodyText.text = dlgTexts[idx];
+            dlgRoot.SetActive(true);
+            hideAtTick = tickCount + 360; // ~6s at 60fps; refreshed by every step
+            WriteProbe("YunLan_Popup.txt", "v7.5.3 dialog shown idx=" + idx + " font=" + (dlgBodyText.font != null ? "ok" : "NULL"));
+        }
+        catch (Exception e)
+        {
+            WriteProbe("YunLan_Popup.txt", "v7.5.3 show failed: " + e.GetType().Name + " " + e.Message);
+        }
+    }
+
+    private void HideDialogIfDue()
+    {
+        if (hideAtTick < 0) return;
+        if (tickCount < hideAtTick) return;
+        hideAtTick = -1;
+        try
+        {
+            if (dlgRoot != null) dlgRoot.SetActive(false);
+        }
+        catch
+        {
+        }
+    }
+
+    // ------------------------------------------------------------------
+    // Tick: entire game chain resolved at RUNTIME (field or property)
+    //   g -> world -> playerUnit -> data -> unitData -> GetPoint()
+    // AddGridEvent is intentionally NOT called anymore (v7.1.7): it threw
+    // ArgumentOutOfRangeException inside game code and is suspected of
+    // breaking the shared map-event system used by content mods.
+    // ------------------------------------------------------------------
+    private void Tick()
+    {
+        // v7.5.3: per-step popup trigger (settle, then open-or-skip)
+        PumpPopupTrigger();
+        HideDialogIfDue();
+
+        object world = GetMember(null, typeof(g), "world");
+        if (world == null) { ChainStop("g.world null"); return; }
+        object pu = GetMember(world, null, "playerUnit");
+        if (pu == null) { ChainStop("world.playerUnit null"); return; }
+        object data = GetMember(pu, null, "data");
+        if (data == null) { ChainStop("playerUnit.data null"); return; }
+        object ud = GetMember(data, null, "unitData");
+        if (ud == null) { ChainStop("data.unitData null"); return; }
+        object pt = CallNoArg(ud, "GetPoint");
+        if (pt == null) { ChainStop("unitData.GetPoint() null"); return; }
+        // display string via reflection on x/y: the boxed proxy struct's
+        // ToString() returns ONLY the type name (on-device proof: Tick probe
+        // showed "point=UnityEngine.Vector2Int"), so never compare ToString.
+        string s = ExtractPoint(pt);
+
+        tickCount++;
+        if (!chainLogged)
+        {
+            chainLogged = true;
+            chainStopped = false;
+            MelonLogger.Msg("[YunLan] v7.5.3 world chain ready at " + s);
+            WriteProbe("YunLan_Chain.txt", "v7.5.3 chain OK at " + s);
+            // v7.5.3: register our one-shot task in the GAME's map-event queue
+            // (proven args from soft-mod TestWorld) - the game decides when it
+            // fires. Any exception -> manual trigger fallback for this session.
+            RegisterGridEvent(pt, s);
+        }
+        // periodic walk-state probe: proves whether GetPoint changes at all
+        if (tickCount % 600 == 0)
+            WriteProbe("YunLan_Tick.txt", "v7.5.3 tick#" + tickCount + " point=" + s + " last=" + (lastPoint == null ? "null" : lastPoint));
+
+        // move detection: compare the boxed structs field-by-field
+        // (ValueType.Equals works even when ToString does not)
+        if (lastPtObj == null)
+        {
+            lastPtObj = pt;
+            lastPoint = s;
+            return;
+        }
+        bool changed = !pt.Equals(lastPtObj);
+        lastPtObj = pt;
+        if (changed)
+        {
+            lastPoint = s;
+            // log EVERY step so the console shows detection even if the tip fails
+            MelonLogger.Msg("[YunLan] v7.5.3 point -> " + s);
+            if (!moveFired)
+            {
+                moveFired = true;
+                // v7.5.3: "World move event" AddTip (the black box) removed on
+                // user request - detection is recorded in probe/console only.
+                WriteProbe("YunLan_Move_Event.txt", "v7.5.3 move detected: " + s);
+                MelonLogger.Msg("[YunLan] v7.5.3 move detected at " + s);
+            }
+            // v7.5.3 native queue: keep our event standing on the tile we are
+            // on; the game fires it when the queue says it is our turn.
+            if (nativeMode && !grantDone)
+            {
+                try
+                {
+                    StringBuilder glog = new StringBuilder();
+                    glog.AppendLine("grid follow pt=" + s);
+                    EnsureGridAt(pt, s, glog);
+                    SkillProbe(glog.ToString().Trim());
+                }
+                catch (Exception ge)
+                {
+                    SkillProbe("grid follow FAIL " + ge.GetType().Name + " " + ge.Message);
+                }
+            }
+            // manual fallback: arm the trigger on EVERY step until granted
+            // (a busy step just skips; the next free step arms again)
+            if (!nativeMode) TryGamePopup(s);
+            // Black per-step dialog retired in v7.5.3: the walk feature now uses
+            // the game-native popup above (user requirement: no black popup).
+            // try { ShowDialog(); } catch (Exception e) { ... } -> removed;
+            // per-step game popup is gated by popupActive (one at a time).
+        }
+    }
+
+    /// <summary>v7.5.3: one-shot probe of WHERE the world chain broke
+    /// (recovers: a later successful chain resets the latch).</summary>
+    private void ChainStop(string why)
+    {
+        if (chainStopped) return;
+        chainStopped = true;
+        WriteProbe("YunLan_Chain.txt", "v7.5.3 chain stop: " + why);
+    }
+
+    /// <summary>"x,y" extracted by reflecting the boxed proxy struct's fields.
+    /// Fallback is ToString() (type name only) - detection does not depend on it.</summary>
+    private static string ExtractPoint(object pt)
+    {
+        try
+        {
+            object xo = GetMember(pt, null, "x");
+            object yo = GetMember(pt, null, "y");
+            if (xo != null && yo != null) return xo.ToString() + "," + yo.ToString();
+        }
+        catch
+        {
+        }
+        return pt.ToString();
+    }
+
+    // ------------------------------------------------------------------
+    // Diagnostics: dump runtime member shapes to YunLan_Diag.txt
+    // ------------------------------------------------------------------
+
+    /// <summary>Dump runtime signatures. Returns true when the g type resolved (no retry needed).</summary>
+    private bool DumpDiag()
+    {
+        StringBuilder sb = new StringBuilder();
+        sb.AppendLine("v7.5.3 runtime diagnostics");
+
+        Type gT = null;
+        try
+        {
+            gT = typeof(g);
+            sb.AppendLine("g type: " + gT.FullName);
+            // THE decisive line: which Assembly-CSharp the runtime really uses
+            sb.AppendLine("g assembly: " + gT.Assembly.FullName);
+            sb.AppendLine("g location: " + gT.Assembly.Location);
+        }
+        catch (Exception e)
+        {
+            sb.AppendLine("g diag failed: " + e.Message);
+        }
+
+        try
+        {
+            Type wT = GetMemberType(gT, "world");
+            sb.AppendLine("  world: " + DescribeMember(gT, "world") + " -> " + TypeName(wT));
+            if (wT != null)
+            {
+                Type puT = GetMemberType(wT, "playerUnit");
+                sb.AppendLine("    playerUnit: " + DescribeMember(wT, "playerUnit") + " -> " + TypeName(puT));
+                if (puT == null)
+                {
+                    sb.AppendLine("    world members mentioning unit/player:");
+                    MemberInfo[] all = wT.GetMembers(BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.Static);
+                    for (int i = 0; i < all.Length; i++)
+                    {
+                        string n = all[i].Name.ToLower();
+                        if (n.Contains("unit") || n.Contains("player"))
+                            sb.AppendLine("      " + all[i].MemberType + " " + all[i].Name);
+                    }
+                }
+                else
+                {
+                    Type dT = GetMemberType(puT, "data");
+                    sb.AppendLine("      data: " + DescribeMember(puT, "data") + " -> " + TypeName(dT));
+                    if (dT != null)
+                    {
+                        Type udT = GetMemberType(dT, "unitData");
+                        sb.AppendLine("        unitData: " + DescribeMember(dT, "unitData") + " -> " + TypeName(udT));
+                        if (udT != null)
+                        {
+                            MethodInfo[] ms = udT.GetMethods(BindingFlags.Public | BindingFlags.Instance);
+                            for (int i = 0; i < ms.Length; i++)
+                                if (ms[i].Name == "GetPoint") sb.AppendLine("          " + ms[i].ToString());
+                        }
+                    }
+                }
+                Type meT = GetMemberType(wT, "mapEvent");
+                sb.AppendLine("    mapEvent: " + DescribeMember(wT, "mapEvent") + " -> " + TypeName(meT));
+                if (meT != null)
+                {
+                    MethodInfo[] ms = meT.GetMethods(BindingFlags.Public | BindingFlags.Instance | BindingFlags.Static);
+                    for (int i = 0; i < ms.Length; i++)
+                        if (ms[i].Name == "AddGridEvent") sb.AppendLine("      " + ms[i].ToString());
+                }
+            }
+        }
+        catch (Exception e)
+        {
+            sb.AppendLine("world chain diag failed: " + e.Message);
+        }
+
+        try
+        {
+            Type tt = GetMemberType(gT, "timer");
+            if (tt == null)
+            {
+                sb.AppendLine("timer: " + DescribeMember(gT, "timer") + " -> null");
+            }
+            else
+            {
+                sb.AppendLine("timer type: " + tt.FullName + " @ " + tt.Assembly.Location);
+                MethodInfo[] ms = tt.GetMethods(BindingFlags.Public | BindingFlags.Instance | BindingFlags.Static);
+                for (int i = 0; i < ms.Length; i++)
+                {
+                    if (ms[i].Name == "Frame" || ms[i].Name == "Stop")
+                        sb.AppendLine("  " + DescribeMethod(ms[i]));
+                }
+            }
+        }
+        catch (Exception e)
+        {
+            sb.AppendLine("timer diag failed: " + e.Message);
+        }
+
+        try
+        {
+            Type tipT = FindType("UITipItem");
+            if (tipT == null)
+            {
+                sb.AppendLine("UITipItem type not found in loaded assemblies");
+            }
+            else
+            {
+                sb.AppendLine("tip type: " + tipT.FullName + " @ " + tipT.Assembly.Location);
+                MethodInfo[] ms = tipT.GetMethods(BindingFlags.Public | BindingFlags.Static);
+                for (int i = 0; i < ms.Length; i++)
+                {
+                    if (ms[i].Name == "AddTip") sb.AppendLine("  " + DescribeMethod(ms[i]));
+                }
+            }
+        }
+        catch (Exception e)
+        {
+            sb.AppendLine("tip diag failed: " + e.Message);
+        }
+
+        try
+        {
+            // RUNTIME TRUTH for UI creation: which GameObject ctors survive Il2Cpp stripping
+            ConstructorInfo[] ctors = typeof(GameObject).GetConstructors();
+            sb.AppendLine("GameObject ctors: " + ctors.Length);
+            for (int i = 0; i < ctors.Length; i++)
+            {
+                ParameterInfo[] ps = ctors[i].GetParameters();
+                StringBuilder pb = new StringBuilder();
+                for (int k = 0; k < ps.Length; k++)
+                {
+                    if (k > 0) pb.Append(",");
+                    pb.Append(ps[k].ParameterType.Name);
+                }
+                sb.AppendLine("  GameObject(" + pb.ToString() + ")");
+            }
+        }
+        catch (Exception e)
+        {
+            sb.AppendLine("ctor dump failed: " + e.GetType().Name + " " + e.Message);
+        }
+
+        WriteProbe("YunLan_Diag.txt", sb.ToString());
+        return gT != null;
+    }
+
+    /// <summary>List Mods\ at OUR load time (answers the GGBH question
+    /// definitively: was the file there when MelonLoader started?).</summary>
+    private static void DumpModsDir()
+    {
+        try
+        {
+            string dir = System.IO.Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Mods");
+            StringBuilder sb = new StringBuilder();
+            sb.AppendLine("Mods dir: " + dir);
+            string[] fs = System.IO.Directory.GetFiles(dir, "*.dll");
+            for (int i = 0; i < fs.Length; i++)
+                sb.AppendLine("  " + System.IO.Path.GetFileName(fs[i]));
+            sb.AppendLine("GGBH present: " + System.IO.File.Exists(System.IO.Path.Combine(dir, "GGBH_MOD.dll")));
+            WriteProbe("YunLan_ModsList.txt", sb.ToString());
+        }
+        catch (Exception e)
+        {
+            WriteProbe("YunLan_ModsList.txt", "mods list failed: " + e.GetType().Name + " " + e.Message);
+        }
+    }
+
+    /// <summary>Scan Assembly-CSharp for drama/dialogue/tips/message types and
+    /// their public methods -> YunLan_DramaApi.txt. Path toward the game's own
+    /// story-dialogue UI (what RuanTianFei uses; Fatury refs UIDramaBase).</summary>
+    private void DumpDramaApi()
+    {
+        if (dramaDumped) return;
+        dramaDumped = true;
+        StringBuilder sb = new StringBuilder();
+        sb.AppendLine("v7.5.3 drama/dialogue API scan");
+        try
+        {
+            Assembly asm = typeof(g).Assembly;
+            sb.AppendLine("assembly: " + asm.FullName);
+            Type[] types = null;
+            try
+            {
+                types = asm.GetTypes();
+            }
+            catch (ReflectionTypeLoadException e)
+            {
+                types = e.Types;
+            }
+            if (types == null)
+            {
+                sb.AppendLine("GetTypes failed");
+            }
+            else
+            {
+                int shown = 0;
+                for (int i = 0; i < types.Length && shown < 80; i++)
+                {
+                    Type t = types[i];
+                    if (t == null) continue;
+                    string n = t.Name;
+                    if (n.IndexOf("Drama") < 0 && n.IndexOf("Dialog") < 0 && n.IndexOf("Tips") < 0 &&
+                        n.IndexOf("Notice") < 0 && n.IndexOf("Message") < 0 && n.IndexOf("MessageBox") < 0)
+                        continue;
+                    sb.AppendLine("TYPE " + t.FullName);
+                    shown++;
+                    try
+                    {
+                        MethodInfo[] ms = t.GetMethods(BindingFlags.Public | BindingFlags.Static | BindingFlags.Instance | BindingFlags.DeclaredOnly);
+                        int cap = ms.Length < 25 ? ms.Length : 25;
+                        for (int k = 0; k < cap; k++)
+                            sb.AppendLine("  " + ms[k].ToString());
+                    }
+                    catch
+                    {
+                    }
+                }
+                sb.AppendLine("types shown: " + shown);
+            }
+        }
+        catch (Exception e)
+        {
+            sb.AppendLine("scan failed: " + e.GetType().Name + " " + e.Message);
+        }
+        WriteProbe("YunLan_DramaApi.txt", sb.ToString());
+    }
+
+    /// <summary>Method + parameter names (names tell us what the float means).</summary>
+    private static string DescribeMethod(MethodInfo m)
+    {
+        StringBuilder sb = new StringBuilder();
+        sb.Append(m.ToString());
+        ParameterInfo[] ps = m.GetParameters();
+        sb.Append("  params:");
+        for (int i = 0; i < ps.Length; i++)
+            sb.Append(" [" + i + "]" + ps[i].ParameterType.Name + " " + ps[i].Name);
+        return sb.ToString();
+    }
+
+    private static Type GetMemberType(Type t, string name)
+    {
+        if (t == null) return null;
+        const BindingFlags F = BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.Static;
+        try
+        {
+            FieldInfo f = t.GetField(name, F);
+            if (f != null) return f.FieldType;
+            PropertyInfo p = t.GetProperty(name, F);
+            if (p != null) return p.PropertyType;
+        }
+        catch
+        {
+        }
+        return null;
+    }
+
+    private static string DescribeMember(Type t, string name)
+    {
+        if (t == null) return name + ": (no declaring type)";
+        const BindingFlags F = BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.Static;
+        try
+        {
+            if (t.GetField(name, F) != null) return name + " [field]";
+            if (t.GetProperty(name, F) != null) return name + " [property]";
+        }
+        catch
+        {
+        }
+        return name + " [MISSING]";
+    }
+
+    private static string TypeName(Type t)
+    {
+        return (t == null) ? "null" : t.FullName;
+    }
+
+    public override void OnApplicationQuit()
+    {
+        if (corTick != null)
+        {
+            try
+            {
+                object timer = GetMember(null, typeof(g), "timer");
+                if (timer != null)
+                {
+                    Type t = timer.GetType();
+                    MethodInfo[] ms = t.GetMethods(BindingFlags.Public | BindingFlags.Instance);
+                    for (int i = 0; i < ms.Length; i++)
+                    {
+                        if (ms[i].Name != "Stop") continue;
+                        ParameterInfo[] ps = ms[i].GetParameters();
+                        if (ps.Length == 1)
+                        {
+                            ms[i].Invoke(timer, new object[] { corTick });
+                            break;
+                        }
+                    }
+                }
+            }
+            catch
+            {
+            }
+            corTick = null;
+        }
+        WriteProbe("YunLan_ML_Unload.txt", "v7.5.3 quit");
+    }
+
+    /// <summary>Write a probe file (multiple locations: game root\MelonLoader\, BaseDirectory\MelonLoader\, next to Mods\)</summary>
+    // ── YunLan Skill v0.1 (v7.5.3): walk -> game-native popup -> grant ──
+    // Design doc: SkillDesign.md. Probes: YunLan_GameApi.txt / YunLan_Skill.txt.
+    // Black panel popup is retired for this flow (user requirement: game popup).
+
+    private void SkillProbe(string content)
+    {
+        WriteProbe("YunLan_Skill.txt", "[v7.5.3] " + content);
+    }
+
+    private static string[] ProbeDirs()
+    {
+        List<string> d = new List<string>();
+        try { d.Add(System.IO.Path.Combine(Environment.CurrentDirectory, "MelonLoader")); }
+        catch { }
+        try { d.Add(System.IO.Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "MelonLoader")); }
+        catch { }
+        try { d.Add(System.IO.Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location)); }
+        catch { }
+        return d.ToArray();
+    }
+
+    private static string ParamsOf(MethodBase m)
+    {
+        StringBuilder p = new StringBuilder();
+        foreach (ParameterInfo pi in m.GetParameters())
+        {
+            if (p.Length > 0) p.Append(", ");
+            p.Append(pi.ParameterType.Name);
+        }
+        return p.ToString();
+    }
+
+    private static void DumpTypeSig(StringBuilder sb, Type t)
+    {
+        sb.AppendLine("== " + t.FullName + " ==");
+        try
+        {
+            foreach (ConstructorInfo c in t.GetConstructors(BindingFlags.Public | BindingFlags.Instance))
+                sb.AppendLine("  .ctor(" + ParamsOf(c) + ")");
+            int mc = 0;
+            foreach (MethodInfo m in t.GetMethods(BindingFlags.Public | BindingFlags.Static | BindingFlags.Instance | BindingFlags.DeclaredOnly))
+            {
+                sb.AppendLine("  " + (m.IsStatic ? "static " : "") + m.Name + (m.IsGenericMethod ? "<>" : "") + "(" + ParamsOf(m) + ")");
+                if (++mc >= 80) { sb.AppendLine("  ...(method cap)"); break; }
+            }
+            int pc = 0;
+            foreach (PropertyInfo pp in t.GetProperties(BindingFlags.Public | BindingFlags.Instance | BindingFlags.DeclaredOnly))
+            {
+                if (pp.GetIndexParameters().Length > 0) continue;
+                sb.AppendLine("  prop " + pp.PropertyType.Name + " " + pp.Name + (pp.CanWrite ? " {set}" : ""));
+                if (++pc >= 60) { sb.AppendLine("  ...(prop cap)"); break; }
+            }
+        }
+        catch (Exception e) { sb.AppendLine("  dump FAIL " + e.Message); }
+    }
+
+    private static bool IsGrantish(string name)
+    {
+        string mn = name.ToLower();
+        return mn.StartsWith("add") || mn.StartsWith("gain") || mn.StartsWith("give") ||
+               mn.StartsWith("receive") || mn.StartsWith("reward") || mn.StartsWith("getitem") ||
+               mn.StartsWith("put") || mn.StartsWith("createitem") || mn.StartsWith("award") ||
+               mn.StartsWith("store");
+    }
+
+    /// <summary>Reflection enumerator over any dictionary's keys (works for
+    /// both System and Il2Cpp collections via runtime-type methods).</summary>
+    private static IEnumerable<object> EnumerateKeys(object dict)
+    {
+        MethodInfo getEnum = dict.GetType().GetMethod("GetEnumerator", Type.EmptyTypes);
+        if (getEnum == null) yield break;
+        object en = null;
+        try { en = getEnum.Invoke(dict, null); }
+        catch { yield break; }
+        if (en == null) yield break;
+        MethodInfo moveNext = en.GetType().GetMethod("MoveNext", Type.EmptyTypes);
+        PropertyInfo current = en.GetType().GetProperty("Current");
+        if (moveNext == null || current == null) yield break;
+        while (true)
+        {
+            object ok;
+            try { ok = moveNext.Invoke(en, null); }
+            catch { yield break; }
+            if (!(ok is bool) || !(bool)ok) yield break;
+            object k = null;
+            try { k = current.GetValue(en, null); }
+            catch { yield break; }
+            // Dictionary enumerators yield KeyValuePair`2 - unwrap to the KEY,
+            // otherwise callers comparing k.ToString() against ids (and get_Item
+            // lookups) silently always fail. List enumerators yield the element
+            // itself (no Key property) and pass through untouched.
+            if (k != null && k.GetType().Name.StartsWith("KeyValuePair"))
+            {
+                PropertyInfo kp = k.GetType().GetProperty("Key");
+                if (kp != null)
+                {
+                    object real = null;
+                    try { real = kp.GetValue(k, null); } catch { yield break; }
+                    k = real;
+                }
+            }
+            yield return k;
+        }
+    }
+
+    private static void DumpRowMembers(StringBuilder sb, object row)
+    {
+        if (row == null) { sb.AppendLine("    (null row)"); return; }
+        try
+        {
+            Type t = row.GetType();
+            sb.AppendLine("    type=" + t.Name);
+            int c = 0;
+            foreach (FieldInfo f in t.GetFields(BindingFlags.Public | BindingFlags.Instance))
+            {
+                object v = null;
+                try { v = f.GetValue(row); } catch { }
+                sb.AppendLine("    f " + f.FieldType.Name + " " + f.Name + " = " + (v == null ? "null" : v.ToString()));
+                if (++c >= 30) break;
+            }
+            foreach (PropertyInfo p in t.GetProperties(BindingFlags.Public | BindingFlags.Instance))
+            {
+                if (c >= 30) break;
+                if (p.GetIndexParameters().Length > 0 || !p.CanRead) continue;
+                Type pt = p.PropertyType;
+                if (!(pt.IsPrimitive || pt == typeof(string) || pt.IsEnum)) continue;
+                object v = null;
+                try { v = p.GetValue(row, null); } catch { }
+                sb.AppendLine("    p " + pt.Name + " " + p.Name + " = " + (v == null ? "null" : v.ToString()));
+                c++;
+            }
+        }
+        catch (Exception e) { sb.AppendLine("    row dump FAIL " + e.Message); }
+    }
+
+    private static void DumpSampleRows(StringBuilder sb, object table, int max)
+    {
+        try
+        {
+            Type t = table.GetType();
+            List<object> colls = new List<object>();
+            List<string> collNames = new List<string>();
+            foreach (FieldInfo f in t.GetFields(BindingFlags.Public | BindingFlags.Instance))
+            {
+                string fn = f.FieldType.Name;
+                if (fn.IndexOf("Dictionary") < 0 && fn.IndexOf("List") < 0 && fn.IndexOf("Collection") < 0) continue;
+                object v = null; try { v = f.GetValue(table); } catch { }
+                if (v == null) continue;
+                colls.Add(v); collNames.Add("field " + f.Name);
+            }
+            foreach (PropertyInfo p in t.GetProperties(BindingFlags.Public | BindingFlags.Instance))
+            {
+                if (p.GetIndexParameters().Length > 0 || !p.CanRead) continue;
+                string pn = p.PropertyType.Name;
+                if (pn.IndexOf("Dictionary") < 0 && pn.IndexOf("List") < 0 && pn.IndexOf("Collection") < 0) continue;
+                object v = null; try { v = p.GetValue(table, null); } catch { }
+                if (v == null) continue;
+                colls.Add(v); collNames.Add("prop " + p.Name);
+            }
+            if (colls.Count == 0) { sb.AppendLine("  (no collection members)"); return; }
+            int dumped = 0;
+            for (int ci = 0; ci < colls.Count && dumped < max; ci++)
+            {
+                object coll = colls[ci];
+                int cnt = -1;
+                try
+                {
+                    MethodInfo gc = coll.GetType().GetMethod("get_Count", Type.EmptyTypes);
+                    if (gc != null) cnt = Convert.ToInt32(gc.Invoke(coll, null));
+                }
+                catch { }
+                sb.AppendLine("  coll " + collNames[ci] + " : " + coll.GetType().Name + " Count=" + cnt);
+                if (cnt == 0) continue;
+                bool isDict = coll.GetType().Name.IndexOf("Dictionary") >= 0;
+                int before = dumped;
+                foreach (object k in EnumerateKeys(coll))
+                {
+                    if (dumped >= max) break;
+                    object row = k;
+                    if (isDict)
+                    {
+                        try
+                        {
+                            foreach (MethodInfo mm in coll.GetType().GetMethods(BindingFlags.Public | BindingFlags.Instance))
+                                if (mm.Name == "get_Item" && mm.GetParameters().Length == 1)
+                                { row = mm.Invoke(coll, new object[] { k }); break; }
+                        }
+                        catch { continue; }
+                        sb.AppendLine("  row key=" + k);
+                    }
+                    else sb.AppendLine("  row:");
+                    DumpRowMembers(sb, row);
+                    dumped++;
+                }
+                if (dumped == before && cnt > 0)
+                    sb.AppendLine("  (enumerate yielded 0 despite Count=" + cnt + ")");
+            }
+            if (dumped == 0) sb.AppendLine("  (all empty)");
+        }
+        catch (Exception e) { sb.AppendLine("  sample FAIL " + e.Message); }
+    }
+
+    /// <summary>Filtered ConfMgr deep-dive: item/book/martial/skill/reward
+    /// tables with sample rows - the schema source for our skill-book row.</summary>
+    private void DumpConfTargeted(StringBuilder sb)
+    {
+        try
+        {
+            Type gT = FindType("g");
+            object conf = gT != null ? StaticProp(gT, "conf") : null;
+            if (conf == null) { sb.AppendLine("conf targeted: g.conf null"); return; }
+            string[] want = { "item", "book", "martial", "skill", "props", "prop", "reward", "goods", "ware" };
+            int hit = 0;
+            foreach (PropertyInfo p in conf.GetType().GetProperties(BindingFlags.Public | BindingFlags.Instance))
+            {
+                if (hit >= 60) break;
+                if (p.GetIndexParameters().Length > 0 || !p.CanRead) continue;
+                string pn = p.Name.ToLower();
+                string tn = p.PropertyType.Name;
+                bool ok = false;
+                foreach (string w in want) if (pn.IndexOf(w) >= 0) { ok = true; break; }
+                // the base item table may be named unexpectedly - force-include
+                // by its CONF TYPE name (ConfItem*/ConfProps*)
+                if (!ok && (tn.StartsWith("ConfItem") || tn.StartsWith("ConfProp"))) ok = true;
+                if (!ok) continue;
+                object table = null;
+                try { table = p.GetValue(conf, null); } catch { }
+                sb.AppendLine("== conf." + p.Name + " : " + (table == null ? p.PropertyType.Name : table.GetType().Name) + " ==");
+                hit++;
+                if (table == null) continue;
+                DumpTypeSig(sb, table.GetType());
+                DumpSampleRows(sb, table, 3);
+            }
+            sb.AppendLine("conf targeted hits=" + hit);
+        }
+        catch (Exception e) { sb.AppendLine("conf targeted FAIL " + e.Message); }
+    }
+
+    /// <summary>Is OUR GameItemReward row actually loaded into the game?
+    /// (also checks the soft-mod sample id as a baseline)</summary>
+    private void DumpRewardRowCheck(StringBuilder sb)
+    {
+        try
+        {
+            Type gT = FindType("g");
+            object conf = gT != null ? StaticProp(gT, "conf") : null;
+            if (conf == null) { sb.AppendLine("reward check: conf null"); return; }
+            object cit = null;
+            foreach (PropertyInfo p in conf.GetType().GetProperties(BindingFlags.Public | BindingFlags.Instance))
+            {
+                if (p.GetIndexParameters().Length > 0 || !p.CanRead) continue;
+                if (p.PropertyType.Name.IndexOf("GameItemReward") < 0 &&
+                    p.Name.ToLower().IndexOf("gameitemreward") < 0) continue;
+                try { cit = p.GetValue(conf, null); } catch { }
+                break;
+            }
+            if (cit == null) { sb.AppendLine("reward check: conf instance not found"); return; }
+            object dict = null;
+            foreach (FieldInfo f in cit.GetType().GetFields(BindingFlags.Public | BindingFlags.Instance))
+            {
+                if (f.FieldType.Name.IndexOf("Dictionary") < 0) continue;
+                try { dict = f.GetValue(cit); } catch { }
+                if (dict != null) break;
+            }
+            if (dict == null)
+            {
+                foreach (PropertyInfo p in cit.GetType().GetProperties(BindingFlags.Public | BindingFlags.Instance))
+                {
+                    if (p.GetIndexParameters().Length > 0 || !p.CanRead) continue;
+                    if (p.PropertyType.Name.IndexOf("Dictionary") < 0) continue;
+                    try { dict = p.GetValue(cit, null); } catch { }
+                    if (dict != null) break;
+                }
+            }
+            if (dict == null) { sb.AppendLine("reward check: reward dict not found"); return; }
+            bool hasOurs = false, hasSoft = false;
+            int cnt = 0;
+            string sample = "";
+            foreach (object k in EnumerateKeys(dict))
+            {
+                cnt++;
+                string ks = k == null ? "null" : k.ToString();
+                if (cnt <= 8) sample += (cnt > 1 ? "," : "") + ks;
+                if (ks == "973000001") hasOurs = true;
+                if (ks == "1036953978") hasSoft = true;
+                if (cnt >= 8000) break;
+            }
+            sb.AppendLine("rewardIDs count=" + cnt + " sample[" + sample + "] has973000001=" + hasOurs + " has1036953978=" + hasSoft);
+        }
+        catch (Exception e) { sb.AppendLine("reward check FAIL " + e.Message); }
+    }
+
+    /// <summary>DataGloble surface - most likely home of player inventory.</summary>
+    private void DumpGloble(StringBuilder sb)
+    {
+        try
+        {
+            Type gT = FindType("g");
+            object data = gT != null ? StaticProp(gT, "data") : null;
+            object gl = data != null ? GetMember(data, null, "globle") : null;
+            if (gl == null) { sb.AppendLine("data.globle: null"); return; }
+            Type t = gl.GetType();
+            sb.AppendLine("== data.globle : " + t.FullName + " ==");
+            DumpTypeSig(sb, t);
+            int pc = 0;
+            foreach (PropertyInfo p in t.GetProperties(BindingFlags.Public | BindingFlags.Instance | BindingFlags.DeclaredOnly))
+            {
+                if (p.GetIndexParameters().Length > 0) continue;
+                sb.AppendLine("  member " + p.PropertyType.Name + " " + p.Name);
+                if (++pc >= 100) { sb.AppendLine("  ...(member cap)"); break; }
+            }
+            DumpSampleRows(sb, gl, 3);
+        }
+        catch (Exception e) { sb.AppendLine("data.globle FAIL " + e.Message); }
+    }
+
+    /// <summary>Every ConfMgr table-property name - the map for picking the
+    /// base item table (the filtered pass can miss oddly-named ones).</summary>
+    private void DumpConfNames(StringBuilder sb)
+    {
+        try
+        {
+            Type gT = FindType("g");
+            object conf = gT != null ? StaticProp(gT, "conf") : null;
+            if (conf == null) { sb.AppendLine("conf names: g.conf null"); return; }
+            List<string> names = new List<string>();
+            foreach (PropertyInfo p in conf.GetType().GetProperties(BindingFlags.Public | BindingFlags.Instance))
+            {
+                if (p.GetIndexParameters().Length > 0) continue;
+                names.Add(p.Name);
+            }
+            sb.AppendLine("conf props (" + names.Count + "):");
+            for (int i = 0; i < names.Count; i += 25)
+            {
+                StringBuilder line = new StringBuilder();
+                for (int j = i; j < names.Count && j < i + 25; j++)
+                {
+                    if (line.Length > 0) line.Append(", ");
+                    line.Append(names[j]);
+                }
+                sb.AppendLine("  " + line.ToString());
+            }
+        }
+        catch (Exception e) { sb.AppendLine("conf names FAIL " + e.Message); }
+    }
+
+    /// <summary>Read OUR ModExportData.cache straight from the game folder
+    /// (inline decrypt) - proves whether the fixed row is deployed on disk.</summary>
+    private void DumpCacheDeployCheck(StringBuilder sb)
+    {
+        try
+        {
+            string root = System.IO.Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "ModExportData");
+            if (!System.IO.Directory.Exists(root)) { sb.AppendLine("cache check: no ModExportData dir (" + root + ")"); return; }
+            byte[] marker = Encoding.ASCII.GetBytes("973000001");
+            byte[] ours = Encoding.ASCII.GetBytes("YunLan");
+            int seen = 0;
+            foreach (string dir in System.IO.Directory.GetDirectories(root))
+            {
+                string f = System.IO.Path.Combine(dir, "ModExportData.cache");
+                if (!System.IO.File.Exists(f)) continue;
+                seen++;
+                byte[] enc = System.IO.File.ReadAllBytes(f);
+                bool claimsOurs = ContainsBytes(enc, ours);
+                byte[] pt;
+                try { pt = DecryptModCache(enc); }
+                catch (Exception e)
+                {
+                    if (claimsOurs) sb.AppendLine("cache check: " + System.IO.Path.GetFileName(dir) + " decrypt FAIL " + e.Message);
+                    continue;
+                }
+                bool hasRow = ContainsBytes(pt, marker);
+                bool isOurs = ContainsBytes(pt, ours);
+                if (isOurs || hasRow)
+                    sb.AppendLine("cache check: " + System.IO.Path.GetFileName(dir) + " bytes=" + pt.Length + " hasRow973000001=" + hasRow + " ours=" + isOurs);
+            }
+            sb.AppendLine("cache check done, caches scanned=" + seen);
+        }
+        catch (Exception e) { sb.AppendLine("cache check FAIL " + e.Message); }
+    }
+
+    /// <summary>TOI ModExportData.cache: 21B header (validationKey XOR3) +
+    /// body[i] = (body[i] - MOD_KEY[i%23]) & 0xFF. Keys as byte literals to
+    /// keep this source file pure ASCII.</summary>
+    private static byte[] DecryptModCache(byte[] data)
+    {
+        byte[] vk = new byte[] { 50, 97, 59, 97, 100, 46, 44, 38, 102, 83, 102, 94, 83, 88, 46, 44, 58, 49, 50, 64, 68 };
+        if (data.Length < vk.Length + 1) throw new Exception("too short");
+        for (int i = 0; i < vk.Length; i++)
+            if ((data[i] ^ 3) != vk[i]) throw new Exception("bad header");
+        byte[] key = new byte[] { 44, 46, 63, 60, 97, 72, 46, 53, 58, 46, 76, 59, 95, 61, 45, 65, 37, 75, 47, 68, 70, 52, 115 };
+        byte[] pt = new byte[data.Length - vk.Length];
+        for (int i = 0; i < pt.Length; i++)
+            pt[i] = (byte)((data[vk.Length + i] - key[i % key.Length] + 256) & 0xFF);
+        return pt;
+    }
+
+    private static bool ContainsBytes(byte[] hay, byte[] needle)
+    {
+        if (hay == null || needle == null || needle.Length == 0) return false;
+        for (int i = 0; i + needle.Length <= hay.Length; i++)
+        {
+            bool ok = true;
+            for (int j = 0; j < needle.Length; j++)
+                if (hay[i + j] != needle[j]) { ok = false; break; }
+            if (ok) return true;
+        }
+        return false;
+    }
+
+    /// <summary>Direct single-table dump by exact property name (bypasses the
+    /// keyword cap) + membership test for our custom row/key.</summary>
+    private void DumpOneConf(StringBuilder sb, string prop, string wanted)
+    {
+        try
+        {
+            Type gT = FindType("g");
+            object conf = gT != null ? StaticProp(gT, "conf") : null;
+            if (conf == null) { sb.AppendLine(prop + ": conf null"); return; }
+            PropertyInfo pi = conf.GetType().GetProperty(prop, BindingFlags.Public | BindingFlags.Instance | BindingFlags.IgnoreCase);
+            if (pi == null) { sb.AppendLine(prop + ": property not found"); return; }
+            object table = null;
+            try { table = pi.GetValue(conf, null); } catch { }
+            if (table == null) { sb.AppendLine(prop + ": table null"); return; }
+            sb.AppendLine("== conf." + prop + " : " + table.GetType().Name + " want=" + wanted + " ==");
+            DumpTypeSig(sb, table.GetType());
+            DumpSampleRows(sb, table, 3);
+            bool? has = ConfHasKey(table, wanted);
+            sb.AppendLine("conf." + prop + " has[" + wanted + "]=" + (has.HasValue ? has.Value.ToString() : "unknown"));
+        }
+        catch (Exception e) { sb.AppendLine(prop + " dump FAIL " + e.Message); }
+    }
+
+    /// <summary>Scan every collection member of a conf table for a key (dict
+    /// key) or row id/key member matching wanted.</summary>
+    private static bool? ConfHasKey(object table, string wanted)
+    {
+        try
+        {
+            Type t = table.GetType();
+            List<object> colls = new List<object>();
+            foreach (FieldInfo f in t.GetFields(BindingFlags.Public | BindingFlags.Instance))
+            {
+                string fn = f.FieldType.Name;
+                if (fn.IndexOf("Dictionary") < 0 && fn.IndexOf("List") < 0 && fn.IndexOf("Collection") < 0) continue;
+                object v = null; try { v = f.GetValue(table); } catch { }
+                if (v != null) colls.Add(v);
+            }
+            foreach (PropertyInfo p in t.GetProperties(BindingFlags.Public | BindingFlags.Instance))
+            {
+                if (p.GetIndexParameters().Length > 0 || !p.CanRead) continue;
+                string pn = p.PropertyType.Name;
+                if (pn.IndexOf("Dictionary") < 0 && pn.IndexOf("List") < 0 && pn.IndexOf("Collection") < 0) continue;
+                object v = null; try { v = p.GetValue(table, null); } catch { }
+                if (v != null) colls.Add(v);
+            }
+            bool anyColl = false;
+            foreach (object coll in colls)
+            {
+                anyColl = true;
+                bool isDict = coll.GetType().Name.IndexOf("Dictionary") >= 0;
+                foreach (object k in EnumerateKeys(coll))
+                {
+                    if (k != null && k.ToString() == wanted) return true;
+                    if (isDict)
+                    {
+                        // also check the value's id/key member (localText may be keyed by int id)
+                        try
+                        {
+                            foreach (MethodInfo mm in coll.GetType().GetMethods(BindingFlags.Public | BindingFlags.Instance))
+                                if (mm.Name == "get_Item" && mm.GetParameters().Length == 1)
+                                {
+                                    object row = mm.Invoke(coll, new object[] { k });
+                                    foreach (string mn in new string[] { "key", "id" })
+                                    {
+                                        object mv = GetMember(row, null, mn);
+                                        if (mv != null && mv.ToString() == wanted) return true;
+                                    }
+                                    break;
+                                }
+                        }
+                        catch { }
+                    }
+                    else
+                    {
+                        foreach (string mn in new string[] { "key", "id" })
+                        {
+                            object mv = GetMember(k, null, mn);
+                            if (mv != null && mv.ToString() == wanted) return true;
+                        }
+                    }
+                }
+            }
+            return anyColl ? (bool?)false : null;
+        }
+        catch { return null; }
+    }
+
+    /// <summary>Player inventory: unitData.propData.allProps - ids + counts,
+    /// with explicit has-checks for our book and the old coin item.</summary>
+    private void DumpBag(StringBuilder sb)
+    {
+        try
+        {
+            Type gT = FindType("g");
+            object world = gT != null ? StaticProp(gT, "world") : null;
+            object unit = world != null ? GetMember(world, null, "playerUnit") : null;
+            object data = unit != null ? GetMember(unit, null, "data") : null;
+            object ud = data != null ? GetMember(data, null, "unitData") : null;
+            object pd = ud != null ? GetMember(ud, null, "propData") : null;
+            object all = pd != null ? GetMember(pd, null, "allProps") : null;
+            if (all == null) { sb.AppendLine("bag: path missing (playerUnit.data.unitData.propData.allProps)"); return; }
+            int n = 0, hasBook = 0, hasCoin = 0;
+            StringBuilder rows = new StringBuilder();
+            foreach (object row in EnumerateKeys(all))
+            {
+                n++;
+                object item = GetMember(row, null, "propsItem");
+                object idm = item != null ? GetMember(item, null, "id") : GetMember(row, null, "id");
+                object cnt = GetMember(row, null, "propsCount");
+                string idStr = idm == null ? "?" : idm.ToString();
+                if (idStr == "973000003") hasBook++;
+                if (idStr == "10001") hasCoin++;
+                if (n <= 15)
+                    rows.AppendLine("  bag row#" + n + " id=" + idStr + " count=" + (cnt == null ? "?" : cnt.ToString()) + " type=" + (row == null ? "null" : row.GetType().Name));
+            }
+            sb.AppendLine("bag rows=" + n + " has973000003=" + hasBook + " has10001=" + hasCoin);
+            if (rows.Length > 0) sb.Append(rows.ToString());
+            if (n == 0) sb.AppendLine("  (bag empty)");
+        }
+        catch (Exception e) { sb.AppendLine("bag dump FAIL " + e.Message); }
+    }
+
+    /// <summary>Does rewardIDs contain this key? (null = could not check).</summary>
+    private bool? RewardHasKey(int key)
+    {
+        try
+        {
+            Type gT = FindType("g");
+            object conf = gT != null ? StaticProp(gT, "conf") : null;
+            if (conf == null) return null;
+            object cit = null;
+            foreach (PropertyInfo p in conf.GetType().GetProperties(BindingFlags.Public | BindingFlags.Instance))
+            {
+                if (p.GetIndexParameters().Length > 0 || !p.CanRead) continue;
+                if (p.PropertyType.Name.IndexOf("GameItemReward") < 0 && p.Name.ToLower().IndexOf("gameitemreward") < 0) continue;
+                try { cit = p.GetValue(conf, null); } catch { }
+                break;
+            }
+            if (cit == null) return null;
+            object dict = null;
+            foreach (FieldInfo f in cit.GetType().GetFields(BindingFlags.Public | BindingFlags.Instance))
+            {
+                if (f.FieldType.Name.IndexOf("Dictionary") < 0) continue;
+                try { dict = f.GetValue(cit); } catch { }
+                if (dict != null) break;
+            }
+            if (dict == null)
+            {
+                foreach (PropertyInfo p in cit.GetType().GetProperties(BindingFlags.Public | BindingFlags.Instance))
+                {
+                    if (p.GetIndexParameters().Length > 0 || !p.CanRead) continue;
+                    if (p.PropertyType.Name.IndexOf("Dictionary") < 0) continue;
+                    try { dict = p.GetValue(cit, null); } catch { }
+                    if (dict != null) break;
+                }
+            }
+            if (dict == null) return null;
+            string want = key.ToString();
+            foreach (object k in EnumerateKeys(dict))
+                if (k != null && k.ToString() == want) return true;
+            return false;
+        }
+        catch { return null; }
+    }
+
+    /// <summary>One-shot runtime dump: popup/grant/event API surface + item-like
+    /// classes with grant methods (drives the v0.2 wiring decision).</summary>
+    private void DumpGameApi()
+    {
+        if (apiDumped) return;
+        apiDumped = true;
+        StringBuilder sb = new StringBuilder();
+        sb.AppendLine("YunLan GameApi dump v7.5.3 " + DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss"));
+        string[] exact = {
+            "g", "DramaData", "DramaTool", "UICustomDramaDyn", "UICustomDramaBase",
+            "UICheckPopup", "UITextInfo", "UITextInfoLong", "UIMgr", "UIType",
+            "WorldMapEventMgr", "DramaFunctionTool", "UITipItem",
+            "EventsMgr", "MapEventBase", "EventData", "DataObjectData",
+            "ConfWorldFortuitousEventBaseItem", "ConfItemReward", "ConfGameItemReward",
+            "ModImportTool", "UnitInfoData", "DataObject", "DataUnit", "PropsData"
+        };
+        foreach (string n in exact)
+        {
+            Type t = FindType(n);
+            if (t == null) sb.AppendLine("== " + n + " == NOT FOUND");
+            else DumpTypeSig(sb, t);
+        }
+        // where inventory likely lives: dump g.cache / g.data / g.conf surface
+        Type gDumpT = FindType("g");
+        if (gDumpT != null)
+        {
+            foreach (string pn in new string[] { "cache", "data", "conf" })
+            {
+                try
+                {
+                    PropertyInfo gp = gDumpT.GetProperty(pn, BindingFlags.Public | BindingFlags.Static);
+                    if (gp == null) { sb.AppendLine("== g." + pn + " == no property"); continue; }
+                    Type mt = gp.PropertyType;
+                    sb.AppendLine("== g." + pn + " : " + mt.FullName + " ==");
+                    DumpTypeSig(sb, mt);
+                    int pc = 0;
+                    foreach (PropertyInfo ip in mt.GetProperties(BindingFlags.Public | BindingFlags.Instance | BindingFlags.Static | BindingFlags.DeclaredOnly))
+                    {
+                        sb.AppendLine("  member " + ip.PropertyType.Name + " " + ip.Name);
+                        if (++pc >= 120) { sb.AppendLine("  ...(member cap)"); break; }
+                    }
+                }
+                catch (Exception e) { sb.AppendLine("g." + pn + " dump FAIL " + e.Message); }
+            }
+        }
+        DumpConfNames(sb);
+        DumpCacheDeployCheck(sb);
+        DumpConfTargeted(sb);
+        DumpRewardRowCheck(sb);
+        DumpGloble(sb);
+        DumpOneConf(sb, "itemProps", "973000003");
+        DumpOneConf(sb, "localText", "item_name973000003");
+        DumpBag(sb);
+        sb.AppendLine("== keyword scan: item/bag/reward/equip/store ==");
+        int typeCap = 0, lineCap = 0;
+        foreach (Assembly asm in AppDomain.CurrentDomain.GetAssemblies())
+        {
+            if (typeCap >= 40 || lineCap >= 500) break;
+            string an = "";
+            try { an = asm.GetName().Name; } catch { }
+            if (an.StartsWith("System") || an.StartsWith("UnityEngine") || an == "mscorlib" ||
+                an.StartsWith("Newtonsoft") || an.StartsWith("Steamworks") || an.StartsWith("netstandard") ||
+                an.StartsWith("Mono.") || an.StartsWith("Il2Cpp") || an == "UnhollowerBaseLib" ||
+                an == "UnhollowerRuntimeLib" || an == "MelonLoader" || an.StartsWith("TMPro")) continue;
+            Type[] arr;
+            try { arr = asm.GetTypes(); }
+            catch (ReflectionTypeLoadException rtle) { arr = rtle.Types; }
+            catch { continue; }
+            foreach (Type t in arr)
+            {
+                if (typeCap >= 40 || lineCap >= 500) break;
+                if (t == null) continue;
+                string nm;
+                try { nm = t.Name.ToLower(); }
+                catch { continue; }
+                if (nm.IndexOf("item") < 0 && nm.IndexOf("bag") < 0 && nm.IndexOf("reward") < 0 &&
+                    nm.IndexOf("equip") < 0 && nm.IndexOf("prop") < 0 && nm.IndexOf("inventor") < 0 &&
+                    nm.IndexOf("store") < 0 && nm.IndexOf("ware") < 0 && nm.IndexOf("award") < 0 &&
+                    nm.IndexOf("thing") < 0 && nm.IndexOf("box") < 0 && nm.IndexOf("money") < 0 &&
+                    nm.IndexOf("coin") < 0) continue;
+                MethodInfo[] ms;
+                try { ms = t.GetMethods(BindingFlags.Public | BindingFlags.Static | BindingFlags.Instance | BindingFlags.DeclaredOnly); }
+                catch { continue; }
+                bool interesting = false;
+                foreach (MethodInfo m in ms)
+                {
+                    if (IsGrantish(m.Name)) { interesting = true; break; }
+                }
+                if (!interesting) continue;
+                typeCap++;
+                sb.AppendLine("== " + t.FullName + " ==");
+                foreach (MethodInfo m in ms)
+                {
+                    if (!IsGrantish(m.Name)) continue;
+                    sb.AppendLine("  " + (m.IsStatic ? "static " : "") + m.Name + "(" + ParamsOf(m) + ")");
+                    lineCap++;
+                }
+            }
+        }
+        WriteProbe("YunLan_GameApi.txt", sb.ToString());
+        MelonLogger.Msg("[YunLan] GameApi dump written, types=" + typeCap);
+    }
+
+    private static object StaticProp(Type t, string name)
+    {
+        try
+        {
+            PropertyInfo p = t.GetProperty(name, BindingFlags.Public | BindingFlags.Static | BindingFlags.Instance | BindingFlags.FlattenHierarchy);
+            if (p != null) return p.GetValue(null);
+        }
+        catch { }
+        return null;
+    }
+
+    private void EnsureSkillState()
+    {
+        if (skillLoaded) return;
+        skillLoaded = true;
+        skillAffixes.Add("+10\u7269\u7406"); // base skill affix (preset): +10 physical
+        try
+        {
+            foreach (string dir in ProbeDirs())
+            {
+                if (dir == null) continue;
+                string path = System.IO.Path.Combine(dir, "YunLan_Skill.state");
+                if (!System.IO.File.Exists(path)) continue;
+                foreach (string raw in System.IO.File.ReadAllLines(path))
+                {
+                    string line = raw.Trim();
+                    if (line.StartsWith("affix=") && line.Length > 6) skillAffixes.Add(line.Substring(6));
+                    else if (line.StartsWith("frag=") && line.Length > 5) skillFrags.Add(line.Substring(5));
+                }
+                break;
+            }
+            if (skillFrags.Count == 0) // preset fragments (feature 2, kept ready)
+            {
+                skillFrags.Add("\u3010\u529f\u6cd5\u788e\u7247\u3011+\u51b0\u5c5e\u602710");
+                skillFrags.Add("\u3010\u529f\u6cd5\u788e\u7247\u3011+\u51b0\u5c5e\u602710");
+                skillFrags.Add("\u3010\u529f\u6cd5\u788e\u7247\u3011+\u51b0\u5c5e\u602710");
+            }
+            SkillProbe("state loaded affixes=" + skillAffixes.Count + " frags=" + skillFrags.Count);
+        }
+        catch (Exception e) { SkillProbe("state load FAIL " + e.Message); }
+    }
+
+    private void SaveSkillState()
+    {
+        try
+        {
+            StringBuilder sb = new StringBuilder();
+            foreach (string a in skillAffixes) sb.AppendLine("affix=" + a);
+            foreach (string f in skillFrags) sb.AppendLine("frag=" + f);
+            foreach (string dir in ProbeDirs())
+            {
+                if (dir == null) continue;
+                try { System.IO.File.WriteAllText(System.IO.Path.Combine(dir, "YunLan_Skill.state"), sb.ToString()); }
+                catch { }
+            }
+            SkillProbe("state saved affixes=" + skillAffixes.Count + " frags=" + skillFrags.Count);
+        }
+        catch (Exception e) { SkillProbe("state save FAIL " + e.Message); }
+    }
+
+    // ── native map-event queue (v7.5.3): THE GAME decides when our step task
+    // fires. Registration args are the exact pattern proven in the soft-mod
+    // TestWorld IL: AddGridEvent(GetPoint(), type=6, DataObjectData=null,
+    // false, true). Any exception at first registration -> manual fallback.
+
+    /// <summary>First chain-ready: put our one-shot event under the player.</summary>
+    private void RegisterGridEvent(object ptObj, string ptStr)
+    {
+        try
+        {
+            StringBuilder log = new StringBuilder();
+            log.AppendLine("grid register at " + ptStr);
+            nativeMode = EnsureGridAt(ptObj, ptStr, log);
+            if (nativeMode) log.AppendLine("native mode ON (game queue decides)");
+            else log.AppendLine("native OFF -> manual trigger fallback");
+            SkillProbe(log.ToString().Trim());
+            MelonLogger.Msg("[YunLan] grid register: " + (nativeMode ? "native ON" : "OFF (see YunLan_Skill.txt)"));
+        }
+        catch (Exception e)
+        {
+            nativeMode = false;
+            string inner = e.InnerException != null ? " | inner: " + e.InnerException.GetType().Name + " " + e.InnerException.Message : "";
+            SkillProbe("grid register FAIL " + e.GetType().Name + " " + e.Message + inner + " -> manual fallback");
+            MelonLogger.Msg("[YunLan] grid register EX: " + e.GetType().Name + " " + e.Message + inner);
+        }
+    }
+
+    /// <summary>Ensure our grid event stands at ptStr: registers when the tile
+    /// is free, skips when another event owns it, re-wires our callback when
+    /// it is already ours.</summary>
+    private bool EnsureGridAt(object ptObj, string ptStr, StringBuilder log)
+    {
+        object world = GetMember(null, typeof(g), "world");
+        if (world == null) { log.AppendLine("grid: world null"); return false; }
+        object mapEvent = GetMember(world, null, "mapEvent");
+        if (mapEvent == null) { log.AppendLine("grid: mapEvent null"); return false; }
+        bool found;
+        object ev = InvokeMethod(mapEvent, "GetGridEvent", 1, "Vector2Int",
+            new object[] { ptObj }, out found);
+        if (!found) { log.AppendLine("grid: GetGridEvent(Vector2Int) not found"); return false; }
+        if (ev != null)
+        {
+            if (ourGridPts.Contains(ptStr))
+            {
+                DumpObjectMembersOnce(ev, log);
+                TryWireEventCallback(ev, log);
+                return true; // ours already stands there
+            }
+            log.AppendLine("grid: tile " + ptStr + " owned by other event, skip");
+            return false;
+        }
+        object result = InvokeMethod(mapEvent, "AddGridEvent", 5, "Vector2Int",
+            new object[] { ptObj, 6, null, false, true }, out found);
+        if (!found) { log.AppendLine("grid: AddGridEvent not found"); return false; }
+        ourGridPts.Add(ptStr);
+        if (result != null)
+        {
+            DumpObjectMembersOnce(result, log);
+            TryWireEventCallback(result, log);
+        }
+        log.AppendLine("grid: added at " + ptStr + " ret=" + (result == null ? "null" : result.GetType().Name));
+        return true;
+    }
+
+    /// <summary>Find a non-generic public instance method by name + param count
+    /// (optional type-name hint on param0) and invoke it.</summary>
+    private static object InvokeMethod(object target, string name, int paramCount,
+        string hint0, object[] args, out bool found)
+    {
+        found = false;
+        foreach (MethodInfo m in target.GetType().GetMethods(BindingFlags.Public | BindingFlags.Instance))
+        {
+            if (m.Name != name || m.IsGenericMethodDefinition) continue;
+            ParameterInfo[] ps = m.GetParameters();
+            if (ps.Length != paramCount) continue;
+            if (hint0 != null && ps[0].ParameterType.Name.IndexOf(hint0) < 0) continue;
+            found = true;
+            return m.Invoke(target, args);
+        }
+        return null;
+    }
+
+    /// <summary>One-shot full member dump of the game's event object - tells us
+    /// the real callback surface for the next round.</summary>
+    private void DumpObjectMembersOnce(object obj, StringBuilder log)
+    {
+        if (gridDumped || obj == null) return;
+        gridDumped = true;
+        try
+        {
+            Type t = obj.GetType();
+            StringBuilder b = new StringBuilder();
+            b.AppendLine("grid event object type=" + t.FullName);
+            foreach (FieldInfo f in t.GetFields(BindingFlags.Public | BindingFlags.Instance))
+                b.AppendLine("  field " + f.FieldType.Name + " " + f.Name);
+            foreach (PropertyInfo p in t.GetProperties(BindingFlags.Public | BindingFlags.Instance))
+                b.AppendLine("  prop " + p.PropertyType.Name + " " + p.Name + (p.CanWrite ? " {set}" : ""));
+            foreach (MethodInfo m in t.GetMethods(BindingFlags.Public | BindingFlags.Instance | BindingFlags.DeclaredOnly))
+                if (!m.IsSpecialName) b.AppendLine("  method " + m.Name + "(" + ParamsOf(m) + ")");
+            WriteProbe("YunLan_GridEvent.txt", b.ToString());
+            log.AppendLine("grid object dumped -> YunLan_GridEvent.txt");
+        }
+        catch (Exception e) { log.AppendLine("grid dump FAIL " + e.Message); }
+    }
+
+    /// <summary>Assign our fire handler to the event object's Action-typed
+    /// public field/property (name/type surface revealed by the dump).</summary>
+    private void TryWireEventCallback(object ev, StringBuilder log)
+    {
+        if (ev == null) return;
+        Type t = ev.GetType();
+        foreach (FieldInfo f in t.GetFields(BindingFlags.Public | BindingFlags.Instance))
+        {
+            if (!IsHandlerShaped(f.FieldType)) continue;
+            try
+            {
+                Delegate d = MakeHandler(f.FieldType);
+                if (d == null) { if (!gridWiredLogged) log.AppendLine("wire: field " + f.Name + " type " + f.FieldType.Name + " unsupported"); continue; }
+                f.SetValue(ev, d);
+                if (!gridWiredLogged) { gridWiredLogged = true; log.AppendLine("wire: field " + f.Name + " OK (" + f.FieldType.Name + ")"); }
+                return;
+            }
+            catch (Exception e) { if (!gridWiredLogged) log.AppendLine("wire: field " + f.Name + " FAIL " + e.Message); }
+        }
+        foreach (PropertyInfo p in t.GetProperties(BindingFlags.Public | BindingFlags.Instance))
+        {
+            if (!p.CanWrite || !IsHandlerShaped(p.PropertyType)) continue;
+            try
+            {
+                Delegate d = MakeHandler(p.PropertyType);
+                if (d == null) continue;
+                p.SetValue(ev, d, null);
+                if (!gridWiredLogged) { gridWiredLogged = true; log.AppendLine("wire: prop " + p.Name + " OK (" + p.PropertyType.Name + ")"); }
+                return;
+            }
+            catch (Exception e) { if (!gridWiredLogged) log.AppendLine("wire: prop " + p.Name + " FAIL " + e.Message); }
+        }
+    }
+
+    private static bool IsHandlerShaped(Type t)
+    {
+        if (typeof(Delegate).IsAssignableFrom(t)) return true;
+        return t.Name.IndexOf("Action") >= 0 || t.Name.IndexOf("Delegate") >= 0;
+    }
+
+    private Delegate MakeHandler(Type delegateType)
+    {
+        if (delegateType == typeof(Action)) return (Action)OnGridEventFired;
+        try { return Delegate.CreateDelegate(delegateType, this, "OnGridEventFired"); }
+        catch { return null; }
+    }
+
+    /// <summary>The game fired OUR map event (the queue arbitrated - game
+    /// decided). Open the popup directly: no settle, no busy check.</summary>
+    public void OnGridEventFired()
+    {
+        StringBuilder log = new StringBuilder();
+        log.AppendLine("GRID EVENT FIRED (game decided) done=" + grantDone + " active=" + popupActive);
+        MelonLogger.Msg("[YunLan] grid event fired (game decided)");
+        if (grantDone || popupActive)
+        {
+            log.AppendLine("already done/active -> ignore");
+            SkillProbe(log.ToString().Trim());
+            return;
+        }
+        EnsureSkillState();
+        if (TryCheckPopup(log))
+        {
+            grantDone = true;
+        }
+        else
+        {
+            grantDone = true;
+            log.AppendLine("CheckPopup FAIL -> tip fallback");
+            CallAddTip("\u83b7\u5f97\u88c5\u5907\uff1a\u8fdc\u7a0b\u653b\u51fb+10\u7269\u7406\uff08\u5f39\u7a97\u63a5\u53e3\u89c1 YunLan_GameApi.txt\uff09");
+        }
+        SkillProbe(log.ToString().Trim());
+    }
+
+    /// <summary>Walk step -> ARM the grant trigger. PumpPopupTrigger decides
+    /// once per step: if another task popup is up the step is SKIPPED entirely
+    /// (one step triggers at most one task, v7.5.3).</summary>
+    private void TryGamePopup(string point)
+    {
+        EnsureSkillState();
+        if (!apiDumped) DumpGameApi();
+        if (nativeMode)
+        {
+            SkillProbe("native mode: game queue decides, manual trigger off pt=" + point);
+            return;
+        }
+        if (grantDone || popupActive)
+        {
+            SkillProbe("popup skip state pt=" + point + " done=" + grantDone + " active=" + popupActive);
+            return;
+        }
+        triggerPt = point;
+        triggerPending = true;
+        triggerWait = 0;
+        SkillProbe("trigger armed pt=" + point + " settle=15t");
+    }
+
+    /// <summary>After the settle window decide once for this step: other task
+    /// popup visible -> SKIP (no defer, no second chance for this step);
+    /// screen clear -> open ours. A later free step may arm again.</summary>
+    private void PumpPopupTrigger()
+    {
+        if (!triggerPending) return;
+        if (grantDone || popupActive) { triggerPending = false; return; }
+        if (triggerWait < 15)
+        {
+            triggerWait++;
+            return;
+        }
+        triggerPending = false;
+        triggerWait = 0;
+        StringBuilder log = new StringBuilder();
+        log.AppendLine("trigger tick=" + tickCount + " pt=" + triggerPt);
+        if (IsGameUiBusy(log))
+        {
+            log.AppendLine("other task popup up -> SKIP (one task per step)");
+            SkillProbe(log.ToString().Trim());
+            return;
+        }
+        if (TryCheckPopup(log))
+        {
+            grantDone = true;
+        }
+        else
+        {
+            log.AppendLine("CheckPopup FAIL -> tip fallback (grantDone)");
+            grantDone = true;
+            CallAddTip("\u83b7\u5f97\u88c5\u5907\uff1a\u8fdc\u7a0b\u653b\u51fb+10\u7269\u7406\uff08\u5f39\u7a97\u63a5\u53e3\u89c1 YunLan_GameApi.txt\uff09");
+        }
+        SkillProbe(log.ToString().Trim());
+    }
+
+    /// <summary>True while a drama dialog is open or any watched popup UI is
+    /// currently shown. Watched set = the UIType popups other tasks use.</summary>
+    private bool IsGameUiBusy(StringBuilder log)
+    {
+        bool busy = false;
+        string what = "";
+        try
+        {
+            Type dramaT = FindType("DramaTool");
+            object open = dramaT != null ? StaticProp(dramaT, "isOpenDrama") : null;
+            if (open is bool && (bool)open) { busy = true; what = "drama"; }
+        }
+        catch { }
+        if (!busy)
+        {
+            object uiMgr = GetUiMgr();
+            Type uiTypeT = FindType("UIType");
+            if (uiMgr != null && uiTypeT != null)
+            {
+                string[] watch = {
+                    "CheckPopup", "CheckPopup1", "TextInfo", "TextInfoLong", "TextInfoLongWindow",
+                    "DramaDialogue", "DramaFortuitous", "IntoGameDrama", "GetReward", "StartGameTip" };
+                foreach (string n in watch)
+                {
+                    object tval = StaticProp(uiTypeT, n);
+                    if (tval == null) continue;
+                    object ui = CallGetUI(uiMgr, tval);
+                    if (ui == null) continue;
+                    what = n;
+                    busy = true;
+                    DumpUiInstanceOnce(log, ui, n);
+                    break;
+                }
+            }
+        }
+        if (busy)
+        {
+            if (busyWhat != what)
+            {
+                busyWhat = what;
+                log.AppendLine("busy: " + what);
+            }
+        }
+        else if (busyWhat != "")
+        {
+            log.AppendLine("busy clear: " + busyWhat);
+            busyWhat = "";
+        }
+        return busy;
+    }
+
+    private object GetUiMgr()
+    {
+        Type gT = FindType("g");
+        object uiMgr = gT != null ? StaticProp(gT, "ui") : null;
+        if (uiMgr == null)
+        {
+            Type umT = FindType("UIMgr");
+            if (umT != null)
+            {
+                uiMgr = StaticProp(umT, "ui");
+                if (uiMgr == null) uiMgr = StaticProp(umT, "instance");
+                if (uiMgr == null) uiMgr = StaticProp(umT, "Instance");
+            }
+        }
+        return uiMgr;
+    }
+
+    private static object CallGetUI(object uiMgr, object typeVal)
+    {
+        try
+        {
+            foreach (MethodInfo m in uiMgr.GetType().GetMethods(BindingFlags.Public | BindingFlags.Instance))
+            {
+                if (m.Name != "GetUI") continue;
+                if (m.IsGenericMethodDefinition) continue;
+                ParameterInfo[] ps = m.GetParameters();
+                if (ps.Length == 1 && ps[0].ParameterType.IsInstanceOfType(typeVal))
+                    return m.Invoke(uiMgr, new object[] { typeVal });
+            }
+        }
+        catch { }
+        return null;
+    }
+
+    /// <summary>First time a watched popup reads non-null, dump its bool
+    /// properties so the next round can refine the open/closed test.</summary>
+    private void DumpUiInstanceOnce(StringBuilder log, object ui, string name)
+    {
+        if (!uiDumpedTypes.Add(name)) return;
+        try
+        {
+            StringBuilder b = new StringBuilder();
+            b.Append("ui open sample " + name + " type=" + ui.GetType().Name + " bools:");
+            foreach (PropertyInfo p in ui.GetType().GetProperties(BindingFlags.Public | BindingFlags.Instance))
+            {
+                if (p.PropertyType != typeof(bool) || !p.CanRead) continue;
+                try { b.Append(" " + p.Name + "=" + p.GetValue(ui)); }
+                catch { }
+            }
+            log.AppendLine(b.ToString());
+        }
+        catch { }
+    }
+
+    private bool TryCheckPopup(StringBuilder log)
+    {
+        try
+        {
+            object uiMgr = GetUiMgr();
+            log.AppendLine("ui=" + (uiMgr != null));
+            if (uiMgr == null) return false;
+            Type uiTypeT = FindType("UIType");
+            object checkT = uiTypeT != null ? StaticProp(uiTypeT, "CheckPopup") : null;
+            Type popupT = FindType("UICheckPopup");
+            log.AppendLine("UIType=" + (uiTypeT != null) + " CheckPopup=" + (checkT != null) + " UICheckPopup=" + (popupT != null));
+            if (checkT == null || popupT == null) return false;
+            MethodInfo open = null;
+            foreach (MethodInfo m in uiMgr.GetType().GetMethods(BindingFlags.Public | BindingFlags.Instance))
+                if (m.Name == "OpenUI" && m.IsGenericMethodDefinition && m.GetParameters().Length == 1)
+                { open = m; break; }
+            if (open == null) { log.AppendLine("OpenUI<T> not found"); return false; }
+            object popup = open.MakeGenericMethod(popupT).Invoke(uiMgr, new object[] { checkT });
+            if (popup == null) { log.AppendLine("OpenUI null"); return false; }
+            log.AppendLine("opened " + popup.GetType().Name);
+            MethodInfo init = null;
+            foreach (MethodInfo m in popup.GetType().GetMethods(BindingFlags.Public | BindingFlags.Instance))
+            {
+                if (m.Name != "InitData") continue;
+                int strs = 0;
+                foreach (ParameterInfo p in m.GetParameters()) if (p.ParameterType == typeof(string)) strs++;
+                if (strs >= 2) { init = m; break; }
+            }
+            if (init == null) { log.AppendLine("InitData(string,string,...) not found"); return false; }
+            Queue<string> text = new Queue<string>(new string[] {
+                "\u83b7\u5f97\u3010\u6b66\u6280/\u7075\u6280\u3011\u79d8\u7c4d\u00b7\u4e91\u5c9a\u98de\u5251",
+                "\u70b9\u51fb\u300c\u9886\u53d6\u300d\u6536\u5165\u56ca\u4e2d\u5e76\u9886\u609f",
+                "" });
+            ParameterInfo[] ps = init.GetParameters();
+            object[] vals = new object[ps.Length];
+            for (int i = 0; i < ps.Length; i++)
+            {
+                Type pt = ps[i].ParameterType;
+                if (pt == typeof(string)) vals[i] = text.Count > 0 ? text.Dequeue() : "";
+                else if (pt == typeof(int)) vals[i] = 1; // v7.5.3: ONE button only (user: no "no" option)
+                else if (pt == typeof(bool)) vals[i] = false;
+                else if (pt == typeof(Action)) vals[i] = (Action)OnGrantClicked;
+                else if (pt.Name == "Action" && pt.FullName != null && pt.FullName.StartsWith("Il2CppSystem"))
+                {
+                    // Il2CppSystem.Action: CreateDelegate cannot build an il2cpp
+                    // delegate from a managed method (throws -> we passed null
+                    // -> popup opened but yes-click did NOTHING, no logs). Use
+                    // the generated implicit conversion System.Action -> Il2Cpp.
+                    try
+                    {
+                        System.Action sa = OnGrantClicked;
+                        MethodInfo conv = null;
+                        foreach (MethodInfo cm in pt.GetMethods(BindingFlags.Public | BindingFlags.Static))
+                            if (cm.Name == "op_Implicit" && cm.GetParameters().Length == 1 && cm.GetParameters()[0].ParameterType == typeof(Action))
+                            { conv = cm; break; }
+                        vals[i] = conv != null ? conv.Invoke(null, new object[] { sa }) : null;
+                    }
+                    catch { vals[i] = null; }
+                }
+                else if (typeof(Delegate).IsAssignableFrom(pt))
+                {
+                    try { vals[i] = Delegate.CreateDelegate(pt, this, "OnGrantClicked"); }
+                    catch { vals[i] = null; }
+                }
+                else vals[i] = null;
+            }
+            init.Invoke(popup, vals);
+            popupActive = true;
+            log.AppendLine("InitData ok args=" + ps.Length);
+            try
+            {
+                PropertyInfo oy = popup.GetType().GetProperty("onYesCall");
+                object yes = oy != null ? oy.GetValue(popup, null) : null;
+                PropertyInfo on = popup.GetType().GetProperty("onNoCall");
+                object no = on != null ? on.GetValue(popup, null) : null;
+                string wiring = "yes=" + (yes == null ? "NULL" : yes.GetType().FullName)
+                    + " no=" + (no == null ? "NULL" : no.GetType().FullName);
+                log.AppendLine("wiring " + wiring);
+                MelonLogger.Msg("[YunLan] popup open " + wiring + " btn=1");
+            }
+            catch (Exception e) { log.AppendLine("wiring readback EX " + e.GetType().Name + " " + e.Message); }
+            return true;
+        }
+        catch (Exception e)
+        {
+            log.AppendLine("CheckPopup EX " + e.GetType().Name + " " + e.Message);
+            if (e.InnerException != null) log.AppendLine("inner " + e.InnerException.Message);
+            return false;
+        }
+    }
+
+    /// <summary>Popup "grant" callback: release the lock, bookkeep, confirm tip.
+    /// Real item injection lands in v0.2 once GameApi dump picks the API.</summary>
+    public void OnGrantClicked()
+    {
+        // v7.5.3: log FIRST - historical logs never showed this callback, so
+        // every step is isolated: one failing step must not kill the grant.
+        MelonLogger.Msg("[YunLan] grant clicked ENTER");
+        popupActive = false;
+        grantDone = true;
+        try { EnsureSkillState(); }
+        catch (Exception e) { MelonLogger.Msg("[YunLan] grant state EX " + e.GetType().Name + " " + e.Message); }
+        try { SaveSkillState(); }
+        catch (Exception e) { MelonLogger.Msg("[YunLan] grant save EX " + e.GetType().Name + " " + e.Message); }
+        try { CallAddTip("\u5df2\u83b7\u5f97\u3010\u6b66\u6280/\u7075\u6280\u3011\u8fdc\u7a0b\u653b\u51fb+10\u7269\u7406"); }
+        catch (Exception e) { MelonLogger.Msg("[YunLan] grant tip EX " + e.GetType().Name + " " + e.Message); }
+        try { SkillProbe("grant clicked affixes=" + skillAffixes.Count + " frags=" + skillFrags.Count); }
+        catch { }
+        TryGrantReward();
+        // v7.5.3: the granted book is opened right here -> learn the
+        // flying-sword martial 973000101 (our OWN battle rows; the missile
+        // model only references the game asset AttackJian - assets cannot
+        // be invented).
+        try { TryLearnFlyingSword(); }
+        catch (Exception e) { MelonLogger.Msg("[YunLan] learn wrapper EX " + e.GetType().Name + " " + e.Message); }
+        MelonLogger.Msg("[YunLan] grant clicked (popup callback)");
+    }
+
+    /// <summary>Game-native item grant: DramaFunctionTool.OptionsFunction
+    /// parses "rewardCount_<rewardID>_<n>" and pulls the GameItemReward row
+    /// (schema + working sample recovered from the soft-mod data cache).
+    /// Tries OUR row first, then the soft-mod sample row.</summary>
+    private void TryGrantReward()
+    {
+        try
+        {
+            Type t = FindType("DramaFunctionTool");
+            if (t == null) { SkillProbe("grant: DramaFunctionTool not found"); return; }
+            MethodInfo m = null;
+            foreach (MethodInfo mm in t.GetMethods(BindingFlags.Public | BindingFlags.Static))
+            {
+                if (mm.Name != "OptionsFunction") continue;
+                ParameterInfo[] ps = mm.GetParameters();
+                if (ps.Length == 2 && ps[0].ParameterType == typeof(string)) { m = mm; break; }
+            }
+            if (m == null) { SkillProbe("grant: OptionsFunction(string, X) not found"); return; }
+            // v7.5.3: rewardID in the cache is 973000001 (9 digits). The old
+            // string said 9730000001 (10 digits, left over from the rejected
+            // overflow id) -> lookup always missed and the grant silently did
+            // nothing. Pre-check the key, then issue exactly one command.
+            bool? has = RewardHasKey(973000001);
+            MelonLogger.Msg("[YunLan] grant pre-check rewardIDs has973000001=" + (has.HasValue ? has.Value.ToString() : "unknown"));
+            string[] cmds = { "rewardCount_973000001_1" };
+            foreach (string cmd in cmds)
+            {
+                try
+                {
+                    object ret = m.Invoke(null, new object[] { cmd, null });
+                    SkillProbe("grant issued: " + cmd + " ret=" + (ret == null ? "null" : ret.ToString()));
+                    MelonLogger.Msg("[YunLan] reward issued " + cmd + " ret=" + (ret == null ? "null" : ret.ToString()));
+                }
+                catch (Exception e)
+                {
+                    Exception ie = e.InnerException != null ? e.InnerException : e;
+                    SkillProbe("grant FAIL " + cmd + ": " + ie.GetType().Name + " " + ie.Message);
+                    MelonLogger.Msg("[YunLan] reward FAIL " + cmd + ": " + ie.GetType().Name + " " + ie.Message);
+                }
+            }
+        }
+        catch (Exception e) { SkillProbe("grant EX " + e.GetType().Name + " " + e.Message); }
+    }
+
+    /// <summary>v7.5.3: open the granted book -> learn OUR flying-sword
+    /// martial 973000101. The game cache importer has a CLOSED whitelist
+    /// (ModData* classes = reward/props/localtext only), so battle tables
+    /// cannot ship in the cache - inject the three rows at RUNTIME via
+    /// conf.AddItem, verify with GetItem, then CreateSkillData + AddProps.
+    /// Verdict first, injection second, create in its own try (v7.5.1 died
+    /// inside CreateSkillData with NRE before any probe could run).</summary>
+    private void TryLearnFlyingSword()
+    {
+        const int SID = 973000101;
+        // Phase 1: verdict - are our rows in the confs? (runs unconditionally)
+        ConfRowLog("battleSkillAttack", SID);
+        ConfRowLog("battleSkillBase", SID);
+        ConfRowLog("battleMissile", SID);
+        // Phase 2: runtime-inject whatever is missing (the actual data edit)
+        InjectBattleRow("battleSkillAttack", "ConfBattleSkillAttackItem", SID, new string[] {
+            "id=973000101", "name=skill_name_middle973000101", "icon=dao_001",
+            "className=0", "type=1", "gradeMin=1", "gradeMax=1", "skillID=973000101",
+            "mpCost=0", "condition=0", "slowDown=0", "talent=0", "growExp=0",
+            "basType=0", "basRequire=0", "alertID=0", "animTrigger=0", "sounds=0",
+            "desc=skill_attack_desc973000101" });
+        InjectBattleRow("battleSkillBase", "ConfBattleSkillBaseItem", SID, new string[] {
+            "id=973000101", "mainSkill=0", "className=0", "phycicalDmg=100", "weaponType=3",
+            "magicDmg=0", "magicType=0", "crit=0", "chargeValue=0", "missileID=973000101",
+            "shotCD=500", "skillEffect=0", "skillDire=0", "offsetPosi=0", "shotPos=0",
+            "loadTime=0", "skillSub=0" });
+        InjectBattleRow("battleMissile", "ConfBattleMissileItem", SID, new string[] {
+            "id=973000101", "type=1", "model=AttackJian", "size=100", "speed=1200",
+            "range=1000", "shake=0", "shotID=99001", "shotType=99", "trailID=10011",
+            "trailType=10", "lifecycle=5000", "condition=0", "reflectPower=0",
+            "throughPower=0", "resist=1", "backType=0", "shakeID=0" });
+        // Phase 1b: verdict again after injection
+        ConfRowLog("battleSkillAttack", SID);
+        ConfRowLog("battleSkillBase", SID);
+        ConfRowLog("battleMissile", SID);
+        // Phase 3: create the skill prop - OWN try (v7.5.1 died here)
+        object sdata = null;
+        try
+        {
+            Type mt = FindType("MartialTool");
+            MethodInfo mk = null;
+            if (mt != null)
+                foreach (MethodInfo mm in mt.GetMethods(BindingFlags.Public | BindingFlags.Static))
+                    if (mm.Name == "CreateSkillData" && mm.GetParameters().Length == 2) { mk = mm; break; }
+            if (mk == null)
+            {
+                MelonLogger.Msg("[YunLan] learn: MartialTool.CreateSkillData not found");
+                SkillProbe("learn: CreateSkillData missing");
+                return;
+            }
+            object skill = mk.Invoke(null, new object[] { SID, 1 });
+            sdata = skill != null ? GetMember(skill, null, "data") : null;
+            if (sdata == null)
+            {
+                MelonLogger.Msg("[YunLan] learn: skill.data null (skill=" + (skill == null ? "null" : skill.GetType().Name) + ")");
+                SkillProbe("learn: skill.data null");
+                return;
+            }
+            MelonLogger.Msg("[YunLan] learn: CreateSkillData(973000101,1) ok data=" + sdata.GetType().Name);
+        }
+        catch (Exception e)
+        {
+            Exception ie = e.InnerException != null ? e.InnerException : e;
+            MelonLogger.Msg("[YunLan] learn create EX " + ie.GetType().Name + " " + ie.Message);
+            SkillProbe("learn create EX " + ie.GetType().Name + " " + ie.Message);
+            return;
+        }
+        // Phase 4: add the skill prop to the bag
+        try
+        {
+            Type gT = FindType("g");
+            object world = gT != null ? StaticProp(gT, "world") : null;
+            object unit = world != null ? GetMember(world, null, "playerUnit") : null;
+            object udata = unit != null ? GetMember(unit, null, "data") : null;
+            object ud = udata != null ? GetMember(udata, null, "unitData") : null;
+            object pd = ud != null ? GetMember(ud, null, "propData") : null;
+            if (pd == null)
+            {
+                MelonLogger.Msg("[YunLan] learn: propData missing");
+                SkillProbe("learn: propData missing");
+                return;
+            }
+            MethodInfo add = null;
+            foreach (MethodInfo am in pd.GetType().GetMethods(BindingFlags.Public | BindingFlags.Instance))
+            {
+                if (am.Name != "AddProps") continue;
+                ParameterInfo[] aps = am.GetParameters();
+                if (aps.Length == 1 && aps[0].ParameterType.IsInstanceOfType(sdata)) { add = am; break; }
+            }
+            if (add == null)
+                foreach (MethodInfo am in pd.GetType().GetMethods(BindingFlags.Public | BindingFlags.Instance))
+                    if (am.Name == "AddProps" && am.GetParameters().Length == 1) { add = am; break; }
+            if (add == null)
+            {
+                MelonLogger.Msg("[YunLan] learn: AddProps not found on propData");
+                SkillProbe("learn: AddProps missing");
+                return;
+            }
+            object added = add.Invoke(pd, new object[] { sdata });
+            int n = -1;
+            try { n = ((System.Collections.ICollection)added).Count; } catch { }
+            MelonLogger.Msg("[YunLan] learn 973000101 grade1 added=" + n);
+            SkillProbe("learn ok sid=973000101 grade=1 added=" + n);
+            if (added != null)
+            {
+                int i = 0;
+                foreach (object row in EnumerateKeys(added))
+                {
+                    if (i >= 4) break;
+                    i++;
+                    object item = GetMember(row, null, "propsItem");
+                    object idm = item != null ? GetMember(item, null, "id") : null;
+                    object cls = item != null ? GetMember(item, null, "className") : null;
+                    object cnt = GetMember(row, null, "propsCount");
+                    MelonLogger.Msg("[YunLan] learn added#" + i + " id=" + (idm == null ? "?" : idm.ToString())
+                        + " class=" + (cls == null ? "?" : cls.ToString())
+                        + " count=" + (cnt == null ? "?" : cnt.ToString()));
+                }
+            }
+        }
+        catch (Exception e)
+        {
+            Exception ie = e.InnerException != null ? e.InnerException : e;
+            MelonLogger.Msg("[YunLan] learn add EX " + ie.GetType().Name + " " + ie.Message);
+            SkillProbe("learn add EX " + ie.GetType().Name + " " + ie.Message);
+            return;
+        }
+        DumpActionMartials("after-learn");
+    }
+
+    /// <summary>v7.5.3: inject one battle-conf row at RUNTIME (cache whitelist
+    /// is closed, ModData* only). pairs = "field=value" matched to ctor param
+    /// names and coerced to the parameter type. Skips if the row is already
+    /// present. This is the actual "edit the game data" step.</summary>
+    private void InjectBattleRow(string confProp, string itemTypeName, int sid, string[] pairs)
+    {
+        try
+        {
+            Type gT = FindType("g");
+            object conf = gT != null ? StaticProp(gT, "conf") : null;
+            if (conf == null) { MelonLogger.Msg("[YunLan] inject " + confProp + ": g.conf null"); return; }
+            object table = null;
+            foreach (PropertyInfo p in conf.GetType().GetProperties(BindingFlags.Public | BindingFlags.Instance))
+            {
+                if (p.GetIndexParameters().Length > 0 || !p.CanRead) continue;
+                if (!string.Equals(p.Name, confProp, StringComparison.OrdinalIgnoreCase)) continue;
+                try { table = p.GetValue(conf, null); } catch { }
+                break;
+            }
+            if (table == null) { MelonLogger.Msg("[YunLan] inject " + confProp + ": table missing"); return; }
+            foreach (MethodInfo gm in table.GetType().GetMethods(BindingFlags.Public | BindingFlags.Instance))
+            {
+                if (gm.Name != "GetItem") continue;
+                ParameterInfo[] ps = gm.GetParameters();
+                if (ps.Length == 1 && ps[0].ParameterType == typeof(int))
+                {
+                    object ex = gm.Invoke(table, new object[] { sid });
+                    if (ex != null) { MelonLogger.Msg("[YunLan] inject " + confProp + ": already present, skip"); return; }
+                    break;
+                }
+            }
+            Type it = FindType(itemTypeName);
+            if (it == null) { MelonLogger.Msg("[YunLan] inject " + confProp + ": type " + itemTypeName + " not found"); return; }
+            Dictionary<string, string> vals = new Dictionary<string, string>();
+            foreach (string pr in pairs)
+            {
+                int eq = pr.IndexOf('=');
+                if (eq > 0) vals[pr.Substring(0, eq)] = pr.Substring(eq + 1);
+            }
+            // Pass 1: ctor whose params ALL have values. Pass 2: the param
+            // ctor with most params (missing ones get defaults) - the game's
+            // interop ctor can carry params our reference dll never showed
+            // (battleSkillBase has className, battleSkillAttack sounds is an
+            // Il2CppStringArray). v7.5.3: both failure modes hit in test.
+            ConstructorInfo best = null;
+            bool bestFull = false;
+            foreach (ConstructorInfo ci in it.GetConstructors(BindingFlags.Public | BindingFlags.Instance))
+            {
+                ParameterInfo[] ps = ci.GetParameters();
+                if (ps.Length < 5) continue;
+                bool all = true;
+                foreach (ParameterInfo pp in ps)
+                    if (pp.Name == null || !vals.ContainsKey(pp.Name)) { all = false; break; }
+                if (all)
+                {
+                    if (best == null || !bestFull || ps.Length > best.GetParameters().Length) { best = ci; bestFull = true; }
+                }
+                else if (!bestFull && (best == null || ps.Length > best.GetParameters().Length))
+                {
+                    best = ci;
+                }
+            }
+            if (best == null) { MelonLogger.Msg("[YunLan] inject " + confProp + ": no param ctor found"); return; }
+            ParameterInfo[] bp = best.GetParameters();
+            object[] args = new object[bp.Length];
+            for (int i = 0; i < bp.Length; i++)
+            {
+                string v;
+                bool have = bp[i].Name != null && vals.TryGetValue(bp[i].Name, out v);
+                if (!have)
+                {
+                    MelonLogger.Msg("[YunLan] inject " + confProp + ": param " + bp[i].Name + " not in data -> default");
+                    v = "0";
+                }
+                args[i] = CoerceArg(confProp, bp[i].Name, v, bp[i].ParameterType);
+            }
+            object row = best.Invoke(args);
+            try { FieldInfo fm = it.GetField("isModExtend"); if (fm != null) fm.SetValue(row, true); } catch { }
+            MethodInfo add = null;
+            foreach (MethodInfo am in table.GetType().GetMethods(BindingFlags.Public | BindingFlags.Instance))
+            {
+                if (am.Name != "AddItem") continue;
+                ParameterInfo[] aps = am.GetParameters();
+                if (aps.Length == 1 && aps[0].ParameterType.IsInstanceOfType(row)) { add = am; break; }
+            }
+            if (add == null) { MelonLogger.Msg("[YunLan] inject " + confProp + ": AddItem not found"); return; }
+            add.Invoke(table, new object[] { row });
+            MelonLogger.Msg("[YunLan] inject " + confProp + " " + itemTypeName + " OK (" + bp.Length + " fields)");
+            SkillProbe("inject " + confProp + " OK");
+        }
+        catch (Exception e)
+        {
+            Exception ie = e.InnerException != null ? e.InnerException : e;
+            MelonLogger.Msg("[YunLan] inject " + confProp + " EX " + ie.GetType().Name + " " + ie.Message);
+            SkillProbe("inject " + confProp + " EX " + ie.GetType().Name + " " + ie.Message);
+        }
+    }
+
+    /// <summary>v7.5.3: coerce a config string to a ctor param type -
+    /// strings pass through, numerics parse, Il2CppStringArray is built via
+    /// reflection (native 'sounds' field; value "0" = empty), anything else
+    /// falls back to ChangeType then to the raw string.</summary>
+    private object CoerceArg(string confProp, string field, string v, Type pt)
+    {
+        try
+        {
+            if (pt == typeof(string)) return v;
+            if (pt == typeof(int)) return int.Parse(v);
+            if (pt == typeof(long)) return long.Parse(v);
+            if (pt == typeof(bool)) return v == "1" || string.Equals(v, "true", StringComparison.OrdinalIgnoreCase);
+            if (pt.IsArray || pt.Name.IndexOf("StringArray") >= 0)
+            {
+                string[] elems = (v == null || v == "0" || v == "") ? new string[0] : v.Split('|');
+                object arr = Activator.CreateInstance(pt, new object[] { elems.Length });
+                MethodInfo set = null;
+                foreach (MethodInfo sm in pt.GetMethods(BindingFlags.Public | BindingFlags.Instance))
+                    if (sm.Name == "set_Item" && sm.GetParameters().Length == 2) { set = sm; break; }
+                if (set != null)
+                    for (int i = 0; i < elems.Length; i++) set.Invoke(arr, new object[] { i, elems[i] });
+                return arr;
+            }
+            return Convert.ChangeType(v, pt);
+        }
+        catch (Exception e)
+        {
+            MelonLogger.Msg("[YunLan] inject " + confProp + "." + field + " coerce fallback: " + e.GetType().Name);
+            try { return Convert.ChangeType(v, pt); } catch { return v; }
+        }
+    }
+
+    /// <summary>v7.5.3: learned-martial slots (unitData.allActionMartial)
+    /// - count + first keys, so we can see the book landing in the
+    /// martial panel (wuji/lingji) state.</summary>
+    private void DumpActionMartials(string tag)
+    {
+        try
+        {
+            Type gT = FindType("g");
+            object world = gT != null ? StaticProp(gT, "world") : null;
+            object unit = world != null ? GetMember(world, null, "playerUnit") : null;
+            object udata = unit != null ? GetMember(unit, null, "data") : null;
+            object ud = udata != null ? GetMember(udata, null, "unitData") : null;
+            object dict = ud != null ? GetMember(ud, null, "allActionMartial") : null;
+            if (dict == null)
+            {
+                MelonLogger.Msg("[YunLan] actionMartials " + tag + " : allActionMartial missing");
+                SkillProbe("actionMartials " + tag + " missing");
+                return;
+            }
+            int c = -1;
+            try { object cv = GetMember(dict, null, "Count"); if (cv != null) c = Convert.ToInt32(cv); } catch { }
+            MelonLogger.Msg("[YunLan] actionMartials " + tag + " count=" + c);
+            SkillProbe("actionMartials " + tag + " count=" + c);
+            int i = 0;
+            foreach (object key in EnumerateKeys(dict))
+            {
+                if (i >= 8) break;
+                i++;
+                MelonLogger.Msg("[YunLan] actionMartial#" + i + " key=" + (key == null ? "null" : key.ToString()));
+            }
+        }
+        catch (Exception e) { MelonLogger.Msg("[YunLan] actionMartials EX " + e.GetType().Name + " " + e.Message); }
+    }
+
+    /// <summary>v7.5.3: does conf.&lt;prop&gt; hold a row for id? (GetItem(int)
+    /// with a string fallback - battle tables must contain our skill973000101.)</summary>
+    private void ConfRowLog(string prop, int id)
+    {
+        try
+        {
+            Type gT = FindType("g");
+            object conf = gT != null ? StaticProp(gT, "conf") : null;
+            if (conf == null) { MelonLogger.Msg("[YunLan] conf." + prop + " : g.conf null"); return; }
+            object table = null;
+            foreach (PropertyInfo p in conf.GetType().GetProperties(BindingFlags.Public | BindingFlags.Instance))
+            {
+                if (p.GetIndexParameters().Length > 0 || !p.CanRead) continue;
+                if (!string.Equals(p.Name, prop, StringComparison.OrdinalIgnoreCase)) continue;
+                try { table = p.GetValue(conf, null); } catch { }
+                break;
+            }
+            if (table == null) { MelonLogger.Msg("[YunLan] conf." + prop + " : table missing"); return; }
+            MethodInfo get = null;
+            foreach (MethodInfo mm in table.GetType().GetMethods(BindingFlags.Public | BindingFlags.Instance))
+            {
+                if (mm.Name != "GetItem") continue;
+                ParameterInfo[] ps = mm.GetParameters();
+                if (ps.Length == 1 && ps[0].ParameterType == typeof(int)) { get = mm; break; }
+            }
+            if (get != null)
+            {
+                object row = get.Invoke(table, new object[] { id });
+                MelonLogger.Msg("[YunLan] conf." + prop + "[" + id + "] " + (row == null ? "null" : "OK " + row.GetType().Name));
+                return;
+            }
+            foreach (MethodInfo mm in table.GetType().GetMethods(BindingFlags.Public | BindingFlags.Instance))
+            {
+                if (mm.Name != "GetItem") continue;
+                ParameterInfo[] ps = mm.GetParameters();
+                if (ps.Length == 1 && ps[0].ParameterType == typeof(string))
+                {
+                    object row = mm.Invoke(table, new object[] { id.ToString() });
+                    MelonLogger.Msg("[YunLan] conf." + prop + "[" + id + "] " + (row == null ? "null" : "OK(string) " + row.GetType().Name));
+                    return;
+                }
+            }
+            MelonLogger.Msg("[YunLan] conf." + prop + " : GetItem not found");
+        }
+        catch (Exception e)
+        {
+            Exception ie = e.InnerException != null ? e.InnerException : e;
+            MelonLogger.Msg("[YunLan] conf." + prop + " EX " + ie.GetType().Name + " " + ie.Message);
+        }
+    }
+
+    public static void WriteProbe(string fileName, string body)
+    {
+        string stamp = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss") + "  " + body;
+        string[] dirs = new string[3];
+        try
+        {
+            dirs[0] = System.IO.Path.Combine(Environment.CurrentDirectory, "MelonLoader");
+        }
+        catch
+        {
+        }
+        try
+        {
+            dirs[1] = System.IO.Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "MelonLoader");
+        }
+        catch
+        {
+        }
+        try
+        {
+            dirs[2] = System.IO.Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location);
+        }
+        catch
+        {
+        }
+        for (int i = 0; i < dirs.Length; i++)
+        {
+            if (dirs[i] == null) continue;
+            try
+            {
+                System.IO.File.WriteAllText(System.IO.Path.Combine(dirs[i], fileName), stamp);
+            }
+            catch
+            {
+            }
+        }
+    }
+}
+
+// ============================================================================
+// ModExportData (game list) channel. The game's package loader scans
+// ModCode\dll for a class literally named ModMain and calls
+// Init() / OnUpdate() / Destroy() - reverse-engineered from Fatury.dll
+// (Fatury.ModMain { Init, OnUpdate, Destroy }, all void/no-args).
+// This channel claims control; the MelonLoader-channel instance yields.
+// ============================================================================
+namespace YunLan
+{
+    /// <summary>Game-channel entry: appears in the local mod list with a
+    /// checkbox (folder name = display name).</summary>
+    public class ModMain
+    {
+        private YunLanMod core;
+
+        public void Init()
+        {
+            try
+            {
+                core = new YunLanMod();
+                core.isGameCore = true;
+                core.OnApplicationStart();
+                YunLanMod.GameChannelActive = true;
+                YunLanMod.WriteProbe("YunLan_GameChannel.txt", "v7.5.3 game channel Init OK (ModExportData)");
+            }
+            catch (System.Exception e)
+            {
+                YunLanMod.WriteProbe("YunLan_GameChannel.txt", "v7.5.3 game channel Init FAILED: " + e.GetType().Name + " " + e.Message);
+            }
+        }
+
+        private static int gameUpd;
+
+        public void OnUpdate()
+        {
+            try
+            {
+                if (core == null)
+                {
+                    if (gameUpd == 0)
+                    {
+                        gameUpd = -1; // one-shot: core never created
+                        YunLanMod.WriteProbe("YunLan_GameTick.txt", "v7.5.3 game OnUpdate called but core is NULL");
+                    }
+                    return;
+                }
+                gameUpd++;
+                if (!YunLanMod.GameDriving)
+                {
+                    YunLanMod.GameDriving = true;
+                    YunLanMod.WriteProbe("YunLan_GameTick.txt", "v7.5.3 game OnUpdate driving #" + gameUpd);
+                }
+                else if (gameUpd % 600 == 0)
+                {
+                    YunLanMod.WriteProbe("YunLan_GameTick.txt", "v7.5.3 game OnUpdate #" + gameUpd);
+                }
+                core.OnUpdate();
+            }
+            catch (System.Exception e)
+            {
+                YunLanMod.WriteProbe("YunLan_GameTick.txt", "v7.5.3 game OnUpdate threw " + e.GetType().Name + ": " + e.Message);
+            }
+        }
+
+        public void Destroy()
+        {
+            try
+            {
+                if (core != null) core.OnApplicationQuit();
+            }
+            catch
+            {
+            }
+            YunLanMod.GameChannelActive = false;
+        }
+    }
+}

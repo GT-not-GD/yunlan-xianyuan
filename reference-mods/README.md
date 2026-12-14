@@ -9,7 +9,7 @@
 | **Fatury 框架** | 框架 DLL ＋ YAML 资产系统 | 本文件夹：原包 `2814703549 Fatury.zip`（1.7 MB）＋ 解包 `Fatury/` |
 | **软甜废**（成品模组） | 纯 DLL ＋ 猫猫甜歌配音 ＋ 界面 AB，无数据表 | 本文件夹：`软甜废分卷/2815019297__________.zip.part1~11`（244 MB，11 卷） |
 | **3DM 张三全配音** | 纯数据模组：文案表 ＋ Fatury 音频资产，零 DLL | 本文件夹：`3dm张三分卷/3dmmods_…zip.part1~3`（53 MB，3 卷） |
-| **官方示例** | `Mod_BpOnHa`（DLC 配置＋文本）、`Mod_BCtMGR`（UI 替换） | 本地 `mod/examples/`（从游戏 zip 解包，未入库） |
+| **官方示例** | `Mod_BpOnHa`（DLC 配置＋文本）、`Mod_BCtMGR`（UI 替换） | 曾存本地 `mod/examples/`（已清理，可从游戏 zip 重新解包） |
 
 > 原始分卷已全部归档在本文件夹（`git mv` 归位，未改动内容）；分卷合并方法：`cat 软甜废分卷/2815019297__________.zip.part* > 软甜废.zip`。
 
