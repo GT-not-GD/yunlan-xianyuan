@@ -1,16 +1,16 @@
-# 道具提取 (ItemPicker) — 独立全道具 UI 模组 · v1.5.2
+# 道具提取 (ItemPicker) — 独立全道具 UI 模组 · v1.5.3
 
 ModExportData 通道的「道具提取」独立工具模组：打开一个 UI，里面有**全部游戏道具**，选中即可直接取得放进背包。
 
 ## 入口（v1.5.0：复刻 MUSI 更衣入口）
-- **面板嵌入式按钮（v1.5.2＝装备道具标签正上方）**：Harmony 后置补丁 `UIPlayerInfoProperty.UpdateUI`
-  → 反射锚点 `textInTrait` → **BFS 找文字含"装备道具"的 Text**（`FindTextNode`，探针 `equip label found/not
-  found`）→ 按钮居中挂其正上方 (0,6) 64×64（物品页打开才可见）；找不到则回退 bag 节点搜索（`bag node
-  candidates/chosen`，左上角 12,−12）→ 再回退锚点左侧 (−52,0)；字体偷锚点 `Text.font`（缓存 `panelFont`），
-  关面板 `DestroyUI` 清理。
-- 点击检测（v1.5.1 坐标系修正）＝`TransformPoint` 投影按钮两角→世界坐标；面板 canvas 非 Overlay 时
-  再经 `worldCamera.WorldToScreenPoint` 转屏幕像素；无 onClick 委托（实测不可用）。**v1.5.2 起每次
-  点击都记探针** `entry click: active=… rect=… mouse=… hit=…`（点击瞬间的坐标对账）。
+- **面板嵌入式按钮（v1.5.3＝游戏代码定位）**：Harmony 后置补丁 `UIPlayerInfoProperty.UpdateUI` →
+  从锚点向上 walk 找 `UIPlayerInfo` 面板组件 → **反射其 `textPropTitle1` 属性（＝物品页"装备道具"分组
+  标题，游戏代码实锤）**，文字校验后按钮居中挂其正上方 (0,6) 64×64；失败则从面板根 BFS 找"装备道具"
+  Text（预算 2500）→ bag 节点搜索 → 锚点左侧兜底；**物品页懒初始化时 Tick 每秒重试**（`equip retry #N`），
+  成功后 `equip anchor relocated`。字体偷锚点 `Text.font`（缓存 `panelFont`），关面板 `DestroyUI` 清理。
+- 点击＝**原样复刻 MUSI 更衣脚本**（v1.5.3）：`AddComponent<Button>()`＋`targetGraphic`＋
+  `raycastTarget=true`＋`onClick.AddListener(UnityAction.op_Implicit(new System.Action(EntryClick)))`
+  ——点击由游戏 EventSystem 射线判定，数学轮询已删。**无任何快捷键，唯一入口＝点图标**（F9 已移除）。
 - **F9 仍为备用开关**（锚点缺失等异常时兜底）。
 - 右上常驻 pill **已移除**（v1.4.0 遗留）。
 
@@ -29,9 +29,11 @@ game channel Init OK (ModExportData, checkbox)   ← ModExportData 通道+勾选
 patch: UpdateUI postfix installed                ← Harmony 挂上 UpdateUI（入口前提）
 frame hook OK via op_Implicit -> TimerMgr.Frame  ← 每帧驱动已装
 tick #1 (frame driver alive)                     ← 驱动已在跑
-panel entry built anchor=... node=<节点> place=equip/bag/head font=heiti canvas=<name> mode=<0/1/2> ← 入口建成
-equip label found: node=<名> lv=2 d=1 text=装备道具            ← 命中装备道具标签（v1.5.2 挂载点）
-entry click: active=… rect=x,y-x,y mouse=x,y hit=True/False    ← 每次点击的坐标对账
+entry click wired: Button.onClick + UnityAction.op_Implicit    ← 真 Button 接线成功（v1.5.3）
+equip anchor via title1 text=装备道具                           ← 字段级命中装备道具标题（最佳）
+equip anchor pending: <原因>                                    ← 尚未就绪，Tick 每秒重试
+equip anchor relocated via <原因> node=<名>                     ← 重试后迁移成功
+panel entry built anchor=... node=<节点> place=equip/bag/head   ← 入口建成
 bag node candidates: ...(t1,d2,lv3)              ← 背包节点候选（校准用）
 bag node chosen: <name> tier=1 depth=2           ← 实际挂载点
 entry hit probe: mode=<0/1/2> rect=x,y-x,y mouse=x,y ← 点击坐标系诊断

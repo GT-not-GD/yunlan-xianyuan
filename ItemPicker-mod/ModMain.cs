@@ -7,7 +7,7 @@ using UnityEngine.UI;
 using MelonLoader;
 
 // ============================================================================
-// ItemPicker v1.5.2 - standalone "all game items" browser tool mod.
+// ItemPicker v1.5.3 - standalone "all game items" browser tool mod.
 //
 // Load channel: ModExportData package ONLY (game list + checkbox). The game
 // instantiates namespace ItemPicker / class ModMain (namespace == cache
@@ -233,7 +233,9 @@ namespace ItemPicker
         private static Font panelFont;
         private static Canvas panelCanvas;
         private static bool entryEnabled;
-        private bool entryHitErrLogged;
+        private static string entryPlaceMode;
+        private static int anchorRetry;
+        private static float lastAnchorRetry;
         internal static ModMain inst;
         private int tickErrCount;
         private static bool frameHooked;
@@ -311,10 +313,11 @@ namespace ItemPicker
                 Log("tick #1 (frame driver alive)");
             }
             if (!inited) return;
-            if (Input.GetKeyDown(KeyCode.F9))
+            if (panelEntry != null && entryPlaceMode != "equip" && Time.unscaledTime - lastAnchorRetry > 1f && anchorRetry < 120)
             {
-                ToggleOpen();
-                return;
+                lastAnchorRetry = Time.unscaledTime;
+                anchorRetry++;
+                TryRelocateEquip();
             }
             if (Input.GetMouseButtonDown(0))
             {
@@ -331,10 +334,6 @@ namespace ItemPicker
                     if (open)
                     {
                         HandleClick(cur);
-                    }
-                    else if (EntryBtnHit(cur))
-                    {
-                        ToggleOpen();
                     }
                 }
             }
@@ -1395,16 +1394,19 @@ namespace ItemPicker
                     return;
                 }
                 Transform anchorT = anchorComp.transform;
-                // v1.5.2: exact placement - centered above the equip-items label (u88c5 u5907 u9053 u5177)
+                // v1.5.3: game-code anchor - UIPlayerInfo.textPropTitle1 (equip label), then BFS
                 string placeMode = "head";
-                Transform equipT = FindTextNode(anchorT, "\u88c5\u5907\u9053\u5177");
+                string how;
+                Transform equipT = LocateEquipAnchor(anchorT, out how);
                 if (equipT != null)
                 {
                     anchorT = equipT;
                     placeMode = "equip";
+                    Log("equip anchor via " + how);
                 }
                 else
                 {
+                    Log("equip anchor pending: " + how);
                     Transform bagT = FindBagNode(anchorT);
                     if (bagT != null)
                     {
@@ -1412,6 +1414,9 @@ namespace ItemPicker
                         placeMode = "bag";
                     }
                 }
+                entryPlaceMode = placeMode;
+                anchorRetry = 0;
+                lastAnchorRetry = Time.unscaledTime;
                 Font f = null;
                 Text at = anchor as Text;
                 if (at != null) f = at.font;
@@ -1425,7 +1430,7 @@ namespace ItemPicker
                 b.transform.SetParent(anchorT, false);
                 Image img = b.AddComponent<Image>();
                 img.color = new Color(0.93f, 0.88f, 0.74f, 0.96f);
-                img.raycastTarget = false;
+                img.raycastTarget = true;
                 RectTransform rt = b.GetComponent<RectTransform>();
                 if (placeMode == "equip")
                 {
@@ -1468,6 +1473,12 @@ namespace ItemPicker
                 trt.offsetMax = Vector2.zero;
                 panelEntry = b;
                 panelEntryRt = rt;
+                // MUSI recipe: AddComponent<Button> + targetGraphic + onClick.AddListener(
+                // UnityAction.op_Implicit(new System.Action(...))) - EventSystem does the hit-test
+                Button ub = b.AddComponent<Button>();
+                ub.targetGraphic = img;
+                ub.onClick.AddListener(UnityEngine.Events.UnityAction.op_Implicit(new Action(EntryClick)));
+                Log("entry click wired: Button.onClick + UnityAction.op_Implicit");
                 // canvas above entry: hit-test must map world rect to screen coords
                 panelCanvas = null;
                 Transform tt = b.transform;
@@ -1496,6 +1507,9 @@ namespace ItemPicker
                 panelEntry = null;
                 panelEntryRt = null;
                 panelCanvas = null;
+                entryPlaceMode = null;
+                anchorRetry = 0;
+                lastAnchorRetry = 0f;
                 Log("panel entry released");
             }
             catch
@@ -1504,20 +1518,136 @@ namespace ItemPicker
         }
 
         
-        // ---------------- equip-label search + per-click hit probe (v1.5.2) ----------------
+        // ---------------- MUSI-style click + game-code anchor (v1.5.3) ----------------
+        private static Component FindPanelComponent(Transform start, Type want)
+        {
+            Transform t = start;
+            for (int i = 0; i < 10 && t != null; i++)
+            {
+                Component c = t.GetComponent(want);
+                if (c != null) return c;
+                t = t.parent;
+            }
+            return null;
+        }
+
+        private static Transform LocateEquipAnchor(Transform start, out string how)
+        {
+            how = "start";
+            try
+            {
+                Type piT = FindType("UIPlayerInfo");
+                if (piT == null)
+                {
+                    how = "UIPlayerInfo type missing";
+                    return null;
+                }
+                Component panel = FindPanelComponent(start, piT);
+                if (panel == null)
+                {
+                    how = "panel component not found";
+                    return null;
+                }
+                object title = GetMember(panel, null, "textPropTitle1");
+                if (title == null)
+                {
+                    try
+                    {
+                        MethodInfo gm = panel.GetType().GetMethod("get_textPropTitle1", BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance);
+                        if (gm != null) title = gm.Invoke(panel, null);
+                    }
+                    catch (Exception e1)
+                    {
+                        how = "get_textPropTitle1 EX " + e1.GetType().Name;
+                    }
+                }
+                Component titleC = title as Component;
+                if (titleC != null)
+                {
+                    string tx = null;
+                    try
+                    {
+                        object o = GetMember(title, null, "text");
+                        tx = o as string;
+                    }
+                    catch
+                    {
+                    }
+                    how = "title1 text=" + (tx != null ? tx : "null");
+                    if (tx != null && tx.IndexOf("\u88c5\u5907\u9053\u5177") >= 0)
+                    {
+                        return titleC.transform;
+                    }
+                }
+                else
+                {
+                    how = "title1=" + (title == null ? "null" : title.GetType().Name);
+                }
+                Transform bt = FindTextNode(panel.transform, "\u88c5\u5907\u9053\u5177");
+                if (bt != null)
+                {
+                    how = how + " | bfs ok";
+                    return bt;
+                }
+                how = how + " | bfs miss";
+                return null;
+            }
+            catch (Exception e)
+            {
+                how = "EX " + e.GetType().Name + " " + e.Message;
+                return null;
+            }
+        }
+
+        private static void TryRelocateEquip()
+        {
+            try
+            {
+                if (panelEntry == null || panelEntryRt == null) return;
+                string how;
+                Transform t = LocateEquipAnchor(panelEntry.transform.parent, out how);
+                if (t == null)
+                {
+                    if (anchorRetry == 1 || anchorRetry % 30 == 0) Log("equip retry #" + anchorRetry + " pending: " + how);
+                    return;
+                }
+                panelEntry.transform.SetParent(t, false);
+                RectTransform rt = panelEntryRt;
+                rt.anchorMin = new Vector2(0.5f, 1f);
+                rt.anchorMax = new Vector2(0.5f, 1f);
+                rt.pivot = new Vector2(0.5f, 0f);
+                rt.anchoredPosition = new Vector2(0f, 6f);
+                rt.sizeDelta = new Vector2(64f, 64f);
+                entryPlaceMode = "equip";
+                Log("equip anchor relocated via " + how + " node=" + t.name);
+            }
+            catch (Exception e)
+            {
+                Log("relocate EX " + e.GetType().Name + " " + e.Message);
+            }
+        }
+
+        private static void EntryClick()
+        {
+            if (inst != null)
+            {
+                inst.ToggleOpen();
+            }
+        }
+
         private static Transform FindTextNode(Transform start, string want)
         {
             try
             {
                 Transform up = start;
-                for (int lv = 0; lv < 6 && up != null; lv++)
+                for (int lv = 0; lv < 3 && up != null; lv++)
                 {
                     Queue<Transform> q = new Queue<Transform>();
                     Dictionary<Transform, int> seen = new Dictionary<Transform, int>();
                     q.Enqueue(up);
                     seen[up] = 0;
                     int processed = 0;
-                    while (q.Count > 0 && processed < 600)
+                    while (q.Count > 0 && processed < 2500)
                     {
                         Transform cur = q.Dequeue();
                         processed++;
@@ -1532,7 +1662,7 @@ namespace ItemPicker
                                 return cur;
                             }
                         }
-                        if (d < 5)
+                        if (d < 7)
                         {
                             for (int c = 0; c < cur.childCount; c++)
                             {
@@ -1556,46 +1686,7 @@ namespace ItemPicker
             }
         }
 
-        private bool EntryBtnHit(Vector3 screen)
-        {
-            try
-            {
-                if (panelEntry == null || panelEntryRt == null) return false;
-                bool active = panelEntry.activeInHierarchy;
-                Rect r = panelEntryRt.rect;
-                Vector3 w0 = panelEntryRt.TransformPoint(new Vector3(r.xMin, r.yMin, 0f));
-                Vector3 w1 = panelEntryRt.TransformPoint(new Vector3(r.xMax, r.yMax, 0f));
-                if (panelCanvas != null && panelCanvas.renderMode != RenderMode.ScreenSpaceOverlay)
-                {
-                    Camera cam = panelCanvas.worldCamera;
-                    if (cam == null) cam = Camera.main;
-                    if (cam != null)
-                    {
-                        w0 = cam.WorldToScreenPoint(w0);
-                        w1 = cam.WorldToScreenPoint(w1);
-                    }
-                }
-                float minX = w0.x < w1.x ? w0.x : w1.x;
-                float maxX = w0.x > w1.x ? w0.x : w1.x;
-                float minY = w0.y < w1.y ? w0.y : w1.y;
-                float maxY = w0.y > w1.y ? w0.y : w1.y;
-                bool hit = active && screen.x >= minX && screen.x <= maxX && screen.y >= minY && screen.y <= maxY;
-                Log("entry click: active=" + active +
-                    " rect=" + minX.ToString("F0") + "," + minY.ToString("F0") + "-" + maxX.ToString("F0") + "," + maxY.ToString("F0") +
-                    " mouse=" + screen.x.ToString("F0") + "," + screen.y.ToString("F0") + " hit=" + hit);
-                return hit;
-            }
-            catch (Exception e)
-            {
-                if (!entryHitErrLogged)
-                {
-                    entryHitErrLogged = true;
-                    Log("entry hit EX " + e.GetType().Name + " " + e.Message);
-                }
-                return false;
-            }
-        }
-
+        
         private static bool ContainsAny(string low, string[] keys)
         {
             for (int i = 0; i < keys.Length; i++)
@@ -1689,7 +1780,7 @@ namespace ItemPicker
         // ---------------- UI strings (Chinese as literal escapes, source stays ASCII) ----------------
         private static readonly string TITLE = "\u9053\u5177\u63d0\u53d6 \u00b7 \u5168\u9053\u5177\u6d4f\u89c8\uff08YunLan \u5de5\u5177\uff09";
         private static readonly string SEARCH_PH = "\u641c\u7d22\uff1a\u540d\u79f0\u6216 ID";
-        private static readonly string HINT = "F9 \u5173\u95ed \u00b7 \u70b9\u51fb\u5361\u7247\u5165\u5305 \u00b7 \u6eda\u8f6e\u7ffb\u9875";
+        private static readonly string HINT = "\u70b9\u51fb\u5361\u7247\u5165\u5305 \u00b7 \u6eda\u8f6e\u7ffb\u9875 \u00b7 \u70b9\u51fb\u00d7\u5173\u95ed";
         private static readonly string TOAST_GET = "\u5df2\u83b7\u5f97\uff1a";
     }
 }

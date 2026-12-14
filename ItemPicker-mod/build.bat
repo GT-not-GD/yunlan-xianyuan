@@ -10,11 +10,11 @@ exit /b 0
 :inner
 setlocal enabledelayedexpansion
 chcp 65001 >nul
-title ItemPicker Mod Build v1.5.2
+title ItemPicker Mod Build v1.5.3
 set "LOG=%~dp0build_log.txt"
 >>"%LOG%" echo ========== build start %date% %time% ==========
 echo ============================================
-echo    ItemPicker mod build  v1.5.2  (ModExportData package mode)
+echo    ItemPicker mod build  v1.5.3  (ModExportData package mode)
 echo ============================================
 
 rem ---------- 1. locate game dir ----------
@@ -154,7 +154,7 @@ rem    Folder name comes from PackageName.txt (DATA file, UTF-8, Chinese OK).
 powershell -NoProfile -Command "$n=[IO.File]::ReadAllText('%~dp0PackageName.txt',[Text.Encoding]::UTF8).Trim(); $root=Join-Path '%GAMEDIR%' ('ModExportData\'+$n); $d=Join-Path $root 'ModCode\dll'; New-Item -ItemType Directory -Force -Path $d | Out-Null; Copy-Item -Force '%~dp0bin\Release\ItemPicker.dll' (Join-Path $d 'ItemPicker.dll'); $src='%~dp0ModExportData.cache'; if (Test-Path $src) { $sz=(Get-Item $src).Length; Copy-Item -Force $src (Join-Path $root 'ModExportData.cache'); $dz=(Get-Item (Join-Path $root 'ModExportData.cache')).Length; if ($sz -eq $dz) { '[pkg] OK (dll+cache '+$sz+'B)' } else { '[pkg] FAIL size src='+$sz+' dst='+$dz } } else { '[pkg] FAIL no source cache (ModExportData.cache missing next to build.bat)' }; $fac=Join-Path '%GAMEDIR%' 'MelonLoader\Dependencies\Il2CppAssemblyGenerator\UnityDependencies\UnityEngine.InputLegacyModule.dll'; if (Test-Path $fac) { Copy-Item -Force $fac $d; '[pkg] +InputLegacyModule' }" >>"%LOG%" 2>&1
 >>"%LOG%" echo [step6] packaged to ModExportData\[PackageName]
 echo ============================================
-echo [DONE] ItemPicker packaged  (version v1.5.2, ModExportData package mode)
+echo [DONE] ItemPicker packaged  (version v1.5.3, ModExportData package mode)
 echo.
 echo Next steps:
 echo   1. start the game - Mods list - enable the ItemPicker checkbox
