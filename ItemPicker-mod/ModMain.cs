@@ -5,9 +5,10 @@ using System.Text;
 using UnityEngine;
 using UnityEngine.UI;
 using MelonLoader;
+using UnhollowerBaseLib;
 
 // ============================================================================
-// ItemPicker v1.1.0 - standalone "all game items" browser tool mod.
+// ItemPicker v1.2.0 - standalone "all game items" browser tool mod.
 //
 // Load channel: ModExportData package ONLY (game list + checkbox). The game
 // instantiates namespace ItemPicker / class ModMain (namespace == cache
@@ -32,11 +33,13 @@ namespace ItemPicker
         // ---------------- game channel contract ----------------
         public void Init()
         {
+            inst = this;
             if (inited) return;
             inited = true;
             Log("game channel Init OK (ModExportData, checkbox)");
             try
             {
+                EnsureTickDriver();
                 BuildEntry();
             }
             catch (Exception e)
@@ -67,11 +70,14 @@ namespace ItemPicker
                 if (canvasGo != null) UnityEngine.Object.Destroy(canvasGo);
                 canvasGo = null;
                 built = false;
+                if (tickGo != null) UnityEngine.Object.Destroy(tickGo);
+                tickGo = null;
                 if (entryGo != null) UnityEngine.Object.Destroy(entryGo);
                 entryGo = null;
                 entryRt = null;
                 inited = false;
                 tickLogged = false;
+                inst = null;
                 Log("destroyed");
             }
             catch
@@ -85,6 +91,7 @@ namespace ItemPicker
             if (entryGo != null) UnityEngine.Object.Destroy(entryGo);
             entryGo = null;
             entryRt = null;
+            entryTxt = null;
             if (uiFont == null)
             {
                 try { uiFont = PickFont(); }
@@ -92,9 +99,10 @@ namespace ItemPicker
             }
             GameObject c = new GameObject("ItemPickerEntry");
             UnityEngine.Object.DontDestroyOnLoad(c);
+            entryGo = c;
             Canvas ec = c.AddComponent<Canvas>();
             ec.renderMode = RenderMode.ScreenSpaceOverlay;
-            ec.sortingOrder = 4500;
+            ec.sortingOrder = 32000;
             CanvasScaler es = c.AddComponent<CanvasScaler>();
             es.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
             es.referenceResolution = new Vector2(1600f, 900f);
@@ -104,39 +112,39 @@ namespace ItemPicker
             GameObject p = new GameObject("Pill");
             p.transform.SetParent(c.transform, false);
             Image img = p.AddComponent<Image>();
-            img.color = new Color(0f, 0f, 0f, 0.62f);
+            img.color = new Color(0.93f, 0.88f, 0.74f, 0.96f);
+            img.raycastTarget = false;
             entryRt = p.GetComponent<RectTransform>();
             entryRt.anchorMin = new Vector2(1f, 1f);
             entryRt.anchorMax = new Vector2(1f, 1f);
             entryRt.pivot = new Vector2(1f, 1f);
-            entryRt.anchoredPosition = new Vector2(-22f, -64f);
-            entryRt.sizeDelta = new Vector2(126f, 38f);
+            entryRt.anchoredPosition = new Vector2(-24f, -70f);
+            entryRt.sizeDelta = new Vector2(146f, 42f);
             GameObject t = new GameObject("Label");
             t.transform.SetParent(p.transform, false);
             Text txt = t.AddComponent<Text>();
             txt.font = uiFont;
             txt.text = "\u9053\u5177\u63d0\u53d6";
-            txt.fontSize = 22;
+            txt.fontSize = 24;
             txt.alignment = TextAnchor.MiddleCenter;
-            txt.color = new Color(0.95f, 0.9f, 0.7f, 1f);
+            txt.color = new Color(0.16f, 0.10f, 0.04f, 1f);
             txt.raycastTarget = false;
             RectTransform tr = txt.GetComponent<RectTransform>();
             tr.anchorMin = Vector2.zero;
             tr.anchorMax = Vector2.one;
             tr.offsetMin = Vector2.zero;
             tr.offsetMax = Vector2.zero;
-            Button btn = p.AddComponent<Button>();
-            btn.transition = Selectable.Transition.None;
-            btn.onClick.AddListener(EntryClicked);
-            entryGo = c;
+            entryTxt = txt;
             Log("entry built font=" + (uiFont != null ? uiFont.name : "null"));
         }
 
-        private void EntryClicked()
+        private void EnsureTickDriver()
         {
-            if (Time.unscaledTime - entryStamp < 0.3f) return;
-            entryStamp = Time.unscaledTime;
-            ToggleOpen();
+            if (tickGo != null) return;
+            tickGo = new GameObject("ItemPickerTick");
+            UnityEngine.Object.DontDestroyOnLoad(tickGo);
+            tickGo.AddComponent<ItemPickerTick>();
+            Log("tick driver attached");
         }
 
         private void ToggleOpen()
@@ -175,6 +183,10 @@ namespace ItemPicker
         private RectTransform entryRt;
         private float entryStamp = -10f;
         private bool tickLogged;
+        internal static ModMain inst;
+        private GameObject tickGo;
+        private Text entryTxt;
+        private float lastFontTry;
 
         private GameObject canvasGo;
         private GameObject panelGo;
@@ -224,12 +236,22 @@ namespace ItemPicker
         }
 
         // ---------------- per-frame loop ----------------
-        private void Tick()
+        internal void Tick()
         {
             if (!tickLogged)
             {
                 tickLogged = true;
-                Log("tick #1 (OnUpdate alive)");
+                Log("tick #1 (frame driver alive)");
+            }
+            if (entryTxt != null && entryTxt.font == null && Time.unscaledTime - lastFontTry > 5f)
+            {
+                lastFontTry = Time.unscaledTime;
+                try
+                {
+                    if (uiFont == null) uiFont = PickFont();
+                    entryTxt.font = uiFont;
+                }
+                catch { }
             }
             if (!inited) return;
             if (Input.GetKeyDown(KeyCode.F9))
@@ -330,7 +352,7 @@ namespace ItemPicker
                 UnityEngine.Object.DontDestroyOnLoad(canvasGo);
                 Canvas cv = canvasGo.AddComponent<Canvas>();
                 cv.renderMode = RenderMode.ScreenSpaceOverlay;
-                cv.sortingOrder = 5000;
+                cv.sortingOrder = 32010;
                 CanvasScaler cs = canvasGo.AddComponent<CanvasScaler>();
                 cs.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
                 cs.referenceResolution = new Vector2(1600f, 900f);
@@ -1237,5 +1259,23 @@ namespace ItemPicker
         private static readonly string SEARCH_PH = "\u641c\u7d22\uff1a\u540d\u79f0\u6216 ID";
         private static readonly string HINT = "F9 \u5173\u95ed \u00b7 \u70b9\u51fb\u5361\u7247\u5165\u5305 \u00b7 \u6eda\u8f6e\u7ffb\u9875";
         private static readonly string TOAST_GET = "\u5df2\u83b7\u5f97\uff1a";
+    }
+
+    public class ItemPickerTick : MonoBehaviour
+    {
+        static ItemPickerTick()
+        {
+            ClassInjector.RegisterTypeInIl2Cpp<ItemPickerTick>();
+        }
+
+        public ItemPickerTick(IntPtr ptr) : base(ptr)
+        {
+        }
+
+        public void Update()
+        {
+            ModMain m = ModMain.inst;
+            if (m != null) m.Tick();
+        }
     }
 }
