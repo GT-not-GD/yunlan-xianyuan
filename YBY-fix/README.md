@@ -390,3 +390,23 @@ ValidateNativeModel=ret、EnsureResources 首=call(n=249)、IL_02cd=ret、971026
 **判读**：同 round-14 决策树——菜单不崩＋进世界她可见＝收官候选；进世界才崩＝崩点在
 Ensure 世界期主体（下轮三段二分）；仍菜单崩＝崩点不在 Ensure，回滚 round-11 并取
 `guigubahuang_Data\Player.log`。
+
+---
+
+## Round 16 — 回滚至 round-11 形态 + 取证请求（2026-01-05）
+
+**Latest-37 判读**：isIntoWorld 门控（round-15）生效后死点依旧（`RESOURCE_RECOVERY_READY` 后）。
+r11↔r15 全字节 diff＝**仅 Ensure＋Validate 两区**（无意外改动）；`Attach/Activate/Validate`
+菜单期不可达；菜单期执行流≈r11——矛盾无法在静态层面解开。两个新事实：
+1. **`ModMain extends Object`（非 MelonMod）**：`OnUpdate` 由 `Init` 内 `ldftn` 委托注册进游戏循环，
+   **托管异常不经 MelonLoader 记录**（解释日志无异常栈）；
+2. **硬崩丢日志缓冲**：`RESOURCE_RECOVERY` 死点可能是**假象**——真实崩溃或在更晚
+   （如进世界后 r15 门控放行的 Ensure 主体；r12–r14 则是菜单期即执行）。
+
+**round-16＝回滚**：dll 恢复为 round-11 原样（sha256 与 `7f2d558` 一致）——
+游戏可玩、创建链通（旁路在）、她隐形（行注入缺失）；r12–r15 全部保留在 git 历史。
+
+**取证请求（r17 依据）**：
+1. `C:\All\Games\Tale-of-Immortal_v1.2.113.259\TaleofImmortal\guigubahuang_Data\Player.log`
+   （Unity 侧栈/异常——本轮真正需要的东西）；
+2. 闪退发生时机的精确描述：启动后**主菜单就崩**，还是**点击开始/加载存档后**崩？
