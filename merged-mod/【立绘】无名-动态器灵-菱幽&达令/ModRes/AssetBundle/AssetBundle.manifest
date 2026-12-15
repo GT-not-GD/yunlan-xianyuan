@@ -1,0 +1,781 @@
+ManifestFileVersion: 0
+CRC: 3070354686
+AssetBundleManifest:
+  AssetBundleInfos:
+    Info_0:
+      Name: ab/battle/monst/lingyou.ab
+      Dependencies:
+        Dependency_0: ab/texture/artifactsprite/mingyin/ani_shou.ab
+        Dependency_1: ab/texture/artifactsprite/mingyin/ani_youshou.ab
+        Dependency_2: ab/texture/artifactsprite/mingyin/back.ab
+        Dependency_3: ab/texture/artifactsprite/mingyin/duzhi.ab
+        Dependency_4: ab/texture/artifactsprite/mingyin/light.ab
+        Dependency_5: ab/texture/artifactsprite/mingyin/lingh2.ab
+        Dependency_6: ab/texture/artifactsprite/mingyin/maozhi.ab
+        Dependency_7: ab/texture/artifactsprite/mingyin/maozi_you.ab
+        Dependency_8: ab/texture/artifactsprite/mingyin/mingyin.ab
+        Dependency_9: ab/texture/artifactsprite/mingyin/qunbai2.ab
+        Dependency_10: ab/texture/artifactsprite/mingyin/shenti.ab
+        Dependency_11: ab/texture/artifactsprite/mingyin/wuqi.ab
+        Dependency_12: ab/texture/artifactsprite/mingyin/wuqi2.ab
+        Dependency_13: ab/texture/artifactsprite/mingyin/yinying.ab
+        Dependency_14: ab/texture/artifactsprite/mingyin/youerhuan.ab
+        Dependency_15: ab/texture/artifactsprite/mingyin/youfa_chang.ab
+        Dependency_16: ab/texture/artifactsprite/mingyin/youjiao.ab
+        Dependency_17: ab/texture/artifactsprite/mingyin/youshou.ab
+        Dependency_18: ab/texture/artifactsprite/mingyin/youtui.ab
+        Dependency_19: ab/texture/artifactsprite/mingyin/youxiong.ab
+        Dependency_20: ab/texture/artifactsprite/mingyin/zhuangshi.ab
+        Dependency_21: ab/texture/artifactsprite/mingyin/zuoerhuan.ab
+        Dependency_22: ab/texture/artifactsprite/mingyin/zuofa_chang.ab
+        Dependency_23: ab/texture/artifactsprite/mingyin/zuofa_duan.ab
+        Dependency_24: ab/texture/artifactsprite/mingyin/zuojiao.ab
+        Dependency_25: ab/texture/artifactsprite/mingyin/zuoshou.ab
+        Dependency_26: ab/texture/artifactsprite/mingyin/zuotui.ab
+        Dependency_27: ab/texture/artifactsprite/mingyin/zuoxiong.ab
+    Info_1:
+      Name: assets/resources/texture/artifactsprite/mingyin/attack 1.anim.ab
+      Dependencies: {}
+    Info_2:
+      Name: assets/resources/texture/artifactsprite/mingyin/idle 1.anim.ab
+      Dependencies: {}
+    Info_3:
+      Name: assets/resources/texture/artifactsprite/mingyin/attack1.anim.ab
+      Dependencies: {}
+    Info_4:
+      Name: ab/battle/monst/lingyou1.ab
+      Dependencies:
+        Dependency_0: ab/texture/artifactsprite/mingyin/ani_shou.ab
+        Dependency_1: ab/texture/artifactsprite/mingyin/ani_youshou.ab
+        Dependency_2: ab/texture/artifactsprite/mingyin/back.ab
+        Dependency_3: ab/texture/artifactsprite/mingyin/duzhi.ab
+        Dependency_4: ab/texture/artifactsprite/mingyin/light.ab
+        Dependency_5: ab/texture/artifactsprite/mingyin/lingh2.ab
+        Dependency_6: ab/texture/artifactsprite/mingyin/maozhi.ab
+        Dependency_7: ab/texture/artifactsprite/mingyin/maozi_you.ab
+        Dependency_8: ab/texture/artifactsprite/mingyin/mingyin.ab
+        Dependency_9: ab/texture/artifactsprite/mingyin/qunbai2.ab
+        Dependency_10: ab/texture/artifactsprite/mingyin/shenti.ab
+        Dependency_11: ab/texture/artifactsprite/mingyin/wuqi.ab
+        Dependency_12: ab/texture/artifactsprite/mingyin/wuqi2.ab
+        Dependency_13: ab/texture/artifactsprite/mingyin/yinying.ab
+        Dependency_14: ab/texture/artifactsprite/mingyin/youerhuan.ab
+        Dependency_15: ab/texture/artifactsprite/mingyin/youfa_chang.ab
+        Dependency_16: ab/texture/artifactsprite/mingyin/youjiao.ab
+        Dependency_17: ab/texture/artifactsprite/mingyin/youshou.ab
+        Dependency_18: ab/texture/artifactsprite/mingyin/youtui.ab
+        Dependency_19: ab/texture/artifactsprite/mingyin/youxiong.ab
+        Dependency_20: ab/texture/artifactsprite/mingyin/zhuangshi.ab
+        Dependency_21: ab/texture/artifactsprite/mingyin/zuoerhuan.ab
+        Dependency_22: ab/texture/artifactsprite/mingyin/zuofa_chang.ab
+        Dependency_23: ab/texture/artifactsprite/mingyin/zuofa_duan.ab
+        Dependency_24: ab/texture/artifactsprite/mingyin/zuojiao.ab
+        Dependency_25: ab/texture/artifactsprite/mingyin/zuoshou.ab
+        Dependency_26: ab/texture/artifactsprite/mingyin/zuotui.ab
+        Dependency_27: ab/texture/artifactsprite/mingyin/zuoxiong.ab
+    Info_5:
+      Name: ab/effect/battle/unit/lingyou.ab
+      Dependencies:
+        Dependency_0: ab/texture/artifactsprite/mingyin/back.ab
+        Dependency_1: ab/texture/artifactsprite/mingyin/duzhi.ab
+        Dependency_2: ab/texture/artifactsprite/mingyin/light.ab
+        Dependency_3: ab/texture/artifactsprite/mingyin/lingh2.ab
+        Dependency_4: ab/texture/artifactsprite/mingyin/maozhi.ab
+        Dependency_5: ab/texture/artifactsprite/mingyin/maozi_you.ab
+        Dependency_6: ab/texture/artifactsprite/mingyin/qunbai2.ab
+        Dependency_7: ab/texture/artifactsprite/mingyin/shenti.ab
+        Dependency_8: ab/texture/artifactsprite/mingyin/unit.ab
+        Dependency_9: ab/texture/artifactsprite/mingyin/youerhuan.ab
+        Dependency_10: ab/texture/artifactsprite/mingyin/youfa_chang.ab
+        Dependency_11: ab/texture/artifactsprite/mingyin/youjiao.ab
+        Dependency_12: ab/texture/artifactsprite/mingyin/youshou.ab
+        Dependency_13: ab/texture/artifactsprite/mingyin/youtui2.ab
+        Dependency_14: ab/texture/artifactsprite/mingyin/youxiong.ab
+        Dependency_15: ab/texture/artifactsprite/mingyin/zhuangshi.ab
+        Dependency_16: ab/texture/artifactsprite/mingyin/zuoerhuan.ab
+        Dependency_17: ab/texture/artifactsprite/mingyin/zuofa_chang.ab
+        Dependency_18: ab/texture/artifactsprite/mingyin/zuofa_duan.ab
+        Dependency_19: ab/texture/artifactsprite/mingyin/zuojiao.ab
+        Dependency_20: ab/texture/artifactsprite/mingyin/zuoshou.ab
+        Dependency_21: ab/texture/artifactsprite/mingyin/zuotui2.ab
+        Dependency_22: ab/texture/artifactsprite/mingyin/zuoxiong.ab
+    Info_6:
+      Name: assets/resources/texture/artifactsprite/mingyin/unit.anim.ab
+      Dependencies: {}
+    Info_7:
+      Name: assets/resources/texture/artifactsprite/mingyin/attack.anim.ab
+      Dependencies: {}
+    Info_8:
+      Name: assets/resources/texture/artifactsprite/mingyin/idle.anim.ab
+      Dependencies: {}
+    Info_9:
+      Name: assets/resources/game/artifactsprite/anim/animation.anim.ab
+      Dependencies: {}
+    Info_10:
+      Name: ab/game/artifactsprite/lingyou.ab
+      Dependencies:
+        Dependency_0: assets/resources/game/artifactsprite/anim/root.controller.ab
+        Dependency_1: ab/texture/artifactsprite/mingyin/back.ab
+        Dependency_2: ab/texture/artifactsprite/mingyin/back2.ab
+        Dependency_3: ab/texture/artifactsprite/mingyin/duzhi.ab
+        Dependency_4: ab/texture/artifactsprite/mingyin/maozhi.ab
+        Dependency_5: ab/texture/artifactsprite/mingyin/maozi_you.ab
+        Dependency_6: ab/texture/artifactsprite/mingyin/qunbai.ab
+        Dependency_7: ab/texture/artifactsprite/mingyin/shenti.ab
+        Dependency_8: ab/texture/artifactsprite/mingyin/youerhuan.ab
+        Dependency_9: ab/texture/artifactsprite/mingyin/youfa_chang.ab
+        Dependency_10: ab/texture/artifactsprite/mingyin/youjiao.ab
+        Dependency_11: ab/texture/artifactsprite/mingyin/youshou.ab
+        Dependency_12: ab/texture/artifactsprite/mingyin/youtui.ab
+        Dependency_13: ab/texture/artifactsprite/mingyin/youxiong.ab
+        Dependency_14: ab/texture/artifactsprite/mingyin/zhuangshi.ab
+        Dependency_15: ab/texture/artifactsprite/mingyin/zuoerhuan.ab
+        Dependency_16: ab/texture/artifactsprite/mingyin/zuofa_chang.ab
+        Dependency_17: ab/texture/artifactsprite/mingyin/zuofa_duan.ab
+        Dependency_18: ab/texture/artifactsprite/mingyin/zuojiao.ab
+        Dependency_19: ab/texture/artifactsprite/mingyin/zuoshou.ab
+        Dependency_20: ab/texture/artifactsprite/mingyin/zuotui.ab
+        Dependency_21: ab/texture/artifactsprite/mingyin/zuoxiong.ab
+    Info_11:
+      Name: assets/resources/game/artifactsprite/anim/root.controller.ab
+      Dependencies:
+        Dependency_0: assets/resources/game/artifactsprite/anim/animation.anim.ab
+    Info_12:
+      Name: ab/game/artifactsprite/lingyou_hunjing2.ab
+      Dependencies: {}
+    Info_13:
+      Name: ab/game/artifactsprite/lingyou_hunjing3.ab
+      Dependencies: {}
+    Info_14:
+      Name: ab/game/artifactsprite/lingyou_hunjing4.ab
+      Dependencies: {}
+    Info_15:
+      Name: ab/game/artifactsprite/lingyou_hunjing5.ab
+      Dependencies: {}
+    Info_16:
+      Name: ab/sounds/effect/vocal/lingyou/lingyou_acceptgift_01.ab
+      Dependencies: {}
+    Info_17:
+      Name: ab/sounds/effect/vocal/lingyou/lingyou_acceptgift_02.ab
+      Dependencies: {}
+    Info_18:
+      Name: ab/sounds/effect/vocal/lingyou/lingyou_acceptgift_03.ab
+      Dependencies: {}
+    Info_19:
+      Name: ab/sounds/effect/vocal/lingyou/lingyou_acceptgift_04.ab
+      Dependencies: {}
+    Info_20:
+      Name: ab/sounds/effect/vocal/lingyou/lingyou_acceptgift_05.ab
+      Dependencies: {}
+    Info_21:
+      Name: ab/sounds/effect/vocal/lingyou/lingyou_acceptgift_06.ab
+      Dependencies: {}
+    Info_22:
+      Name: ab/sounds/effect/vocal/lingyou/lingyou_acceptgift_07.ab
+      Dependencies: {}
+    Info_23:
+      Name: ab/sounds/effect/vocal/lingyou/lingyou_acceptgift_08.ab
+      Dependencies: {}
+    Info_24:
+      Name: ab/sounds/effect/vocal/lingyou/lingyou_acceptgift_09.ab
+      Dependencies: {}
+    Info_25:
+      Name: ab/sounds/effect/vocal/lingyou/lingyou_acceptgift_10.ab
+      Dependencies: {}
+    Info_26:
+      Name: ab/sounds/effect/vocal/lingyou/lingyou_acceptgift_11.ab
+      Dependencies: {}
+    Info_27:
+      Name: ab/sounds/effect/vocal/lingyou/lingyou_chat_01.ab
+      Dependencies: {}
+    Info_28:
+      Name: ab/sounds/effect/vocal/lingyou/lingyou_chat_02.ab
+      Dependencies: {}
+    Info_29:
+      Name: ab/sounds/effect/vocal/lingyou/lingyou_chat_03.ab
+      Dependencies: {}
+    Info_30:
+      Name: ab/sounds/effect/vocal/lingyou/lingyou_chat_04.ab
+      Dependencies: {}
+    Info_31:
+      Name: ab/sounds/effect/vocal/lingyou/lingyou_chat_05.ab
+      Dependencies: {}
+    Info_32:
+      Name: ab/sounds/effect/vocal/lingyou/lingyou_chat_06.ab
+      Dependencies: {}
+    Info_33:
+      Name: ab/sounds/effect/vocal/lingyou/lingyou_chat_07.ab
+      Dependencies: {}
+    Info_34:
+      Name: ab/sounds/effect/vocal/lingyou/lingyou_chat_08.ab
+      Dependencies: {}
+    Info_35:
+      Name: ab/sounds/effect/vocal/lingyou/lingyou_chat_09.ab
+      Dependencies: {}
+    Info_36:
+      Name: ab/sounds/effect/vocal/lingyou/lingyou_chat_10.ab
+      Dependencies: {}
+    Info_37:
+      Name: ab/sounds/effect/vocal/lingyou/lingyou_chat_11.ab
+      Dependencies: {}
+    Info_38:
+      Name: ab/sounds/effect/vocal/lingyou/lingyou_chat_12.ab
+      Dependencies: {}
+    Info_39:
+      Name: ab/sounds/effect/vocal/lingyou/lingyou_chat_13.ab
+      Dependencies: {}
+    Info_40:
+      Name: ab/sounds/effect/vocal/lingyou/lingyou_darama_1.ab
+      Dependencies: {}
+    Info_41:
+      Name: ab/sounds/effect/vocal/lingyou/lingyou_darama_2.ab
+      Dependencies: {}
+    Info_42:
+      Name: ab/sounds/effect/vocal/lingyou/lingyou_darama_3.ab
+      Dependencies: {}
+    Info_43:
+      Name: ab/sounds/effect/vocal/lingyou/lingyou_darama_4.ab
+      Dependencies: {}
+    Info_44:
+      Name: ab/sounds/effect/vocal/lingyou/lingyou_darama_5.ab
+      Dependencies: {}
+    Info_45:
+      Name: ab/sounds/effect/vocal/lingyou/lingyou_fuse_01.ab
+      Dependencies: {}
+    Info_46:
+      Name: ab/sounds/effect/vocal/lingyou/lingyou_life_01.ab
+      Dependencies: {}
+    Info_47:
+      Name: ab/sounds/effect/vocal/lingyou/lingyou_oftengift_01.ab
+      Dependencies: {}
+    Info_48:
+      Name: ab/sounds/effect/vocal/lingyou/lingyou_oftengift_02.ab
+      Dependencies: {}
+    Info_49:
+      Name: ab/sounds/effect/vocal/lingyou/lingyou_oftengift_03.ab
+      Dependencies: {}
+    Info_50:
+      Name: ab/sounds/effect/vocal/lingyou/lingyou_rejectgift_01.ab
+      Dependencies: {}
+    Info_51:
+      Name: ab/sounds/effect/vocal/lingyou/lingyou_rejectgift_02.ab
+      Dependencies: {}
+    Info_52:
+      Name: ab/sounds/effect/vocal/lingyou/lingyou_rejectgift_03.ab
+      Dependencies: {}
+    Info_53:
+      Name: ab/sounds/effect/vocal/lingyou/lingyou_rejectgift_04.ab
+      Dependencies: {}
+    Info_54:
+      Name: ab/sounds/effect/vocal/lingyou/lingyou_talent_01.ab
+      Dependencies: {}
+    Info_55:
+      Name: ab/sounds/effect/vocal/lingyou/lingyou_talent_02.ab
+      Dependencies: {}
+    Info_56:
+      Name: ab/sounds/effect/vocal/lingyou/lingyou_talent_03.ab
+      Dependencies: {}
+    Info_57:
+      Name: ab/sounds/effect/vocal/lingyou/lingyou_talent_04.ab
+      Dependencies: {}
+    Info_58:
+      Name: ab/sounds/effect/vocal/lingyou/lingyou_talent_05.ab
+      Dependencies: {}
+    Info_59:
+      Name: ab/sounds/effect/vocal/lingyou/lingyou_talent_06.ab
+      Dependencies: {}
+    Info_60:
+      Name: ab/sounds/effect/vocal/lingyou/lingyou_talent_07.ab
+      Dependencies: {}
+    Info_61:
+      Name: ab/sounds/effect/vocal/lingyou/lingyou_unlife_01.ab
+      Dependencies: {}
+    Info_62:
+      Name: ab/texture/artifactsprite/mingyin/2wa.ab
+      Dependencies: {}
+    Info_63:
+      Name: ab/texture/artifactsprite/mingyin/ani_shou.ab
+      Dependencies: {}
+    Info_64:
+      Name: ab/texture/artifactsprite/mingyin/ani_youshou.ab
+      Dependencies: {}
+    Info_65:
+      Name: ab/texture/artifactsprite/mingyin/back.ab
+      Dependencies: {}
+    Info_66:
+      Name: ab/texture/artifactsprite/mingyin/back2.ab
+      Dependencies: {}
+    Info_67:
+      Name: ab/texture/artifactsprite/mingyin/denoiseai-standard.ab
+      Dependencies: {}
+    Info_68:
+      Name: ab/texture/artifactsprite/mingyin/duzhi.ab
+      Dependencies: {}
+    Info_69:
+      Name: ab/texture/artifactsprite/mingyin/light.ab
+      Dependencies: {}
+    Info_70:
+      Name: ab/texture/artifactsprite/mingyin/lingh2.ab
+      Dependencies: {}
+    Info_71:
+      Name: ab/texture/artifactsprite/mingyin/maozhi.ab
+      Dependencies: {}
+    Info_72:
+      Name: ab/texture/artifactsprite/mingyin/maozi_you.ab
+      Dependencies: {}
+    Info_73:
+      Name: ab/texture/artifactsprite/mingyin/mingyin.ab
+      Dependencies:
+        Dependency_0: assets/resources/texture/artifactsprite/mingyin/attack 1.anim.ab
+        Dependency_1: assets/resources/texture/artifactsprite/mingyin/idle 1.anim.ab
+        Dependency_2: assets/resources/texture/artifactsprite/mingyin/attack1.anim.ab
+        Dependency_3: ab/texture/artifactsprite/mingyin/run.ab
+    Info_74:
+      Name: ab/texture/artifactsprite/mingyin/qunbai.ab
+      Dependencies: {}
+    Info_75:
+      Name: ab/texture/artifactsprite/mingyin/qunbai2.ab
+      Dependencies: {}
+    Info_76:
+      Name: ab/texture/artifactsprite/mingyin/run.ab
+      Dependencies: {}
+    Info_77:
+      Name: ab/texture/artifactsprite/mingyin/shenti.ab
+      Dependencies: {}
+    Info_78:
+      Name: ab/texture/artifactsprite/mingyin/top.ab
+      Dependencies: {}
+    Info_79:
+      Name: ab/texture/artifactsprite/mingyin/unit.ab
+      Dependencies:
+        Dependency_0: assets/resources/texture/artifactsprite/mingyin/unit.anim.ab
+        Dependency_1: assets/resources/texture/artifactsprite/mingyin/attack.anim.ab
+        Dependency_2: assets/resources/texture/artifactsprite/mingyin/idle.anim.ab
+    Info_80:
+      Name: ab/texture/artifactsprite/mingyin/wuqi.ab
+      Dependencies: {}
+    Info_81:
+      Name: ab/texture/artifactsprite/mingyin/wuqi2.ab
+      Dependencies: {}
+    Info_82:
+      Name: ab/texture/artifactsprite/mingyin/yinying.ab
+      Dependencies: {}
+    Info_83:
+      Name: ab/texture/artifactsprite/mingyin/youerhuan.ab
+      Dependencies: {}
+    Info_84:
+      Name: ab/texture/artifactsprite/mingyin/youfa_chang.ab
+      Dependencies: {}
+    Info_85:
+      Name: ab/texture/artifactsprite/mingyin/youjiao.ab
+      Dependencies: {}
+    Info_86:
+      Name: ab/texture/artifactsprite/mingyin/youshou.ab
+      Dependencies: {}
+    Info_87:
+      Name: ab/texture/artifactsprite/mingyin/youtui.ab
+      Dependencies: {}
+    Info_88:
+      Name: ab/texture/artifactsprite/mingyin/youtui2.ab
+      Dependencies: {}
+    Info_89:
+      Name: ab/texture/artifactsprite/mingyin/youxiong.ab
+      Dependencies: {}
+    Info_90:
+      Name: ab/texture/artifactsprite/mingyin/zhuangshi.ab
+      Dependencies: {}
+    Info_91:
+      Name: ab/texture/artifactsprite/mingyin/zuoerhuan.ab
+      Dependencies: {}
+    Info_92:
+      Name: ab/texture/artifactsprite/mingyin/zuofa_chang.ab
+      Dependencies: {}
+    Info_93:
+      Name: ab/texture/artifactsprite/mingyin/zuofa_duan.ab
+      Dependencies: {}
+    Info_94:
+      Name: ab/texture/artifactsprite/mingyin/zuojiao.ab
+      Dependencies: {}
+    Info_95:
+      Name: ab/texture/artifactsprite/mingyin/zuoshou.ab
+      Dependencies: {}
+    Info_96:
+      Name: ab/texture/artifactsprite/mingyin/zuotui.ab
+      Dependencies: {}
+    Info_97:
+      Name: ab/texture/artifactsprite/mingyin/zuotui2.ab
+      Dependencies: {}
+    Info_98:
+      Name: ab/texture/artifactsprite/mingyin/zuoxiong.ab
+      Dependencies: {}
+    Info_99:
+      Name: ab/texture/artifactspriteicon/lingyou_1.ab
+      Dependencies: {}
+    Info_100:
+      Name: ab/texture/artifactspriteicon/lingyou_2.ab
+      Dependencies: {}
+    Info_101:
+      Name: ab/texture/artifactspriteicon/lingyou_3.ab
+      Dependencies: {}
+    Info_102:
+      Name: ab/battle/monst/darling.ab
+      Dependencies:
+        Dependency_0: ab/texture/anim/anim.ab
+        Dependency_1: ab/texture/artifactsprite/darling/body.ab
+        Dependency_2: ab/texture/artifactsprite/darling/tofaqian.ab
+        Dependency_3: ab/texture/artifactsprite/darling/tofayou.ab
+        Dependency_4: ab/texture/artifactsprite/darling/tofazuo.ab
+        Dependency_5: ab/texture/artifactsprite/darling/toshi.ab
+        Dependency_6: ab/texture/artifactsprite/darling/yinying.ab
+        Dependency_7: ab/texture/artifactsprite/darling/youshou.ab
+        Dependency_8: ab/texture/artifactsprite/darling/youtui.ab
+        Dependency_9: ab/texture/artifactsprite/darling/youxiong.ab
+        Dependency_10: ab/texture/artifactsprite/darling/yun.ab
+        Dependency_11: ab/texture/artifactsprite/darling/zouxiong.ab
+        Dependency_12: ab/texture/artifactsprite/darling/zuoshou.ab
+        Dependency_13: ab/texture/artifactsprite/darling/zuotui.ab
+    Info_103:
+      Name: ab/effect/battle/darling.ab
+      Dependencies:
+        Dependency_0: ab/texture/anim/root.ab
+        Dependency_1: ab/texture/artifactsprite/darling/body.ab
+        Dependency_2: ab/texture/artifactsprite/darling/jineng.ab
+        Dependency_3: ab/texture/artifactsprite/darling/tofaqian.ab
+        Dependency_4: ab/texture/artifactsprite/darling/tofayou.ab
+        Dependency_5: ab/texture/artifactsprite/darling/tofazuo.ab
+        Dependency_6: ab/texture/artifactsprite/darling/toshi.ab
+        Dependency_7: ab/texture/artifactsprite/darling/tx.ab
+        Dependency_8: ab/texture/artifactsprite/darling/youshou.ab
+        Dependency_9: ab/texture/artifactsprite/darling/youtui2.ab
+        Dependency_10: ab/texture/artifactsprite/darling/youxiong.ab
+        Dependency_11: ab/texture/artifactsprite/darling/zouxiong.ab
+        Dependency_12: ab/texture/artifactsprite/darling/zuoshou.ab
+        Dependency_13: ab/texture/artifactsprite/darling/zuotui2.ab
+    Info_104:
+      Name: assets/texture/effect/qiling/ql_duhunzhe/anim/idle.anim.ab
+      Dependencies: {}
+    Info_105:
+      Name: assets/texture/effect/qiling/ql_duhunzhe/anim/attack.anim.ab
+      Dependencies: {}
+    Info_106:
+      Name: assets/texture/effect/qiling/ql_duhunzhe/anim/start.anim.ab
+      Dependencies: {}
+    Info_107:
+      Name: assets/resources/texture/anim/attack2.anim.ab
+      Dependencies: {}
+    Info_108:
+      Name: assets/texture/effect/qiling/ql_duhunzhe/anim/anim.controller.ab
+      Dependencies:
+        Dependency_0: assets/texture/effect/qiling/ql_duhunzhe/anim/idle.anim.ab
+        Dependency_1: assets/texture/effect/qiling/ql_duhunzhe/anim/attack.anim.ab
+        Dependency_2: assets/texture/effect/qiling/ql_duhunzhe/anim/start.anim.ab
+    Info_109:
+      Name: assets/resources/texture/anim/ldle2.anim.ab
+      Dependencies: {}
+    Info_110:
+      Name: assets/resources/effect/battle/unit/attack.anim.ab
+      Dependencies: {}
+    Info_111:
+      Name: ab/effect/battle/unit/darling.ab
+      Dependencies:
+        Dependency_0: assets/resources/effect/battle/unit/darling 1.controller.ab
+        Dependency_1: ab/texture/artifactsprite/darling/body.ab
+        Dependency_2: ab/texture/artifactsprite/darling/jineng.ab
+        Dependency_3: ab/texture/artifactsprite/darling/tofaqian.ab
+        Dependency_4: ab/texture/artifactsprite/darling/tofayou.ab
+        Dependency_5: ab/texture/artifactsprite/darling/tofazuo.ab
+        Dependency_6: ab/texture/artifactsprite/darling/toshi.ab
+        Dependency_7: ab/texture/artifactsprite/darling/tx.ab
+        Dependency_8: ab/texture/artifactsprite/darling/youshou.ab
+        Dependency_9: ab/texture/artifactsprite/darling/youtui2.ab
+        Dependency_10: ab/texture/artifactsprite/darling/youxiong.ab
+        Dependency_11: ab/texture/artifactsprite/darling/zouxiong.ab
+        Dependency_12: ab/texture/artifactsprite/darling/zuoshou.ab
+        Dependency_13: ab/texture/artifactsprite/darling/zuotui2.ab
+    Info_112:
+      Name: assets/resources/effect/battle/unit/darling 1.controller.ab
+      Dependencies:
+        Dependency_0: assets/resources/effect/battle/unit/attack.anim.ab
+        Dependency_1: ab/effect/battle/unit/idle.ab
+        Dependency_2: ab/effect/battle/unit/start.ab
+    Info_113:
+      Name: ab/effect/battle/unit/idle.ab
+      Dependencies: {}
+    Info_114:
+      Name: ab/effect/battle/unit/start.ab
+      Dependencies: {}
+    Info_115:
+      Name: ab/game/artifactsprite/darling.ab
+      Dependencies:
+        Dependency_0: ab/texture/artifactsprite/darling/anim/animation.ab
+        Dependency_1: ab/texture/artifactsprite/darling/body.ab
+        Dependency_2: ab/texture/artifactsprite/darling/tofaqian.ab
+        Dependency_3: ab/texture/artifactsprite/darling/tofayou.ab
+        Dependency_4: ab/texture/artifactsprite/darling/tofazuo.ab
+        Dependency_5: ab/texture/artifactsprite/darling/toshi.ab
+        Dependency_6: ab/texture/artifactsprite/darling/yinying.ab
+        Dependency_7: ab/texture/artifactsprite/darling/youshou.ab
+        Dependency_8: ab/texture/artifactsprite/darling/youtui.ab
+        Dependency_9: ab/texture/artifactsprite/darling/youxiong.ab
+        Dependency_10: ab/texture/artifactsprite/darling/zouxiong.ab
+        Dependency_11: ab/texture/artifactsprite/darling/zuoshou.ab
+        Dependency_12: ab/texture/artifactsprite/darling/zuotui.ab
+    Info_116:
+      Name: ab/game/artifactsprite/darling_hunjing2.ab
+      Dependencies: {}
+    Info_117:
+      Name: ab/game/artifactsprite/darling_hunjing3.ab
+      Dependencies: {}
+    Info_118:
+      Name: ab/game/artifactsprite/darling_hunjing4.ab
+      Dependencies: {}
+    Info_119:
+      Name: ab/game/artifactsprite/darling_hunjing5.ab
+      Dependencies: {}
+    Info_120:
+      Name: ab/game/guanghou/body.ab
+      Dependencies:
+        Dependency_0: assets/resources/game/guanghou/animation.anim.ab
+    Info_121:
+      Name: assets/resources/game/guanghou/animation.anim.ab
+      Dependencies: {}
+    Info_122:
+      Name: ab/game/guanghou/guanghou.ab
+      Dependencies:
+        Dependency_0: assets/resources/game/guanghou/furen.png.ab
+    Info_123:
+      Name: assets/resources/game/guanghou/furen.png.ab
+      Dependencies: {}
+    Info_124:
+      Name: ab/game/ying/skeleton.ab
+      Dependencies: {}
+    Info_125:
+      Name: ab/sounds/effect/vocal/darling/darling_acceptgift_01.ab
+      Dependencies: {}
+    Info_126:
+      Name: ab/sounds/effect/vocal/darling/darling_acceptgift_02.ab
+      Dependencies: {}
+    Info_127:
+      Name: ab/sounds/effect/vocal/darling/darling_acceptgift_03.ab
+      Dependencies: {}
+    Info_128:
+      Name: ab/sounds/effect/vocal/darling/darling_acceptgift_04.ab
+      Dependencies: {}
+    Info_129:
+      Name: ab/sounds/effect/vocal/darling/darling_acceptgift_05.ab
+      Dependencies: {}
+    Info_130:
+      Name: ab/sounds/effect/vocal/darling/darling_acceptgift_06.ab
+      Dependencies: {}
+    Info_131:
+      Name: ab/sounds/effect/vocal/darling/darling_acceptgift_07.ab
+      Dependencies: {}
+    Info_132:
+      Name: ab/sounds/effect/vocal/darling/darling_acceptgift_08.ab
+      Dependencies: {}
+    Info_133:
+      Name: ab/sounds/effect/vocal/darling/darling_acceptgift_09.ab
+      Dependencies: {}
+    Info_134:
+      Name: ab/sounds/effect/vocal/darling/darling_acceptgift_10.ab
+      Dependencies: {}
+    Info_135:
+      Name: ab/sounds/effect/vocal/darling/darling_acceptgift_11.ab
+      Dependencies: {}
+    Info_136:
+      Name: ab/sounds/effect/vocal/darling/darling_chat_01.ab
+      Dependencies: {}
+    Info_137:
+      Name: ab/sounds/effect/vocal/darling/darling_chat_02.ab
+      Dependencies: {}
+    Info_138:
+      Name: ab/sounds/effect/vocal/darling/darling_chat_03.ab
+      Dependencies: {}
+    Info_139:
+      Name: ab/sounds/effect/vocal/darling/darling_chat_04.ab
+      Dependencies: {}
+    Info_140:
+      Name: ab/sounds/effect/vocal/darling/darling_chat_05.ab
+      Dependencies: {}
+    Info_141:
+      Name: ab/sounds/effect/vocal/darling/darling_chat_06.ab
+      Dependencies: {}
+    Info_142:
+      Name: ab/sounds/effect/vocal/darling/darling_chat_07.ab
+      Dependencies: {}
+    Info_143:
+      Name: ab/sounds/effect/vocal/darling/darling_chat_08.ab
+      Dependencies: {}
+    Info_144:
+      Name: ab/sounds/effect/vocal/darling/darling_chat_09.ab
+      Dependencies: {}
+    Info_145:
+      Name: ab/sounds/effect/vocal/darling/darling_chat_10.ab
+      Dependencies: {}
+    Info_146:
+      Name: ab/sounds/effect/vocal/darling/darling_chat_11.ab
+      Dependencies: {}
+    Info_147:
+      Name: ab/sounds/effect/vocal/darling/darling_chat_12.ab
+      Dependencies: {}
+    Info_148:
+      Name: ab/sounds/effect/vocal/darling/darling_chat_13.ab
+      Dependencies: {}
+    Info_149:
+      Name: ab/sounds/effect/vocal/darling/darling_fuse_01.ab
+      Dependencies: {}
+    Info_150:
+      Name: ab/sounds/effect/vocal/darling/darling_life_01.ab
+      Dependencies: {}
+    Info_151:
+      Name: ab/sounds/effect/vocal/darling/darling_normal_1.ab
+      Dependencies: {}
+    Info_152:
+      Name: ab/sounds/effect/vocal/darling/darling_normal_2.ab
+      Dependencies: {}
+    Info_153:
+      Name: ab/sounds/effect/vocal/darling/darling_oftengift_01.ab
+      Dependencies: {}
+    Info_154:
+      Name: ab/sounds/effect/vocal/darling/darling_oftengift_02.ab
+      Dependencies: {}
+    Info_155:
+      Name: ab/sounds/effect/vocal/darling/darling_oftengift_03.ab
+      Dependencies: {}
+    Info_156:
+      Name: ab/sounds/effect/vocal/darling/darling_rejectgift_01.ab
+      Dependencies: {}
+    Info_157:
+      Name: ab/sounds/effect/vocal/darling/darling_rejectgift_02.ab
+      Dependencies: {}
+    Info_158:
+      Name: ab/sounds/effect/vocal/darling/darling_rejectgift_03.ab
+      Dependencies: {}
+    Info_159:
+      Name: ab/sounds/effect/vocal/darling/darling_rejectgift_04.ab
+      Dependencies: {}
+    Info_160:
+      Name: ab/sounds/effect/vocal/darling/darling_rejectgift_05.ab
+      Dependencies: {}
+    Info_161:
+      Name: ab/sounds/effect/vocal/darling/darling_unlife_01.ab
+      Dependencies: {}
+    Info_162:
+      Name: ab/sounds/effect/vocal/darling/darliwg_talent_01.ab
+      Dependencies: {}
+    Info_163:
+      Name: ab/sounds/effect/vocal/darling/darliwg_talent_02.ab
+      Dependencies: {}
+    Info_164:
+      Name: ab/sounds/effect/vocal/darling/darliwg_talent_03.ab
+      Dependencies: {}
+    Info_165:
+      Name: ab/sounds/effect/vocal/darling/darliwg_talent_04.ab
+      Dependencies: {}
+    Info_166:
+      Name: ab/sounds/effect/vocal/darling/darliwg_talent_05.ab
+      Dependencies: {}
+    Info_167:
+      Name: ab/sounds/effect/vocal/darling/darliwg_talent_06.ab
+      Dependencies: {}
+    Info_168:
+      Name: ab/sounds/effect/vocal/darling/darliwg_talent_07.ab
+      Dependencies: {}
+    Info_169:
+      Name: ab/texture/anim/anim.ab
+      Dependencies:
+        Dependency_0: ab/texture/anim/attack.ab
+        Dependency_1: ab/texture/anim/die.ab
+        Dependency_2: ab/texture/anim/ldle.ab
+    Info_170:
+      Name: ab/texture/anim/attack.ab
+      Dependencies: {}
+    Info_171:
+      Name: ab/texture/anim/die.ab
+      Dependencies: {}
+    Info_172:
+      Name: ab/texture/anim/ldle.ab
+      Dependencies: {}
+    Info_173:
+      Name: ab/texture/anim/root.ab
+      Dependencies:
+        Dependency_0: assets/resources/texture/anim/attack2.anim.ab
+        Dependency_1: assets/texture/effect/qiling/ql_duhunzhe/anim/anim.controller.ab
+        Dependency_2: assets/resources/texture/anim/ldle2.anim.ab
+        Dependency_3: ab/texture/anim/start.ab
+    Info_174:
+      Name: ab/texture/anim/run.ab
+      Dependencies: {}
+    Info_175:
+      Name: ab/texture/anim/run2.ab
+      Dependencies: {}
+    Info_176:
+      Name: ab/texture/anim/start.ab
+      Dependencies: {}
+    Info_177:
+      Name: ab/texture/artifactsprite/darling/anim/animation.ab
+      Dependencies:
+        Dependency_0: ab/texture/artifactsprite/darling/anim/ldle.ab
+    Info_178:
+      Name: ab/texture/artifactsprite/darling/anim/ldle.ab
+      Dependencies: {}
+    Info_179:
+      Name: ab/texture/artifactsprite/darling/body.ab
+      Dependencies: {}
+    Info_180:
+      Name: ab/texture/artifactsprite/darling/jineng.ab
+      Dependencies: {}
+    Info_181:
+      Name: ab/texture/artifactsprite/darling/tofaqian.ab
+      Dependencies: {}
+    Info_182:
+      Name: ab/texture/artifactsprite/darling/tofayou.ab
+      Dependencies: {}
+    Info_183:
+      Name: ab/texture/artifactsprite/darling/tofazuo.ab
+      Dependencies: {}
+    Info_184:
+      Name: ab/texture/artifactsprite/darling/toshi.ab
+      Dependencies: {}
+    Info_185:
+      Name: ab/texture/artifactsprite/darling/tx.ab
+      Dependencies: {}
+    Info_186:
+      Name: ab/texture/artifactsprite/darling/yinying.ab
+      Dependencies: {}
+    Info_187:
+      Name: ab/texture/artifactsprite/darling/youshou.ab
+      Dependencies: {}
+    Info_188:
+      Name: ab/texture/artifactsprite/darling/youtui.ab
+      Dependencies: {}
+    Info_189:
+      Name: ab/texture/artifactsprite/darling/youtui2.ab
+      Dependencies: {}
+    Info_190:
+      Name: ab/texture/artifactsprite/darling/youxiong.ab
+      Dependencies: {}
+    Info_191:
+      Name: ab/texture/artifactsprite/darling/yun.ab
+      Dependencies: {}
+    Info_192:
+      Name: ab/texture/artifactsprite/darling/zouxiong.ab
+      Dependencies: {}
+    Info_193:
+      Name: ab/texture/artifactsprite/darling/zuoshou.ab
+      Dependencies: {}
+    Info_194:
+      Name: ab/texture/artifactsprite/darling/zuotui.ab
+      Dependencies: {}
+    Info_195:
+      Name: ab/texture/artifactsprite/darling/zuotui2.ab
+      Dependencies: {}
+    Info_196:
+      Name: ab/texture/artifactspriteicon/darling_1.ab
+      Dependencies: {}
+    Info_197:
+      Name: ab/texture/artifactspriteicon/darling_2.ab
+      Dependencies: {}
+    Info_198:
+      Name: ab/texture/artifactspriteicon/darling_3.ab
+      Dependencies: {}
