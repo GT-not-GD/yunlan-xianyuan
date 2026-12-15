@@ -342,3 +342,32 @@ ValidateNativeModel=ret、EnsureResources 首=call(n=249)、IL_02cd=ret、971026
 
 **判读**：不闪退＋她可见（PREFLIGHT/ANIMATION 出现）＋世界/副本立绘正常 → (d) 独罪成立，收官候选；
 闪退仍在 → 恢复 (d) 整段（回到 round-11 形态）再单独二分。
+
+---
+
+## Round 14 — EnsureResources 世界门控（2026-01-05）
+
+**Latest-35 判读**：用户禁用全部其他模组、只开 YBY **仍闪退** → 模组冲突论排除，
+坐实 round-12/13 的 `EnsureResources` 恢复体本身在**启动/菜单期**执行即崩
+（Latest-33/34/35 死点一致：`RESOURCE_RECOVERY_READY` 后、首条 `SKILL_AUDIO_PRELOADED` 前；
+按窗口逐方法字节排除法，唯一 r11→r13 变量＝Ensure 体，且 MelonLoader 日志无托管异常栈＝原生级崩溃）。
+
+**本轮静态分析两大定论**：
+1. **`get_Ready = 0x4000045(模板已建) && !0x4000046 && Enabled`**，`0x4000045` 只由 `BuildTemplates`（Ensure 内）置位
+   → **round-10「她不生成」的真凶＝G9 Ready 门槛**（Ensure 被切→模板没建→Ready=false→创建被永久挡）；
+   round-11 的四门槛旁路中真正生效的是它。
+2. `NativePortrait::Init` 内部会调 `Framing::Init`（被切＝ret，无害）；`BuildTemplates`/`PutResources`
+   与 Framing 静态零引用；`Shutdown` 对 allRes 注入有指针守卫清理——均已排除。
+
+**round-14 补丁（对 round-13 ＝9 B，均在 EnsureResources 内）**：
+1. `IL_000c`：首检查 `call g::get_conf` → **`call g::get_world`**（5 B 同尺寸替换）——
+   世界为 null（菜单/加载期）即走失败路径；
+2. `IL_0032`：原 `ldstr+newobj+throw`（11 B）→ **`ret`＋10 nop**——所有守卫失败路径由「抛异常」
+   改为**静默返回**（菜单期不再执行 Ensure 主体；三个 brfalse 与一处 brtrue 落空均栈平衡）。
+3. 其余＝round-13 状态：行注入/模板/贴图/校验在**进世界后**的首个 `NativePortrait::Tick` 执行
+   （同帧先于 `PersistentNpc::Tick` 的 G9 检查 → Ready 及时置位，无死锁）。
+
+**判读**：
+- 菜单不崩＋进世界后她可见（PREFLIGHT/ANIMATION 出现）＋世界/副本立绘正常 → 收官候选；
+- 菜单不崩但**进世界时**崩 → 崩点在 Ensure 主体（世界期）→ 下轮把行注入/BuildTemplates/PutResources 三段再二分；
+- 仍菜单崩 → 门控未生效或崩点不在 Ensure → 回滚 round-11 并取 Unity Player.log 定位。
