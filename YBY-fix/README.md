@@ -79,3 +79,30 @@
 - 副本仍破 ⇒ 注入无辜 ⇒ 下一刀全 inert（ModMain::Init＋OnUpdate＋PollRegistration）
 
 累计差异：48 字节，体积不变 176128。
+
+## 第四轮（修复第二轮补丁自身的 IL 错误）
+
+Latest-23.log 抓到真凶——**是第二轮补丁自己写错了**：
+
+```
+InvalidProgramException: NpcResources:AfterRebuild ... IL_0009: pop
+（CreateAllEquip / UpdateConf 每次执行都抛）
+```
+
+错误原因：`brfalse` 会**弹出**它测试的值——`isinst` 的结果被 `brfalse`
+消费后栈已空，后面的 `pop` 造成栈下溢，IL 校验失败。
+
+后果链：副本进场 → 游戏重建单位调 `CreateAllEquip`/`UpdateConf`
+→ 补丁 postfix 抛异常 → **重建中途被打断** → 装备/服装组装不完整
+→ 立绘部件跑位/缺失。大世界不跑这两个方法 → 正常；新档也跑 → 必破。
+（与全部症状吻合；第三轮的注入测试也因此无效，已回退。）
+
+第四轮两处修改：
+1. `AfterRebuild`：去掉 `pop`，改为 `isinst; brfalse→ret; nop; nop; ret`
+   —— 两条路径都空栈到达 ret，校验通过
+2. 回退第三轮 `NpcIdentity::Register` 的切断（恢复 conf 注入，单变量）
+
+累计差异回到 45 字节，体积不变 176128。
+
+判读：副本恢复 ⇒ 收官（之后再做姚冰云自身立绘的恢复轮）；
+仍破 ⇒ 再按原计划 inert 二分。
