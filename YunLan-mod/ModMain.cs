@@ -7,7 +7,7 @@ using UnityEngine.UI;
 using MelonLoader;
 
 // ============================================================================
-// YunLan mod v7.7.2 - MelonLoader direct-load route (own identity, no cache).
+// YunLan mod v7.7.3 - MelonLoader direct-load route (own identity, no cache).
 //
 // Design lessons (v7.1.3 - v7.1.8 on-device evidence):
 //   - compile refs MUST be the Unhollowed proxy (MelonLoader\Managed):
@@ -60,7 +60,7 @@ public class YunLanMod : MelonMod
     private bool grantDone;         // grant popup opened once this session
     private string busyWhat = "";   // current blocking popup (state-change probe)
     private readonly HashSet<string> uiDumpedTypes = new HashSet<string>();
-    private bool nativeMode;        // grid event registered -> GAME decides (v7.5.5)
+    private bool nativeMode;        // always false since v7.7.3 (AddGridEvent banned) -> manual mode only
     private bool gridDumped;        // grid event object member dump done (once)
     private bool gridWiredLogged;   // callback wiring success logged once
     private readonly HashSet<string> ourGridPts = new HashSet<string>();  // tiles we own
@@ -97,10 +97,10 @@ public class YunLanMod : MelonMod
     /// <summary>Write probe as soon as ML loads us (earliest "code is alive" signal)</summary>
     public override void OnApplicationStart()
     {
-        WriteProbe("YunLan_ML_Loaded.txt", "v7.7.2 MelonLoader loaded: YunLan");
+        WriteProbe("YunLan_ML_Loaded.txt", "v7.7.3 MelonLoader loaded: YunLan");
         // Use ML's own logger: UnityEngine.Debug has assembly-binding risk
         // under IL2CPP (MissingMethodException observed on device in v7.1)
-        MelonLogger.Msg("[YunLan] v7.7.2 MelonLoader direct-load OK");
+        MelonLogger.Msg("[YunLan] v7.7.3 MelonLoader direct-load OK");
         try
         {
             if (DumpDiag()) diagDone = true;
@@ -669,9 +669,11 @@ public class YunLanMod : MelonMod
     // ------------------------------------------------------------------
     // Tick: entire game chain resolved at RUNTIME (field or property)
     //   g -> world -> playerUnit -> data -> unitData -> GetPoint()
-    // AddGridEvent is intentionally NOT called anymore (v7.1.7): it threw
-    // ArgumentOutOfRangeException inside game code and is suspected of
-    // breaking the shared map-event system used by content mods.
+    // AddGridEvent is BANNED again (v7.7.3): v7.5.5 re-enabled it for the
+    // native queue, and Latest-19/20 reproduced the v7.1.7 failure -
+    // ArgumentOutOfRangeException inside game code that corrupts the shared
+    // map-event system (symptom: one task re-fires forever). Registration
+    // is now a read-only probe; manual fallback is the only mode.
     // ------------------------------------------------------------------
     private void Tick()
     {
@@ -1097,7 +1099,7 @@ public class YunLanMod : MelonMod
 
     private static void SkillProbe(string content)
     {
-        WriteProbe("YunLan_Skill.txt", "[v7.7.2] " + content);
+        WriteProbe("YunLan_Skill.txt", "[v7.7.3] " + content);
     }
 
     private static string[] ProbeDirs()
@@ -1835,26 +1837,48 @@ public class YunLanMod : MelonMod
     // TestWorld IL: AddGridEvent(GetPoint(), type=6, DataObjectData=null,
     // false, true). Any exception at first registration -> manual fallback.
 
-    /// <summary>First chain-ready: put our one-shot event under the player.</summary>
+    /// <summary>First chain-ready: READ-ONLY probe of the tile under the
+    /// player. v7.7.3: AddGridEvent is banned again - Latest-19/20 showed it
+    /// throwing IndexOutOfRange inside game code, which corrupts the shared
+    /// map-event system (one task re-fires forever). Manual fallback (the
+    /// proven grant-popup path) is now the only mode. Any event already
+    /// standing on the tile is dumped to YunLan_GridEvent.txt so the next
+    /// round can identify and clean it.</summary>
     private void RegisterGridEvent(object ptObj, string ptStr)
     {
+        nativeMode = false;
+        StringBuilder log = new StringBuilder();
+        log.AppendLine("grid probe at " + ptStr + " (AddGridEvent banned -> manual mode)");
         try
         {
-            StringBuilder log = new StringBuilder();
-            log.AppendLine("grid register at " + ptStr);
-            nativeMode = EnsureGridAt(ptObj, ptStr, log);
-            if (nativeMode) log.AppendLine("native mode ON (game queue decides)");
-            else log.AppendLine("native OFF -> manual trigger fallback");
-            SkillProbe(log.ToString().Trim());
-            MelonLogger.Msg("[YunLan] grid register: " + (nativeMode ? "native ON" : "OFF (see YunLan_Skill.txt)"));
+            object world = GetMember(null, typeof(g), "world");
+            object mapEvent = world != null ? GetMember(world, null, "mapEvent") : null;
+            if (mapEvent == null)
+            {
+                log.AppendLine("grid: mapEvent null");
+            }
+            else
+            {
+                bool found;
+                object ev = InvokeMethod(mapEvent, "GetGridEvent", 1, "Vector2Int",
+                    new object[] { ptObj }, out found);
+                if (!found) log.AppendLine("grid: GetGridEvent not found");
+                else if (ev == null) log.AppendLine("grid: tile free (no event)");
+                else
+                {
+                    log.AppendLine("grid: event present type=" + ev.GetType().Name
+                        + " -> dump only, not touched");
+                    DumpObjectMembersOnce(ev, log);
+                }
+            }
         }
         catch (Exception e)
         {
-            nativeMode = false;
             string inner = e.InnerException != null ? " | inner: " + e.InnerException.GetType().Name + " " + e.InnerException.Message : "";
-            SkillProbe("grid register FAIL " + e.GetType().Name + " " + e.Message + inner + " -> manual fallback");
-            MelonLogger.Msg("[YunLan] grid register EX: " + e.GetType().Name + " " + e.Message + inner);
+            log.AppendLine("grid probe FAIL " + e.GetType().Name + " " + e.Message + inner);
         }
+        SkillProbe(log.ToString().Trim());
+        MelonLogger.Msg("[YunLan] grid probe done -> manual mode (AddGridEvent banned, see YunLan_Skill.txt)");
     }
 
     /// <summary>Ensure our grid event stands at ptStr: registers when the tile
