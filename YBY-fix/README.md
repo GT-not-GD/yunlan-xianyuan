@@ -312,3 +312,33 @@ ValidateNativeModel=ret、EnsureResources 首=call(n=249)、IL_02cd=ret、971026
 
 **判读**：她可见（PREFLIGHT/ANIMATION 出现）＋世界/副本立绘仍正常 → (d) 定罪、收官候选；
 她可见但世界破图回归 → (a/b/c) 亦有毒 → 下轮只恢复 (a) 行注入（或转原生 ModExcel 数据行）。
+
+---
+
+## Round 13 — 闪退修复：补全被「多切」的两段方法体（2026-01-05）
+
+**Latest-33 判读（round-12 闪退）**：日志在 `RESOURCE_RECOVERY_READY` 后戛然而止、无托管异常栈
+＝原生/JIT 级崩溃。静态追查发现 **round-1 的切割模式比已知的更深**：
+
+1. **`ValidateNativeModel`**：不只首指令（`newobj`→`ret`），**后续 IL_0011..IL_001D 共 12 B 被清零**
+   （方法 try 区从 IL_000F 开始，切口正好破坏 try 入口）——round-12 恢复 `EnsureResources` 后，
+   `Activate` 的「校验→重建」分支带着被掏空的 Validate 方法体跑 → 原生 AV。
+2. **`EnsureResources`**：不只首 5 B，**`IL_0011..IL_0012`（原始 `brfalse.s`＝conf 空判分支）仍为零字节**
+   ——`call get_conf` 压栈后无人消费 → **栈不平衡** → IL2CPP JIT 首跑即崩。
+   （round-12 只恢复了首 5 B，漏掉这 2 B。）
+
+**round-13 补丁（对 round-12 ＝16 B）**：
+- `ValidateNativeModel` 整段恢复为**与原版逐字节一致**（n=143）；
+- `EnsureResources` 除 `IL_02cd`（(d) 切口）外**整段恢复为与原版逐字节一致**（含空判分支）。
+
+**当前全量状态（对原版 dll 总 diff ≈10 B）**：
+| 方法 | 状态 |
+|---|---|
+| NativePortrait::Init / ModMain::OnUpdate / NpcIdentity::Register | 原版 |
+| NativePortrait::ValidateNativeModel | **原版（R13 恢复）** |
+| NativePortrait::EnsureResources | 原版除 `IL_02cd`＝ret（(d) UnloadUnusedAssets 后置补丁保持关闭） |
+| NativeAvatarFraming::Init | 保持切（副本破图修复） |
+| PersistentNpc::Tick 三处 `leave` 旁路 | 保持（round-11 创建链） |
+
+**判读**：不闪退＋她可见（PREFLIGHT/ANIMATION 出现）＋世界/副本立绘正常 → (d) 独罪成立，收官候选；
+闪退仍在 → 恢复 (d) 整段（回到 round-11 形态）再单独二分。
