@@ -196,3 +196,28 @@ mod，Fatury 仍在）——**从本轮起保持该组合不变**，二分期间
 - 仍破 ⇒ 凶手＝BattleBridge::Init 或 YaoDamageSettings::Init → 第九轮
 
 累计差异 30 字节，体积不变。
+
+## 第九轮（恢复 NP::Init、单切 Framing::Init）
+
+第八轮判读：`NATIVE_PORTRAIT_READY` 消失＋副本恢复＝单变量成立
+⇒ **根因在 `NativePortrait::Init` 的 4 个动作里**：
+
+1. `Enabled=true` —— 只有 get_Ready/Attach 读，均在被切的 OnUpdate 内，惰性
+2. 两个静态字段赋值 —— 惰性
+3. `Animation::Init` —— 只存路径字符串，无害
+4. **`Framing::Init` —— 把 `BeforeCreate` 前缀打到游戏
+   `PortraitModel.CreateTextureInModelData`（所有立绘的贴图创建工厂）**
+
+头号嫌疑＝4（IL2CPP 复杂签名经 Harmony 包装，即使前缀有门禁，
+包装器本身可能在副本调用路径上破坏参数）。
+
+第九轮＝恢复 `NP::Init`（`2A`→`17`）、单切 `NativeAvatarFraming::Init`。
+
+**日志标志：`NATIVE_PORTRAIT_READY` 回归。**
+
+判读：
+- 副本恢复 ⇒ 凶手坐实＝BeforeCreate 补丁 → 第十轮做精准修复
+  （不装该补丁或修门禁），而非整体关闭
+- 仍破 ⇒ 凶手＝Enabled/静态字段/Animation::Init → 第十轮再分
+
+累计差异 32 字节，体积不变。
