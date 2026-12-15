@@ -410,3 +410,12 @@ r11↔r15 全字节 diff＝**仅 Ensure＋Validate 两区**（无意外改动）
 1. `C:\All\Games\Tale-of-Immortal_v1.2.113.259\TaleofImmortal\guigubahuang_Data\Player.log`
    （Unity 侧栈/异常——本轮真正需要的东西）；
 2. 闪退发生时机的精确描述：启动后**主菜单就崩**，还是**点击开始/加载存档后**崩？
+
+## Round-17a（二分判决 A：只恢复 Validate）
+
+- **背景**：r12-r15 均在启动期闪退（Player.log 证实＝主菜单前、IL2CPP↔托管交界；ModMain 非 MelonMod 故 ML 日志无栈）。r11↔r15 全字节 diff 仅 3 区：Ensure 门控（11736-11784）、(d) 行注入（12441）、Validate（13376-13393）。
+- **静态新证**：`Tick` 守卫链在菜单期可到达 `call EnsureResources`（token 0x06000047）；r14 门＝`get_world!=null`、r15 门＝`get_world.isIntoWorld`（缺 null 保护）——两版门控在菜单期均未拦住主体执行。
+- **本版**＝r16 基线（Ensure 切、无行注入）＋ **仅恢复 Validate 原版字节**（13376-13393 ← r15/原版，已验证逐字节一致）。
+- **判读**：
+  - 闪退 → 真凶＝**Validate**（下一步查其菜单期调用链）；
+  - 不闪退 → 真凶＝**Ensure 主体或 (d) 行注入**（下一步 round-17b：r15 ＋ Validate 切回）。
