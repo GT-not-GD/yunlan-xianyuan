@@ -221,3 +221,32 @@ mod，Fatury 仍在）——**从本轮起保持该组合不变**，二分期间
 - 仍破 ⇒ 凶手＝Enabled/静态字段/Animation::Init → 第十轮再分
 
 累计差异 32 字节，体积不变。
+
+## 第十轮（完整修复候选）
+
+第九轮判读：`NATIVE_PORTRAIT_READY` 回归＋副本恢复＋无新增报错
+⇒ **凶手坐实＝`NativeAvatarFraming::Init` 安装的 `BeforeCreate` 补丁**
+（目标：游戏 `PortraitModel.CreateTextureInModelData`，所有立绘贴图
+创建的必经之路；IL2CPP 复杂签名经 Harmony 包装后，在副本的调用
+路径上破坏立绘组装）。
+
+**两个根因至此分离：**
+- 世界破图 ＝ `EnsureResources`＋`ValidateNativeModel`（第一轮已切、已验）
+- 副本破图 ＝ `BeforeCreate` 补丁（第九轮已切、已验）
+
+第十轮＝**恢复全部功能，只保留这三刀**：
+1. `ModMain::OnUpdate` 恢复（钩子、她的生成回来）
+2. `NpcIdentity::Register` 恢复（conf 注入、attr 挂钩回来）
+3. `NativeAvatarFraming::Init` 保持切断（＝不装 BeforeCreate 补丁）
+4. 第一轮两刀保持（EnsureResources / ValidateNativeModel）
+
+**预期日志：** `WORKSHOP_READY`、`NATIVE_PORTRAIT_READY`、
+`CHARACTER_LOCK_READY`、`RESOURCE_RECOVERY_READY`、`NPC_CREATED`、
+`BATTLE_ASSETS_READY` 全部出现；**无** `NATIVE_AVATAR_FRAMING`
+（framing 补丁不再安装）；零 [ERROR]。
+
+**验收：** 她进游戏＋大世界对话立绘正常＋副本对话立绘正常。
+若通过 → 收官（再做全模组回归）；若仍破 → 第十一轮拆 OnUpdate/
+Register 二选一定位。
+
+累计差异 25 字节，体积不变。
