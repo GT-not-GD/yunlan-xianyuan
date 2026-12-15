@@ -1,4 +1,4 @@
-# 云岚仙缘 · MelonLoader 直载模组（v7.7.0 ⋯ 自做【融合词条】UI：技能面板按钮开窗，选词条耗10心法碎片升1级，原生存档持久化＋等级梯子重烙数值）
+# 云岚仙缘 · MelonLoader 直载模组（v7.7.1 ⋯ 融合词条 UI 构建修复：CreateUI.InitFont 为 private 成员 CS0117，删除调用；NewButton/NewCanvas 均 public 已过编译）
 
 不借任何人的 cache，不打开模组编辑器。dll 自带 `MelonInfo`，由 MelonLoader
 从游戏目录 `Mods\` 直接加载——与 GGBH_MOD 同一条通道（证据：
@@ -95,6 +95,11 @@ ASCII——中文曾在 cmd 里引发行偏移错乱（`pAssemblyGenerator` 伪�
 
 ## 说明
 
+- **v7.7.1【构建修复：删掉 CreateUI.InitFont 私有调用】（2026-12-15 用户 build_log-20 实测）**：
+  - **现象**：v7.7.0 zip 在用户机编译 `ModMain.cs(3018,38): error CS0117: "GuiBaseUI.CreateUI"并不包含"InitFont"的定义`——引用链全通（`[ref] GuiUI.dll OK=...\Downloads\YunLan-mod-v7.7.0\GuiUI.dll`＝脚本目录 finddll 候选生效、`MISSING=[]`），仅此一错。
+  - **根因**：dnfile 反查 `CreateUI.InitFont` 标志位 `mdPrivate=True, mdStatic=True`——**私有静态成员**，跨程序集不可调用（老 csc 报 CS0117 而非 CS0122）。`NewButton/NewCanvas/NewText/GetFont` 均 mdPublic（编译器对它们零报错＝签名已验证）。
+  - **修**：删除 FusionOpen 中 InitFont try/catch 两行（改注释说明）——本来就不依赖它：按钮标签/窗口文字全走我们自己的 `GetUiFont()` 字体解析，CreateUI 只用 NewButton＋NewCanvas。
+  - 版本戳 ×4（ModMain）＋×5（build.bat 版本行，rem 注释保留 v7.7.0 溯源）→7.7.1；cache ver 外科替换 3196 B delta 0（diff＝仅 ver）；zip＝17 件重建为 v7.7.1。
 - **v7.7.0【自做融合词条 UI：GuiUI 引用＋碎片作消耗媒介＋技能面板按钮入口】（2026-12-15 用户三答定案）**：
   - **三答**：框架＝直接引用 `GuiUI.dll`（大鬼 UI 框架，编译 /r＋随包附带）；融合规则＝**碎片作为消耗媒介**（否定追加碎片词条、否定 v1 两词条合一）；入口＝**技能面板按钮**（否定 F2）。
   - **集成**：`GuiUI.dll`（52224 B）随仓；build.bat finddll 首查脚本目录＋`addreq GuiUI.dll`；部署 copy 进包 `ModCode\dll\`（与本 dll 同目录＝LoadFrom 自动解析，游戏通道与 ML 直载双通吃）；`YunLanFusionText.txt`（key=value 中文文案，代码保持纯 ASCII）部署进 `Mods\`；csproj 同步引用 `dll\GuiUI.dll`。
