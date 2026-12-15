@@ -155,3 +155,22 @@ dll 照常加载，但零行为。
   FixData.dll / 存档）→ 换方向查
 
 累计差异 29 字节，体积不变。
+
+## 第七轮（恢复 Init、切 OnUpdate）
+
+用户确认：第 6 轮的「修复」＝YBY 被关闭（她不进游戏），需要恢复功能。
+
+第七轮：
+1. 恢复 `ModMain::Init`（WORKSHOP_READY 等启动日志回归）
+2. 切 `ModMain::OnUpdate` 入口 `ret`
+
+效果＝启动时加载（NativePortrait/BattleBridge/YaoDamageSettings 三个
+Init＋立绘资源）但每帧任务全停：PollRegistration 不跑（8 组钩子不装、
+CHARACTER_LOCK_READY/RESOURCE_RECOVERY_READY 不出现）、
+PersistentNpc::Tick 不跑（她不生成，NPC_CREATED 不出现）。
+
+判读：
+- 副本仍破 ⇒ 凶手在启动时（三个 Init / 立绘资源加载）→ 第八轮切分
+- 副本恢复 ⇒ 凶手在每帧任务（钩子组 / Tick / 她的生成）→ 第八轮切分
+
+累计差异 29 字节，体积不变。
