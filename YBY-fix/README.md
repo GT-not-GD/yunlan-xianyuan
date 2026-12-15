@@ -56,3 +56,26 @@
 - **第一轮副作用**：姚冰云自己的对话立绘可能空白（dress 行未注入）。
 
 本文件夹的 `MOD_Y83Nsc.dll.bak` 是未动过的原版。
+
+## 第三轮（对照实验后的精准切口）
+
+对照实验结果：①移除 YBY 新档进副本＝正常；②当前补丁新档进副本＝仍破。
+⇒ 结论：YBY 引起、与存档无关、仍有「活」的全局效应。
+
+本轮前把全 dll 每一个 Harmony 钩子逐一反汇编复核（22 个安装器、
+全部前/后缀函数）——**全部有门禁**（YBY.profile / body id / 名字 / id 段 /
+字典成员），不可能误伤原版单位。唯一还没被门禁的全局效应＝
+`NpcIdentity::Register` 向共享 conf 表注入的行：
+
+- `roleCreateFeature`（角色创建特征表）
+- `roleEffect`（角色特效表，id 971026200+）
+- `localText`（yby_identity_* 文本）
+
+第三轮＝`NpcIdentity::Register` 入口 `ret`（5 字节原位替换）——
+只切「注入」；InitAttr 挂钩仍会经 `Ensure` 路径安装，单变量。
+
+判读：
+- 副本恢复 ⇒ 凶手＝conf 注入行（下一步定位是哪张表）
+- 副本仍破 ⇒ 注入无辜 ⇒ 下一刀全 inert（ModMain::Init＋OnUpdate＋PollRegistration）
+
+累计差异：48 字节，体积不变 176128。
