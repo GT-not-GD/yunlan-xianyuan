@@ -2,7 +2,17 @@
 
 本包是实验合并版，包含萧炎原版 DLL 及其全局图集加载逻辑。**已做静态校验，尚未在游戏中验证合并包。** 用户曾验证原版萧炎与温清璇同时启用时，温清璇标识可正常显示；这不等同于合并包已实机验证。
 
-## 下载与安装
+## 一次下载（Windows）
+
+本仓库是私有仓库。需要先安装 [GitHub CLI](https://cli.github.com/)，在自己的电脑上用 `gh auth login` 登录有本仓库访问权限的 GitHub 账号。仅下载本目录中的 `download.ps1`（文件页面选择 **Download raw file**），在下载目录的 PowerShell 中运行：
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\download.ps1
+```
+
+脚本只下载 13 个分卷、直接拼接并校验 SHA-256，将完成的 `four-characters.zip` 放到桌面；不会下载整个仓库或自动安装模组。已有同名文件时会停止，不会覆盖。登录凭据由 GitHub CLI 管理，不要发给任何人。
+
+## 手动下载与安装
 
 1. 将本目录的 `four-characters.zip.part01` 至 `four-characters.zip.part13` **全部下载到同一个文件夹**，并下载 `合并分卷.bat`。GitHub 文件页面请使用 Download raw file，不要另存网页。
 2. 双击 `合并分卷.bat`。脚本将生成 `four-characters.zip` 并检查 SHA-256；已有同名 ZIP 时会停止以避免覆盖。
