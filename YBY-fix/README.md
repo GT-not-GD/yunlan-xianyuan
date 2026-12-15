@@ -134,3 +134,24 @@ Latest-24.log 显示 IL 修好后变成 `NullReferenceException`
 判读：
 - 副本恢复 ⇒ 凶手＝conf 注入行（定位具体表）
 - 仍破 ⇒ 注入无辜 ⇒ 下一刀 inert（ModMain::Init＋OnUpdate＋PollRegistration）
+
+## 第六轮（全 inert：切断总入口）
+
+Latest-25：零异常 ✓（第五轮修复生效），但副本仍破；且日志里
+`NPC_CREATED`/`NATIVE_PORTRAIT` 缺失（her 的生成/激活未出现）。
+第五轮的判读因此不完整——先做全 inert 把空间切开。
+
+第六轮＝单刀：`ModMain::Init` 入口 `ret`（5 字节）。
+Init 是唯一总入口：NativePortrait/BattleBridge/YaoDamageSettings 的
+Init、OnUpdate 的 timer 注册全在里面；OnUpdate 不会被拉起
+（PollRegistration、PersistentNpc::Tick 全部随之静默）。
+dll 照常加载，但零行为。
+
+**验证标志：日志里不应再有 `[YBY] WORKSHOP_READY`（以及其后所有 [YBY] 行）。**
+
+判读：
+- 副本恢复 ⇒ 凶手在 Init/OnUpdate 启用的东西里 → 逐半重新启用二分
+- 仍破 ⇒ 凶手在 ModMain 之外（静态 cctor / MelonLoader 注册 /
+  FixData.dll / 存档）→ 换方向查
+
+累计差异 29 字节，体积不变。
