@@ -1,4 +1,4 @@
-# 云岚仙缘 · MelonLoader 直载模组（v7.6.2 ⋯ 词池注入误判修复：预检识破原生通用行，参悟词条链路真正打通）
+# 云岚仙缘 · MelonLoader 直载模组（v7.7.0 ⋯ 自做【融合词条】UI：技能面板按钮开窗，选词条耗10心法碎片升1级，原生存档持久化＋等级梯子重烙数值）
 
 不借任何人的 cache，不打开模组编辑器。dll 自带 `MelonInfo`，由 MelonLoader
 从游戏目录 `Mods\` 直接加载——与 GGBH_MOD 同一条通道（证据：
@@ -95,6 +95,13 @@ ASCII——中文曾在 cmd 里引发行偏移错乱（`pAssemblyGenerator` 伪�
 
 ## 说明
 
+- **v7.7.0【自做融合词条 UI：GuiUI 引用＋碎片作消耗媒介＋技能面板按钮入口】（2026-12-15 用户三答定案）**：
+  - **三答**：框架＝直接引用 `GuiUI.dll`（大鬼 UI 框架，编译 /r＋随包附带）；融合规则＝**碎片作为消耗媒介**（否定追加碎片词条、否定 v1 两词条合一）；入口＝**技能面板按钮**（否定 F2）。
+  - **集成**：`GuiUI.dll`（52224 B）随仓；build.bat finddll 首查脚本目录＋`addreq GuiUI.dll`；部署 copy 进包 `ModCode\dll\`（与本 dll 同目录＝LoadFrom 自动解析，游戏通道与 ML 直载双通吃）；`YunLanFusionText.txt`（key=value 中文文案，代码保持纯 ASCII）部署进 `Mods\`；csproj 同步引用 `dll\GuiUI.dll`。
+  - **窗口**：`UIMartialInfo.InitData` 后缀给 baseID==973000101 面板右上注入【融合】按钮（`CreateUI.NewButton`＋自绘标签）；点开＝`CreateUI.NewCanvas(5000)`＋自绘黑面板：词条行可点选中（高亮）、碎片持有、消耗说明、[融合] [关闭]。
+  - **规则 v1**：选中一条词条 → 消耗【心法碎片】×10（`set_propsCount` 扣减，原生调用失败即回滚退款）→ 原生 `MartialData.SetPrefixLevel(index, level+1)`（域 1..6，**随存档持久化**）→ `RewriteValuesFromPrefixes` 重烙 → 面板 `UpdateUI` 刷新。两词条合一押后 v2（原生无「移除词条」API，需先做移除调研）。
+  - **数值梯子**：等级 L 时列 i 取 `value(min(i+L,10))` —— **L=1 与旧版逐位一致**（向后兼容），高级别从 10 阶表拉更强列。
+  - **静态检查**：ModMain 括号 1032/1032、括弧 3287/3287、bare LF 0、diff 非 ASCII 0、`ParameterInfo [a-z]* =` 0；build.bat 版本断言 5/5。
 - **v7.6.2【词池注入误判修复：预检被原生通用行骗过】（2026-12-04 实测 Latest-18 定位）**：
   - **根因**：`InjectRowToItems` 的 GetItem 预检 `(skillType, skillID, number)` 会被原生**通用词条行**（`skillID=[0]` 对任意 skillID 都命中——如 skillType=1 number=1 的 id=1 行）误判「已存在」→ 我方 4 条参数词条 973000201-204 **从未注入** → `RandomPrefixs(1, 973000101, 1, 1, seed)` 抽 0 行（Latest-18 实录：`already present via GetItem, skip`×4、`prefix draw: 0 rows`×2）→ 参悟窗口空列表、原生 `UpdateUI/InitData/OnRealizeClick` 空词 NRE。
   - **修①预检**：命中后核对行 `id==sid` 才 skip；外来行记 `precheck hit foreign id=N -> proceed` 继续注入。

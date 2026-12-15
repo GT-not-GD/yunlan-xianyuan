@@ -1,0 +1,19 @@
+# YunLan fusion window labels (DATA file - UTF-8, Chinese allowed here;
+# code stays pure ASCII and falls back to English when a key is missing).
+# Format: key=value, lines starting with # are comments.
+btn=融合
+title=融合词条
+close=关闭
+fuse=融合
+have=持有
+cost=消耗：心法碎片 x10
+rule=选择词条后点融合，等级+1（最高6级）
+select=请先选择一条词条
+max=词条已满级
+nofrag=心法碎片不足
+empty=暂无词条，先去秘境参悟
+n0=词条
+n1=物理伤害
+n2=射程
+n3=冷却
+n4=内力消耗
