@@ -10,7 +10,7 @@
 powershell -NoProfile -ExecutionPolicy Bypass -File .\download.ps1
 ```
 
-脚本只下载 13 个分卷、直接拼接并校验 SHA-256，将完成的 `four-characters.zip` 放到桌面；不会下载整个仓库或自动安装模组。已有同名文件时会停止，不会覆盖。登录凭据由 GitHub CLI 管理，不要发给任何人。
+脚本只下载 13 个分卷，逐个校验后缓存在桌面的 `four-characters-download-parts` 文件夹；网络失败时会自动重试。若多次失败，重新运行脚本即可跳过已验证的分卷。全部完成后会拼接、校验 SHA-256，并将 `four-characters.zip` 放到桌面；确认 ZIP 后可删除缓存文件夹。脚本不会下载整个仓库或自动安装模组。已有同名 ZIP 时会停止，不会覆盖。登录凭据由 GitHub CLI 管理，不要发给任何人。
 
 ## 手动下载与安装
 
