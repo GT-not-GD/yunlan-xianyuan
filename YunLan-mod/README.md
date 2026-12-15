@@ -1,4 +1,4 @@
-# 云岚仙缘 · MelonLoader 直载模组（v7.7.1 ⋯ 融合词条 UI 构建修复：CreateUI.InitFont 为 private 成员 CS0117，删除调用；NewButton/NewCanvas 均 public 已过编译）
+# 云岚仙缘 · MelonLoader 直载模组（v7.7.2 ⋯ 词条池注入根修：Il2Cpp 代理 Dictionary 不实现 IDictionary/IList，managed-cast 全哑 → 反射代理法 ContainsKey/get_Item/Add 嵌套插入；池有词 → 原生 InitData 不再 NRE → 融合按钮注入）
 
 不借任何人的 cache，不打开模组编辑器。dll 自带 `MelonInfo`，由 MelonLoader
 从游戏目录 `Mods\` 直接加载——与 GGBH_MOD 同一条通道（证据：
@@ -95,6 +95,12 @@ ASCII——中文曾在 cmd 里引发行偏移错乱（`pAssemblyGenerator` 伪�
 
 ## 说明
 
+- **v7.7.2【词条池注入根修：Il2Cpp 代理集合反射插入 → 融合按钮终于能注入】（2026-12-15 Latest-19 判读）**：
+  - **用户症状**：没有找到【融合】。日志链＝`inject2 battleSkillPrefixValue: ADD FAILED (shape above)`×4（**零中间日志**）→ `prefix pool probe: rows=0` → `prefix draw: 0 rows` → `UIMartialInfo::InitData` 原生体空词 **NRE**（每次开面板都炸，我们的后缀被跳过——连 `skill info open` 都没打）→ 按钮从未注入。
+  - **根因**：池容器是 **Il2Cpp 代理 `Dictionary<Int32, Dictionary<Int32, List<row>>>`**——既不实现 `System.Collections.IDictionary` 也不实现 `IList`，InjectRowToItems 三条 managed-cast 路径（`as IDictionary` 走查、`as IList` 平铺、反射单参 Add——字典只有双参 Add）**全部静默 no-op**（零日志＝三路全空的指纹）。
+  - **修**：新增代理集合反射助手（`ProxyContains/ProxyGet/ProxyPut/ProxyRemoveKey/ProxyListAdd/ProxyListRemove`）＋`NestedInsert`（按 skillType→skillID 嵌套下钻，缺层 Activator 创建并记录、verify 失败整体回滚）；GetItems 返回 Il2Cpp List 时同样反射 Add；shape 日志追加 `idict=/ilist=` 诊断位。
+  - **预期新日志链**：`items shape ... idict=False ilist=False` → `added via proxy nested insert`×4 → `prefix pool probe: rows>0` → `prefix draw` 非0 → 原生 InitData 不再 NRE → `skill info open prefixes=N` → **`fusion btn attached`**。
+  - 版本戳 ×4（ModMain）＋×5（build.bat）→7.7.2；cache ver 外科 3196 B delta 0；zip＝17 件重建。
 - **v7.7.1【构建修复：删掉 CreateUI.InitFont 私有调用】（2026-12-15 用户 build_log-20 实测）**：
   - **现象**：v7.7.0 zip 在用户机编译 `ModMain.cs(3018,38): error CS0117: "GuiBaseUI.CreateUI"并不包含"InitFont"的定义`——引用链全通（`[ref] GuiUI.dll OK=...\Downloads\YunLan-mod-v7.7.0\GuiUI.dll`＝脚本目录 finddll 候选生效、`MISSING=[]`），仅此一错。
   - **根因**：dnfile 反查 `CreateUI.InitFont` 标志位 `mdPrivate=True, mdStatic=True`——**私有静态成员**，跨程序集不可调用（老 csc 报 CS0117 而非 CS0122）。`NewButton/NewCanvas/NewText/GetFont` 均 mdPublic（编译器对它们零报错＝签名已验证）。

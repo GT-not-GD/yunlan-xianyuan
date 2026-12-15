@@ -7,7 +7,7 @@ using UnityEngine.UI;
 using MelonLoader;
 
 // ============================================================================
-// YunLan mod v7.7.1 - MelonLoader direct-load route (own identity, no cache).
+// YunLan mod v7.7.2 - MelonLoader direct-load route (own identity, no cache).
 //
 // Design lessons (v7.1.3 - v7.1.8 on-device evidence):
 //   - compile refs MUST be the Unhollowed proxy (MelonLoader\Managed):
@@ -97,10 +97,10 @@ public class YunLanMod : MelonMod
     /// <summary>Write probe as soon as ML loads us (earliest "code is alive" signal)</summary>
     public override void OnApplicationStart()
     {
-        WriteProbe("YunLan_ML_Loaded.txt", "v7.7.1 MelonLoader loaded: YunLan");
+        WriteProbe("YunLan_ML_Loaded.txt", "v7.7.2 MelonLoader loaded: YunLan");
         // Use ML's own logger: UnityEngine.Debug has assembly-binding risk
         // under IL2CPP (MissingMethodException observed on device in v7.1)
-        MelonLogger.Msg("[YunLan] v7.7.1 MelonLoader direct-load OK");
+        MelonLogger.Msg("[YunLan] v7.7.2 MelonLoader direct-load OK");
         try
         {
             if (DumpDiag()) diagDone = true;
@@ -1097,7 +1097,7 @@ public class YunLanMod : MelonMod
 
     private static void SkillProbe(string content)
     {
-        WriteProbe("YunLan_Skill.txt", "[v7.7.1] " + content);
+        WriteProbe("YunLan_Skill.txt", "[v7.7.2] " + content);
     }
 
     private static string[] ProbeDirs()
@@ -3756,7 +3756,8 @@ public class YunLanMod : MelonMod
                 }
                 catch (Exception fe) { MelonLogger.Msg("[YunLan] inject2 " + confProp + "." + kv.Key + " field FAIL " + fe.GetType().Name + " " + fe.Message); }
             }
-            MelonLogger.Msg("[YunLan] inject2 " + confProp + " items shape " + DescribeType(items.GetType()));
+            MelonLogger.Msg("[YunLan] inject2 " + confProp + " items shape " + DescribeType(items.GetType())
+                + " idict=" + (items is System.Collections.IDictionary) + " ilist=" + (items is System.Collections.IList));
             // v7.6.1: items may be nested (skillType -> skillID -> list) or flat.
             // Try the game's own GetItems accessor first (may be a live list),
             // then a generic dict walk with rollback; verify every add with
@@ -3787,6 +3788,12 @@ public class YunLanMod : MelonMod
                         il.Add(row);
                         if (verify()) { added = true; MelonLogger.Msg("[YunLan] inject2 " + confProp + " added via GetItems"); }
                         else MelonLogger.Msg("[YunLan] inject2 " + confProp + " GetItems add not verified");
+                    }
+                    else if (lst != null && ProxyListAdd(lst, row))
+                    {
+                        // v7.7.2: Il2Cpp List proxy - no mscorlib IList, add by reflection.
+                        if (verify()) { added = true; MelonLogger.Msg("[YunLan] inject2 " + confProp + " added via GetItems+proxy"); }
+                        else { ProxyListRemove(lst, row); MelonLogger.Msg("[YunLan] inject2 " + confProp + " GetItems proxy add not verified"); }
                     }
                 }
                 catch (Exception ge) { MelonLogger.Msg("[YunLan] inject2 " + confProp + " GetItems FAIL " + ge.GetType().Name + " " + ge.Message); }
@@ -3863,6 +3870,36 @@ public class YunLanMod : MelonMod
                     }
                 }
             }
+            if (!added)
+            {
+                // v7.7.2: the pool container is an Il2Cpp proxy Dictionary -
+                // it implements neither IDictionary nor IList, so every managed
+                // cast above silently no-ops (Latest-19: ADD FAILED x4 with
+                // zero intermediate logs, pool rows=0). Insert through the
+                // proxy's own ContainsKey/get_Item/Add and roll back on a
+                // failed verify.
+                List<object[]> madeN = new List<object[]>();
+                try
+                {
+                    object leaf = NestedInsert(items, new int[] { vSkillType, vSkillID }, 0, row, madeN);
+                    if (leaf != null && verify())
+                    {
+                        added = true;
+                        MelonLogger.Msg("[YunLan] inject2 " + confProp + " added via proxy nested insert");
+                    }
+                    else if (leaf != null)
+                    {
+                        ProxyListRemove(leaf, row);
+                        for (int r = madeN.Count - 1; r >= 0; r--) ProxyRemoveKey(madeN[r][0], madeN[r][1]);
+                        MelonLogger.Msg("[YunLan] inject2 " + confProp + " proxy nested insert not verified -> rollback");
+                    }
+                    else MelonLogger.Msg("[YunLan] inject2 " + confProp + " proxy nested insert declined");
+                }
+                catch (Exception ne)
+                {
+                    MelonLogger.Msg("[YunLan] inject2 " + confProp + " proxy insert FAIL " + ne.GetType().Name + " " + ne.Message);
+                }
+            }
             if (!added && dict == null)
             {
                 System.Collections.IList top = items as System.Collections.IList;
@@ -3920,6 +3957,156 @@ public class YunLanMod : MelonMod
     /// (skillType -> skillID -> list) item shapes. Dicts are walked via their
     /// Values property, everything else via EnumerateKeys (reflection
     /// GetEnumerator also works on Il2Cpp lists).</summary>
+    // ------------------------------------------------------------------
+    // v7.7.2: Il2Cpp proxy collection helpers. The prefix pool container is
+    // an Il2Cpp Dictionary<Int32, Dictionary<Int32, List<row>>>: it implements
+    // neither System.Collections.IDictionary nor IList, so the managed-cast
+    // walk in InjectRowToItems no-ops on it. These helpers call the proxy's
+    // own methods by reflection (int keys are System.Int32 on both sides).
+
+    private static MethodInfo ProxyMethod(Type t, string name, Type[] ps)
+    {
+        try { return t.GetMethod(name, BindingFlags.Public | BindingFlags.Instance, null, ps, null); }
+        catch { return null; }
+    }
+
+    private static bool ProxyContains(object d, object k)
+    {
+        try
+        {
+            MethodInfo m = ProxyMethod(d.GetType(), "ContainsKey", new Type[] { k.GetType() });
+            if (m == null) m = ProxyMethod(d.GetType(), "Contains", new Type[] { k.GetType() });
+            if (m == null) return false;
+            object r = m.Invoke(d, new object[] { k });
+            return r is bool && (bool)r;
+        }
+        catch { return false; }
+    }
+
+    private static object ProxyGet(object d, object k)
+    {
+        try
+        {
+            MethodInfo m = ProxyMethod(d.GetType(), "get_Item", new Type[] { k.GetType() });
+            if (m == null) return null;
+            return m.Invoke(d, new object[] { k });
+        }
+        catch { return null; }
+    }
+
+    private static bool ProxyPut(object d, object k, object v)
+    {
+        try
+        {
+            MethodInfo m = ProxyMethod(d.GetType(), "Add", new Type[] { k.GetType(), v.GetType() });
+            if (m == null) m = ProxyMethod(d.GetType(), "set_Item", new Type[] { k.GetType(), v.GetType() });
+            if (m == null) return false;
+            m.Invoke(d, new object[] { k, v });
+            return true;
+        }
+        catch (Exception pe)
+        {
+            MelonLogger.Msg("[YunLan] nested put FAIL " + pe.GetType().Name + " " + pe.Message);
+            return false;
+        }
+    }
+
+    private static bool ProxyRemoveKey(object d, object k)
+    {
+        try
+        {
+            MethodInfo m = ProxyMethod(d.GetType(), "Remove", new Type[] { k.GetType() });
+            if (m == null) return false;
+            object r = m.Invoke(d, new object[] { k });
+            return !(r is bool) || (bool)r;
+        }
+        catch { return false; }
+    }
+
+    private static bool ProxyListAdd(object list, object item)
+    {
+        try
+        {
+            foreach (MethodInfo am in list.GetType().GetMethods(BindingFlags.Public | BindingFlags.Instance))
+            {
+                if (am.Name != "Add") continue;
+                ParameterInfo[] aps = am.GetParameters();
+                if (aps.Length == 1 && aps[0].ParameterType.IsAssignableFrom(item.GetType()))
+                {
+                    am.Invoke(list, new object[] { item });
+                    return true;
+                }
+            }
+        }
+        catch (Exception le) { MelonLogger.Msg("[YunLan] nested list add FAIL " + le.GetType().Name + " " + le.Message); }
+        return false;
+    }
+
+    private static bool ProxyListRemove(object list, object item)
+    {
+        try
+        {
+            foreach (MethodInfo am in list.GetType().GetMethods(BindingFlags.Public | BindingFlags.Instance))
+            {
+                if (am.Name != "Remove") continue;
+                ParameterInfo[] aps = am.GetParameters();
+                if (aps.Length == 1 && aps[0].ParameterType.IsAssignableFrom(item.GetType()))
+                {
+                    am.Invoke(list, new object[] { item });
+                    return true;
+                }
+            }
+        }
+        catch { }
+        return false;
+    }
+
+    /// <summary>Insert row at container[keys[0]][keys[1]]...[list]. Missing
+    /// dict levels are created and recorded for rollback. Returns the leaf
+    /// list on success, null otherwise.</summary>
+    private static object NestedInsert(object container, int[] keys, int ki, object row, List<object[]> created)
+    {
+        if (container == null || ki >= keys.Length) return null;
+        Type[] ga = container.GetType().GetGenericArguments();
+        if (ga.Length < 2) return null;
+        Type kt = ga[0];
+        Type vt = ga[1];
+        object key = Convert.ChangeType(keys[ki], kt);
+        bool vtIsDict = false;
+        bool vtIsList = false;
+        foreach (MethodInfo mm in vt.GetMethods(BindingFlags.Public | BindingFlags.Instance))
+        {
+            if (mm.Name != "Add") continue;
+            int pc = mm.GetParameters().Length;
+            if (pc == 2) vtIsDict = true;
+            if (pc == 1) vtIsList = true;
+        }
+        object child = ProxyContains(container, key) ? ProxyGet(container, key) : null;
+        if (vtIsDict)
+        {
+            if (ki + 1 >= keys.Length) return null;
+            if (child == null)
+            {
+                child = Activator.CreateInstance(vt);
+                if (!ProxyPut(container, key, child)) return null;
+                created.Add(new object[] { container, key });
+            }
+            return NestedInsert(child, keys, ki + 1, row, created);
+        }
+        if (vtIsList)
+        {
+            if (child == null)
+            {
+                child = Activator.CreateInstance(vt);
+                if (!ProxyPut(container, key, child)) return null;
+                created.Add(new object[] { container, key });
+            }
+            if (ProxyListAdd(child, row)) return child;
+            return null;
+        }
+        return null;
+    }
+
     private object FindRowById(object container, int id, int depth)
     {
         if (container == null || depth > 6) return null;
