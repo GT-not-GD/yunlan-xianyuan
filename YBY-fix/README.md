@@ -250,3 +250,36 @@ mod，Fatury 仍在）——**从本轮起保持该组合不变**，二分期间
 Register 二选一定位。
 
 累计差异 25 字节，体积不变。
+
+---
+
+## Round 11 — 创建链诊断旁路（2026-01-05）
+
+**背景（Latest-31.log 判读）**：round-10 用户实测「全部正常」，但 9 分钟会话（其中大世界约 3.4 分钟）内
+`NPC_CREATED` / `NPC_RELOADED` / `NPC integration` **全部缺席** —— 她仍未生成。全 30 份历史日志中
+`[YBY] NPC_CREATED` 仅在 Latest-17/21（原版 dll 时代）出现过 2 次，且日志里
+`point=UnityEngine.Vector2Int` 打印的是类型名（坐标从未进过日志）。六个子系统 READY 标志全绿。
+
+**静态分析（本轮完成）**：
+- `ModMain::OnUpdate` 守卫（instance 双标志）由 `Init` 置位 ✓，链式调用
+  `PollRegistration → NativePortrait::Tick → PersistentNpc::Tick` ✓ 每秒执行。
+- `NpcProfile::PollRegistration` 四条件全部依赖**原版数据行**：`skill_name_middle14113` 在 dll 内
+  只被读取（get_Item/Clone/ContainsKey，无任何写入）；roleCreateFeature 1720 无 dll 注入点
+  （AddItem/set_Item 零调用）→ 条件必过；`Register` 未抛错（无 `Profile registration:` 错误行）→ `Ready=true`。
+- `PersistentNpc::Tick` 创建路径前有**四个静默门槛**（失败即 `leave` 直接 ret，零日志）：
+  G4 `world.run.isRunning`、G5 战斗中、G6 `NpcProfile.Ready`/G10 `SceneType.map`/G11b/G12
+  （四者共用 IL_014e 的同一 `leave` 枢纽）、外加 G8 记录丢失（有日志，保持原样）。
+
+**round-11 补丁＝诊断旁路（6 B，3 处同尺寸改写）**：把三个静默 `leave` 的 PC 相对目标改为
+「下一条指令」（`DD 00 00 00 00`，纯落空，栈状态不变、无偏移重算）：
+1. `IL_00ad`：绕过 G4（run.isRunning）→ 落到 G5 检查点 `IL_00b2`
+2. `IL_00c5`：绕过 G5（战斗中）→ 落到 `IL_00ca`
+3. `IL_014e`：绕过 G6/G10/G11b/G12 枢纽 → 落到创建段 `IL_0153`
+
+**判读（二选一必得其一）**：
+- 出现 `[YBY] NPC_CREATED ...` → 门槛假设成立，根因＝场景/运行态/Ready 之一，据此定终版策略；
+- 出现 `[YBY] NPC integration: <异常>` → 创建在更深一步失败，异常文本直接点名根因；
+- 两者皆无 → `OnUpdate`/Tick 根本没跑到（回到 MelonLoader 生命周期问题）。
+
+**验证清单**：round-10 三刀保持（Framing/EnsureResources/ValidateNativeModel＝ret）、
+Init/OnUpdate/Register＝原版首指令、三处 `leave` 落空、size 176128、总 diff 6 B。
