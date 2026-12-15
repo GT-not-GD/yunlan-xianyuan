@@ -1,27 +1,41 @@
-# YBY 立绘修复（第一轮诊断补丁）
+# YBY 立绘修复（第一、二轮诊断补丁）
 
 目标：`MOD_Y83Nsc.dll` v0.5.2（Steam 工坊 id＝Y83Nsc，【仙逆】姚冰云·寒凤仙姿）。
 
-症状：装着 YBY 时，**对话界面里主角和所有 NPC 的立绘全部变空白**；
-移除 YBY 后恢复正常。Latest-21.log 显示该会话零报错，
-说明是静默的共享状态污染，不是异常路径。
+症状：装着 YBY 时，对话立绘异常——
+- **大世界**：全部变空白（第一轮已修复，用户实测恢复）
+- **开局副本**：立绘部件散落/缺失、跑到错误位置（第二轮针对此）
 
-## 改了什么
+## 第一轮（已验证：大世界恢复）
 
-对 `YaoBingYun.NativePortrait` 的两个方法做**原位 IL 替换**
-（入口基本块换成 `ret` ＋ `nop` 填充；文件大小不变、元数据不动、
-全文件仅 22 字节差异、已验证没有分支跳入补丁区）：
+对 `YaoBingYun.NativePortrait` 的两个方法做原位 IL 替换
+（入口基本块换成 `ret` ＋ `nop` 填充；文件大小不变、元数据不动）：
 
-1. `EnsureResources` —— 这是整个 mod 唯一会写入
-   「对话立绘管线要读的共享结构」的路径：
-   - 向共享 `roleDress` 配置表注入 4 行（id 971026300+，weight=0、active=0）
-   - 向 `ResMgr.allRes` 注入模板对象（`Game/Portrait/...` 键＋全小写重复键）
-   - 给 `ResMgr.UnloadUnusedAssets` 挂 postfix（资源卸载后回填）
-2. `ValidateNativeModel` —— 激活期调一次游戏原生工厂
-   `PortraitModel.CreateModel` 再销毁产物（可能留下全局残留）。
+1. `EnsureResources` —— 整个 mod 唯一写入「立绘管线共享结构」的路径：
+   - 向共享 `roleDress` 配置表注入 4 行（id 971026300+）
+   - 向 `ResMgr.allRes` 注入模板对象（`Game/Portrait/...` 键）
+   - 给 `ResMgr.UnloadUnusedAssets` 挂 postfix
+2. `ValidateNativeModel` —— 激活期调游戏原生 `PortraitModel.CreateModel` 再销毁
 
-其余钩子（立绘取景前缀、帧动画、装备锁、技能 UI 等）均有
-`body==971026300` / `YBY.profile` / `Protected()` 门禁，已逐一排查排除。
+## 第二轮（针对开局副本：装备重建链路）
+
+`NpcResources` 打在共享方法 `WorldUnitBase.CreateAllEquip` / `UpdateConf`
+上的三个前/后缀做了原位替换（副本进场＝战斗场景重建单位时才跑这条链，
+大世界不跑——正好解释「世界好、副本破」）：
+
+3. `BeforeRebuild`：删掉对 **所有单位** 无条件执行的 `*arg1 = null`
+   （3 字节 → nop×3）—— 游戏原版的 ref 参数不再被清空
+4. `BeforeConfigRebuild`：入口整体 `ret` —— `UpdateConf` 路径完全还原原版
+5. `AfterRebuild`：入口加 `isinst Snapshot` 类型门禁 —— 只有真正拿到
+   mod 自己的 Snapshot 才继续，游戏对象一律直接返回（防止把 mod 字段
+   写到游戏对象上）
+
+保护单位（姚冰云）的血蓝精重建保留功能仍走 `CreateAllEquip` 路径，不受影响。
+
+## 改动统计
+
+- 全文件相对原版共 **45 字节**差异，文件大小 176128 不变，元数据不动
+- 5 个方法入口均已重新解析验证（首指令＝预期、无外部跳入补丁区）
 
 ## 安装
 
@@ -31,16 +45,14 @@
    改名为 `MOD_Y83Nsc.dll.bak`
    （**结尾不能是 `.dll`**，否则 MelonLoader 会把它当第二个 mod 加载）。
 3. 把本文件夹里的 `MOD_Y83Nsc.dll` 拷进该 `dll` 文件夹。
-4. 启动游戏，随便开一个对话。
+4. 启动游戏，先看大世界对话，再进开局副本看对话。
 
 ## 预期结果 / 下一步
 
-- **对话立绘恢复**（主角＋NPC 都正常）→ 元凶在 `EnsureResources` 内。
-  第二轮把它那三个共享写（dress 行 / allRes / unload 钩子）
-  逐个放回做二分，定位到单点后再给永久修法。
-- **还是空白** → 下一轮换嫌疑：
-  `CreateTextureInModelData` 取景前缀 ＋ `CreateAllEquip` 快照前缀。
-- **本轮已知副作用**：姚冰云自己的对话立绘可能也空白
-  （她的 dress 行不再注入）。世界模型、技能、语音、属性档不受影响。
+- **副本立绘也恢复** → 根因＝装备重建链路的 ref 清空，收官。
+- **副本还是破** → 下一轮嫌疑：`YaoSkillUI` 的 `SpriteTool` 钩子、
+  `NpcProtection` 的 Allow* 前缀；同时会请你做一次
+  「完全移除 YBY 进副本」的对照，确认副本破图确实归 YBY 管。
+- **第一轮副作用**：姚冰云自己的对话立绘可能空白（dress 行未注入）。
 
 本文件夹的 `MOD_Y83Nsc.dll.bak` 是未动过的原版。
