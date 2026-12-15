@@ -6,4 +6,5 @@ obj/
 dll/
 *.dll
 !GGBH_MOD.dll
+!GuiUI.dll
 *.user

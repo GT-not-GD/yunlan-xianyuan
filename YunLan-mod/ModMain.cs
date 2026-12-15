@@ -7,7 +7,7 @@ using UnityEngine.UI;
 using MelonLoader;
 
 // ============================================================================
-// YunLan mod v7.6.2 - MelonLoader direct-load route (own identity, no cache).
+// YunLan mod v7.7.0 - MelonLoader direct-load route (own identity, no cache).
 //
 // Design lessons (v7.1.3 - v7.1.8 on-device evidence):
 //   - compile refs MUST be the Unhollowed proxy (MelonLoader\Managed):
@@ -97,10 +97,10 @@ public class YunLanMod : MelonMod
     /// <summary>Write probe as soon as ML loads us (earliest "code is alive" signal)</summary>
     public override void OnApplicationStart()
     {
-        WriteProbe("YunLan_ML_Loaded.txt", "v7.6.2 MelonLoader loaded: YunLan");
+        WriteProbe("YunLan_ML_Loaded.txt", "v7.7.0 MelonLoader loaded: YunLan");
         // Use ML's own logger: UnityEngine.Debug has assembly-binding risk
         // under IL2CPP (MissingMethodException observed on device in v7.1)
-        MelonLogger.Msg("[YunLan] v7.6.2 MelonLoader direct-load OK");
+        MelonLogger.Msg("[YunLan] v7.7.0 MelonLoader direct-load OK");
         try
         {
             if (DumpDiag()) diagDone = true;
@@ -1097,7 +1097,7 @@ public class YunLanMod : MelonMod
 
     private static void SkillProbe(string content)
     {
-        WriteProbe("YunLan_Skill.txt", "[v7.6.2] " + content);
+        WriteProbe("YunLan_Skill.txt", "[v7.7.0] " + content);
     }
 
     private static string[] ProbeDirs()
@@ -2547,6 +2547,20 @@ public class YunLanMod : MelonMod
 
     private const int RealizeSid = 973000101;
     private const int FragId = 973000004;
+    private const int FusionCost = 10;
+    private const int FusionMaxLevel = 6;
+
+    // v7.7.0: self-made fusion window state (entry = button injected into
+    // the skill info panel; controls built with the GuiUI CreateUI factory
+    // that ships in the same ModCode\dll folder as this dll).
+    private static GameObject fusionWin;
+    private static GameObject fusionPanel;
+    private static object fusionMd;
+    private static object fusionUi;
+    private static int fusionSel = -1;
+    private static GameObject fusionEntryBtn;
+    private static Dictionary<string, string> fusionTxt;
+    private static string fusionMsgKey;
     private static int realizeUiLogs;
     private static bool fragTopped;
 
@@ -2860,11 +2874,482 @@ public class YunLanMod : MelonMod
             SkillProbe("skill info open prefixes=" + pc);
             PrefixAutoDraw(md);
             RewriteValuesFromPrefixes(md, "info");
+            fusionMd = md;
+            fusionUi = __instance;
+            FusionAttachButton(__instance);
         }
         catch (Exception e)
         {
             MelonLogger.Msg("[YunLan] skill info probe EX " + e.GetType().Name + " " + e.Message);
         }
+    }
+
+    // ---- v7.7.0: self-made fusion window ---------------------------------
+    // Entry: a GuiUI button injected into the skill info panel (only for
+    // baseID == RealizeSid). Rule v1: select one affix on the skill, pay
+    // FragId x FusionCost shards, native SetPrefixLevel(index, level + 1)
+    // (max FusionMaxLevel; persists inside the game save), then the value
+    // rewrite re-bakes the ladder rows with the level-shifted columns.
+    // Labels live in YunLanFusionText.txt (DATA file, key=value, Chinese
+    // allowed there - code stays pure ASCII).
+
+    private static string FusionT(string key, string fallback)
+    {
+        try
+        {
+            if (fusionTxt == null)
+            {
+                fusionTxt = new Dictionary<string, string>();
+                string path = null;
+                try { path = System.IO.Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Mods", "YunLanFusionText.txt"); }
+                catch { }
+                try
+                {
+                    if (path == null || !System.IO.File.Exists(path))
+                    {
+                        string dir = System.IO.Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location);
+                        if (!string.IsNullOrEmpty(dir)) path = System.IO.Path.Combine(dir, "YunLanFusionText.txt");
+                    }
+                    if (path != null && System.IO.File.Exists(path))
+                    {
+                        string[] ls = System.IO.File.ReadAllLines(path);
+                        for (int i = 0; i < ls.Length; i++)
+                        {
+                            string line = ls[i].Trim();
+                            if (line.Length == 0 || line[0] == '#') continue;
+                            int eq = line.IndexOf('=');
+                            if (eq > 0) fusionTxt[line.Substring(0, eq).Trim()] = line.Substring(eq + 1).Trim();
+                        }
+                    }
+                }
+                catch (Exception fe) { MelonLogger.Msg("[YunLan] fusion text load EX " + fe.GetType().Name + " " + fe.Message); }
+            }
+            string v = null;
+            if (fusionTxt.TryGetValue(key, out v) && v != null && v.Length > 0) return v;
+        }
+        catch { }
+        return fallback;
+    }
+
+    private static object FusionResolvePd()
+    {
+        try
+        {
+            Type gT = FindType("g");
+            object world = gT != null ? StaticProp(gT, "world") : null;
+            object unit = world != null ? GetMember(world, null, "playerUnit") : null;
+            object udata = unit != null ? GetMember(unit, null, "data") : null;
+            object ud = udata != null ? GetMember(udata, null, "unitData") : null;
+            return ud != null ? GetMember(ud, null, "propData") : null;
+        }
+        catch { return null; }
+    }
+
+    private static void FusionAttachButton(object ui)
+    {
+        try
+        {
+            if (ui == null) return;
+            if (fusionEntryBtn != null) return;
+            object tr = GetMemberDeep(ui, "transform");
+            if (tr == null) { MelonLogger.Msg("[YunLan] fusion btn: no transform"); return; }
+            GameObject btn = GuiBaseUI.CreateUI.NewButton(new System.Action(FusionToggle), null);
+            if (btn == null) { MelonLogger.Msg("[YunLan] fusion btn: NewButton null"); return; }
+            btn.name = "YunLanFusionBtn";
+            btn.transform.SetParent((Transform)tr, false);
+            RectTransform rt = btn.GetComponent<RectTransform>();
+            if (rt != null)
+            {
+                rt.anchorMin = new Vector2(1f, 1f);
+                rt.anchorMax = new Vector2(1f, 1f);
+                rt.pivot = new Vector2(1f, 1f);
+                rt.anchoredPosition = new Vector2(-14f, -14f);
+                rt.sizeDelta = new Vector2(96f, 36f);
+            }
+            GameObject lo = new GameObject("YunLanFusionBtnLabel");
+            lo.transform.SetParent(btn.transform, false);
+            Text lt = lo.AddComponent<Text>();
+            RectTransform lrt = lo.GetComponent<RectTransform>();
+            lrt.anchorMin = Vector2.zero;
+            lrt.anchorMax = Vector2.one;
+            lrt.sizeDelta = Vector2.zero;
+            lt.text = FusionT("btn", "Fusion");
+            lt.font = GetUiFont();
+            lt.fontSize = 22;
+            lt.alignment = TextAnchor.MiddleCenter;
+            lt.color = new Color(1f, 0.87f, 0.4f, 1f);
+            MelonLogger.Msg("[YunLan] fusion btn attached");
+            SkillProbe("fusion btn attached");
+        }
+        catch (Exception e)
+        {
+            MelonLogger.Msg("[YunLan] fusion btn EX " + e.GetType().Name + " " + e.Message);
+        }
+    }
+
+    private static void FusionToggle()
+    {
+        try
+        {
+            if (fusionWin != null) { FusionClose(); return; }
+            FusionOpen();
+        }
+        catch (Exception e) { MelonLogger.Msg("[YunLan] fusion toggle EX " + e.GetType().Name + " " + e.Message); }
+    }
+
+    private static void FusionClose()
+    {
+        try
+        {
+            if (fusionWin != null) GameObject.Destroy(fusionWin);
+        }
+        catch (Exception e) { MelonLogger.Msg("[YunLan] fusion close EX " + e.GetType().Name + " " + e.Message); }
+        fusionWin = null;
+        fusionPanel = null;
+        fusionSel = -1;
+        fusionMsgKey = null;
+    }
+
+    private static void FusionOpen()
+    {
+        try
+        {
+            if (fusionMd == null) { MelonLogger.Msg("[YunLan] fusion open: no martialData"); SkillProbe("fusion open no md"); return; }
+            try { GuiBaseUI.CreateUI.InitFont(); }
+            catch (Exception ie0) { MelonLogger.Msg("[YunLan] fusion InitFont EX " + ie0.GetType().Name + " " + ie0.Message); }
+            GameObject canvas = GuiBaseUI.CreateUI.NewCanvas(5000);
+            if (canvas == null) { MelonLogger.Msg("[YunLan] fusion open: NewCanvas null"); SkillProbe("fusion open no canvas"); return; }
+            canvas.name = "YunLanFusionCanvas";
+            fusionWin = canvas;
+            GameObject panel = new GameObject("YunLanFusionPanel");
+            panel.transform.SetParent(canvas.transform, false);
+            Image bg = panel.AddComponent<Image>();
+            RectTransform pr = panel.GetComponent<RectTransform>();
+            pr.anchorMin = new Vector2(0.5f, 0.5f);
+            pr.anchorMax = new Vector2(0.5f, 0.5f);
+            pr.pivot = new Vector2(0.5f, 0.5f);
+            pr.sizeDelta = new Vector2(580f, 470f);
+            pr.anchoredPosition = Vector2.zero;
+            bg.color = new Color(0.05f, 0.06f, 0.10f, 0.95f);
+            fusionPanel = panel;
+            MelonLogger.Msg("[YunLan] fusion open");
+            SkillProbe("fusion open");
+            FusionRender();
+        }
+        catch (Exception e)
+        {
+            Exception ie = e.InnerException != null ? e.InnerException : e;
+            MelonLogger.Msg("[YunLan] fusion open EX " + ie.GetType().Name + " " + ie.Message);
+            SkillProbe("fusion open EX " + ie.GetType().Name);
+            FusionClose();
+        }
+    }
+
+    private static void FusionChildText(GameObject parent, string txt, Vector2 pos, Color col, int size, TextAnchor align, Vector2 dim)
+    {
+        GameObject o = new GameObject("YunLanFusionTxt");
+        o.transform.SetParent(parent.transform, false);
+        Text t = o.AddComponent<Text>();
+        RectTransform r = o.GetComponent<RectTransform>();
+        r.anchorMin = new Vector2(0.5f, 0.5f);
+        r.anchorMax = new Vector2(0.5f, 0.5f);
+        r.pivot = new Vector2(0.5f, 0.5f);
+        r.anchoredPosition = pos;
+        r.sizeDelta = dim;
+        t.text = txt;
+        t.font = GetUiFont();
+        t.fontSize = size;
+        t.alignment = align;
+        t.color = col;
+    }
+
+    private static string FusionAffixName(int num)
+    {
+        if (num >= 1 && num <= 4) return FusionT("n" + num, "Affix " + num);
+        return FusionT("n0", "Affix") + " " + num;
+    }
+
+    private static void FusionRender()
+    {
+        try
+        {
+            if (fusionPanel == null || fusionMd == null) return;
+            Transform pt = fusionPanel.transform;
+            for (int i = pt.childCount - 1; i >= 0; i--)
+            {
+                try { GameObject.Destroy(pt.GetChild(i).gameObject); } catch { }
+            }
+            FusionChildText(fusionPanel, FusionT("title", "Fusion Affixes"), new Vector2(0f, 205f),
+                new Color(1f, 0.87f, 0.4f, 1f), 26, TextAnchor.MiddleCenter, new Vector2(540f, 36f));
+            object prefixes = CallNoArg(fusionMd, "GetPrefixs");
+            List<object> ps = new List<object>();
+            if (prefixes != null)
+            {
+                foreach (object x in EnumerateKeys(prefixes)) if (x != null) ps.Add(x);
+            }
+            if (ps.Count == 0)
+            {
+                FusionChildText(fusionPanel, FusionT("empty", "No affixes yet - realize first"), new Vector2(0f, 40f),
+                    new Color(0.8f, 0.8f, 0.8f, 1f), 22, TextAnchor.MiddleCenter, new Vector2(540f, 40f));
+            }
+            for (int i = 0; i < ps.Count && i < 8; i++)
+            {
+                object p = ps[i];
+                int idx = i;
+                object row = GetMemberDeep(p, "prefixValueItem");
+                int num = row != null ? AsIntMember(row, "number") : -1;
+                int lvl = 1;
+                try { object lv0 = GetMemberDeep(p, "prefixLevel"); if (lv0 != null) lvl = Convert.ToInt32(lv0); } catch { }
+                if (lvl < 1) lvl = 1;
+                string line = FusionAffixName(num) + "  Lv." + lvl;
+                bool sel = (fusionSel == i);
+                GameObject b = GuiBaseUI.CreateUI.NewButton(new System.Action(delegate { FusionSelect(idx); }), null);
+                if (b == null) continue;
+                b.name = "YunLanFusionRow" + i;
+                b.transform.SetParent(fusionPanel.transform, false);
+                RectTransform br = b.GetComponent<RectTransform>();
+                if (br != null)
+                {
+                    br.anchorMin = new Vector2(0f, 0.5f);
+                    br.anchorMax = new Vector2(1f, 0.5f);
+                    br.pivot = new Vector2(0.5f, 0.5f);
+                    br.anchoredPosition = new Vector2(0f, 145f - i * 40f);
+                    br.sizeDelta = new Vector2(-60f, 36f);
+                }
+                Image bimg = b.GetComponent<Image>();
+                if (bimg != null) bimg.color = sel ? new Color(0.22f, 0.34f, 0.16f, 0.95f) : new Color(0.13f, 0.15f, 0.20f, 0.95f);
+                GameObject lo = new GameObject("label");
+                lo.transform.SetParent(b.transform, false);
+                Text lt = lo.AddComponent<Text>();
+                RectTransform lr = lo.GetComponent<RectTransform>();
+                lr.anchorMin = Vector2.zero;
+                lr.anchorMax = Vector2.one;
+                lr.sizeDelta = Vector2.zero;
+                lt.text = line;
+                lt.font = GetUiFont();
+                lt.fontSize = 22;
+                lt.alignment = TextAnchor.MiddleLeft;
+                lt.color = sel ? new Color(0.55f, 1f, 0.6f, 1f) : new Color(0.93f, 0.93f, 0.93f, 1f);
+            }
+            int have = CountFragments(FusionResolvePd());
+            FusionChildText(fusionPanel, FusionT("cost", "Cost: Heart Shard x10") + "   " + FusionT("have", "Have:") + " " + have,
+                new Vector2(0f, -170f), new Color(0.75f, 0.85f, 1f, 1f), 20, TextAnchor.MiddleCenter, new Vector2(540f, 28f));
+            FusionChildText(fusionPanel, FusionT("rule", "Select an affix, fuse to gain +1 level (max 6)"),
+                new Vector2(0f, -200f), new Color(0.62f, 0.62f, 0.62f, 1f), 18, TextAnchor.MiddleCenter, new Vector2(540f, 24f));
+            if (fusionMsgKey != null)
+            {
+                FusionChildText(fusionPanel, FusionT(fusionMsgKey, ""), new Vector2(0f, -142f),
+                    new Color(1f, 0.6f, 0.45f, 1f), 20, TextAnchor.MiddleCenter, new Vector2(540f, 26f));
+            }
+            // fuse + close buttons
+            GameObject fb = GuiBaseUI.CreateUI.NewButton(new System.Action(FusionDo), null);
+            if (fb != null)
+            {
+                fb.name = "YunLanFusionGo";
+                fb.transform.SetParent(fusionPanel.transform, false);
+                RectTransform fr = fb.GetComponent<RectTransform>();
+                if (fr != null)
+                {
+                    fr.anchorMin = new Vector2(0.5f, 0.5f);
+                    fr.anchorMax = new Vector2(0.5f, 0.5f);
+                    fr.pivot = new Vector2(0.5f, 0.5f);
+                    fr.anchoredPosition = new Vector2(-80f, -108f);
+                    fr.sizeDelta = new Vector2(150f, 42f);
+                }
+                Image fimg = fb.GetComponent<Image>();
+                if (fimg != null) fimg.color = new Color(0.20f, 0.30f, 0.46f, 0.98f);
+                FusionButtonLabel(fb, FusionT("fuse", "Fuse"));
+            }
+            GameObject cb = GuiBaseUI.CreateUI.NewButton(new System.Action(FusionClose), null);
+            if (cb != null)
+            {
+                cb.name = "YunLanFusionClose";
+                cb.transform.SetParent(fusionPanel.transform, false);
+                RectTransform cr2 = cb.GetComponent<RectTransform>();
+                if (cr2 != null)
+                {
+                    cr2.anchorMin = new Vector2(0.5f, 0.5f);
+                    cr2.anchorMax = new Vector2(0.5f, 0.5f);
+                    cr2.pivot = new Vector2(0.5f, 0.5f);
+                    cr2.anchoredPosition = new Vector2(80f, -108f);
+                    cr2.sizeDelta = new Vector2(150f, 42f);
+                }
+                Image cimg = cb.GetComponent<Image>();
+                if (cimg != null) cimg.color = new Color(0.30f, 0.30f, 0.32f, 0.98f);
+                FusionButtonLabel(cb, FusionT("close", "Close"));
+            }
+        }
+        catch (Exception e)
+        {
+            Exception ie = e.InnerException != null ? e.InnerException : e;
+            MelonLogger.Msg("[YunLan] fusion render EX " + ie.GetType().Name + " " + ie.Message);
+            SkillProbe("fusion render EX " + ie.GetType().Name);
+        }
+    }
+
+    private static void FusionButtonLabel(GameObject btn, string txt)
+    {
+        GameObject lo = new GameObject("label");
+        lo.transform.SetParent(btn.transform, false);
+        Text lt = lo.AddComponent<Text>();
+        RectTransform lr = lo.GetComponent<RectTransform>();
+        lr.anchorMin = Vector2.zero;
+        lr.anchorMax = Vector2.one;
+        lr.sizeDelta = Vector2.zero;
+        lt.text = txt;
+        lt.font = GetUiFont();
+        lt.fontSize = 22;
+        lt.alignment = TextAnchor.MiddleCenter;
+        lt.color = new Color(1f, 1f, 1f, 1f);
+    }
+
+    private static void FusionSelect(int idx)
+    {
+        try
+        {
+            fusionSel = idx;
+            fusionMsgKey = null;
+            MelonLogger.Msg("[YunLan] fusion select: idx=" + idx);
+            FusionRender();
+        }
+        catch (Exception e) { MelonLogger.Msg("[YunLan] fusion select EX " + e.GetType().Name + " " + e.Message); }
+    }
+
+    private static void FusionDo()
+    {
+        try
+        {
+            object md = fusionMd;
+            if (md == null) { MelonLogger.Msg("[YunLan] fusion do: no md"); return; }
+            object prefixes = CallNoArg(md, "GetPrefixs");
+            if (prefixes == null) { MelonLogger.Msg("[YunLan] fusion do: GetPrefixs null"); return; }
+            List<object> ps = new List<object>();
+            foreach (object x in EnumerateKeys(prefixes)) if (x != null) ps.Add(x);
+            if (fusionSel < 0 || fusionSel >= ps.Count)
+            {
+                fusionMsgKey = "select";
+                MelonLogger.Msg("[YunLan] fusion do: nothing selected");
+                SkillProbe("fusion do no selection");
+                FusionRender();
+                return;
+            }
+            object p = ps[fusionSel];
+            int lvl = 1;
+            try { object lv0 = GetMemberDeep(p, "prefixLevel"); if (lv0 != null) lvl = Convert.ToInt32(lv0); } catch { }
+            if (lvl < 1) lvl = 1;
+            if (lvl >= FusionMaxLevel)
+            {
+                fusionMsgKey = "max";
+                MelonLogger.Msg("[YunLan] fusion do: max level (" + lvl + ")");
+                SkillProbe("fusion do max");
+                FusionRender();
+                return;
+            }
+            object pd = FusionResolvePd();
+            int have = CountFragments(pd);
+            if (pd == null || have < FusionCost)
+            {
+                fusionMsgKey = "nofrag";
+                MelonLogger.Msg("[YunLan] fusion do: fragments have=" + have);
+                SkillProbe("fusion do nofrag");
+                FusionRender();
+                return;
+            }
+            int idx = AsIntMember(p, "index");
+            if (!FusionPay(pd, have, FusionCost)) { MelonLogger.Msg("[YunLan] fusion do: pay failed"); return; }
+            bool ok = false;
+            try
+            {
+                MethodInfo spl = null;
+                foreach (MethodInfo m in md.GetType().GetMethods(BindingFlags.Public | BindingFlags.Instance))
+                {
+                    if (m.Name != "SetPrefixLevel") continue;
+                    ParameterInfo[] sps = m.GetParameters();
+                    if (sps.Length == 2 && sps[0].ParameterType == typeof(int) && sps[1].ParameterType == typeof(int)) { spl = m; break; }
+                }
+                if (spl == null) throw new InvalidOperationException("SetPrefixLevel missing");
+                spl.Invoke(md, new object[] { idx, lvl + 1 });
+                ok = true;
+            }
+            catch (Exception se)
+            {
+                Exception ie = se.InnerException != null ? se.InnerException : se;
+                MelonLogger.Msg("[YunLan] fusion SetPrefixLevel EX " + ie.GetType().Name + " " + ie.Message);
+                try { FusionRefund(pd, have); } catch { }
+            }
+            if (!ok) return;
+            RewriteValuesFromPrefixes(md, "fusion");
+            fusionMsgKey = null;
+            MelonLogger.Msg("[YunLan] fusion ok: idx=" + idx + " lv=" + lvl + "->" + (lvl + 1)
+                + " frag=" + have + "->" + (have - FusionCost));
+            SkillProbe("fusion ok lv=" + (lvl + 1) + " frag=" + (have - FusionCost));
+            try
+            {
+                if (fusionUi != null) CallNoArg(fusionUi, "UpdateUI");
+            }
+            catch (Exception ue) { MelonLogger.Msg("[YunLan] fusion panel refresh EX " + ue.GetType().Name + " " + ue.Message); }
+            try { if (fusionUi != null && fusionEntryBtn == null) FusionAttachButton(fusionUi); } catch { }
+            FusionRender();
+        }
+        catch (Exception e)
+        {
+            Exception ie = e.InnerException != null ? e.InnerException : e;
+            MelonLogger.Msg("[YunLan] fusion do EX " + ie.GetType().Name + " " + ie.Message);
+            SkillProbe("fusion do EX " + ie.GetType().Name);
+        }
+    }
+
+    private static bool FusionPay(object pd, int have, int cost)
+    {
+        try
+        {
+            MethodInfo gep = null;
+            foreach (MethodInfo am in pd.GetType().GetMethods(BindingFlags.Public | BindingFlags.Instance))
+            {
+                if (am.Name != "GetEquipProps") continue;
+                ParameterInfo[] aps = am.GetParameters();
+                if (aps.Length == 2 && aps[0].ParameterType == typeof(bool) && aps[1].ParameterType == typeof(bool)) { gep = am; break; }
+            }
+            if (gep == null) return false;
+            object lst = gep.Invoke(pd, new object[] { true, false });
+            foreach (object p in EnumerateKeys(lst))
+            {
+                if (p == null) continue;
+                if (AsIntMember(p, "propsID") != FragId) continue;
+                int c = AsIntMember(p, "propsCount");
+                if (c < cost) return false;
+                SetMemberDeep(p, "propsCount", c - cost);
+                MelonLogger.Msg("[YunLan] fusion pay: frag " + c + "->" + (c - cost));
+                return true;
+            }
+        }
+        catch (Exception e) { MelonLogger.Msg("[YunLan] fusion pay EX " + e.GetType().Name + " " + e.Message); }
+        return false;
+    }
+
+    private static void FusionRefund(object pd, int have)
+    {
+        try
+        {
+            MethodInfo gep = null;
+            foreach (MethodInfo am in pd.GetType().GetMethods(BindingFlags.Public | BindingFlags.Instance))
+            {
+                if (am.Name != "GetEquipProps") continue;
+                ParameterInfo[] aps = am.GetParameters();
+                if (aps.Length == 2 && aps[0].ParameterType == typeof(bool) && aps[1].ParameterType == typeof(bool)) { gep = am; break; }
+            }
+            if (gep == null) return;
+            object lst = gep.Invoke(pd, new object[] { true, false });
+            foreach (object p in EnumerateKeys(lst))
+            {
+                if (p == null) continue;
+                if (AsIntMember(p, "propsID") != FragId) continue;
+                SetMemberDeep(p, "propsCount", have);
+                MelonLogger.Msg("[YunLan] fusion refund frag=" + have);
+                return;
+            }
+        }
+        catch (Exception e) { MelonLogger.Msg("[YunLan] fusion refund EX " + e.GetType().Name + " " + e.Message); }
     }
 
     /// <summary>Draw the first prefix set when CreateSkillData came back with
@@ -3039,9 +3524,17 @@ public class YunLanMod : MelonMod
                 ours++;
                 object brow = ConfGetItem("battleSkillValue", bonusRowId);
                 if (brow == null) continue;
+                // v7.7.0: affix level shifts the ladder - level L reads
+                // value(min(i+L,10)) so level 1 keeps today's behaviour.
+                int lvl = 1;
+                try { object lv0 = GetMemberDeep(p, "prefixLevel"); if (lv0 != null) lvl = Convert.ToInt32(lv0); } catch { }
+                if (lvl < 1) lvl = 1;
+                if (lvl > FusionMaxLevel) lvl = FusionMaxLevel;
                 for (int i = 0; i < 10; i++)
                 {
-                    int bv = AsIntMember(brow, "value" + (i + 1));
+                    int eff = i + (lvl - 1);
+                    if (eff > 9) eff = 9;
+                    int bv = AsIntMember(brow, "value" + (eff + 1));
                     target[i] += bv;
                 }
             }

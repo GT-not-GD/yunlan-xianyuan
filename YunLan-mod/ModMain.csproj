@@ -35,6 +35,9 @@
   <ItemGroup>
     <!-- Reference DLLs live in the project dll\ dir (build.bat copies them
          from the game folder); Copy Local must stay False -->
+    <Reference Include="GuiUI">
+      <HintPath>dll\GuiUI.dll</HintPath>
+    </Reference>
     <Reference Include="0Harmony">
       <HintPath>dll\0Harmony.dll</HintPath>
       <Private>False</Private>

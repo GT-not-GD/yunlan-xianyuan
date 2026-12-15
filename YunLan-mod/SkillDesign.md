@@ -1,8 +1,9 @@
 # YunLan【武技/灵技】系统 — 设计文档（随想法迭代）
 
-> 版本线：v0.1（v7.3.0 起）· v0.2（v7.6.0 起）＝**原生【参悟心法】接入** · 状态：**进行中**
+> 版本线：v0.1（v7.3.0 起）· v0.2（v7.6.0 起）＝原生参悟接入 · **v0.3（v7.7.0 起）＝自做【融合词条】UI** · 状态：**进行中**
 > 原则：游戏原生系统优先、自创数据不偷游戏、代码纯 ASCII（中文只进 cache/文档）。
-> **第三片（自做融合 Canvas UI）已取消**（2026-12-14 用户指令）——改用游戏原生参悟。
+> **第三片复活**（2026-12-15 用户三答）：原生参悟一换一 ≠ 融合 → 回退自做 UI；
+> 直接引用 GuiUI.dll（大鬼框架，随包 ModCode\dll 附带）、**碎片作消耗媒介**、入口＝技能面板按钮。
 
 ## 1. 总体模型（v0.2）
 
@@ -107,3 +108,29 @@ param value rows (battleSkillValue, 自写 v7.5.5 起):
 - [ ] 遗忘返还心法碎片（UnitActionMartialDel.rewardTrainProps 结构待探）
 - [ ] 蓄灵生效前提：mpCost 基值上调（数值决策待用户拍板）
 - [ ] 原生通用 5 条是否真的能被我们抽到（prefix draw 日志确认）
+
+## 7. 第三片：自做【融合词条】UI（v0.3，v7.7.0 落码）
+
+**用户三答（2026-12-15）**：框架＝直接引用 GuiUI.dll（编译 /r＋随包附带）；
+融合规则＝碎片作为消耗媒介（否定"追加碎片词条"，也否定两词条合一 v1）；入口＝技能面板按钮（否定 F2）。
+
+### 机制（v1 规则 A）
+- 入口：`UIMartialInfo.InitData` 后缀里给 baseID==973000101 的面板右上注入【融合】按钮
+  （`GuiBaseUI.CreateUI.NewButton` ＋ 自绘 Text 标签）。
+- 窗口：`CreateUI.NewCanvas(5000)` ＋ 自绘黑面板；词条行＝可点按钮（选中高亮），
+  底部显示碎片持有 / 消耗说明 / [融合] [关闭]；文案走 `YunLanFusionText.txt`（数据文件）。
+- 融合：选中一条词条 → 消耗【心法碎片】×10（`set_propsCount` 扣减，失败回滚）→
+  原生 `MartialData.SetPrefixLevel(index, level+1)`（域 1..6，**随存档持久化**）→
+  `RewriteValuesFromPrefixes` 重烙数值 → 面板 `UpdateUI` 刷新。
+- 数值梯子：词条等级 L 时列 i 取 `value(min(i+L,10))` —— **L=1 与旧版完全一致**（向后兼容）。
+- 两词条合一（原方案 B）：无原生"移除词条"API（Jaye stub 仅 SetPrefixID/SetPrefixLevel），
+  押后 v2 需先做移除调研。
+
+### GuiUI 集成要点
+- `GuiUI.dll`（52224 B）随仓放 `YunLan-mod/GuiUI.dll`；build.bat finddll 首查脚本目录、
+  `addreq` 编译引用；部署时 copy 进包 `ModCode\dll\`（与 YunLanXianYuan.dll 同目录 =
+  LoadFrom 上下文自动解析；ML 直载通道同理）。
+- 运行时**勿在 Init 触碰 GuiUI 类型**（开 UI 时全 mod 已载），调用点均在 try/catch 内
+  防 TypeLoadException；`CreateUI.InitFont()` 在首开窗口前防御性调用。
+- GuiUI 自身的 ModMain.Init（Harmony 补丁）仅当游戏 loader 把它当独立包加载时才运行；
+  我们只用其静态控件工厂。

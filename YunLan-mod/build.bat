@@ -10,11 +10,11 @@ exit /b 0
 :inner
 setlocal enabledelayedexpansion
 chcp 65001 >nul
-title YunLan Mod Build v7.6.2
+title YunLan Mod Build v7.7.0
 set "LOG=%~dp0build_log.txt"
 >>"%LOG%" echo ========== build start %date% %time% ==========
 echo ============================================
-echo    YunLan mod build  v7.6.2  (ModExportData package mode)
+echo    YunLan mod build  v7.7.0  (ModExportData package mode)
 echo ============================================
 
 rem ---------- 1. locate game dir ----------
@@ -114,6 +114,8 @@ rem -- Font/TextAnchor/wrap modes = TextRenderingModule, Canvas/RenderMode = UIM
 rem -- (same set Fatury references; without them csc fails the UI build)
 call :addreq "UnityEngine.TextRenderingModule.dll"
 call :addreq "UnityEngine.UIModule.dll"
+rem v7.7.0: GuiUI factory for the fusion window (bundled next to this script)
+call :addreq "GuiUI.dll"
 >>"%LOG%" echo [step4] MISSING=[!MISSING!]
 if defined MISSING (
     echo [ERROR] missing required references:%MISSING%
@@ -160,6 +162,10 @@ rem -- dialogue lines for the in-game popup (DATA file: Chinese allowed)
 if exist "%~dp0YunLanDialog.txt" copy /y "%~dp0YunLanDialog.txt" "!MODSDIR!\" >nul
 if exist "!MODSDIR!\YunLanDialog.txt" >>"%LOG%" echo [dlg] present in Mods
 if not exist "!MODSDIR!\YunLanDialog.txt" >>"%LOG%" echo [dlg] MISSING (popup falls back to one English line)
+rem v7.7.0: fusion window labels (DATA file, Chinese allowed) to Mods
+if exist "%~dp0YunLanFusionText.txt" copy /y "%~dp0YunLanFusionText.txt" "!MODSDIR!\" >nul
+if exist "!MODSDIR!\YunLanFusionText.txt" >>"%LOG%" echo [fusion] text present in Mods
+if not exist "!MODSDIR!\YunLanFusionText.txt" >>"%LOG%" echo [fusion] MISSING YunLanFusionText.txt
 if not exist "!MODSDIR!\GGBH_MOD.dll" >>"%LOG%" echo [ggbh] MISSING from Mods (source %~dp0GGBH_MOD.dll exists: run if exist check)
 if not exist "!MODSDIR!\GGBH_MOD.dll" echo [WARN] GGBH_MOD.dll missing - content mods will not init.
 rem remove our previous dll names from Mods (if any) so only the fresh one stays
@@ -180,7 +186,7 @@ if errorlevel 1 (
 rem -- v7.5.5: deploy as ModExportData package (game list + checkbox channel).
 rem    Folder name comes from PackageName.txt (DATA file, UTF-8, Chinese OK) -
 rem    the bat itself stays pure ASCII (user rule). PowerShell reads UTF-8.
-powershell -NoProfile -Command "$n=[IO.File]::ReadAllText('%~dp0PackageName.txt',[Text.Encoding]::UTF8).Trim(); $root=Join-Path '%GAMEDIR%' ('ModExportData\'+$n); $d=Join-Path $root 'ModCode\dll'; New-Item -ItemType Directory -Force -Path $d | Out-Null; Copy-Item -Force '%~dp0bin\Release\MOD_DRVmqs.dll' (Join-Path $d 'YunLanXianYuan.dll'); $src='%~dp0ModExportData.cache'; if (Test-Path $src) { $sz=(Get-Item $src).Length; Copy-Item -Force $src (Join-Path $root 'ModExportData.cache'); $dz=(Get-Item (Join-Path $root 'ModExportData.cache')).Length; if ($sz -eq $dz) { '[pkg] OK (dll+cache '+$sz+'B)' } else { '[pkg] FAIL size src='+$sz+' dst='+$dz } } else { '[pkg] FAIL no source cache (ModExportData.cache missing next to build.bat)' }" >>"%LOG%" 2>&1
+powershell -NoProfile -Command "$n=[IO.File]::ReadAllText('%~dp0PackageName.txt',[Text.Encoding]::UTF8).Trim(); $root=Join-Path '%GAMEDIR%' ('ModExportData\'+$n); $d=Join-Path $root 'ModCode\dll'; New-Item -ItemType Directory -Force -Path $d | Out-Null; Copy-Item -Force '%~dp0bin\Release\MOD_DRVmqs.dll' (Join-Path $d 'YunLanXianYuan.dll'); Copy-Item -Force '%~dp0GuiUI.dll' (Join-Path $d 'GuiUI.dll'); $src='%~dp0ModExportData.cache'; if (Test-Path $src) { $sz=(Get-Item $src).Length; Copy-Item -Force $src (Join-Path $root 'ModExportData.cache'); $dz=(Get-Item (Join-Path $root 'ModExportData.cache')).Length; if ($sz -eq $dz) { '[pkg] OK (dll+cache '+$sz+'B)' } else { '[pkg] FAIL size src='+$sz+' dst='+$dz } } else { '[pkg] FAIL no source cache (ModExportData.cache missing next to build.bat)' }" >>"%LOG%" 2>&1
 if exist "%~dp0PackageName.txt" >>"%LOG%" echo [pkg] name file present (UTF-8)
 rem -- ML channel stays ACTIVE this build (safety): both channels share one
 rem    assembly; game Init claims control and ML instance yields. For a pure
@@ -191,15 +197,15 @@ if exist "!EXPROOT!\Mod_DRVmqs" rmdir /s /q "!EXPROOT!\Mod_DRVmqs"
 rem refresh probes from previous runs (both locations; stamp is rewritten after)
 if exist "!GAMEDIR!\MelonLoader" del /q "!GAMEDIR!\MelonLoader\YunLan_*.txt" 2>nul
 if exist "!MODSDIR!" del /q "!MODSDIR!\YunLan_*.txt" 2>nul
-echo built v7.6.2 %DATE% %TIME%>"!MODSDIR!\YunLan_stamp.txt"
+echo built v7.7.0 %DATE% %TIME%>"!MODSDIR!\YunLan_stamp.txt"
 >>"%LOG%" echo [step6] deployed=!MODSDIR!\YunLanXianYuan.dll
 echo [OK] deployed: !MODSDIR!\YunLanXianYuan.dll
 if exist "!EXPROOT!" for /d %%X in ("!EXPROOT!\*") do >>"%LOG%" echo [exp] %%~nxX
 
 echo ============================================
-echo [DONE] mod deployed  (version v7.6.2, ModExportData package mode)
+echo [DONE] mod deployed  (version v7.7.0, ModExportData package mode)
 echo Prove the build is fresh: Mods\YunLan_stamp.txt must exist
-echo with today's date and "built v7.6.2". If missing, deploy step did not run.
+echo with today's date and "built v7.7.0". If missing, deploy step did not run.
 rem -- FINAL GUARD: re-copy GGBH right before the summary so whatever
 rem -- happened mid-run, the build always exits with the file in place.
 if exist "%~dp0GGBH_MOD.dll" copy /y "%~dp0GGBH_MOD.dll" "%GAMEDIR%\Mods\" >nul
@@ -304,6 +310,9 @@ exit /b 0
 :finddll
 set "FOUND="
 set "ISUNION="
+rem v7.7.0: script dir first (bundled refs, e.g. GuiUI.dll)
+if exist "%~dp0%~1" call :tryone "%~dp0%~1" "%~1"
+if defined FOUND exit /b 0
 rem -- The RUNTIME loads the UNHOLLOWED proxy (Il2CppAssemblyUnhollower 0.4.18).
 rem -- The cpp2il_out RAW dump has the same type names but different member
 rem -- shapes (static field vs property), which caused MissingMethodException
