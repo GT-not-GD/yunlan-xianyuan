@@ -174,3 +174,25 @@ PersistentNpc::Tick 不跑（她不生成，NPC_CREATED 不出现）。
 - 副本恢复 ⇒ 凶手在每帧任务（钩子组 / Tick / 她的生成）→ 第八轮切分
 
 累计差异 29 字节，体积不变。
+
+## 第八轮（切 NativePortrait::Init）
+
+第七轮判读：`WORKSHOP_READY` 回归、`CHARACTER_LOCK_READY`/
+`NPC_CREATED` 缺失＝切法正确；**仍破 ⇒ 凶手在启动时的三个 Init 里**
+（NativePortrait / BattleBridge / YaoDamageSettings）。
+结合第 1~5 轮（无 Fatury 也破）⇒ Fatury 不是必要条件。
+
+环境注意：第七轮实测环境＝YBY＋FixData＋Fatury（用户本想关其余
+mod，Fatury 仍在）——**从本轮起保持该组合不变**，二分期间不再增减。
+
+第八轮＝切头号嫌疑 `NativePortrait::Init` 入口（1 字节 `17`→`2A`）。
+另两个 Init 保留，OnUpdate 维持切断。
+
+**日志标志：`NATIVE_PORTRAIT_READY` 应消失，`WORKSHOP_READY` 应还在。**
+
+判读：
+- 副本恢复 ⇒ 凶手＝NativePortrait::Init（内部再二分：资源加载/
+  Framing::Init/Animation）
+- 仍破 ⇒ 凶手＝BattleBridge::Init 或 YaoDamageSettings::Init → 第九轮
+
+累计差异 30 字节，体积不变。
