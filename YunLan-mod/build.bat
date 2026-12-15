@@ -10,11 +10,11 @@ exit /b 0
 :inner
 setlocal enabledelayedexpansion
 chcp 65001 >nul
-title YunLan Mod Build v7.7.0
+title YunLan Mod Build v7.7.1
 set "LOG=%~dp0build_log.txt"
 >>"%LOG%" echo ========== build start %date% %time% ==========
 echo ============================================
-echo    YunLan mod build  v7.7.0  (ModExportData package mode)
+echo    YunLan mod build  v7.7.1  (ModExportData package mode)
 echo ============================================
 
 rem ---------- 1. locate game dir ----------
@@ -197,15 +197,15 @@ if exist "!EXPROOT!\Mod_DRVmqs" rmdir /s /q "!EXPROOT!\Mod_DRVmqs"
 rem refresh probes from previous runs (both locations; stamp is rewritten after)
 if exist "!GAMEDIR!\MelonLoader" del /q "!GAMEDIR!\MelonLoader\YunLan_*.txt" 2>nul
 if exist "!MODSDIR!" del /q "!MODSDIR!\YunLan_*.txt" 2>nul
-echo built v7.7.0 %DATE% %TIME%>"!MODSDIR!\YunLan_stamp.txt"
+echo built v7.7.1 %DATE% %TIME%>"!MODSDIR!\YunLan_stamp.txt"
 >>"%LOG%" echo [step6] deployed=!MODSDIR!\YunLanXianYuan.dll
 echo [OK] deployed: !MODSDIR!\YunLanXianYuan.dll
 if exist "!EXPROOT!" for /d %%X in ("!EXPROOT!\*") do >>"%LOG%" echo [exp] %%~nxX
 
 echo ============================================
-echo [DONE] mod deployed  (version v7.7.0, ModExportData package mode)
+echo [DONE] mod deployed  (version v7.7.1, ModExportData package mode)
 echo Prove the build is fresh: Mods\YunLan_stamp.txt must exist
-echo with today's date and "built v7.7.0". If missing, deploy step did not run.
+echo with today's date and "built v7.7.1". If missing, deploy step did not run.
 rem -- FINAL GUARD: re-copy GGBH right before the summary so whatever
 rem -- happened mid-run, the build always exits with the file in place.
 if exist "%~dp0GGBH_MOD.dll" copy /y "%~dp0GGBH_MOD.dll" "%GAMEDIR%\Mods\" >nul

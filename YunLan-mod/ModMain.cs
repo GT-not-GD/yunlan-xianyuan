@@ -7,7 +7,7 @@ using UnityEngine.UI;
 using MelonLoader;
 
 // ============================================================================
-// YunLan mod v7.7.0 - MelonLoader direct-load route (own identity, no cache).
+// YunLan mod v7.7.1 - MelonLoader direct-load route (own identity, no cache).
 //
 // Design lessons (v7.1.3 - v7.1.8 on-device evidence):
 //   - compile refs MUST be the Unhollowed proxy (MelonLoader\Managed):
@@ -97,10 +97,10 @@ public class YunLanMod : MelonMod
     /// <summary>Write probe as soon as ML loads us (earliest "code is alive" signal)</summary>
     public override void OnApplicationStart()
     {
-        WriteProbe("YunLan_ML_Loaded.txt", "v7.7.0 MelonLoader loaded: YunLan");
+        WriteProbe("YunLan_ML_Loaded.txt", "v7.7.1 MelonLoader loaded: YunLan");
         // Use ML's own logger: UnityEngine.Debug has assembly-binding risk
         // under IL2CPP (MissingMethodException observed on device in v7.1)
-        MelonLogger.Msg("[YunLan] v7.7.0 MelonLoader direct-load OK");
+        MelonLogger.Msg("[YunLan] v7.7.1 MelonLoader direct-load OK");
         try
         {
             if (DumpDiag()) diagDone = true;
@@ -1097,7 +1097,7 @@ public class YunLanMod : MelonMod
 
     private static void SkillProbe(string content)
     {
-        WriteProbe("YunLan_Skill.txt", "[v7.7.0] " + content);
+        WriteProbe("YunLan_Skill.txt", "[v7.7.1] " + content);
     }
 
     private static string[] ProbeDirs()
@@ -3015,8 +3015,8 @@ public class YunLanMod : MelonMod
         try
         {
             if (fusionMd == null) { MelonLogger.Msg("[YunLan] fusion open: no martialData"); SkillProbe("fusion open no md"); return; }
-            try { GuiBaseUI.CreateUI.InitFont(); }
-            catch (Exception ie0) { MelonLogger.Msg("[YunLan] fusion InitFont EX " + ie0.GetType().Name + " " + ie0.Message); }
+            // v7.7.1: no CreateUI.InitFont here - it is private static
+            // (CS0117 on old csc); our labels use GetUiFont() anyway.
             GameObject canvas = GuiBaseUI.CreateUI.NewCanvas(5000);
             if (canvas == null) { MelonLogger.Msg("[YunLan] fusion open: NewCanvas null"); SkillProbe("fusion open no canvas"); return; }
             canvas.name = "YunLanFusionCanvas";
