@@ -432,3 +432,10 @@ r11↔r15 全字节 diff＝**仅 Ensure＋Validate 两区**（无意外改动）
 - **判读**：
   - 闪退 → 尾 ret 无罪 → 凶手＝**活头主体在菜单期执行**（下一步：撤销 Tick bypass 恢复原版 try/catch，或找真门控）；
   - 不闪退 → **尾 ret@12441 就是凶手** → 18a 即候选修复，转入验收（可见性＋立绘）。
+
+### Round-18a 实测结果（Latest-38）：不闪退 ✅
+
+- **单字节判决成立**：18a（＝r13－12441）不崩 → **凶手＝Ensure 尾部 IL_02C1 的 `ret`**（原版为 `ldsfld 0x44; brtrue` ＋ Harmony 安装块：`PatchAll` 后置 044=true）。r12-15 的尾 ret 跳过该块 → 启动期崩溃；机制定性＝跳过 Harmony 安装尾块导致后续未补丁路径异常（精确指令级机制未再深挖，经验修复已足够）。
+- **Latest-38 功能链**：`NPC_CREATED id=hR9dW9 name=姚冰云` → `NATIVE_PORTRAIT_PREFLIGHT_PASS ×2 (nativeDrawingCount=1)` → `NATIVE_PORTRAIT_ON body=971026300` ✅；随后 `NATIVE_PORTRAIT_ORIGINAL_RESTORED body=58011`（workshop 关闭流程）＋ re-init 循环正常。
+- **已知非致命错误**：`CreateLuck` Harmony NRE ×3（补丁内异常被 Harmony 捕获）、`NPC integration` NRE（round-11 起有 catch，日志记录后继续）。
+- **待目测验收**：①大地图她完整可见 ②世界/副本立绘正常 ③旧症状（空白/黑块/跑位）不复发。
