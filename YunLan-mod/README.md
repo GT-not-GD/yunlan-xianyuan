@@ -1,4 +1,4 @@
-# 云岚仙缘 · MelonLoader 直载模组（v7.7.2 ⋯ 词条池注入根修：Il2Cpp 代理 Dictionary 不实现 IDictionary/IList，managed-cast 全哑 → 反射代理法 ContainsKey/get_Item/Add 嵌套插入；池有词 → 原生 InitData 不再 NRE → 融合按钮注入）
+# 云岚仙缘 · MelonLoader 直载模组（v7.7.3 ⋯ 重任务循环根修：重新封禁 AddGridEvent（Latest-19/20 复现 v7.1.7 的游戏内 IndexOutOfRange＝打坏共享 map-event 系统→同一任务反复触发），注册改只读探针，恒手动回退＝已实测路径）
 
 不借任何人的 cache，不打开模组编辑器。dll 自带 `MelonInfo`，由 MelonLoader
 从游戏目录 `Mods\` 直接加载——与 GGBH_MOD 同一条通道（证据：
@@ -95,6 +95,12 @@ ASCII——中文曾在 cmd 里引发行偏移错乱（`pAssemblyGenerator` 伪�
 
 ## 说明
 
+- **v7.7.3【重大 bug：同一任务反复触发 → 重新封禁 AddGridEvent】（2026-12-15 Latest-20 判读）**：
+  - **用户症状**：一直重复触发一个任务。
+  - **根因**：两份日志（Latest-19 line89 / Latest-20 line85）均有 `grid register EX: TargetInvocationException | inner: ArgumentOutOfRangeException: Index was out of range`——**正是 v7.1.7 记录过的 `AddGridEvent` 游戏内异常**（当时结论：破坏内容 mod 共用的共享 map-event 系统）。v7.5.5 为"原生队列"把这个调用加了回来（Tick 注释还停留在"intentionally NOT called"——注释与代码打架），Latest-19/20 复现同一异常 → 共享事件队列错乱 → **同一任务/事件被反复触发**；连锁＝`nativeMode` 落 false、游戏任务弹窗占屏 → `IsGameUiBusy` 永远判忙 → 我们领取弹窗永远 SKIP → `grantDone` 永远 false（探针文件里会看到每步 `other task popup up -> SKIP`）。
+  - **修**：`RegisterGridEvent` 改**只读探针**——仅 `GetGridEvent` 探测＋事件对象成员 dump 到 `YunLan_GridEvent.txt`，**永不调用 AddGridEvent**；`nativeMode` 恒 false（手动回退＝Latest-19 实测跑通的路径：popup open → ENTER → reward issued）；Tick 处过期注释改为封禁说明；field 注释同步。`EnsureGridAt`（含 AddGridEvent）因 nativeMode 恒 false 成为死代码。
+  - **若更新重启后任务仍循环**＝旧事件已存进存档——下一次日志会打出 `grid: event present type=X -> dump only`＋`YunLan_GridEvent.txt` 成员表，据此在 v7.7.4 做定点清理（不盲删，避免误删内容 mod 的事件）。
+  - 版本戳 ×4（ModMain）＋×5（build.bat）→7.7.3；cache ver 外科 3196 B delta 0；zip＝17 件重建。
 - **v7.7.2【词条池注入根修：Il2Cpp 代理集合反射插入 → 融合按钮终于能注入】（2026-12-15 Latest-19 判读）**：
   - **用户症状**：没有找到【融合】。日志链＝`inject2 battleSkillPrefixValue: ADD FAILED (shape above)`×4（**零中间日志**）→ `prefix pool probe: rows=0` → `prefix draw: 0 rows` → `UIMartialInfo::InitData` 原生体空词 **NRE**（每次开面板都炸，我们的后缀被跳过——连 `skill info open` 都没打）→ 按钮从未注入。
   - **根因**：池容器是 **Il2Cpp 代理 `Dictionary<Int32, Dictionary<Int32, List<row>>>`**——既不实现 `System.Collections.IDictionary` 也不实现 `IList`，InjectRowToItems 三条 managed-cast 路径（`as IDictionary` 走查、`as IList` 平铺、反射单参 Add——字典只有双参 Add）**全部静默 no-op**（零日志＝三路全空的指纹）。
