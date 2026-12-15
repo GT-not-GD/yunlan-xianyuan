@@ -371,3 +371,22 @@ ValidateNativeModel=ret、EnsureResources 首=call(n=249)、IL_02cd=ret、971026
 - 菜单不崩＋进世界后她可见（PREFLIGHT/ANIMATION 出现）＋世界/副本立绘正常 → 收官候选；
 - 菜单不崩但**进世界时**崩 → 崩点在 Ensure 主体（世界期）→ 下轮把行注入/BuildTemplates/PutResources 三段再二分；
 - 仍菜单崩 → 门控未生效或崩点不在 Ensure → 回滚 round-11 并取 Unity Player.log 定位。
+
+---
+
+## Round 15 — 门控修正：world≠null → isIntoWorld（2026-01-05）
+
+**Latest-36 判读**：死点与 round-12/13/14 完全一致（菜单期 `RESOURCE_RECOVERY_READY` 后）
+→ round-14 门控未生效。原因：**`WorldMgr` 单例在菜单期即非 null**（`PersistentNpc::Tick`
+对 world 做 null＋isIntoWorld 双重检查正说明这点），`call g::get_world; brfalse` 挡不住菜单期。
+
+**round-15 补丁（对 round-14 ＝9 B，EnsureResources 内12 B 窗口重排）**：
+- `IL_0011..IL_001C` 原 `brfalse.s + call get_conf + callvirt get_roleDress`(12 B)
+  → **`callvirt WorldMgr::get_isIntoWorld` + `brfalse.s IL_0032` + `call g::get_conf`**(12 B)：
+  菜单/加载期 `isIntoWorld=false` → 静默 `ret`，**Ensure 主体只在进入大世界后执行**；
+- 代价：原 roleDress 空判被窗口吞掉（改判 conf，in-world 下 roleDress 恒非空，可接受）；
+- 其余＝round-14 状态（IL_000c `call get_world`、IL_0032 `ret` 块、(d) ret、Framing 切、三旁路）。
+
+**判读**：同 round-14 决策树——菜单不崩＋进世界她可见＝收官候选；进世界才崩＝崩点在
+Ensure 世界期主体（下轮三段二分）；仍菜单崩＝崩点不在 Ensure，回滚 round-11 并取
+`guigubahuang_Data\Player.log`。
