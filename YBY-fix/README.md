@@ -106,3 +106,31 @@ InvalidProgramException: NpcResources:AfterRebuild ... IL_0009: pop
 
 判读：副本恢复 ⇒ 收官（之后再做姚冰云自身立绘的恢复轮）；
 仍破 ⇒ 再按原计划 inert 二分。
+
+## 第五轮（修正第二轮的错误前提，重做第三轮实验）
+
+Latest-24.log 显示 IL 修好后变成 `NullReferenceException`
+（仍在 `AfterRebuild`，仍在打断 CreateAllEquip/UpdateConf）。
+
+堆栈给出签名：`AfterRebuild(WorldUnitBase __instance, Snapshot __state)`
+—— **`__state` 是前缀捕获的状态、按值传递**，不是 `ref`。我第二轮对它
+做 `ldind.ref`（当指针解引用）→ 空引用。
+
+连带修正三个错误认知：
+1. 前缀里的 `*arg1 = null` 是 Harmony **正常的状态初始化**（arg1＝mod
+   自己的 state 槽，不是游戏的 ref 参数）——第二轮 A 刀前提错误
+2. 原版前/后缀本来就有正确的门禁（`state == null → return`、
+   `Capture()` 只对保护单位返回非空）——第二轮 B/C 刀前提错误
+3. 第三轮的注入测试被异常污染，结论无效
+
+第五轮：
+1. **恢复 NpcResources 三件套原版字节**（BeforeRebuild /
+   BeforeConfigRebuild / AfterRebuild —— 与原版逐字节一致，验证通过）
+2. **重做 Register 切断**（conf 注入测试，这次无异常干扰）
+
+第一轮的两个 cut（EnsureResources / ValidateNativeModel）保留。
+累计差异 25 字节（22＋3），体积不变。
+
+判读：
+- 副本恢复 ⇒ 凶手＝conf 注入行（定位具体表）
+- 仍破 ⇒ 注入无辜 ⇒ 下一刀 inert（ModMain::Init＋OnUpdate＋PollRegistration）
