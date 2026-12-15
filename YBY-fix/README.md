@@ -283,3 +283,32 @@ Register 二选一定位。
 
 **验证清单**：round-10 三刀保持（Framing/EnsureResources/ValidateNativeModel＝ret）、
 Init/OnUpdate/Register＝原版首指令、三处 `leave` 落空、size 176128、总 diff 6 B。
+
+---
+
+## Round 12 — 恢复 EnsureResources 主体、独留 (d) 后置补丁（2026-01-05）
+
+**Latest-32 判读（round-11 诊断轮）**：
+- `NPC_CREATED` ×2（04:07:06 / 04:07:55）——**创建链打通**，她的全套初始化
+  （BREAKTHROUGH/GOD_TALENTS/NPC_LEARNED/HEART/MARTIALS/DAO_CAPACITY/PROFILE_AUDIT）全部成功；
+- **但不可见**：`NATIVE_PORTRAIT_ON body=971026300` 之后**没有 `NATIVE_PORTRAIT_PREFLIGHT_PASS`、
+  没有 `NATIVE_PORTRAIT_ANIMATION_READY`**（原版 Latest-17 两者皆有）——她的地图视觉＝14 部件
+  合成立绘，部件行（roleDress 971026300+）在被切的 `EnsureResources` 里 → 合成失败 → unit 在、身体无；
+- 会话结束 `NATIVE_PORTRAIT_ORIGINAL_RESTORED body=58108`（立绘被还原成原版身体）；
+- Fatury 的 Loading screen＝世界进入/退出窗口（原版 Latest-17 也是在窗口内创建的）→ 创建时机本身无罪；
+- `EndSession` 全量清零（0x4000080→Zero）→ G12「已检标记」理论排除，round-10 阻塞者在 G4/G5/G6/G10/G11b 之中。
+
+**round-12 补丁（相对 round-11 共 5 B）**：
+1. `EnsureResources` 首指令恢复原版 `call g::get_conf`（2A→28 0E 01 00 0A，5 B 中 4 B 变化）——
+   恢复 (a) 14 行 roleDress 注入＋(b) BuildTemplates＋(c) PutResources 贴图注入＋校验循环；
+2. `IL_02cd`（(d) `UnloadUnusedAssets` Harmony 后置补丁安装入口，`ldsfld 0x4000044`）首字节→`ret`（1 B）——
+   **独留 (d) 关闭**（round-1 切整个 EnsureResources 修好了世界立绘，(d) 是最可疑的世界破图元凶，
+   本轮单独隔离验证）。
+3. round-11 的三处 `leave` 旁路保持（创建链仍无门槛）；Framing/ValidateNativeModel 两刀保持。
+
+**验证清单**：Init=ldc.i4.1、OnUpdate=ldsfld、Register=ldsfld、Framing=ret、
+ValidateNativeModel=ret、EnsureResources 首=call(n=249)、IL_02cd=ret、971026300 注入在、
+三旁路在、size 176128、对 round-11 diff 5 B。
+
+**判读**：她可见（PREFLIGHT/ANIMATION 出现）＋世界/副本立绘仍正常 → (d) 定罪、收官候选；
+她可见但世界破图回归 → (a/b/c) 亦有毒 → 下轮只恢复 (a) 行注入（或转原生 ModExcel 数据行）。
