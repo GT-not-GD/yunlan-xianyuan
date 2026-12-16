@@ -1,6 +1,6 @@
 # 功能整合（九模实验版）
 
-这是独立于[【整合】立绘](../【整合】立绘/README.md)的功能包。当前版为 **v1.2.0 九模整合版**：以已发布的六模版为基础，加入三个新模组。**整合包尚未游戏实测**；功能摘要依据原模组缓存说明和静态文件分析，不能代替实测。
+这是独立于[【整合】立绘](../【整合】立绘/README.md)的功能包。当前版为 **v1.2.00 自包含版**（基于 v1.2.0 九模整合）：整个文件夹放进 `ModExportData` 即可运行，配置全部从包内 `ModAssets\` 读取，**不需要向游戏根目录复制或移动任何文件**；`ModExportData.cache` 的版本号与文件夹名一致（`v1.2.00`）。功能摘要依据原模组缓存说明和静态文件分析；v1.2.0 的功能此前已多轮实机日志验证（X 成长面板、传功弹窗、神通入口、无配置类 DirectoryNotFoundException），v1.2.00 的路径修复需安装后按下方验收清单回测。
 
 ## 合并模组
 
@@ -47,6 +47,25 @@
 9. 【功能】更真实的NPC称呼
 ```
 
+## v1.2.00 变更（自包含版）
+
+相对 v1.2.0（`f7f287cd…`）只改动 4 个文件，其余 113 个条目逐字节不变：
+
+| 文件 | 变更 |
+|---|---|
+| `ModCode/dll/MOD_nOeGHb.dll` | 叠加传功弹窗 NRE 空值守卫（`8d997eb8…`）＋ sole-id 重映射 `nOeGHb→Addk05` |
+| `ModCode/dll/MOD_V8F5sl.dll` | sole-id 重映射 `V8F5sl→Addk05` |
+| `ModAssets/BasisGrowthExp.json` | 升级 sigma v1.9（`e7c17cfd…`，基础功法升级经验需求归 0） |
+| `ModExportData.cache` | `projectData.ver` → `v1.2.00`（其余字段逐字节不动） |
+
+sole-id 重映射即「包级根修」：原模组 id 在合并包中查不到，`GetModPathRoot`
+退化为游戏根，配置被迫读 `<game>\ModAssets\`；改查包 soleID `Addk05` 后
+`GetConfFilePath` 落在包内 `ModAssets\`（与立绘整合 seven 版 `Y83Nsc→Yc6DCu`
+同一手法）。构建：`research/build_function_selfcontained.py`（串
+`patch_transferexp.py`＋`patch_pathroot.py`），自验证全过（zip CRC、条目清单、
+逐条目字节比对、两 dll 的 id 解析）。详见
+[`research/pathroot-fix/README.md`](../../research/pathroot-fix/README.md)。
+
 ## 下载
 
 - 网页下载：在本目录打开 [`function-collection.zip`](function-collection.zip)，点击 **Download raw file**。仓库为私有仓库，需要登录有访问权限的 GitHub 账号。
@@ -58,18 +77,20 @@
 
   脚本会校验文件大小和 SHA-256，并保存到桌面；目标文件已存在时不覆盖。下载脚本尚未在 Windows 实测。
 
-- ZIP 大小：**5,533,757 字节**
-- SHA-256：`f7f287cda3b12cedd8ff0700911ce400bcee4252b5552fe08203131a263892c9`
+- ZIP 大小：**5,534,346 字节**
+- SHA-256：`3be1445b05168ba6df174275325e3ee3f5158bf533e138de9f4010231fdb6c6b`
 
 ## 安装与测试
 
-1. 备份存档，解压 ZIP，把其中 `【功能】功能整合` 文件夹放进游戏的 `ModExportData` 目录。
+1. 备份存档，解压 ZIP，把其中 `【整合】功能v1.2.00` 文件夹放进游戏的 `ModExportData` 目录（已装旧版时直接覆盖同名文件夹即可）。
 2. 停用本包所包含的九个原模组，只启用整合包，避免原模组与整合包重复运行；保留游戏和模组所需的前置环境。
-3. 在备份存档上测试地图操作、宗门存取、大妖兽刷新、NPC 月结/功法、成长系统的经验与改功法功能、五种已完成神通及其奇遇、NPC 亲属称呼和熄灭的独有调整。注意“道法神通”使用 `Y`、“成长型功法体系”使用 `X`；若其他 MOD 占用相同按键，也要检查。
-4. “道法神通”原作者建议卸载前先卸下所有已装备神通、存档后再禁用。若出现异常，禁用整合包并恢复备份；不能保证改过的存档卸载后仍完全兼容。
+3. 若此前用旧方案把配置放进了游戏根 `ModAssets\`，安装后运行 `research/pathroot-fix/` 的清理脚本（或手动删除其中 3 个已知 json），保持文件只在包内一份；**不要再运行 ModAssets-fix / sigma-v1.9-config 的旧安装脚本**。
+4. 在备份存档上测试地图操作、宗门存取、大妖兽刷新、NPC 月结/功法、成长系统的经验与改功法功能、五种已完成神通及其奇遇、NPC 亲属称呼和熄灭的独有调整。注意“道法神通”使用 `Y`、“成长型功法体系”使用 `X`；若其他 MOD 占用相同按键，也要检查。
+5. “道法神通”原作者建议卸载前先卸下所有已装备神通、存档后再禁用。若出现异常，禁用整合包并恢复备份；不能保证改过的存档卸载后仍完全兼容。
 
 ## 构建与限制
 
-- `research/merge_function_nine.py` 从历史六模成品（Git commit `b4ee0e0`）和三个经 SHA-256 校验的新参考 ZIP 重建本包。它合并重复表格路径、枚举表格 `id`/`key` 冲突，并保留六模版既有奇遇冲突选择及 `RoleTrains` 源数据。
+- `research/merge_function_nine.py` 从历史六模成品（Git commit `b4ee0e0`）和三个经 SHA-256 校验的新参考 ZIP 重建 v1.2.0 基底。它合并重复表格路径、枚举表格 `id`/`key` 冲突，并保留六模版既有奇遇冲突选择及 `RoleTrains` 源数据。
 - `research/merge_function_entry_nine.cs` 与 `.csproj` 将三个新 `ModMain` 生命周期挂到现有入口 DLL；生成物为 `research/compat/function9/MOD_Addk05.dll`。构建入口 DLL 需要 .NET SDK 与 Mono.Cecil；构建 ZIP 需要 Python、Pillow、Git 历史及三个新参考 ZIP。
-- 已进行静态文件、缓存、表格冲突、DLL 生命周期挂接、压缩包 CRC 和独立重建检查；**没有在游戏中运行**，不能保证初始化、功法成长、神通施放、事件触发、NPC 称呼、传送、月结、宗门操作或卸载清理成功。
+- v1.2.00 由 `research/build_function_selfcontained.py` 在 v1.2.0 之上重建：串行施加 `patch_transferexp.py`（传功 NRE 守卫）与 `patch_pathroot.py`（sole-id 根修），并入 v1.9 配置、改 cache ver；除 4 个声明变更外逐条目字节自检。
+- 实机日志已验证（v1.2.0＋既有修复）：配置加载无 DirectoryNotFoundException、X 成长面板与传功弹窗打开无 NRE、奇遇/称呼表加载无新增异常；未实测项包括 Y 神通施放与卸载清理。v1.2.00 新增的 sole-id 路径修复、v1.9 配置与版本号需安装后按验收清单回测。
