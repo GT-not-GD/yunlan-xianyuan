@@ -51,8 +51,10 @@ NullReferenceException；`X`（成长功法入口）、`Y`（神通）功能可�
 **动过的游戏文件**：仅新增/覆盖 `<game>\ModAssets\` 下三个 json
 （＋可能的 `.before-fix.bak` 备份）。
 
-## 后续（正确的包级修复，未做）
+## 后续（包级根修——已完成，见 [`../pathroot-fix/`](../pathroot-fix/)）
 
-正解是让整合包内各模组的 `GetModPathRoot` 查到包根（把合并 dll 的 id
-参数改为包 soleID，或注册映射），这样配置直接从包内 `ModAssets` 读取。
-属于 main 上功能整合包的后续工程，本次先用根目录落位把游戏救活。
+原记录的正解「把合并 dll 的 id 参数改为包 soleID」已落地：function-collection
+**v1.2.00 自包含版**把 `nOeGHb/V8F5sl → Addk05` 焊进包内 dll，配置直接从包内
+`ModAssets\` 读取（并入 v1.9 版 BasisGrowthExp）。本目录的安装脚本已被取代：
+**装了 v1.2.00 包后不要再运行**（会往游戏根写回废弃副本）；游戏根旧副本用
+[`../pathroot-fix/cleanup-root-modassets.ps1`](../pathroot-fix/cleanup-root-modassets.ps1) 清理。

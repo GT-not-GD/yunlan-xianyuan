@@ -1,5 +1,10 @@
 # sigma v1.9 配置合并包（BasisGrowthExp.json）
 
+> **已被 function-collection v1.2.00 取代**：v1.9 配置已直接打进整合包
+> `ModAssets/BasisGrowthExp.json`（包级根修后游戏从包内读取，见
+> [`../pathroot-fix/`](../pathroot-fix/)）。装 v1.2.00 后**本脚本勿再运行**
+> （它写的是游戏根 `ModAssets\`，属于废弃落位）。
+
 ## 背景与事实（先说清楚）
 
 你把新版 `reference-mods/【功能】sigma-成长型功法体系v1.9` 传到了 GitHub main。

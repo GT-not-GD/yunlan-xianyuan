@@ -1,0 +1,14 @@
+# SHA-256 of pathroot-fix deliverables
+
+3be1445b05168ba6df174275325e3ee3f5158bf533e138de9f4010231fdb6c6b  merged-mod/功能整合/function-collection.zip
+    v1.2.00 self-contained package (5534346 B)
+6e0b898407c6e647b39ce92d4e22d6d8f2994a76653dfad3b3b745244e866825  research/pathroot-fix/root-cleanup.zip
+    game-root cleanup delivery (ps1+README inside)
+e032d41ffc6cbcb5140e9068046b85d45cdfbb34664318dbd49447013f3af100  research/pathroot-fix/cleanup-root-modassets.ps1
+    cleanup script (ASCII+CRLF)
+
+# in-package changed entries (function-collection.zip):
+304360ae4762f53c7862294cd7eb6a6c1b33d0e37b747980d723c6aadc541239  ModCode/dll/MOD_nOeGHb.dll (transfer NRE guard + id remap, 100864 B)
+ebe7aecc1c141229cce3069b587aeb0c9ab86ca985c967c3b62400c6c8fc9115  ModCode/dll/MOD_V8F5sl.dll (id remap, 66560 B)
+e7c17cfdadc023d9873ad712bb57a5cd32093fd888c0e5a22e69e868e94df0ac  ModAssets/BasisGrowthExp.json (sigma v1.9, 12554 B)
+cache: projectData.ver = v1.2.00 (built by build_function_selfcontained.py)

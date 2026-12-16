@@ -24,12 +24,14 @@
 ## 整合包构建（merged-mod）
 
 当前发布：`merged-mod/立绘整合`（portrait-collection，含姚冰云与黑白双子）、
-`merged-mod/功能整合`（function-collection，四源功能包）；说明见各自 README。
+`merged-mod/功能整合`（function-collection，v1.2.00 自包含功能包）；说明见各自 README。
 
 - `merge_six.py` — 六源立绘整合构建（现发布名 portrait-collection）
 - `merge_yao.py` + `merge_yao_entry.cs` — 并入姚冰云的立绘整合构建
 - `merge_twins.py` — 并入黑白双子与 RTF 修复的立绘整合构建
 - `merge_function.py` + `merge_function_entry.cs` — 独立功能整合（四源）构建
+- `patch_pathroot.py` — 包级根修：`GetModPathRoot` sole-id 等长原地重映射（`nOeGHb/V8F5sl→Addk05`）
+- `build_function_selfcontained.py` — function-collection v1.2.00 自包含重建（传功守卫＋根修＋v1.9 配置＋cache ver，全量自检）
 - `merge_xiaoyan.py` — 四角色包构建（历史）
 - `merge_qiling.py` + `verify_qiling_merge.py` — 三角色（菱幽／达令／温清璇）合并与校验（历史）
 - `merge_rtf_entry.cs` — RTF 入口接线补丁（Mono.Cecil）
@@ -49,3 +51,4 @@
 - `ReplaceSprite-fix/` — 萧炎 dll（MOD_wD3QSa）`OnOpenUI` NRE 修复：根因说明＋补丁 dll＋`MOD_wD3QSa.zip`＋`install.ps1`（哈希校验安装）
 - `Fatury-fix/` — Fatury 模组双修复（Latest-47）：12 个 `asset.yml` 声明错位修正（`yml-fix/`）＋ dll 4 字典交叉错位 4 字节补丁（`Fatury.dll`）＋`Fatury-fix.zip`＋`install.ps1`
   （`compat/` 与 `compat/seven/` 的同名构建输入已同步打好补丁）
+- `pathroot-fix/` — 包级根修交付（function-collection v1.2.00 自包含）：根因说明＋安装/验收步骤＋游戏根清理脚本 `cleanup-root-modassets.ps1`（打包于 `root-cleanup.zip`）＋`SHA256.txt`；**取代** `ModAssets-fix/` 与 `sigma-v1.9-config/` 的游戏根落位方案
