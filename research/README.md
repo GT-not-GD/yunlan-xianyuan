@@ -23,11 +23,17 @@
 
 ## 整合包构建（merged-mod）
 
-- `merge_six.py` — 六源立绘整合构建（说明见 `merged-mod/立绘整合/README.md`）
-- `merge_xiaoyan.py` — 四角色包构建
-- `merge_qiling.py` + `verify_qiling_merge.py` — 三角色（菱幽／达令／温清璇）合并与校验
+当前发布：`merged-mod/立绘整合`（portrait-collection，含姚冰云与黑白双子）、
+`merged-mod/功能整合`（function-collection，四源功能包）；说明见各自 README。
+
+- `merge_six.py` — 六源立绘整合构建（现发布名 portrait-collection）
+- `merge_yao.py` + `merge_yao_entry.cs` — 并入姚冰云的立绘整合构建
+- `merge_twins.py` — 并入黑白双子与 RTF 修复的立绘整合构建
+- `merge_function.py` + `merge_function_entry.cs` — 独立功能整合（四源）构建
+- `merge_xiaoyan.py` — 四角色包构建（历史）
+- `merge_qiling.py` + `verify_qiling_merge.py` — 三角色（菱幽／达令／温清璇）合并与校验（历史）
 - `merge_rtf_entry.cs` — RTF 入口接线补丁（Mono.Cecil）
-- `compat/` — 构建输入 dll（`MOD_wD3QSa.dll`、`RTF.dll`）
+- `compat/` — 构建输入 dll：根＝六源输入，`eight/`、`seven/`、`function/` 为各版本增量输入
 - 构建文档：`three-mod-merge.md`（三角色，历史）、`xiaoyan-merge.md`（四角色，历史）、
   `sprite-atlas-investigation.md`（温清璇捏人标识）
 
@@ -35,8 +41,8 @@
 
 > **2026-12-16**：`research/YBY-fix/MOD_Y83Nsc.dll`（round-18b 最终版）与
 > `research/merged-mod-fix/RTF.dll`（闪退补丁版）已由作者合并进
-> `merged-mod/立绘整合` 包内。**游戏运行以整合包内的 dll 为准**；
-> 这两个目录仅保留修复文档、补丁脚本与历史存档。
+> `merged-mod/立绘整合` 包内（整合包对相同基础 DLL 另做了资源根路径调整）。
+> **游戏运行以整合包内的 dll 为准**；这两个目录仅保留修复文档、补丁脚本与历史存档。
 
 - `YBY-fix/` — YBY（仙逆-姚冰云）round1-18b 全记录：`README.md`＋最终 dll＋原版备份
 - `merged-mod-fix/` — RTF 闪退修复：根因说明＋补丁 dll＋`patch_rtf.ps1`
