@@ -11,7 +11,8 @@ param(
     [string]$Source  = (Join-Path $PSScriptRoot "MOD_wD3QSa.dll")
 )
 
-$FixedHash    = "2669D612D0DA9F49C8F9D2E73C4D4BBB69EC24ABBC7DA06DE54E806A5E1A4A82"
+$FixedHash    = "63A28BEE84A2A6B6EE6C4F895FF26A756E4ADDBB194F7F76FC6ACE912E960005"
+$V1BadHash    = "2669D612D0DA9F49C8F9D2E73C4D4BBB69EC24ABBC7DA06DE54E806A5E1A4A82"
 $OriginalHash = "A932ED9475F7F9AA"   # prefix only: pack copy (seven variant)
 $OriginalRoot = "A28751387E39F1F9"   # prefix only: root copy (resource-path variant)
 
@@ -24,7 +25,7 @@ if (-not (Test-Path $Source)) {
 
 $srcHash = (Get-FileHash $Source -Algorithm SHA256).Hash
 if ($srcHash -ne $FixedHash) {
-    Write-Host "[FAIL] source dll is NOT the fixed build." -ForegroundColor Red
+    Write-Host "[FAIL] source dll is NOT the fixed v2 build." -ForegroundColor Red
     Write-Host "       expected $FixedHash"
     Write-Host "       got      $srcHash"
     Write-Host "       The download was corrupted. Re-download MOD_wD3QSa.zip and extract it."
@@ -41,11 +42,13 @@ if (-not (Test-Path $Target)) {
 
 $curHash = (Get-FileHash $Target -Algorithm SHA256).Hash
 if ($curHash -eq $FixedHash) {
-    Write-Host "[OK] game already has the fixed dll. Nothing to do." -ForegroundColor Green
+    Write-Host "[OK] game already has the fixed v2 dll. Nothing to do." -ForegroundColor Green
     exit 0
 }
 
-if ($curHash.StartsWith($OriginalHash)) {
+if ($curHash -eq $V1BadHash) {
+    Write-Host "[i] current game file = OLD v1 build (stack bug, causes InvalidProgramException)" -ForegroundColor Yellow
+} elseif ($curHash.StartsWith($OriginalHash)) {
     Write-Host "[i] current game file = original unpatched dll" -ForegroundColor Yellow
 } elseif ($curHash.StartsWith($OriginalRoot)) {
     Write-Host "[i] current game file = original unpatched dll (root variant)" -ForegroundColor Yellow
@@ -67,5 +70,5 @@ if ($nowHash -ne $FixedHash) {
     exit 1
 }
 
-Write-Host "[DONE] fixed dll installed: $nowHash" -ForegroundColor Green
+Write-Host "[DONE] fixed v2 dll installed: $nowHash" -ForegroundColor Green
 Write-Host "Fully restart Tale of Immortal (close it, start it again), then test."
