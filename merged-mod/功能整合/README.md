@@ -56,8 +56,8 @@
 
   脚本会校验文件大小和 SHA-256，并保存到桌面；目标文件已存在时不覆盖。下载脚本尚未在 Windows 实测。
 
-- ZIP 大小：**2,801,279 字节**
-- SHA-256：`3d6332f7e3a6fc46211b99d06b9059de00f5afb9976ed49da07cd36c3fb4baa4`
+- ZIP 大小：**2,801,336 字节**
+- SHA-256：`d9e5758046e96d0a5ea609a0cdd4f03900723410a5ca54b86859b08a99fbd390`
 
 ## 安装与测试
 
@@ -68,6 +68,6 @@
 
 ## 构建与限制
 
-`research/merge_function.py` 会校验六个源 ZIP 的 SHA-256、完整枚举表格 `id`/`key` 冲突，并按上述选择处理事件表；输出 ZIP 的缓存、文件集、重复键和 CRC 均有构建期校验。`research/merge_function_entry_solar.cs` 将太阳球 `ModMain` 挂入现有四模入口，使用 `research/compat/function6/MOD_Addk05.dll`；太阳球原 DLL 也包含在包内。重建数据包需要 Python、Pillow、UnityPy 和仓库中的参考 ZIP/兼容 DLL；重建入口 DLL 还需要 .NET SDK 与 Mono.Cecil（见对应 `.csproj`）。
+`research/merge_function.py` 会从 Git 历史 commit `3b04d59` 取回并校验原四模 ZIP，再校验太阳球、熄灭两个新源 ZIP；它会完整枚举表格 `id`/`key` 冲突并按上述选择处理事件表，输出缓存、文件集、重复键和 CRC 均有构建期校验。这样无需恢复已从 `reference-mods` 清理的“大妖兽随时打”原始目录。`research/merge_function_entry_solar.cs` 将太阳球 `ModMain` 挂入现有四模入口，使用 `research/compat/function6/MOD_Addk05.dll`；太阳球原 DLL 也包含在包内。重建数据包需要 Python、Pillow、UnityPy、Git 历史和两个新参考 ZIP/兼容 DLL；重建入口 DLL 还需要 .NET SDK 与 Mono.Cecil（见对应 `.csproj`）。
 
 已进行静态文件、缓存、表格冲突、压缩包和 DLL 元数据检查；**没有在游戏中运行**，不能保证初始化、事件触发、月结奖励、NPC 修改、传送、宗门操作或卸载清理成功。
