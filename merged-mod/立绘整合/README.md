@@ -76,11 +76,11 @@
 powershell -NoProfile -ExecutionPolicy Bypass -File .\download.ps1
 ```
 
-脚本下载并逐一校验 32 个分卷，缓存到桌面的 `six-mods-download-parts`；下载中断后可重新运行，已通过校验的分卷会跳过。完成后会校验并生成桌面的 `six-mods.zip`。确认 ZIP 后可删除缓存；已有同名 ZIP 时不会覆盖。**本版脚本尚未在 Windows 实测。**
+脚本下载并逐一校验 32 个分卷，缓存到桌面的 `portrait-collection-download-parts`；下载中断后可重新运行，已通过校验的分卷会跳过。完成后会校验并生成桌面的 `portrait-collection.zip`。确认 ZIP 后可删除缓存；已有同名 ZIP 时不会覆盖。**本版脚本尚未在 Windows 实测。**
 
 ### 手动下载
 
-将本目录的 `six-mods.zip.part01` 至 `six-mods.zip.part32` 和 `合并分卷.bat` 下载到同一目录，双击批处理拼接并校验。其他系统可按数字顺序二进制拼接分卷并校验：
+将本目录的 `portrait-collection.zip.part01` 至 `portrait-collection.zip.part32` 和 `合并分卷.bat` 下载到同一目录，双击批处理拼接并校验。其他系统可按数字顺序二进制拼接分卷并校验：
 
 - ZIP 大小：**801310878 字节**
 - SHA-256：`1ea76e37404aa440e8ba848d7990658c635000726fb9a6c85d68aebb9b5a9a19`

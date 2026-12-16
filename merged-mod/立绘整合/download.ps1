@@ -76,13 +76,13 @@ if (-not $gh) { throw 'GitHub CLI (gh) is required. Install it and sign in to an
 if ($LASTEXITCODE -ne 0) { throw 'GitHub CLI is not signed in. Run gh auth login on this computer first.' }
 $desktop = [Environment]::GetFolderPath('Desktop')
 if (-not $desktop -or -not (Test-Path -LiteralPath $desktop -PathType Container)) { throw 'Desktop folder not found.' }
-$target = Join-Path $desktop 'six-mods.zip'
-$cache = Join-Path $desktop 'six-mods-download-parts'
-if (Test-Path -LiteralPath $target) { throw 'six-mods.zip already exists on the Desktop. Move or rename it first.' }
+$target = Join-Path $desktop 'portrait-collection.zip'
+$cache = Join-Path $desktop 'portrait-collection-download-parts'
+if (Test-Path -LiteralPath $target) { throw 'portrait-collection.zip already exists on the Desktop. Move or rename it first.' }
 [void][System.IO.Directory]::CreateDirectory($cache)
 
 for ($i = 1; $i -le 32; $i++) {
-    $name = 'six-mods.zip.part{0:D2}' -f $i
+    $name = 'portrait-collection.zip.part{0:D2}' -f $i
     $part = Join-Path $cache $name
     $expectedHash = $hashes[$i - 1]
     if (Test-Path -LiteralPath $part) {
@@ -144,7 +144,7 @@ try {
     $output = [System.IO.File]::Open($partial, [System.IO.FileMode]::CreateNew, [System.IO.FileAccess]::Write, [System.IO.FileShare]::None)
     try {
         for ($i = 1; $i -le 32; $i++) {
-            $part = Join-Path $cache ('six-mods.zip.part{0:D2}' -f $i)
+            $part = Join-Path $cache ('portrait-collection.zip.part{0:D2}' -f $i)
             $inputFile = [System.IO.File]::OpenRead($part)
             try { $inputFile.CopyTo($output) } finally { $inputFile.Dispose() }
         }
