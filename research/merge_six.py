@@ -2,7 +2,7 @@
 """Merge the four-character package, 动态立绘, and the two selected 八荒乳业 trees.
 
 Outputs a ZIP under build/ by default. Requires UnityPy and Pillow. Inputs are
-SHA-256 checked; no source files are modified. See merged-mod/六模组整合包/README.md.
+SHA-256 checked; no source files are modified. See merged-mod/立绘整合/README.md.
 """
 import collections
 import hashlib
@@ -25,7 +25,7 @@ REPO = Path(__file__).resolve().parent.parent
 FOUR = '【立绘】动态器灵-菱幽&达令&温清璇&萧炎'
 DYNAMIC = '【立绘】动态立绘'
 MILK = '【立绘】八荒乳业-巨乳马年古风水墨立绘'
-NAME = '【整合】动态立绘&菱幽&达令&温清璇&萧炎'
+NAME = '立绘整合'
 OUT = Path(sys.argv[1]).resolve() if len(sys.argv) > 1 else REPO / 'build' / (NAME + '.zip')
 HASH_FOUR = 'c92ea0d788336c69b54944f35807bf8dab87d088332b27dcb44d4d470be482b8'
 HASH_DYNAMIC = '8e78c48c05a97fe69971ab780434a4540cd1fc5375fc5ab9c356f40ae633596b'
