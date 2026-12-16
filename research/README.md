@@ -52,3 +52,4 @@
 - `Fatury-fix/` — Fatury 模组双修复（Latest-47）：12 个 `asset.yml` 声明错位修正（`yml-fix/`）＋ dll 4 字典交叉错位 4 字节补丁（`Fatury.dll`）＋`Fatury-fix.zip`＋`install.ps1`
   （`compat/` 与 `compat/seven/` 的同名构建输入已同步打好补丁）
 - `pathroot-fix/` — 包级根修交付（function-collection v1.2.00 自包含）：根因说明＋安装/验收步骤＋游戏根清理脚本 `cleanup-root-modassets.ps1`（打包于 `root-cleanup.zip`）＋`SHA256.txt`；**取代** `ModAssets-fix/` 与 `sigma-v1.9-config/` 的游戏根落位方案
+- `upgrade-grade-bug.md` — 升级「去绿色」技能仍灰色：全链路逆向＋扣费点＋三嫌疑＋待玩家观察清单（进行中）
