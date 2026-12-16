@@ -12,21 +12,19 @@
 
 | 路径 | 说明 |
 |---|---|
-| `YunLan-mod/` | **我们的模组工程**：`build.bat` 一键编译打包（用法见其 README）；最新发布 zip 也在其中 |
-| `ItemPicker-mod/` | **独立工具模组「道具提取」**（v1.5.4）：全道具浏览 UI（搜索＋点击入包），入口＝角色面板嵌入式按钮（复刻 MUSI 更衣位、随面板显隐），F9 备用；纯游戏通道，与 YunLan-mod 完全分开 |
-| `merged-mod/` | **最新立绘与器灵整合包**：下载、安装及兼容性说明见目录内 README |
+| `merged-mod/` | **最新立绘与器灵整合包**：下载、安装及兼容性说明见目录内 README（已内置 YBY 与 RTF 修复 dll） |
+| `YBY-fix/` | **YBY（仙逆-姚冰云）修复档案**：round1-18b 全记录与最终 dll；dll 已并入立绘整合，以包内为准 |
+| `merged-mod-fix/` | **立绘整合 RTF.dll 闪退修复档案**：根因、补丁与安装说明；dll 已并入立绘整合，以包内为准 |
 | `reference-mods/` | **参考模组库（别人的）**：Fatury 框架（已解包）＋ 参考模组分卷与解剖笔记（见其 README） |
-| `research/` | cache 加密破解与研究工具：`cache_crypto.py`（`d\|e <src> <dst>` 加解密）、`cache-crack.md`（完整破解文档）、il2cpp 逆向笔记与各暴力破解工具 |
+| `research/` | 研究工具与笔记（cache 加密破解、il2cpp 逆向、整合包构建）：索引见 `research/README.md` |
 | `cache-crack.md` | 快速版破解笔记（速查）；完整版在 `research/cache-crack.md`，两份并存 |
 
-## 当前状态（v7.5.5）
+## 当前状态
 
-- **自创技能线**：点书弹窗「领取」→ 领悟**自创**技能 `973000101`「云岚·飞剑」→ 装备武技槽 → 平A 放飞剑。技能三表（Attack/Base/Missile）数据**全部自写**（不复用游戏原版 id）；模型／图标／音效等**资源**引用游戏资源名。
-- **注入机制**（v7.5.2 打通、v7.5.3 补全）：三表行经 DLL 运行时反射注入——missile 18 参全成；attack/base 走**两-pass ctor**＋`CoerceArg` 参数强制转换（兜底运行时 `className` 参数与 `Il2CppStringArray`）。cache 只承载 `LocalText` 与 `ItemProps` 白名单。
-- **管线轨**：`YunLan-mod/build.bat` 一键编译＋打包 `ModExportData`；cache 加密已破解（21B 头＋23B 滚动加法），自有身份 cache（ns=YunLan），不再借样例身份证。
-- **面板数值（v7.5.5）**：技能数值＝`BattleSkillValue` 参数表（key=`&973000101_*`，四行 dmg/range/cd/mpCost 已运行时注入）＋ desc `&id_字段&` 实时占位符；cache 2054 B。
-- **待实测**：v7.5.5 诊断口令＝`valueProbe post-inject: rows 4/4` → `inject battleSkillAttack/base OK`×2 → `learn: CreateSkillData(973000101,1) ok` → `learn ok added=N`。
-- **内容轨**：参考模组解剖完成，走 **DLL 运行时注入** 路线（绕开加密数据表），见 `reference-mods/README.md`。
+- **主交付**＝`merged-mod/立绘整合`（实验版）：六源立绘整合，已内置 YBY（仙逆-姚冰云）dll 与 RTF 闪退修复 dll；下载安装见其 README。
+- **YBY**：round-18b 全验收通过（立绘、对话、先天机缘三条正确），修复档案在 `YBY-fix/`。
+- **RTF 闪退**：`AddFeaturePatch.Prefix` 越界 rethrow 已修为静默跳过，档案在 `merged-mod-fix/`。
+- **已放弃并删除**：`YunLan-mod/`（v7.x 自创技能线工程）、`ItemPicker-mod/`（道具提取工具）——需要时从 git 历史找回。
 
 ## 历史
 
