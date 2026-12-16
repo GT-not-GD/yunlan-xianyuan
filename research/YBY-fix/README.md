@@ -517,3 +517,32 @@ r11↔r15 全字节 diff＝**仅 Ensure＋Validate 两区**（无意外改动）
    旧文件自动备份为 `MOD_Y83Nsc.dll.before-fix.bak`）
 3. 完全重启游戏测试。
 
+## Round 19b — 基底纠正：必须用整合包 seven 版（Yc6DCu）（2026-12-16）
+
+**Latest-50 实测暴露基底错误**：`[YBY] WORKSHOP_INIT_FAILED
+DirectoryNotFoundException: Native mod root not found: Y83Nsc`——
+round-19 初版（078f2ab9）建在 18b/原版谱系（id 字符串 `Y83Nsc`）上，
+但用户游戏里实际运行的是**整合包内置的 seven 版 dll**：
+
+- 合并设计（`research/merge_yao.py`）：整合包 `soleID=Yc6DCu`，
+  包内 `ModCode/dll/MOD_Y83Nsc.dll` ＝ `research/compat/seven/` 的
+  **seven 构造**（＝原版＋Framing 入口 ret 切除 3B＋id 字符串
+  `Y83Nsc→Yc6DCu` 5B，共 8B 差异）；seven 的 Init 查
+  `GetModPathRoot("Yc6DCu")` → 定位整合包文件夹 → 候选
+  `ModAssets/YaoBingYun/Portrait/idle-000.png` 在包内确实存在（已验证）。
+- 装错基底后：r19 查 `Y83Nsc` → 独立仙逆模组的注册已不在（用户游戏
+  只剩整合包一份 dll，独立模组的 dll/文件夹已不在）→ 查找为空 →
+  Init 在 IL_002B 抛异常 → **YBY 整体未初始化**（抛点之前零副作用）。
+
+**round-19b ＝ 同一 Find 补丁施加于 seven 基底**：
+- sha256 `a0b2704a62f1fd0dfaad87d64278c640e8a03899196ee907bc955bfe18a64bc8`
+- 保留 id `Yc6DCu`、Framing 切除；仅 Find region 变化 123 B；
+  EH/分支合法性/栈模拟/Tick 不变 全部复验通过。
+- 安装脚本识别 five 种已知构建（含 wrong-base 078f2ab9 提示）。
+
+**验收**：日志 `[YBY] WORKSHOP_READY ... root=...立绘整合...\ModAssets\YaoBingYun`
+（不再是 INIT_FAILED）＋ NPC/立绘/机缘照旧 ＋ `Collection was modified`=0。
+
+**教训**：改 dll 前先确认游戏内实际安装的是哪一份（哈希对照 compat/ 与
+合并脚本输入），多副本共存时「先加载者生效」。
+

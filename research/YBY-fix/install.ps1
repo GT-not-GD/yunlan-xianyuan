@@ -18,7 +18,9 @@ param(
     [string]$Source  = (Join-Path $PSScriptRoot "MOD_Y83Nsc.dll")
 )
 
-$FixedHash    = "078F2AB9B6B33D5A5E67A3E2415E2D901DF0D86223F6A84EE55C23E034BA6306"
+$FixedHash    = "A0B2704A62F1FD0DFAAD87D64278C640E8A03899196EE907BC955BFE18A64BC8"
+$WrongBaseHash = "078F2AB9B6B33D5A5E67A3E2415E2D901DF0D86223F6A84EE55C23E034BA6306"
+$SevenHash    = "BB50232DB78745EC5F8A5D3FBDC312FEDFAE0655C4B770DFEB41890AC15F81D4"
 $R18bHash     = "BC8CAD4E9FBC2C0712CD37BC573F3ED1124CD28E58A67287D973E2629BB3C6CF"
 $OriginalHash = "3E9B501360FE8C88E03EC999F229085EC21B7C6EDDE27D2477D1B809DE7FA9E5"
 
@@ -65,7 +67,11 @@ if ($curHash -eq $FixedHash) {
     exit 0
 }
 
-if ($curHash -eq $R18bHash) {
+if ($curHash -eq $SevenHash) {
+    Write-Host "[i] current game file = pack build (seven, soleID Yc6DCu)" -ForegroundColor Yellow
+} elseif ($curHash -eq $WrongBaseHash) {
+    Write-Host "[i] current game file = WRONG-BASE round-19 (id Y83Nsc, causes WORKSHOP_INIT_FAILED)" -ForegroundColor Yellow
+} elseif ($curHash -eq $R18bHash) {
     Write-Host "[i] current game file = round-18b build (portrait fix, no Find race guard)" -ForegroundColor Yellow
 } elseif ($curHash -eq $OriginalHash) {
     Write-Host "[i] current game file = original unpatched dll" -ForegroundColor Yellow
