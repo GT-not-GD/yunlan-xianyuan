@@ -107,9 +107,13 @@ try {
     $root = (Resolve-Path -LiteralPath $Source).ProviderPath.TrimEnd('\', '/')
 
     if (-not $Repository) { $Repository = Ask 'GitHub repository (OWNER/REPO or https://github.com/OWNER/REPO)' }
-    $Repository = $Repository.Trim().TrimEnd('/') -replace '\.git$', ''
-    if ($Repository -match '^https://github\.com/([^/]+/[^/]+)$') { $Repository = $Matches[1] }
-    if ($Repository -notmatch '^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$') { throw 'Repository must be OWNER/REPO or a GitHub repository root URL.' }
+    $Repository = $Repository.Trim().TrimEnd('/')
+    if ($Repository -match '^https://github\.com/([^/?#]+)/([^/?#]+)(?:/(?:tree|blob|releases)(?:/[^?#]*)?)?(?:[?#].*)?$') {
+        $Repository = $Matches[1] + '/' + $Matches[2]
+        Write-Host 'Repository URL recognized; branch and destination are selected separately.'
+    }
+    $Repository = $Repository -replace '\.git$', ''
+    if ($Repository -notmatch '^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$') { throw 'Enter OWNER/REPO or a GitHub repository, tree, or blob URL.' }
     $script:api = 'repos/' + $Repository
 
     if (-not $Destination) { $Destination = Ask 'Destination folder in repo (example: reference-mods/name)' (Split-Path -Leaf $root) }
@@ -149,7 +153,8 @@ try {
     Write-Host ("Local files: {0}; total: {1:N1} MiB" -f $files.Count, (($files | Measure-Object Size -Sum).Sum / 1MB))
     Write-Host 'Existing paths are SKIPPED without comparing content. Nothing is deleted or overwritten.'
     Write-Host 'Remote branch, commit and tree metadata will be read; old file contents are not downloaded.'
-    if ((Read-Host 'Type UPLOAD to continue') -cne 'UPLOAD') { Write-Host 'Cancelled.'; exit 0 }
+    $confirmation = (Read-Host 'Press Enter or type UPLOAD to continue; type anything else to cancel').Trim()
+    if ($confirmation -and $confirmation -ine 'UPLOAD' -and $confirmation -ine 'UPLAOD') { Write-Host 'Cancelled.'; exit 0 }
 
     $uploaded = 0; $skipped = 0
     for ($offset = 0; $offset -lt $files.Count; $offset += $batchSize) {
