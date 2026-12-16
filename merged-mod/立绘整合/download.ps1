@@ -1,7 +1,7 @@
 # Windows PowerShell 5.1+; requires GitHub CLI signed in with repository access.
 # Each verified part is kept on the Desktop, so interrupted downloads can resume.
 $ErrorActionPreference = 'Stop'
-$expectedZip = '1EA76E37404AA440E8BA848D7990658C635000726FB9A6C85D68AEBB9B5A9A19'
+$expectedZip = 'AAA1BC41CC781559CEFE88FB5FB1E3C03897DC0EDE8289B7473CF02AC483F6E8'
 $blobs = @(
     '64b9b8eb2fd892fcd1538bcabf8d1e89e3e6e750',
     '08a1aba911b8dda4acc409c3b68b10587bae9cb7',
@@ -22,19 +22,21 @@ $blobs = @(
     '91ddeb0b5a16f3f490d811c195d3f85512e50b03',
     'c1d10e3d5909b60f20776a03e27823d19e972095',
     '49ab76c3ff32adfb57037113247223a53d310498',
-    '6a4cc095c32923405661333448f340de500ae041',
-    'b412cd796c9d111b34322b621c971c646dee9b34',
-    '959c1a8762738d4b254ac107b09381080995816d',
-    '6e28c94975aed640e2b6fa83a7376494bcf8aa42',
-    '8396216146b7846761f7b34ec0f6a3d9b469b9ba',
-    '48ad65783d84648699709071af390ca0a7bd0110',
-    '80e3ec062aa5b36975c582e553654ec9b01e7f1d',
-    'a1280c3d9716190ffa34361b382405c053855b55',
-    'e2b6f51f0c0d7b28e95f0b64258abc8871e8135c',
-    '9bc8a032e23ec814a68c1e5f32c424bccbdd1eba',
-    'ccbf783bfaca836b0064ceed7a407df51a8c0597',
-    '4fb19d83b6b37e3c21216c20cc712ca666936fdd',
-    '2f791b28f0e1794a0be6e281c3852eac0b8dc648'
+    '4e188e98b04ccbbf50a94aee242c1f663ce9a7d7',
+    '9d158797e9015eaaa25cf074febee0702360665c',
+    'e079746f4430c4cd7473ace1976451f14f45c8c1',
+    '71d5efbfda99b0b7d5fa9728037100c3bad45bae',
+    '7e98b7477f4a38303ade1587e6e4c1ae3b093202',
+    '35a55f1dba43b711192d0a61347eabf8563eb9c8',
+    '0143898c617e2f09b69d1099e44f67c744ba6d92',
+    '429b1eb2c9dc99fcde0fdcd84c3634e0ceb37e0f',
+    '3b29603852faf01586e7b9fd3aa2551d1c9b3d02',
+    '9f961cecf3fbb9b469d6bf100c3b1ab7f70423f6',
+    'fce289d96a5948c0ba402e0fdb2849d667767c5a',
+    '63dbe56eae2080464a77cb0b3d727b3a0c5b5bc7',
+    '4182bccf884ee4f5274e27ae5891be1e3055697c',
+    'cd06c83be394cdf4217275884b61d80624c7aac1',
+    '0ab32739fbde8d05b423b894abe0694a2fd00f47'
 )
 $hashes = @(
     '7c94f6c2a954068e3b2bc4563ac89d12a2d567ce1fbaf64d6cc1d56a6495fb72',
@@ -56,19 +58,21 @@ $hashes = @(
     'adf31204eded4f663ce4533d6fea7e5b249e50a33142737fb2e5ea9e14786003',
     '7d6c4d86770286cde5fe71334a4e319658226cdbc9598faecd1a15c3de9c08f2',
     'e75eaef5f821cb049fc889534e126ede8042f233f98cbe8a2aeef21a3c695d59',
-    '6805c52a819c56173df6c214f24f6fef2c25c27621f61eb4c8124ee353f18b94',
-    'c0185b1272130720bbd6c5c48adee8aff2db3ab042eee99bb59cd11101a5dd6c',
-    '536724a3828bdedc610478eba98d25c4bf865cf7762b601333f28e6e2f01421b',
-    'd4a1aae4db720bb503dd601581b13468f5f81024c9ecab93e8112e605f542964',
-    '53d0157f092de55f4f36e1b30a34032d24024835040e506ec7172f373f37f8c2',
-    '0f6322daeb69f5da36805b489cf5bb79ea91a5a0572410b5bb5b51be2ba9b33a',
-    '7550960ee4402ec7a6bea238b594d7f70cc3ddf3c25273b47bdef5ca97070ce8',
-    '3daf7dd2ce7c231d2c15d047144cdd93f51551d4835e4d1153df6c676be076a0',
-    '92d022ced05742a5301ccddb9ccc1ad08850db67babae28de0f75eb8e6bf2860',
-    '8705348ceacacd4778a35a46cd962b1253a1bb1d9ecada530d176f95f473b1ca',
-    '21acc316baeb59d3da8fa5fbb42d06279e0d13005f00bde8cd4028bfc9f45dbd',
-    '8f29390934995bd7bc6988856a30db44cbd8c86f19c33f98ce67d36d37f69ce1',
-    'b23f95ec224a7965d4a43ed6a92333cf7a082bd9ac0d678f1160a5412c0dec1f'
+    '21bd70a844973d2fd222076271a3c373416dcf21373d59270db71fb13380f5bb',
+    'fcbbf2d4155e9b56ac878bd85f2fef3c304dc3456e3deb63a2b0a8c7dfac3a5d',
+    '394e9f6dec3cb3a2c57f8e1404be35d73c3ff29d37062497a3f9cb7845bcb8c6',
+    '539edbee92c8c7ca8f757b445363bbaa19d6daf577939fca4d68bc4f39bf09c3',
+    '2e5c434c5b903e2c5807822d9e2c8ab0b5369840d5cefe6c92b6a309611eb7d2',
+    '903ffbc37192b6106324d8974abddd4339a32ec905c1c38d4fc6adab95a72ad3',
+    'f6e28accc777383be1e4ea9813846f6d9970776f58e97c934ac6a0d632ecb0c1',
+    '225ac47556aed15fa3063e4b3e0fa75e72c80a70c784ea149984b9036665fb5f',
+    'b251aa5c9b35b3443b31475bd33b51d84ba9e769bd110e81ac9b98febad70330',
+    '680b6e23e6b7363f89bb7029ef39868e480bfad9e4a593573ddc3d2f0afd1145',
+    'b899d5a41f54454f2d74b01ed5892705b40df4dcddbf14ab52605c9e3fdd6c01',
+    '7f32d3447315d7dbd19b096cddcf85bd603398658e8de2fc74f4b31bb91fd83c',
+    '66d72d47c4fc774f5288c60939867f6d200b9f24eeec2252cabf7a7c736e30f6',
+    '09e698fb4e4520ebcc67b8c122f0e05ac9ca338a42c8e2a8b63757d1a69c6c97',
+    '18eee01a52a6590fc898e55eae933dfdd07cd14fcd5c0bce42a79a00834457f4'
 )
 $gh = Get-Command gh -CommandType Application -ErrorAction SilentlyContinue
 if (-not $gh) { throw 'GitHub CLI (gh) is required. Install it and sign in to an account with repository access.' }
@@ -81,13 +85,13 @@ $cache = Join-Path $desktop 'portrait-collection-download-parts'
 if (Test-Path -LiteralPath $target) { throw 'portrait-collection.zip already exists on the Desktop. Move or rename it first.' }
 [void][System.IO.Directory]::CreateDirectory($cache)
 
-for ($i = 1; $i -le 32; $i++) {
+for ($i = 1; $i -le 34; $i++) {
     $name = 'portrait-collection.zip.part{0:D2}' -f $i
     $part = Join-Path $cache $name
     $expectedHash = $hashes[$i - 1]
     if (Test-Path -LiteralPath $part) {
         if ((Get-FileHash -LiteralPath $part -Algorithm SHA256).Hash -eq $expectedHash) {
-            Write-Host "Part $i of 32 already verified; skipping."
+            Write-Host "Part $i of 34 already verified; skipping."
             continue
         }
         # Preserve unexpected files instead of silently overwriting them.
@@ -100,7 +104,7 @@ for ($i = 1; $i -le 32; $i++) {
         $temp = $part + '.tmp-' + [guid]::NewGuid().ToString('N')
         $process = $null
         try {
-            Write-Host "Downloading part $i of 32 (attempt $attempt of 4)..."
+            Write-Host "Downloading part $i of 34 (attempt $attempt of 4)..."
             $endpoint = 'repos/GT-not-GD/yunlan-xianyuan/git/blobs/' + $blobs[$i - 1]
             $info = New-Object System.Diagnostics.ProcessStartInfo
             $info.FileName = $gh.Source
@@ -118,7 +122,7 @@ for ($i = 1; $i -le 32; $i++) {
             $stderrText = $stderrTask.GetAwaiter().GetResult()
             if ($process.ExitCode -ne 0) { throw "GitHub CLI failed: $stderrText" }
             $bytes = [Convert]::FromBase64String($encoded)
-            $expectedSize = if ($i -lt 32) { 25165824 } else { 21170334 }
+            $expectedSize = if ($i -lt 34) { 25165824 } else { 4875845 }
             if ($bytes.Length -ne $expectedSize) { throw 'Unexpected part size.' }
             [System.IO.File]::WriteAllBytes($temp, $bytes)
             if ((Get-FileHash -LiteralPath $temp -Algorithm SHA256).Hash -ne $expectedHash) { throw 'Part checksum mismatch.' }
@@ -143,7 +147,7 @@ $partial = Join-Path $cache ('join-' + [guid]::NewGuid().ToString('N') + '.tmp')
 try {
     $output = [System.IO.File]::Open($partial, [System.IO.FileMode]::CreateNew, [System.IO.FileAccess]::Write, [System.IO.FileShare]::None)
     try {
-        for ($i = 1; $i -le 32; $i++) {
+        for ($i = 1; $i -le 34; $i++) {
             $part = Join-Path $cache ('portrait-collection.zip.part{0:D2}' -f $i)
             $inputFile = [System.IO.File]::OpenRead($part)
             try { $inputFile.CopyTo($output) } finally { $inputFile.Dispose() }
