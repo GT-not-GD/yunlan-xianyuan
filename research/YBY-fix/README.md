@@ -554,3 +554,9 @@ round-19 初版（078f2ab9）建在 18b/原版谱系（id 字符串 `Y83Nsc`）�
 运行的版本）。round-19/19b 的构建与验证记录保留于上文备查，PR #85 已关闭。
 修①（萧炎 ReplaceSprite）与修②（Fatury）不受影响，保持已修状态。
 
+## Round 21 — 日志降噪版（2026-12-04）
+
+见 [`../YBY-quiet/`](../YBY-quiet/)：seven 基底上静音58 个调试 Msg 调用点
+（`call`→`pop+nop*4` 原地替换，语义等价），保留全部 Warning/Error ＋
+8 条里程碑行。机器验证419 方法反汇编一致、diff 174B。Find 行为＝seven（无补丁）。
+
