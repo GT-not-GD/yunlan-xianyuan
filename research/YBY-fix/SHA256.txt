@@ -1,0 +1,11 @@
+SHA-256 / 本目录文件哈希:
+
+MOD_Y83Nsc.dll (round-19 fixed, install this)  078f2ab9b6b33d5a5e67a3e2415e2d901df0d86223f6a84ee55c23e034ba6306
+  round-18b (previous fixed, portrait baseline)  bc8cad4e9fbc2c0712cd37bc573f3ed1124cd28e58a67287d973e2629bb3c6cf
+  original unpatched (reference)                3e9b501360fe8c88e03ec999f229085ec21b7c6edde27d2477d1b809de7fa9e5
+
+round-19 change vs round-18b: PersistentNpc.Find only (123 bytes),
+file size unchanged 176128. See README.md Round 19.
+
+Verify on Windows / Windows 下校验:
+Get-FileHash .\MOD_Y83Nsc.dll -Algorithm SHA256

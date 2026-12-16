@@ -459,3 +459,61 @@ r11↔r15 全字节 diff＝**仅 Ensure＋Validate 两区**（无意外改动）
 - **最终 dll ＝ orig ＋ 仅 Framing 切**（sha256 bc8cad4e…，commit a379a40）：不闪退、她完整可见、世界/副本立绘与对话正常、机缘齐全。
 - **排除法总表**：Validate 无罪（17a）；尾 ret@12441＝启动闪退凶手（18a 单字节判决）；Tick 三 bypass（leave 目标改 0 强制三 call）＝CreateLuck/CreateSkillData NRE 凶手（18b 撤除后清零）。
 - 验收三件套（①不闪退 ②她完整可见 ③世界＋副本立绘正常）＋对话＋机缘 全过 → 收官。
+
+---
+
+## Round 19 — PersistentNpc.Find 竞态：Collection was modified（2026-12-16）
+
+**症状（Latest-44，49 份日志中出现 1 次）**：
+
+```
+[ERROR] [YBY] NPC integration: ... System.InvalidOperationException:
+        Collection was modified; enumeration operation may not execute.
+  at Dictionary`2+Enumerator[TKey,TValue].MoveNext ()
+  at YaoBingYun.PersistentNpc.Find (WorldUnitBase player) [0x000c7]
+  at YaoBingYun.PersistentNpc.Tick () [0x000ca]
+```
+
+**根因（静态分析）**：`Find` 直查失败后进入一次性扫描——foreach 遍历
+`WorldUnitMgr.allUnit`（共享字典），`MoveNext` 期间字典被改（并发/回调
+重入，日志时间点与 Fatury 后台构建窗口重叠）。异常被 Tick 的
+`NPC integration` catch 接住 → 打 ERROR 行 + **当次 Find 作废**；且
+原版把 `searched=true` 置位在扫描**之前**，一次竞态 = 本会话永久不再
+扫描（id 直查一旦失效她就再也找不到）。
+
+**round-19 补丁（仅 PersistentNpc.Find，123 B，region 0xE0 不变）**：
+
+1. **删一次性门禁**：原 `ldsfld searched; brfalse; ldnull; ret` ＋
+   `ldc.i4.1; stsfld searched`（15 B）→ 语义改为「直查失败就重扫」，
+   竞态后下一 Tick 自动重试（`searched` 只剩 EndSession 复位，无害）；
+2. **扫描段包 try/catch**：`try [IL_0060, IL_00C1)`（get_allUnit →
+   枚举 → 找到写回 → 穷尽 ret），`catch System.InvalidOperationException`
+   （token 0x010000D5）→ handler `pop; ldnull; ret`（catch 入口栈上是
+   异常对象，须先 pop）——异常不再抛到调用方，**零 ERROR 行**，行为
+   等价「本次未找到」；
+3. 直查段 `stloc.0; ldloc.0; ...; ldloc.0` → `dup; ...`（省 2 B 腾出
+   EH 空间；返回值语义不变）；`get_world/get_unit` 两个单例 getter
+   留在 try 外（不可能抛，且给空栈分支当落点）；
+4. tiny EH 段 16 B 塞进 region 尾部空隙（header flags 0x3013→0x301B
+   ＝ +MoreSects，codesize 0xD1→0xC4，段尾 0xD0+16=0xE0 正好）。
+
+**验证（机器全过）**：dncil 回读 EH/指令全对；分支合法性（无从外部
+跳入 try/handler）；栈模拟（直查命中/未命中/扫描穷尽/扫描命中/handler
+五条路径全部平衡）；Tick 及其余 176116 B 逐字节不变；region 0xE0 不变。
+
+- round-19 sha256：`078f2ab9b6b33d5a5e67a3e2415e2d901df0d86223f6a84ee55c23e034ba6306`
+- 对 round-18b 差异：123 B，全部在 Find region 内
+
+**验收**：跑图+副本后日志中 `NPC integration` / `Collection was modified`
+= 0；她照常生成、立绘/机缘与 18b 一致（其余代码零改动）。
+
+## 安装（round-19）
+
+1. 关闭游戏。
+2. 解压 `MOD_Y83Nsc.zip`，在解压目录打开 PowerShell：
+   `powershell -NoProfile -ExecutionPolicy Bypass -File .\install.ps1`
+   （或手动：校验 `MOD_Y83Nsc.dll` 哈希＝078f2ab9… 后覆盖
+   `ModExportData\【仙逆】姚冰云·寒凤仙姿\ModCode\dll\MOD_Y83Nsc.dll`；
+   旧文件自动备份为 `MOD_Y83Nsc.dll.before-fix.bak`）
+3. 完全重启游戏测试。
+
