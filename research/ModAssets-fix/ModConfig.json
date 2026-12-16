@@ -1,0 +1,175 @@
+[
+    {
+        "id": 1,
+        "name": "mod_dfst_name_1",
+        "description": "mod_dfst_desc_1",
+        "tip": "mod_dfst_tip_1",
+        "icon": "suodi",
+        "mp_cost": {
+            "value": 1
+        },
+        "use_in_map": true,
+        "use_in_battle": false,
+        "skills": [],
+        "effects": [],
+        "details": ["mod_dfst_detail_1_1"],
+        "cd": {
+            "value": 0
+        },
+        "range": {
+            "value": 0
+        },
+        "duration": {
+            "value": 0
+        },
+        "grade_factor": 10,
+        "step_factor": 0.2,
+        "steps_per_move": "&mod_dfst_sdcc_move",
+        "distance_no_confirm": 30,
+        "distance_no_trail": 200,
+        "custom_conf": [
+            {
+                "name": "DistanceNoConfirm",
+                "desc": "mod_dfst_conf_1_1"
+            },
+            {
+                "name": "DistanceNoTrail",
+                "desc": "mod_dfst_conf_1_2"
+            }
+        ]
+    },
+    {
+        "id": 2,
+        "name": "mod_dfst_name_2",
+        "description": "mod_dfst_desc_2",
+        "tip": "mod_dfst_tip_2",
+        "icon": "zongdi",
+        "mp_cost": {
+            "value": 1
+        },
+        "use_in_map": true,
+        "use_in_battle": false,
+        "skills": [],
+        "effects": [],
+        "cd": {
+            "value": 0
+        },
+        "range": {
+            "value": 0
+        },
+        "duration": {
+            "value": 0
+        },
+        "grade_factor": 10,
+        "step_factor": 0.2,
+        "distance_no_confirm": 30,
+        "player_move_speed": 10,
+        "custom_conf": [
+            {
+                "name": "DistanceNoConfirm",
+                "desc": "mod_dfst_conf_2_1"
+            }
+        ]
+    },
+    {
+        "id": 3,
+        "name": "mod_dfst_name_3",
+        "description": "mod_dfst_desc_3",
+        "tip": "mod_dfst_tip_3",
+        "icon": "suodi",
+        "mp_cost":{
+            "key": "&mod_dfst_mp_3"
+        },
+        "use_in_map": false,
+        "use_in_battle": true,
+        "skills": [],
+        "effects": [],
+        "details": ["mod_dfst_detail_3_1"],
+        "cd": {
+            "key": "&mod_dfst_cd_3"
+        },
+        "range": {
+            "value": 0
+        },
+        "duration": {
+            "key": "&mod_dfst_duration_3"
+        }
+    },
+    {
+        "id": 4,
+        "name": "mod_dfst_name_4",
+        "description": "mod_dfst_desc_4",
+        "tip": "mod_dfst_tip_4",
+        "icon": "hufeng",
+        "mp_cost": {
+            "key": "&mod_dfst_mp_4"
+        },
+        "use_in_map": false,
+        "use_in_battle": true,
+        "skills": [1290064111, 1290007584, 1290053113],
+        "effects": [],
+        "cd": {
+            "key": "&mod_dfst_cd_4"
+        },
+        "range": {
+            "key": "&mod_dfst_range_4"
+        },
+        "duration": {
+            "key": "&mod_dfst_duration_4"
+        }
+    },
+    {
+        "id": 5,
+        "name": "mod_dfst_name_5",
+        "description": "mod_dfst_desc_5",
+        "tip": "mod_dfst_tip_5",
+        "icon": "fatian",
+        "mp_cost": {
+            "key": "&mod_dfst_mp_5"
+        },
+        "use_in_map": false,
+        "use_in_battle": true,
+        "skills": [],
+        "effects": [1290129051, 1290129052, 1290129053, 1290129054, 1290129055],
+        "details": ["mod_dfst_detail_5_6"],
+        "cd": {
+            "key": "&mod_dfst_cd_5"
+        },
+        "range": {
+            "value": 0
+        },
+        "duration": {
+            "key": "&mod_dfst_duration_5"
+        },
+        "size": "&mod_dfst_size_5",
+        "att_inc_rate": "&mod_dfst_att_inc_5",
+        "def_inc_rate": "&mod_dfst_def_inc_5",
+        "speed_dec_rate": "&mod_dfst_spd_dec_5",
+        "range_inc_rate": "&mod_dfst_range_inc_5"
+    },
+    {
+        "id": 6,
+        "name": "mod_dfst_name_6",
+        "description": "mod_dfst_desc_6",
+        "tip": "mod_dfst_tip_6",
+        "icon": "xiuli",
+        "mp_cost": {
+            "key": "&mod_dfst_mp_6"
+        },
+        "use_in_map": false,
+        "use_in_battle": true,
+        "skills": [],
+        "effects": [],
+        "details": ["mod_dfst_detail_6_1"],
+        "cd": {
+            "key": "&mod_dfst_cd_6"
+        },
+        "range": {
+            "key": "&mod_dfst_range_6"
+        },
+        "duration": {
+            "key": "&mod_dfst_duration_6"
+        },
+        "force_damage_rate": "&mod_dfst_dmg_rate_6"
+    }
+]
