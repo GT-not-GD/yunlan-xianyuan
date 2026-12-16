@@ -439,3 +439,13 @@ r11↔r15 全字节 diff＝**仅 Ensure＋Validate 两区**（无意外改动）
 - **Latest-38 功能链**：`NPC_CREATED id=hR9dW9 name=姚冰云` → `NATIVE_PORTRAIT_PREFLIGHT_PASS ×2 (nativeDrawingCount=1)` → `NATIVE_PORTRAIT_ON body=971026300` ✅；随后 `NATIVE_PORTRAIT_ORIGINAL_RESTORED body=58011`（workshop 关闭流程）＋ re-init 循环正常。
 - **已知非致命错误**：`CreateLuck` Harmony NRE ×3（补丁内异常被 Harmony 捕获）、`NPC integration` NRE（round-11 起有 catch，日志记录后继续）。
 - **待目测验收**：①大地图她完整可见 ②世界/副本立绘正常 ③旧症状（空白/黑块/跑位）不复发。
+
+## Round-18b（撤三 bypass，治 CreateLuck/CreateSkillData NRE）
+
+- **18a 遗留错误（Latest-40，r11/原版均无＝18a 新引入）**：
+  1. `CreateLuck` Harmony 补丁 NRE ×3（NPC 创建瞬间，bornLucks=3 对应 3 次）；
+  2. `[YBY] NPC integration: MartialTool.CreateSkillData NRE`——`YaoSkillRegistry.Ensure` 调游戏 `CreateSkillData(baseID,grade)` 抛 NRE，`PersistentNpc.Tick` 每 30s 重试刷屏。
+- **嫌疑范围**：18a＝orig＋{Framing 切、Tick 三 bypass}；orig 无错 → 凶手必居其二。
+- **三 bypass 真身**（Tick RVA 0xcc70，IL_00A4/IL_00BC/IL_0145）：`leave` 目标由原版远跳（0x2F7 等）改为 0＝**强制执行三个本被条件跳过的 call**（`0A0000AB`／`0600008B`／`0A000109`）——r11 为「Ensure 切除后创建链」所加，**活 Ensure 下 Ready 正常置位、大概率已多余**。
+- **本版＝orig ＋ 仅 Framing 切**（与 18a 的唯一差异＝三个 bypass 站点）。
+- **判读**：错误消失 → bypass 是凶手，18b 转三项目测；错误仍在 → Framing 切是凶手，再切一刀。
