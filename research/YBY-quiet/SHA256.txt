@@ -1,0 +1,13 @@
+SHA-256 / 本目录文件哈希:
+
+MOD_Y83Nsc.dll (round-21 quiet build, install this)
+  40ae851b9e1ccbd6bba76cf4303601ae3fbf1af61648af3cf6fc179442330482
+  base = pack seven bb50232db78745ec... + 58 debug Msg sites silenced
+  (call MelonLogger.Msg -> pop+nop*4 in place; stack/branches/EH unchanged)
+
+revert to verbose seven: see ../YBY-revert/ (bb50232d...)
+
+install.ps1
+  3fa1cbcdc8e3f9dd15551742f91ef93e3e714f2caaa837bedeacb616f8ad4edf
+
+Verify: Get-FileHash .\MOD_Y83Nsc.dll -Algorithm SHA256

@@ -1,0 +1,7 @@
+SHA-256 / 本目录文件哈希 (source: main reference-mods sigma v1.9 zip
+d821c21dfc256c7d463f297d4953a4cc1df8f3251af9b2a55fb357141c6b6997,
+its only content change vs old reference is BasisGrowthExp.json):
+
+  BasisGrowthExp.json (v1.9): e7c17cfdadc023d9873ad712bb57a5cd32093fd888c0e5a22e69e868e94df0ac
+  install.ps1:                c74a8992d1b8e78382b510c296cb188844b4273adee015c8ad30c9d65fe1032f
+  README.md:                  5692dd212464ad9739a713c2e65282a9d4eeb1b4b7cd608006d837bc5c6d7f5d

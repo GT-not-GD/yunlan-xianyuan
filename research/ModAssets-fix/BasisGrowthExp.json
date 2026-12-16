@@ -1,0 +1,557 @@
+[
+    {
+        "id": 1,
+        "basis_type_id": 1,
+        "min_require": 0,
+        "exp_gain_multiplier": 1,
+        "exp": 1000,
+        "born_luck_base_value": 25
+    },
+    {
+        "id": 2,
+        "basis_type_id": 1,
+        "min_require": 50,
+        "exp_gain_multiplier": 1,
+        "exp": 3000,
+        "born_luck_base_value": 25
+    },
+    {
+        "id": 3,
+        "basis_type_id": 1,
+        "min_require": 150,
+        "exp_gain_multiplier": 1,
+        "exp": 6000,
+        "born_luck_base_value": 25
+    },
+    {
+        "id": 4,
+        "basis_type_id": 1,
+        "min_require": 350,
+        "exp_gain_multiplier": 1,
+        "exp": 10000,
+        "born_luck_base_value": 25
+    },
+    {
+        "id": 5,
+        "basis_type_id": 1,
+        "min_require": 650,
+        "exp_gain_multiplier": 1,
+        "exp": 30000,
+        "born_luck_base_value": 25
+    },
+    {
+        "id": 6,
+        "basis_type_id": 2,
+        "min_require": 0,
+        "exp_gain_multiplier": 1,
+        "exp": 1000,
+        "born_luck_base_value": 25
+    },
+    {
+        "id": 7,
+        "basis_type_id": 2,
+        "min_require": 50,
+        "exp_gain_multiplier": 1,
+        "exp": 3000,
+        "born_luck_base_value": 25
+    },
+    {
+        "id": 8,
+        "basis_type_id": 2,
+        "min_require": 150,
+        "exp_gain_multiplier": 1,
+        "exp": 6000,
+        "born_luck_base_value": 25
+    },
+    {
+        "id": 9,
+        "basis_type_id": 2,
+        "min_require": 350,
+        "exp_gain_multiplier": 1,
+        "exp": 10000,
+        "born_luck_base_value": 25
+    },
+    {
+        "id": 10,
+        "basis_type_id": 2,
+        "min_require": 650,
+        "exp_gain_multiplier": 1,
+        "exp": 30000,
+        "born_luck_base_value": 25
+    },
+    {
+        "id": 11,
+        "basis_type_id": 3,
+        "min_require": 0,
+        "exp_gain_multiplier": 1,
+        "exp": 1000,
+        "born_luck_base_value": 25
+    },
+    {
+        "id": 12,
+        "basis_type_id": 3,
+        "min_require": 50,
+        "exp_gain_multiplier": 1,
+        "exp": 3000,
+        "born_luck_base_value": 25
+    },
+    {
+        "id": 13,
+        "basis_type_id": 3,
+        "min_require": 150,
+        "exp_gain_multiplier": 1,
+        "exp": 6000,
+        "born_luck_base_value": 25
+    },
+    {
+        "id": 14,
+        "basis_type_id": 3,
+        "min_require": 350,
+        "exp_gain_multiplier": 1,
+        "exp": 10000,
+        "born_luck_base_value": 25
+    },
+    {
+        "id": 15,
+        "basis_type_id": 3,
+        "min_require": 650,
+        "exp_gain_multiplier": 1,
+        "exp": 30000,
+        "born_luck_base_value": 25
+    },
+    {
+        "id": 16,
+        "basis_type_id": 4,
+        "min_require": 0,
+        "exp_gain_multiplier": 1,
+        "exp": 1000,
+        "born_luck_base_value": 25
+    },
+    {
+        "id": 17,
+        "basis_type_id": 4,
+        "min_require": 50,
+        "exp_gain_multiplier": 1,
+        "exp": 3000,
+        "born_luck_base_value": 25
+    },
+    {
+        "id": 18,
+        "basis_type_id": 4,
+        "min_require": 150,
+        "exp_gain_multiplier": 1,
+        "exp": 6000,
+        "born_luck_base_value": 25
+    },
+    {
+        "id": 19,
+        "basis_type_id": 4,
+        "min_require": 350,
+        "exp_gain_multiplier": 1,
+        "exp": 10000,
+        "born_luck_base_value": 25
+    },
+    {
+        "id": 20,
+        "basis_type_id": 4,
+        "min_require": 650,
+        "exp_gain_multiplier": 1,
+        "exp": 30000,
+        "born_luck_base_value": 25
+    },
+    {
+        "id": 21,
+        "basis_type_id": 5,
+        "min_require": 0,
+        "exp_gain_multiplier": 1,
+        "exp": 1000,
+        "born_luck_base_value": 25
+    },
+    {
+        "id": 22,
+        "basis_type_id": 5,
+        "min_require": 50,
+        "exp_gain_multiplier": 1,
+        "exp": 3000,
+        "born_luck_base_value": 25
+    },
+    {
+        "id": 23,
+        "basis_type_id": 5,
+        "min_require": 150,
+        "exp_gain_multiplier": 1,
+        "exp": 6000,
+        "born_luck_base_value": 25
+    },
+    {
+        "id": 24,
+        "basis_type_id": 5,
+        "min_require": 350,
+        "exp_gain_multiplier": 1,
+        "exp": 10000,
+        "born_luck_base_value": 25
+    },
+    {
+        "id": 25,
+        "basis_type_id": 5,
+        "min_require": 650,
+        "exp_gain_multiplier": 1,
+        "exp": 30000,
+        "born_luck_base_value": 25
+    },
+    {
+        "id": 26,
+        "basis_type_id": 6,
+        "min_require": 0,
+        "exp_gain_multiplier": 1,
+        "exp": 1000,
+        "born_luck_base_value": 25
+    },
+    {
+        "id": 27,
+        "basis_type_id": 6,
+        "min_require": 50,
+        "exp_gain_multiplier": 1,
+        "exp": 3000,
+        "born_luck_base_value": 25
+    },
+    {
+        "id": 28,
+        "basis_type_id": 6,
+        "min_require": 150,
+        "exp_gain_multiplier": 1,
+        "exp": 6000,
+        "born_luck_base_value": 25
+    },
+    {
+        "id": 29,
+        "basis_type_id": 6,
+        "min_require": 350,
+        "exp_gain_multiplier": 1,
+        "exp": 10000,
+        "born_luck_base_value": 25
+    },
+    {
+        "id": 30,
+        "basis_type_id": 6,
+        "min_require": 650,
+        "exp_gain_multiplier": 1,
+        "exp": 30000,
+        "born_luck_base_value": 25
+    },
+    {
+        "id": 31,
+        "basis_type_id": 7,
+        "min_require": 0,
+        "exp_gain_multiplier": 1,
+        "exp": 1000,
+        "born_luck_base_value": 25
+    },
+    {
+        "id": 32,
+        "basis_type_id": 7,
+        "min_require": 50,
+        "exp_gain_multiplier": 1,
+        "exp": 3000,
+        "born_luck_base_value": 25
+    },
+    {
+        "id": 33,
+        "basis_type_id": 7,
+        "min_require": 150,
+        "exp_gain_multiplier": 1,
+        "exp": 6000,
+        "born_luck_base_value": 25
+    },
+    {
+        "id": 34,
+        "basis_type_id": 7,
+        "min_require": 350,
+        "exp_gain_multiplier": 1,
+        "exp": 10000,
+        "born_luck_base_value": 25
+    },
+    {
+        "id": 35,
+        "basis_type_id": 7,
+        "min_require": 650,
+        "exp_gain_multiplier": 1,
+        "exp": 30000,
+        "born_luck_base_value": 25
+    },
+    {
+        "id": 36,
+        "basis_type_id": 8,
+        "min_require": 0,
+        "exp_gain_multiplier": 1,
+        "exp": 1000,
+        "born_luck_base_value": 25
+    },
+    {
+        "id": 37,
+        "basis_type_id": 8,
+        "min_require": 50,
+        "exp_gain_multiplier": 1,
+        "exp": 3000,
+        "born_luck_base_value": 25
+    },
+    {
+        "id": 38,
+        "basis_type_id": 8,
+        "min_require": 150,
+        "exp_gain_multiplier": 1,
+        "exp": 6000,
+        "born_luck_base_value": 25
+    },
+    {
+        "id": 39,
+        "basis_type_id": 8,
+        "min_require": 350,
+        "exp_gain_multiplier": 1,
+        "exp": 10000,
+        "born_luck_base_value": 25
+    },
+    {
+        "id": 40,
+        "basis_type_id": 8,
+        "min_require": 650,
+        "exp_gain_multiplier": 1,
+        "exp": 30000,
+        "born_luck_base_value": 25
+    },
+    {
+        "id": 41,
+        "basis_type_id": 9,
+        "min_require": 0,
+        "exp_gain_multiplier": 1,
+        "exp": 1000,
+        "born_luck_base_value": 25
+    },
+    {
+        "id": 42,
+        "basis_type_id": 9,
+        "min_require": 50,
+        "exp_gain_multiplier": 1,
+        "exp": 3000,
+        "born_luck_base_value": 25
+    },
+    {
+        "id": 43,
+        "basis_type_id": 9,
+        "min_require": 150,
+        "exp_gain_multiplier": 1,
+        "exp": 6000,
+        "born_luck_base_value": 25
+    },
+    {
+        "id": 44,
+        "basis_type_id": 9,
+        "min_require": 350,
+        "exp_gain_multiplier": 1,
+        "exp": 10000,
+        "born_luck_base_value": 25
+    },
+    {
+        "id": 45,
+        "basis_type_id": 9,
+        "min_require": 650,
+        "exp_gain_multiplier": 1,
+        "exp": 30000,
+        "born_luck_base_value": 25
+    },
+    {
+        "id": 46,
+        "basis_type_id": 10,
+        "min_require": 0,
+        "exp_gain_multiplier": 1,
+        "exp": 1000,
+        "born_luck_base_value": 25
+    },
+    {
+        "id": 47,
+        "basis_type_id": 10,
+        "min_require": 50,
+        "exp_gain_multiplier": 1,
+        "exp": 3000,
+        "born_luck_base_value": 25
+    },
+    {
+        "id": 48,
+        "basis_type_id": 10,
+        "min_require": 150,
+        "exp_gain_multiplier": 1,
+        "exp": 6000,
+        "born_luck_base_value": 25
+    },
+    {
+        "id": 49,
+        "basis_type_id": 10,
+        "min_require": 350,
+        "exp_gain_multiplier": 1,
+        "exp": 10000,
+        "born_luck_base_value": 25
+    },
+    {
+        "id": 50,
+        "basis_type_id": 10,
+        "min_require": 650,
+        "exp_gain_multiplier": 1,
+        "exp": 30000,
+        "born_luck_base_value": 25
+    },
+    {
+        "id": 51,
+        "basis_type_id": 11,
+        "min_require": 0,
+        "exp_gain_multiplier": 1,
+        "exp": 1000,
+        "born_luck_base_value": 25
+    },
+    {
+        "id": 52,
+        "basis_type_id": 11,
+        "min_require": 50,
+        "exp_gain_multiplier": 1,
+        "exp": 3000,
+        "born_luck_base_value": 25
+    },
+    {
+        "id": 53,
+        "basis_type_id": 11,
+        "min_require": 150,
+        "exp_gain_multiplier": 1,
+        "exp": 6000,
+        "born_luck_base_value": 25
+    },
+    {
+        "id": 54,
+        "basis_type_id": 11,
+        "min_require": 350,
+        "exp_gain_multiplier": 1,
+        "exp": 10000,
+        "born_luck_base_value": 25
+    },
+    {
+        "id": 55,
+        "basis_type_id": 11,
+        "min_require": 650,
+        "exp_gain_multiplier": 1,
+        "exp": 30000,
+        "born_luck_base_value": 25
+    },
+    {
+        "id": 56,
+        "basis_type_id": 12,
+        "min_require": 0,
+        "exp_gain_multiplier": 1,
+        "exp": 1000,
+        "born_luck_base_value": 25
+    },
+    {
+        "id": 57,
+        "basis_type_id": 12,
+        "min_require": 50,
+        "exp_gain_multiplier": 1,
+        "exp": 3000,
+        "born_luck_base_value": 25
+    },
+    {
+        "id": 58,
+        "basis_type_id": 12,
+        "min_require": 150,
+        "exp_gain_multiplier": 1,
+        "exp": 6000,
+        "born_luck_base_value": 25
+    },
+    {
+        "id": 59,
+        "basis_type_id": 12,
+        "min_require": 350,
+        "exp_gain_multiplier": 1,
+        "exp": 10000,
+        "born_luck_base_value": 25
+    },
+    {
+        "id": 60,
+        "basis_type_id": 12,
+        "min_require": 650,
+        "exp_gain_multiplier": 1,
+        "exp": 30000,
+        "born_luck_base_value": 25
+    },
+    {
+        "id": 61,
+        "basis_type_id": 10000,
+        "min_require": 0,
+        "exp_gain_multiplier": 1,
+        "exp": 1000
+    },
+    {
+        "id": 62,
+        "basis_type_id": 10000,
+        "min_require": 100,
+        "exp_gain_multiplier": 1,
+        "exp": 3000
+    },
+    {
+        "id": 63,
+        "basis_type_id": 10000,
+        "min_require": 300,
+        "exp_gain_multiplier": 1,
+        "exp": 6000
+    },
+    {
+        "id": 64,
+        "basis_type_id": 10000,
+        "min_require": 1000,
+        "exp_gain_multiplier": 1,
+        "exp": 10000
+    },
+    {
+        "id": 65,
+        "basis_type_id": 10000,
+        "min_require": 3000,
+        "exp_gain_multiplier": 1,
+        "exp": 30000
+    },
+    {
+        "id": 66,
+        "basis_type_id": 81001,
+        "min_require": 0,
+        "exp_gain_multiplier": 1,
+        "exp": 0,
+        "born_luck_base_value": 15
+    },
+    {
+        "id": 67,
+        "basis_type_id": 82001,
+        "min_require": 0,
+        "exp_gain_multiplier": 1,
+        "exp": 0,
+        "born_luck_base_value": 1
+    },
+    {
+        "id": 68,
+        "basis_type_id": 83001,
+        "min_require": 0,
+        "exp_gain_multiplier": 1,
+        "exp": 0,
+        "born_luck_base_value": 5
+    },
+    {
+        "id": 69,
+        "basis_type_id": 84001,
+        "min_require": 0,
+        "exp_gain_multiplier": 1,
+        "exp": 0,
+        "born_luck_base_value": 1
+    },
+    {
+        "id": 70,
+        "basis_type_id": 85001,
+        "min_require": 0,
+        "exp_gain_multiplier": 1,
+        "exp": 0,
+        "born_luck_base_value": 1
+    }
+]

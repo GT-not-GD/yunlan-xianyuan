@@ -459,3 +459,104 @@ r11↔r15 全字节 diff＝**仅 Ensure＋Validate 两区**（无意外改动）
 - **最终 dll ＝ orig ＋ 仅 Framing 切**（sha256 bc8cad4e…，commit a379a40）：不闪退、她完整可见、世界/副本立绘与对话正常、机缘齐全。
 - **排除法总表**：Validate 无罪（17a）；尾 ret@12441＝启动闪退凶手（18a 单字节判决）；Tick 三 bypass（leave 目标改 0 强制三 call）＝CreateLuck/CreateSkillData NRE 凶手（18b 撤除后清零）。
 - 验收三件套（①不闪退 ②她完整可见 ③世界＋副本立绘正常）＋对话＋机缘 全过 → 收官。
+
+---
+
+## Round 19 — PersistentNpc.Find 竞态：Collection was modified（2026-12-16）
+
+**症状（Latest-44，49 份日志中出现 1 次）**：
+
+```
+[ERROR] [YBY] NPC integration: ... System.InvalidOperationException:
+        Collection was modified; enumeration operation may not execute.
+  at Dictionary`2+Enumerator[TKey,TValue].MoveNext ()
+  at YaoBingYun.PersistentNpc.Find (WorldUnitBase player) [0x000c7]
+  at YaoBingYun.PersistentNpc.Tick () [0x000ca]
+```
+
+**根因（静态分析）**：`Find` 直查失败后进入一次性扫描——foreach 遍历
+`WorldUnitMgr.allUnit`（共享字典），`MoveNext` 期间字典被改（并发/回调
+重入，日志时间点与 Fatury 后台构建窗口重叠）。异常被 Tick 的
+`NPC integration` catch 接住 → 打 ERROR 行 + **当次 Find 作废**；且
+原版把 `searched=true` 置位在扫描**之前**，一次竞态 = 本会话永久不再
+扫描（id 直查一旦失效她就再也找不到）。
+
+**round-19 补丁（仅 PersistentNpc.Find，123 B，region 0xE0 不变）**：
+
+1. **删一次性门禁**：原 `ldsfld searched; brfalse; ldnull; ret` ＋
+   `ldc.i4.1; stsfld searched`（15 B）→ 语义改为「直查失败就重扫」，
+   竞态后下一 Tick 自动重试（`searched` 只剩 EndSession 复位，无害）；
+2. **扫描段包 try/catch**：`try [IL_0060, IL_00C1)`（get_allUnit →
+   枚举 → 找到写回 → 穷尽 ret），`catch System.InvalidOperationException`
+   （token 0x010000D5）→ handler `pop; ldnull; ret`（catch 入口栈上是
+   异常对象，须先 pop）——异常不再抛到调用方，**零 ERROR 行**，行为
+   等价「本次未找到」；
+3. 直查段 `stloc.0; ldloc.0; ...; ldloc.0` → `dup; ...`（省 2 B 腾出
+   EH 空间；返回值语义不变）；`get_world/get_unit` 两个单例 getter
+   留在 try 外（不可能抛，且给空栈分支当落点）；
+4. tiny EH 段 16 B 塞进 region 尾部空隙（header flags 0x3013→0x301B
+   ＝ +MoreSects，codesize 0xD1→0xC4，段尾 0xD0+16=0xE0 正好）。
+
+**验证（机器全过）**：dncil 回读 EH/指令全对；分支合法性（无从外部
+跳入 try/handler）；栈模拟（直查命中/未命中/扫描穷尽/扫描命中/handler
+五条路径全部平衡）；Tick 及其余 176116 B 逐字节不变；region 0xE0 不变。
+
+- round-19 sha256：`078f2ab9b6b33d5a5e67a3e2415e2d901df0d86223f6a84ee55c23e034ba6306`
+- 对 round-18b 差异：123 B，全部在 Find region 内
+
+**验收**：跑图+副本后日志中 `NPC integration` / `Collection was modified`
+= 0；她照常生成、立绘/机缘与 18b 一致（其余代码零改动）。
+
+## 安装（round-19）
+
+1. 关闭游戏。
+2. 解压 `MOD_Y83Nsc.zip`，在解压目录打开 PowerShell：
+   `powershell -NoProfile -ExecutionPolicy Bypass -File .\install.ps1`
+   （或手动：校验 `MOD_Y83Nsc.dll` 哈希＝078f2ab9… 后覆盖
+   `ModExportData\【仙逆】姚冰云·寒凤仙姿\ModCode\dll\MOD_Y83Nsc.dll`；
+   旧文件自动备份为 `MOD_Y83Nsc.dll.before-fix.bak`）
+3. 完全重启游戏测试。
+
+## Round 19b — 基底纠正：必须用整合包 seven 版（Yc6DCu）（2026-12-04）
+
+**Latest-50 实测暴露基底错误**：`[YBY] WORKSHOP_INIT_FAILED
+DirectoryNotFoundException: Native mod root not found: Y83Nsc`——
+round-19 初版（078f2ab9）建在 18b/原版谱系（id 字符串 `Y83Nsc`）上，
+但用户游戏里实际运行的是**整合包内置的 seven 版 dll**：
+
+- 合并设计（`research/merge_yao.py`）：整合包 `soleID=Yc6DCu`，
+  包内 `ModCode/dll/MOD_Y83Nsc.dll` ＝ `research/compat/seven/` 的
+  **seven 构造**（＝原版＋Framing 入口 ret 切除 3B＋id 字符串
+  `Y83Nsc→Yc6DCu` 5B，共 8B 差异）；seven 的 Init 查
+  `GetModPathRoot("Yc6DCu")` → 定位整合包文件夹 → 候选
+  `ModAssets/YaoBingYun/Portrait/idle-000.png` 在包内确实存在（已验证）。
+- 装错基底后：r19 查 `Y83Nsc` → 独立仙逆模组的注册已不在（用户游戏
+  只剩整合包一份 dll，独立模组的 dll/文件夹已不在）→ 查找为空 →
+  Init 在 IL_002B 抛异常 → **YBY 整体未初始化**（抛点之前零副作用）。
+
+**round-19b ＝ 同一 Find 补丁施加于 seven 基底**：
+- sha256 `a0b2704a62f1fd0dfaad87d64278c640e8a03899196ee907bc955bfe18a64bc8`
+- 保留 id `Yc6DCu`、Framing 切除；仅 Find region 变化 123 B；
+  EH/分支合法性/栈模拟/Tick 不变 全部复验通过。
+- 安装脚本识别 five 种已知构建（含 wrong-base 078f2ab9 提示）。
+
+**验收**：日志 `[YBY] WORKSHOP_READY ... root=...立绘整合...\ModAssets\YaoBingYun`
+（不再是 INIT_FAILED）＋ NPC/立绘/机缘照旧 ＋ `Collection was modified`=0。
+
+**教训**：改 dll 前先确认游戏内实际安装的是哪一份（哈希对照 compat/ 与
+合并脚本输入），多副本共存时「先加载者生效」。
+
+## Round 20 — 放弃修③，回退到整合包 seven 原版（2026-12-04）
+
+用户决定：Find 竞态错误实际很少出现，**放弃本轮修复（round-19/19b）**。
+回退工具见 [`../YBY-revert/`](../YBY-revert/)：`revert.ps1` 一键把游戏内
+`MOD_Y83Nsc.dll` 恢复为整合包 seven 构造（`bb50232d…`，即修③之前实际
+运行的版本）。round-19/19b 的构建与验证记录保留于上文备查，PR #85 已关闭。
+修①（萧炎 ReplaceSprite）与修②（Fatury）不受影响，保持已修状态。
+
+## Round 21 — 日志降噪版（2026-12-04）
+
+见 [`../YBY-quiet/`](../YBY-quiet/)：seven 基底上静音58 个调试 Msg 调用点
+（`call`→`pop+nop*4` 原地替换，语义等价），保留全部 Warning/Error ＋
+8 条里程碑行。机器验证419 方法反汇编一致、diff 174B。Find 行为＝seven（无补丁）。
+

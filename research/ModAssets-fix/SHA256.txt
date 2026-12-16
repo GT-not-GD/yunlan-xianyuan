@@ -1,0 +1,9 @@
+SHA-256 / 本目录文件哈希 (source: main merged-mod/功能整合/function-collection.zip v1.2.0,
+commit 820beeb9, pack sha256 f7f287cda3b12cedd8ff0700911ce400bcee4252b5552fe08203131a263892c9):
+
+  MartialGrowthExp.json: bbabb9483ed7db03dfa94717727f99ed5270e4f3067a4b7519a3b6091f3fc538
+  BasisGrowthExp.json: f1253a4804cb403ee7fb08c7089f9a72c88dcd23e52d1a8de3f40b95081564de
+  ModConfig.json: 01c468df46a46cca8f1ca42bc1f104a9e3982ffd942636b9214ed3f6ad60ae87
+
+install.ps1
+  15aff4a081f4ab1e6b22eafbf8f6fe7af12c3e9d5327ca3f467f6a33314a3f75

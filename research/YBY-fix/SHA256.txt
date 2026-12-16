@@ -1,0 +1,15 @@
+SHA-256 / 本目录文件哈希:
+
+MOD_Y83Nsc.dll (round-19b fixed, pack-correct base, install this)
+  a0b2704a62f1fd0dfaad87d64278c640e8a03899196ee907bc955bfe18a64bc8
+  base = pack "seven" build bb50232d (soleID Yc6DCu + Framing cut)
+  + PersistentNpc.Find race fix (123 bytes, see README Round 19/19b)
+
+superseded:
+  078f2ab9... round-19 WRONG BASE (18b lineage, id Y83Nsc) - caused
+              WORKSHOP_INIT_FAILED in pack installs, do not use
+  bc8cad4e... round-18b (standalone-mod base, id Y83Nsc)
+  bb50232d... pack seven (no Find fix)
+  3e9b5013... original unpatched (reference)
+
+Verify: Get-FileHash .\MOD_Y83Nsc.dll -Algorithm SHA256
