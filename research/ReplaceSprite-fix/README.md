@@ -32,16 +32,33 @@ System.NullReferenceException: Object reference not set to an instance of an obj
    MethodDef RVA 2 字节、新方法体 320 字节。MVID、大小（23552 B）、
    其余方法全部不动。
 
-## 安装
+## 交付物
 
-用本目录的 `MOD_wD3QSa.dll` 覆盖游戏里：
+- **`MOD_wD3QSa.zip`（推荐下载）**——ZIP 自带 CRC，传输损坏能被立刻发现；
+  内含修复版 dll。
+- `MOD_wD3QSa.dll`——裸字节文件，SHA-256 见 `SHA256.txt`。
+- **`install.ps1`（推荐安装方式）**——自动校验源文件哈希、报告游戏内
+  当前文件是「修复版／原始版／未知损坏版」、备份后复制、装完复检。
 
-```
-ModExportData\【整合】立绘\ModCode\dll\MOD_wD3QSa.dll
-```
+## 安装（推荐：脚本一步到位）
 
-（本文件＝整合包内版本，含资源根路径调整，sha 见下表。）
-完全重启游戏生效。
+1. 下载 `MOD_wD3QSa.zip` 并解压（不要经任何文本模式工具中转）。
+2. 在解压目录打开 PowerShell 执行：
+   ```powershell
+   .\install.ps1
+   ```
+   （游戏不在默认盘符时加 `-GameDir "...\TaleofImmortal"`）
+3. 完全重启游戏。
+
+手动方式：解压后 `Get-FileHash .\MOD_wD3QSa.dll -Algorithm SHA256` 必须等于
+`2669D612D0DA9F49C8F9D2E73C4D4BBB69EC24ABBC7DA06DE54E806A5E1A4A82`，
+再覆盖 `ModExportData\【整合】立绘\ModCode\dll\MOD_wD3QSa.dll`。
+
+> **为什么改用 zip＋脚本？** 第一轮实测：裸 dll 下载到用户侧后损坏——
+> NRE 消失（说明补丁结构到了），但紧跟其后的 `callvirt` token 被清零，
+> 游戏报 `InvalidProgramException: IL_000b: callvirt 0x0`（36 次，每次开 UI）。
+> 我方文件本地与 git 内均逐字节验证为 `2669d612…` 正常版，损坏发生在
+> 传输环节。脚本只允许已知好的哈希落盘，并会把当前文件的版本报给你看。
 
 `research/compat/MOD_wD3QSa.dll` 与 `research/compat/seven/MOD_wD3QSa.dll`
 两个构建输入也已同步打好补丁，后续重新打包自动携带本修复。
