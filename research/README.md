@@ -47,4 +47,5 @@
 - `YBY-fix/` — YBY（仙逆-姚冰云）round1-18b 全记录：`README.md`＋最终 dll＋原版备份
 - `merged-mod-fix/` — RTF 闪退修复：根因说明＋补丁 dll＋`patch_rtf.ps1`
 - `ReplaceSprite-fix/` — 萧炎 dll（MOD_wD3QSa）`OnOpenUI` NRE 修复：根因说明＋补丁 dll＋`MOD_wD3QSa.zip`＋`install.ps1`（哈希校验安装）
+- `Fatury-fix/` — Fatury 模组双修复（Latest-47）：12 个 `asset.yml` 声明错位修正（`yml-fix/`）＋ dll 4 字典交叉错位 4 字节补丁（`Fatury.dll`）＋`Fatury-fix.zip`＋`install.ps1`
   （`compat/` 与 `compat/seven/` 的同名构建输入已同步打好补丁）
