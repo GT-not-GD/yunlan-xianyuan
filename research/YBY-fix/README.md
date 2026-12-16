@@ -517,7 +517,7 @@ r11↔r15 全字节 diff＝**仅 Ensure＋Validate 两区**（无意外改动）
    旧文件自动备份为 `MOD_Y83Nsc.dll.before-fix.bak`）
 3. 完全重启游戏测试。
 
-## Round 19b — 基底纠正：必须用整合包 seven 版（Yc6DCu）（2026-12-16）
+## Round 19b — 基底纠正：必须用整合包 seven 版（Yc6DCu）（2026-12-04）
 
 **Latest-50 实测暴露基底错误**：`[YBY] WORKSHOP_INIT_FAILED
 DirectoryNotFoundException: Native mod root not found: Y83Nsc`——
@@ -545,4 +545,12 @@ round-19 初版（078f2ab9）建在 18b/原版谱系（id 字符串 `Y83Nsc`）�
 
 **教训**：改 dll 前先确认游戏内实际安装的是哪一份（哈希对照 compat/ 与
 合并脚本输入），多副本共存时「先加载者生效」。
+
+## Round 20 — 放弃修③，回退到整合包 seven 原版（2026-12-04）
+
+用户决定：Find 竞态错误实际很少出现，**放弃本轮修复（round-19/19b）**。
+回退工具见 [`../YBY-revert/`](../YBY-revert/)：`revert.ps1` 一键把游戏内
+`MOD_Y83Nsc.dll` 恢复为整合包 seven 构造（`bb50232d…`，即修③之前实际
+运行的版本）。round-19/19b 的构建与验证记录保留于上文备查，PR #85 已关闭。
+修①（萧炎 ReplaceSprite）与修②（Fatury）不受影响，保持已修状态。
 

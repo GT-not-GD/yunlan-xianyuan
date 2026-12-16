@@ -1,0 +1,11 @@
+SHA-256 / 本目录文件哈希:
+
+MOD_Y83Nsc.dll (pack "seven" build - revert target, install nothing else)
+  bb50232db78745ec5f8a5d3fbdc312fedfae0655c4b770dfeb41890ac15f81d4
+  = 原版 + 副本破图 Framing 入口切除 + soleID 字符串 Y83Nsc->Yc6DCu
+  = 修③（round-19/19b Find 竞态补丁）之前游戏里实际运行的版本
+
+revert.ps1
+  4e037d39746b361bffeaa90e7e0cbb161edb51edc42a5869581e1b362ee7c731
+
+Verify: Get-FileHash .\MOD_Y83Nsc.dll -Algorithm SHA256
