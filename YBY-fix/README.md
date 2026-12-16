@@ -449,3 +449,11 @@ r11↔r15 全字节 diff＝**仅 Ensure＋Validate 两区**（无意外改动）
 - **三 bypass 真身**（Tick RVA 0xcc70，IL_00A4/IL_00BC/IL_0145）：`leave` 目标由原版远跳（0x2F7 等）改为 0＝**强制执行三个本被条件跳过的 call**（`0A0000AB`／`0600008B`／`0A000109`）——r11 为「Ensure 切除后创建链」所加，**活 Ensure 下 Ready 正常置位、大概率已多余**。
 - **本版＝orig ＋ 仅 Framing 切**（与 18a 的唯一差异＝三个 bypass 站点）。
 - **判读**：错误消失 → bypass 是凶手，18b 转三项目测；错误仍在 → Framing 切是凶手，再切一刀。
+
+## 最终验收（Round-18b，全部通过 ✅）
+
+- **错误清零**：CreateLuck NRE＝0、NPC integration＝0、CreateSkillData＝0（18b 撤三 bypass 后；唯一 ERROR 为无关的 Fatury 重复 mod 警告）。
+- **立绘一切正常**（用户实测）；**先天机缘正常**——面板三条神级词条＝寒凤／闭神仙术／道融天地，效果与 dll 内置配置（GOD_TALENTS_READY：water=45 finger=35 attack=50 crit=30 defense=8 talent=100 footSpeed=150）吻合。
+- **最终 dll ＝ orig ＋ 仅 Framing 切**（sha256 bc8cad4e…，commit a379a40）：不闪退、她完整可见、世界/副本立绘与对话正常、机缘齐全。
+- **排除法总表**：Validate 无罪（17a）；尾 ret@12441＝启动闪退凶手（18a 单字节判决）；Tick 三 bypass（leave 目标改 0 强制三 call）＝CreateLuck/CreateSkillData NRE 凶手（18b 撤除后清零）。
+- 验收三件套（①不闪退 ②她完整可见 ③世界＋副本立绘正常）＋对话＋机缘 全过 → 收官。
