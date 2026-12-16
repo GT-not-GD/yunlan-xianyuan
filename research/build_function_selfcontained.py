@@ -47,6 +47,8 @@ OLD_BASIS = 'f1253a4804cb403ee7fb08c7089f9a72c88dcd23e52d1a8de3f40b95081564de'
 V19_BASIS = 'e7c17cfdadc023d9873ad712bb57a5cd32093fd888c0e5a22e69e868e94df0ac'
 OLD_VER = 'v1.2.0 九模整合版'
 NEW_VER = 'v1.2.00'
+OLD_NAME = '【功能】功能整合'
+NEW_NAME = '【功能】功能整合v1.2.00'  # displayed in the mod list/panel (cache name)
 PACKAGE_SOLE = 'Addk05'
 
 REL_NOE = 'ModCode/dll/MOD_nOeGHb.dll'
@@ -149,17 +151,24 @@ def main():
     if pt.count(needle) != 1:
         raise SystemExit('cache ver field not found exactly once')
     new_pt = pt.replace(needle, b'"ver":' + new_ver_json)
+    # embed the version into the displayed name (the details panel has no
+    # dedicated version row; it renders projectData.name as-is)
+    name_needle = b'"name":' + json.dumps(OLD_NAME, ensure_ascii=False).encode('utf-8')
+    if new_pt.count(name_needle) != 1:
+        raise SystemExit('cache name field not found exactly once')
+    new_pt = new_pt.replace(name_needle, b'"name":' + json.dumps(NEW_NAME, ensure_ascii=False).encode('utf-8'))
     old_obj = json.loads(pt)
     new_obj = json.loads(new_pt)
     expected_obj = json.loads(json.dumps(old_obj))
     expected_obj['projectData']['ver'] = NEW_VER
+    expected_obj['projectData']['name'] = NEW_NAME
     if new_obj != expected_obj:
-        raise SystemExit('cache edit changed more than ver')
+        raise SystemExit('cache edit changed more than ver/name')
     if new_obj['projectData']['soleID'] != PACKAGE_SOLE:
         raise SystemExit('cache soleID is not the package soleID')
     file_keys = [k for k in old_obj.get('items', {}) if '/' in k or k.endswith('.dll')]
-    print('[OK] cache: ver %r -> %r; items untouched (%d keys, %d file-path keys)'
-          % (OLD_VER, NEW_VER, len(old_obj.get('items', {})), len(file_keys)))
+    print('[OK] cache: ver %r -> %r; name %r -> %r; items untouched (%d keys, %d file-path keys)'
+          % (OLD_VER, NEW_VER, OLD_NAME, NEW_NAME, len(old_obj.get('items', {})), len(file_keys)))
     new_cache = encrypt(new_pt)
     if decrypt(new_cache) != new_pt:
         raise SystemExit('cache re-encrypt roundtrip failed')

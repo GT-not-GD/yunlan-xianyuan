@@ -21,7 +21,7 @@ GetConfFilePath(file) = Path.Combine(g.mod.GetModPathRoot(<原id>), "ModAssets",
 
 | 物件 | 说明 | SHA-256 |
 |---|---|---|
-| `merged-mod/功能整合/function-collection.zip` | v1.2.00 自包含包（5,534,346B） | `3be1445b05168ba6df174275325e3ee3f5158bf533e138de9f4010231fdb6c6b` |
+| `merged-mod/功能整合/function-collection.zip` | v1.2.00 自包含包（5,534,359B） | `8c576ed0e6667469e96e825d61bfe9d14d1292a1a94c5e8bedc99b0293b4c92f` |
 | `root-cleanup.zip` | 游戏根旧副本清理脚本（`cleanup-root-modassets.ps1` 打包在内） | 见 `SHA256.txt` |
 
 包内 4 个变更条目（其余 113 条目与 v1.2.0 `f7f287cd…` 逐字节相同）：
@@ -31,7 +31,7 @@ GetConfFilePath(file) = Path.Combine(g.mod.GetModPathRoot(<原id>), "ModAssets",
 | `ModCode/dll/MOD_nOeGHb.dll` | 传功 NRE 守卫（`8d997eb8…`）＋ `nOeGHb→Addk05` | `304360ae4762f53c7862294cd7eb6a6c1b33d0e37b747980d723c6aadc541239`（100,864B） |
 | `ModCode/dll/MOD_V8F5sl.dll` | `V8F5sl→Addk05` | `ebe7aecc1c141229cce3069b587aeb0c9ab86ca985c967c3b62400c6c8fc9115`（66,560B） |
 | `ModAssets/BasisGrowthExp.json` | 升级 sigma v1.9（exp 归 0） | `e7c17cfdadc023d9873ad712bb57a5cd32093fd888c0e5a22e69e868e94df0ac`（12,554B） |
-| `ModExportData.cache` | `projectData.ver`：`v1.2.0 九模整合版` → `v1.2.00`（其余字段逐字节不动） | 构建时打印 |
+| `ModExportData.cache` | `projectData.ver`：`v1.2.0 九模整合版` → `v1.2.00`；`projectData.name` → `【功能】功能整合v1.2.00`（面板名称带版本号）；其余字段逐字节不动 | 构建时打印 |
 
 构建：`research/build_function_selfcontained.py`（串 `patch_transferexp.py`
 ＋`patch_pathroot.py`），自验证全过：zip CRC、条目清单与顺序、非变更条目

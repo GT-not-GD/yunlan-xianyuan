@@ -1,6 +1,6 @@
 # SHA-256 of pathroot-fix deliverables
 
-3be1445b05168ba6df174275325e3ee3f5158bf533e138de9f4010231fdb6c6b  merged-mod/功能整合/function-collection.zip
+8c576ed0e6667469e96e825d61bfe9d14d1292a1a94c5e8bedc99b0293b4c92f  merged-mod/功能整合/function-collection.zip
     v1.2.00 self-contained package (5534346 B)
 6e0b898407c6e647b39ce92d4e22d6d8f2994a76653dfad3b3b745244e866825  research/pathroot-fix/root-cleanup.zip
     game-root cleanup delivery (ps1+README inside)

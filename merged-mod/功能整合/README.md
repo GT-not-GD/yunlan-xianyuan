@@ -56,7 +56,7 @@
 | `ModCode/dll/MOD_nOeGHb.dll` | 叠加传功弹窗 NRE 空值守卫（`8d997eb8…`）＋ sole-id 重映射 `nOeGHb→Addk05` |
 | `ModCode/dll/MOD_V8F5sl.dll` | sole-id 重映射 `V8F5sl→Addk05` |
 | `ModAssets/BasisGrowthExp.json` | 升级 sigma v1.9（`e7c17cfd…`，基础功法升级经验需求归 0） |
-| `ModExportData.cache` | `projectData.ver` → `v1.2.00`（其余字段逐字节不动） |
+| `ModExportData.cache` | `projectData.ver` → `v1.2.00`；`projectData.name` → `【功能】功能整合v1.2.00`（模组面板「名称」行直接带版本号），其余字段逐字节不动 |
 
 sole-id 重映射即「包级根修」：原模组 id 在合并包中查不到，`GetModPathRoot`
 退化为游戏根，配置被迫读 `<game>\ModAssets\`；改查包 soleID `Addk05` 后
@@ -77,8 +77,8 @@ sole-id 重映射即「包级根修」：原模组 id 在合并包中查不到�
 
   脚本会校验文件大小和 SHA-256，并保存到桌面；目标文件已存在时不覆盖。下载脚本尚未在 Windows 实测。
 
-- ZIP 大小：**5,534,346 字节**
-- SHA-256：`3be1445b05168ba6df174275325e3ee3f5158bf533e138de9f4010231fdb6c6b`
+- ZIP 大小：**5,534,359 字节**
+- SHA-256：`8c576ed0e6667469e96e825d61bfe9d14d1292a1a94c5e8bedc99b0293b4c92f`
 
 ## 安装与测试
 
