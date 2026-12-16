@@ -2,7 +2,7 @@
 """Merge the four-character package, 动态立绘, and the two selected 八荒乳业 trees.
 
 Outputs a ZIP under build/ by default. Requires UnityPy and Pillow. Inputs are
-SHA-256 checked; no source files are modified. See merged-mod/六模组整合说明.md.
+SHA-256 checked; no source files are modified. See merged-mod/六模组整合包/README.md.
 """
 import collections
 import hashlib
@@ -11,6 +11,7 @@ import json
 import os
 import re
 import shutil
+import subprocess
 import sys
 import tempfile
 import zipfile
@@ -112,8 +113,16 @@ def main():
         tmp = Path(t)
         base = REPO / 'build' / (FOUR + '.zip')
         if not base.is_file() or digest(base) != HASH_FOUR:
-            ps = named_parts(REPO / 'merged-mod/四角色合并包', 'four-characters.zip.part', 13, True)
-            base = assemble(ps, tmp / 'four.zip', HASH_FOUR, 13)
+            # Old release files were removed from the current tree; Git history
+            # retains the exact verified inputs used for this experimental build.
+            base = tmp / 'four.zip'
+            with base.open('wb') as dst:
+                for i in range(1, 14):
+                    path = 'merged-mod/四角色合并包/four-characters.zip.part%02d' % i
+                    subprocess.run(['git', 'show', '5907456:' + path], cwd=REPO,
+                                   stdout=dst, check=True)
+            if digest(base) != HASH_FOUR:
+                raise ValueError('Historical four-character archive checksum mismatch')
         dynamic_dir = REPO / 'reference-mods' / DYNAMIC
         dyn = assemble(named_parts(dynamic_dir, DYNAMIC + '.zip.part', 17), tmp / 'dynamic.zip', HASH_DYNAMIC, 17)
         milk_dir = REPO / 'reference-mods' / MILK

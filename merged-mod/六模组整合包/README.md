@@ -8,7 +8,7 @@
 - `【立绘】动态立绘`：包含其立绘、动态器灵、剧情、声音等原有内容和 DLL。其源说明包含 114 套原版动态立绘、9 个配音动态器灵、器灵强化、酒馆抽奖和配音剧情；具体表现以实际游戏为准。
 - `【立绘】八荒乳业-巨乳马年古风水墨立绘`：**仅包含** `ModAssets/Fatury/Game/Portrait/` 和 `ModAssets/Fatury/Game/PortraitDynamic/` 中 241、242、243 三套立绘的 15 个文件。未包含八荒乳业 DLL、宣传界面、剧情表、其他资源或依赖；仅复制这些资源能否直接出现在游戏中有待实测。
 
-合并包以原四角色包的 `soleID=Yc6DCu` 和 `MOD_wD3QSa` 作为入口。构建时对萧炎 DLL 增加调用动态立绘 `RTF.ModMain` 的初始化和销毁，对 RTF DLL 调整硬编码模组路径；其余原逻辑不主动修改。详情和源码见 `research/merge_six.py`、`research/merge_rtf_entry.cs`。
+合并包以原四角色包的 `soleID=Yc6DCu` 和 `MOD_wD3QSa` 作为入口。构建时对萧炎 DLL 增加调用动态立绘 `RTF.ModMain` 的初始化和销毁，对 RTF DLL 调整硬编码模组路径；其余原逻辑不主动修改。构建脚本见 [`research/merge_six.py`](../../research/merge_six.py) 和 [`research/merge_rtf_entry.cs`](../../research/merge_rtf_entry.cs)。重新构建需要原始参考模组分卷、Python 依赖 UnityPy 和 Pillow，以及可访问旧四角色分卷的完整 Git 历史；脚本会从历史提交中恢复旧版作为构建输入，不会恢复到当前发布目录。
 
 动态立绘原包 `DramaDialogue` 含三个各重复两次、内容相同的 ID：80112223、80112225、80112226。本包原样保留，是否影响游戏加载需实测。两个合并源之间的表 ID/key 和资源路径未发现冲突；这不等于与其他模组或游戏原版不存在冲突。
 
