@@ -17,8 +17,8 @@
 | 路径 | 说明 |
 |---|---|
 | `merged-mod/` | 立绘整合和功能整合的下载及安装说明 |
-| `YBY-fix/` | 姚冰云修复的诊断与验收记录；整合包对相同基础 DLL 另做了资源根路径调整 |
-| `merged-mod-fix/` | 动态立绘 `RTF.dll` 闪退修复档案；指定修复 DLL 已包含在立绘整合包中 |
+| `research/YBY-fix/` | 姚冰云修复的诊断与验收记录；整合包对相同基础 DLL 另做了资源根路径调整 |
+| `research/merged-mod-fix/` | 动态立绘 `RTF.dll` 闪退修复档案；指定修复 DLL 已包含在立绘整合包中 |
 | `tools/github-api-uploader/` | GitHub API 上传工具；不需要克隆仓库，尚未 Windows 实测 |
 | `reference-mods/` | 参考模组和框架 |
 | `research/` | 缓存、IL2CPP、图集和整合包构建的研究工具与笔记，详见目录内索引 |
