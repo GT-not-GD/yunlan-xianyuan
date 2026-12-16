@@ -1,31 +1,29 @@
 # 云岚仙缘 · 鬼谷八荒模组工坊
 
-当前项目＝**鬼谷八荒（Tale of Immortal）模组开发**。目标：云岚内容包（NPC／剧情／文案／立绘／配音）。
-
-## 最新立绘整合包
+## 立绘整合包
 
 [下载与安装说明：立绘整合](merged-mod/立绘整合/README.md)
 
-包含菱幽、达令、温清璇、萧炎、动态立绘，以及八荒乳业指定目录中的三套立绘。Windows 可使用下载脚本单独下载，不必下载整个仓库。**这是实验版，尚未游戏实测**；安装前请备份存档，停用重叠原模组和旧整合包。
+包含菱幽、达令、温清璇、萧炎、动态立绘、姚冰云、黑白双子，以及八荒乳业指定目录中的三套立绘。**整合包尚未游戏实测**；安装前请备份存档，停用重叠原模组和旧整合包。
+
+## 独立功能整合包
+
+[下载与安装说明：功能整合](merged-mod/功能整合/README.md)
+
+包含大地图操作优化、小地图任意传送、宗门自由存取灵石和大妖兽随时打。它与立绘整合是**两个独立的包**；功能包及两包共同启用均尚未游戏实测。
 
 ## 目录
 
 | 路径 | 说明 |
 |---|---|
-| `merged-mod/` | **最新立绘与器灵整合包**：下载、安装及兼容性说明见目录内 README（已内置 YBY 与 RTF 修复 dll） |
-| `YBY-fix/` | **YBY（仙逆-姚冰云）修复档案**：round1-18b 全记录与最终 dll；dll 已并入立绘整合，以包内为准 |
-| `merged-mod-fix/` | **立绘整合 RTF.dll 闪退修复档案**：根因、补丁与安装说明；dll 已并入立绘整合，以包内为准 |
-| `reference-mods/` | **参考模组库（别人的）**：Fatury 框架（已解包）＋ 参考模组分卷与解剖笔记（见其 README） |
-| `research/` | 研究工具与笔记（cache 加密破解、il2cpp 逆向、整合包构建）：索引见 `research/README.md` |
-| `cache-crack.md` | 快速版破解笔记（速查）；完整版在 `research/cache-crack.md`，两份并存 |
-
-## 当前状态
-
-- **主交付**＝`merged-mod/立绘整合`（实验版）：六源立绘整合，已内置 YBY（仙逆-姚冰云）dll 与 RTF 闪退修复 dll；下载安装见其 README。
-- **YBY**：round-18b 全验收通过（立绘、对话、先天机缘三条正确），修复档案在 `YBY-fix/`。
-- **RTF 闪退**：`AddFeaturePatch.Prefix` 越界 rethrow 已修为静默跳过，档案在 `merged-mod-fix/`。
-- **已放弃并删除**：`YunLan-mod/`（v7.x 自创技能线工程）、`ItemPicker-mod/`（道具提取工具）——需要时从 git 历史找回。
+| `merged-mod/` | 立绘整合和功能整合的下载及安装说明 |
+| `YBY-fix/` | 姚冰云修复的诊断与验收记录；整合包对相同基础 DLL 另做了资源根路径调整 |
+| `merged-mod-fix/` | 动态立绘 `RTF.dll` 闪退修复档案；指定修复 DLL 已包含在立绘整合包中 |
+| `tools/github-api-uploader/` | GitHub API 上传工具；不需要克隆仓库，尚未 Windows 实测 |
+| `reference-mods/` | 参考模组和框架 |
+| `research/` | 缓存、IL2CPP、图集和整合包构建的研究工具与笔记，详见目录内索引 |
+| `cache-crack.md` | 缓存格式速查，完整版在 `research/cache-crack.md` |
 
 ## 历史
 
-早期 AI 跑团提示词包（`rules.md`、`LOCATIONS*`、`NPCS.md` 等）已删除，需要时从 git 历史找回。
+`YunLan-mod/`、`ItemPicker-mod/` 与早期 AI 跑团提示词资料已从当前目录移除；需要时可从 Git 历史查阅。旧三人和四人立绘合并成品也不再作为当前下载入口。

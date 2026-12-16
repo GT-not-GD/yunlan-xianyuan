@@ -1,7 +1,7 @@
 # Windows PowerShell 5.1+; requires GitHub CLI signed in with repository access.
 # Each verified part is kept on the Desktop, so interrupted downloads can resume.
 $ErrorActionPreference = 'Stop'
-$expectedZip = 'DA8E365388501D999986D9E6AB8E67699D442EE44803BED60F6E6357A97D47CC'
+$expectedZip = 'AAA1BC41CC781559CEFE88FB5FB1E3C03897DC0EDE8289B7473CF02AC483F6E8'
 $blobs = @(
     '64b9b8eb2fd892fcd1538bcabf8d1e89e3e6e750',
     '08a1aba911b8dda4acc409c3b68b10587bae9cb7',
@@ -18,20 +18,25 @@ $blobs = @(
     'd9491595437e2997461c88de0a719c4410e54d23',
     '6f04363fa35a03b09507f5391ebb3a23e74fd960',
     '46ad17b70a5858325fa3990f61a3dc791b4057ee',
-    '3e54eb3e7714a83665f5a2a1982782601777711f',
-    '4c35c9df3cb035940e24e8b62888295fb4efd52b',
-    '4b0421b3d90aba9b713a8fcd4183dfbe24cd5220',
-    'd440cec83be14d96300002c8a5580aab34592070',
-    'ca5c58e13d62369a5a1370e02e3d57ac4932d178',
-    'b61af6d928fbf9251d554fb4acfec9e29836fda7',
-    'e9dd3b5c3b55ead49cd775f5b7a278ca54b6a6a8',
-    '3e9ada733f5f9d2156ed8ed9fb6a7e7e5d0d196b',
-    '0da509fb882d1336719b92e435d7b23b93cb6c3c',
-    'cb6319b0b41b5c570120425042fa642d66254adc',
-    'a4a4982cfb1d43d364010eae1527373287c36b49',
-    'd6be6235b7a24ea272ad4fca6ede070219bcb916',
-    '87ac3460a1a7e016be17f17e63a47749a846399e',
-    'f0cf70858bb280e35a8e625f5460338cc2832bc1'
+    'd1ce6590c5a2db9df2cff6d59cd177f75d1c2106',
+    '91ddeb0b5a16f3f490d811c195d3f85512e50b03',
+    'c1d10e3d5909b60f20776a03e27823d19e972095',
+    '49ab76c3ff32adfb57037113247223a53d310498',
+    '4e188e98b04ccbbf50a94aee242c1f663ce9a7d7',
+    '9d158797e9015eaaa25cf074febee0702360665c',
+    'e079746f4430c4cd7473ace1976451f14f45c8c1',
+    '71d5efbfda99b0b7d5fa9728037100c3bad45bae',
+    '7e98b7477f4a38303ade1587e6e4c1ae3b093202',
+    '35a55f1dba43b711192d0a61347eabf8563eb9c8',
+    '0143898c617e2f09b69d1099e44f67c744ba6d92',
+    '429b1eb2c9dc99fcde0fdcd84c3634e0ceb37e0f',
+    '3b29603852faf01586e7b9fd3aa2551d1c9b3d02',
+    '9f961cecf3fbb9b469d6bf100c3b1ab7f70423f6',
+    'fce289d96a5948c0ba402e0fdb2849d667767c5a',
+    '63dbe56eae2080464a77cb0b3d727b3a0c5b5bc7',
+    '4182bccf884ee4f5274e27ae5891be1e3055697c',
+    'cd06c83be394cdf4217275884b61d80624c7aac1',
+    '0ab32739fbde8d05b423b894abe0694a2fd00f47'
 )
 $hashes = @(
     '7c94f6c2a954068e3b2bc4563ac89d12a2d567ce1fbaf64d6cc1d56a6495fb72',
@@ -49,20 +54,25 @@ $hashes = @(
     '0ec50c75f3f1b070a001729d00b800a13d82b5de765e5d9576885c3b12c5b291',
     '5d8cc97e579cc3008ad56a5acc16ae6405c3596beac56d99a1f2abbe305d7e9e',
     '7e5cbd233f4041c7df4794e16c7f56697eb8199b4cee6684e3ae52dafaba8d16',
-    '0bf7d227b89ad9e22ab016deb78a8d46bf3769b64a285c49fc249591bc58eed4',
-    '87d5e779fe0a7613658a4483d49d89567d282a5b0ae5f52ab76f460fc6f47922',
-    'e94b52859f6a7671d7acbbe35af8d1caa50961fcf127ed2a02751a7e0e2afdd7',
-    '03d9079db6252e6c8b4060200f0fdf46b95b6153b5e7b59bd42f87ac463baa5e',
-    'c3f42c081935f25a7047be7c90614561e842701e1d8aecf5e61f17ef34a19b7b',
-    '5bf4bb21f0a4bdb2d1cd6ac44c0ef39dc98b5c35dec1e71cbdc758c4c8182769',
-    'c93c61c6496320b97ef1713d0227097d2a3377b8403022bfc0dc4e2a625f4f39',
-    'edaa412af6e7e3b0f87fc933d212c545c0ea72cc2ca96a563303aff4d6bb5f78',
-    '270d22a4688d23d5a42c269e05f4777cb04b31c025b5ea2fcc46d76c15a8bf48',
-    '927b2af30d36b883f1269b94a718f4629c5985ec57d6d5cc651ca6283f96b7e1',
-    '6427232a917749f505d3fc705af5266e0312ed077d59faea9af495f3009f08e6',
-    'bafad5bab5d13be694df7adf853b40afa604a7c0896f99b9f103d9b71d90c23f',
-    'cabe04ade905dfbfd1f285673d2a6f4177d443a99d0b61409777174ea1f5438a',
-    '60a880a5b5b9129db0c525f97ac8a2e746b2d7235d9a806e78dca48de96daa7f'
+    '831b2fa5b7035ddca775f522ee17d323477ca8f148c385b1b8955de242b931c3',
+    'adf31204eded4f663ce4533d6fea7e5b249e50a33142737fb2e5ea9e14786003',
+    '7d6c4d86770286cde5fe71334a4e319658226cdbc9598faecd1a15c3de9c08f2',
+    'e75eaef5f821cb049fc889534e126ede8042f233f98cbe8a2aeef21a3c695d59',
+    '21bd70a844973d2fd222076271a3c373416dcf21373d59270db71fb13380f5bb',
+    'fcbbf2d4155e9b56ac878bd85f2fef3c304dc3456e3deb63a2b0a8c7dfac3a5d',
+    '394e9f6dec3cb3a2c57f8e1404be35d73c3ff29d37062497a3f9cb7845bcb8c6',
+    '539edbee92c8c7ca8f757b445363bbaa19d6daf577939fca4d68bc4f39bf09c3',
+    '2e5c434c5b903e2c5807822d9e2c8ab0b5369840d5cefe6c92b6a309611eb7d2',
+    '903ffbc37192b6106324d8974abddd4339a32ec905c1c38d4fc6adab95a72ad3',
+    'f6e28accc777383be1e4ea9813846f6d9970776f58e97c934ac6a0d632ecb0c1',
+    '225ac47556aed15fa3063e4b3e0fa75e72c80a70c784ea149984b9036665fb5f',
+    'b251aa5c9b35b3443b31475bd33b51d84ba9e769bd110e81ac9b98febad70330',
+    '680b6e23e6b7363f89bb7029ef39868e480bfad9e4a593573ddc3d2f0afd1145',
+    'b899d5a41f54454f2d74b01ed5892705b40df4dcddbf14ab52605c9e3fdd6c01',
+    '7f32d3447315d7dbd19b096cddcf85bd603398658e8de2fc74f4b31bb91fd83c',
+    '66d72d47c4fc774f5288c60939867f6d200b9f24eeec2252cabf7a7c736e30f6',
+    '09e698fb4e4520ebcc67b8c122f0e05ac9ca338a42c8e2a8b63757d1a69c6c97',
+    '18eee01a52a6590fc898e55eae933dfdd07cd14fcd5c0bce42a79a00834457f4'
 )
 $gh = Get-Command gh -CommandType Application -ErrorAction SilentlyContinue
 if (-not $gh) { throw 'GitHub CLI (gh) is required. Install it and sign in to an account with repository access.' }
@@ -70,18 +80,18 @@ if (-not $gh) { throw 'GitHub CLI (gh) is required. Install it and sign in to an
 if ($LASTEXITCODE -ne 0) { throw 'GitHub CLI is not signed in. Run gh auth login on this computer first.' }
 $desktop = [Environment]::GetFolderPath('Desktop')
 if (-not $desktop -or -not (Test-Path -LiteralPath $desktop -PathType Container)) { throw 'Desktop folder not found.' }
-$target = Join-Path $desktop 'six-mods.zip'
-$cache = Join-Path $desktop 'six-mods-download-parts'
-if (Test-Path -LiteralPath $target) { throw 'six-mods.zip already exists on the Desktop. Move or rename it first.' }
+$target = Join-Path $desktop 'portrait-collection.zip'
+$cache = Join-Path $desktop 'portrait-collection-download-parts'
+if (Test-Path -LiteralPath $target) { throw 'portrait-collection.zip already exists on the Desktop. Move or rename it first.' }
 [void][System.IO.Directory]::CreateDirectory($cache)
 
-for ($i = 1; $i -le 29; $i++) {
-    $name = 'six-mods.zip.part{0:D2}' -f $i
+for ($i = 1; $i -le 34; $i++) {
+    $name = 'portrait-collection.zip.part{0:D2}' -f $i
     $part = Join-Path $cache $name
     $expectedHash = $hashes[$i - 1]
     if (Test-Path -LiteralPath $part) {
         if ((Get-FileHash -LiteralPath $part -Algorithm SHA256).Hash -eq $expectedHash) {
-            Write-Host "Part $i of 29 already verified; skipping."
+            Write-Host "Part $i of 34 already verified; skipping."
             continue
         }
         # Preserve unexpected files instead of silently overwriting them.
@@ -94,7 +104,7 @@ for ($i = 1; $i -le 29; $i++) {
         $temp = $part + '.tmp-' + [guid]::NewGuid().ToString('N')
         $process = $null
         try {
-            Write-Host "Downloading part $i of 29 (attempt $attempt of 4)..."
+            Write-Host "Downloading part $i of 34 (attempt $attempt of 4)..."
             $endpoint = 'repos/GT-not-GD/yunlan-xianyuan/git/blobs/' + $blobs[$i - 1]
             $info = New-Object System.Diagnostics.ProcessStartInfo
             $info.FileName = $gh.Source
@@ -112,7 +122,7 @@ for ($i = 1; $i -le 29; $i++) {
             $stderrText = $stderrTask.GetAwaiter().GetResult()
             if ($process.ExitCode -ne 0) { throw "GitHub CLI failed: $stderrText" }
             $bytes = [Convert]::FromBase64String($encoded)
-            $expectedSize = if ($i -lt 29) { 25165824 } else { 15652053 }
+            $expectedSize = if ($i -lt 34) { 25165824 } else { 4875845 }
             if ($bytes.Length -ne $expectedSize) { throw 'Unexpected part size.' }
             [System.IO.File]::WriteAllBytes($temp, $bytes)
             if ((Get-FileHash -LiteralPath $temp -Algorithm SHA256).Hash -ne $expectedHash) { throw 'Part checksum mismatch.' }
@@ -137,8 +147,8 @@ $partial = Join-Path $cache ('join-' + [guid]::NewGuid().ToString('N') + '.tmp')
 try {
     $output = [System.IO.File]::Open($partial, [System.IO.FileMode]::CreateNew, [System.IO.FileAccess]::Write, [System.IO.FileShare]::None)
     try {
-        for ($i = 1; $i -le 29; $i++) {
-            $part = Join-Path $cache ('six-mods.zip.part{0:D2}' -f $i)
+        for ($i = 1; $i -le 34; $i++) {
+            $part = Join-Path $cache ('portrait-collection.zip.part{0:D2}' -f $i)
             $inputFile = [System.IO.File]::OpenRead($part)
             try { $inputFile.CopyTo($output) } finally { $inputFile.Dispose() }
         }
