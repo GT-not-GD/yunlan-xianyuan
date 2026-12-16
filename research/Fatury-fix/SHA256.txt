@@ -1,0 +1,9 @@
+SHA-256 / 本目录文件哈希:
+
+Fatury.dll (fixed v1)  9a6556bfd1c2d4746c2f3e5d973c9e7ba49b0b2b832448de05470caa3ab6e9e0
+  original (unpatched)  35947f542edb3a5d194f9cfdec75ee74d863634233cfaea2f6b42153142dca85
+  change: 4 bytes (0x66 -> 0x67) at file 0x61d7, 0x6254, 0x6378, 0x65a9
+
+yml-fix/ : 12 corrected asset.yml (only the "file:" line differs from pack)
+
+Verify: Get-FileHash .\Fatury.dll -Algorithm SHA256
