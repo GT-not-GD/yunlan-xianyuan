@@ -46,3 +46,5 @@
 
 - `YBY-fix/` — YBY（仙逆-姚冰云）round1-18b 全记录：`README.md`＋最终 dll＋原版备份
 - `merged-mod-fix/` — RTF 闪退修复：根因说明＋补丁 dll＋`patch_rtf.ps1`
+- `ReplaceSprite-fix/` — 萧炎 dll（MOD_wD3QSa）`OnOpenUI` NRE 修复：根因说明＋补丁 dll
+  （`compat/` 与 `compat/seven/` 的同名构建输入已同步打好补丁）
