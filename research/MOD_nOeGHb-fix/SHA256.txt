@@ -1,0 +1,7 @@
+SHA-256 / 本目录文件哈希 (source: 功能整合 v1.2.0 官方 function-collection.zip
+内的 MOD_nOeGHb.dll，原版 b4ed93990503218996aa35d7e7894bbd61b9c7d58db6d6a6090d1dff178d3fbb，
+100352B；补丁由 research/patch_transferexp.py 生成并经 dncil 复验 + 全路径栈模拟):
+
+  MOD_nOeGHb.dll (补丁版): 8d997eb8c7e68467c55a4abd46584d2521114317dc9f39d5d72c516340bd2abe
+  install.ps1:             98f5bd97bce36d5916d4e087164dfd70b91aa36a7a6f48a601e87a5448c757d7
+  README.md:               7ecc37ed780031eda399610497f3de49644ce285deea9f8b5ac7ca9386b00b34
