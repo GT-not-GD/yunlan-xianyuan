@@ -1,3 +1,5 @@
 /*.zip
 research/__pycache__/
+research/bin/
+research/obj/
 __pycache__/
