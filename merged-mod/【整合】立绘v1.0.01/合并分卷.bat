@@ -21,6 +21,6 @@ if exist "!out!" (echo !out! already exists. Move it elsewhere before running. &
 !cmd! "!out!" >nul
 if errorlevel 1 (echo Combine failed. & pause & exit /b 1)
 for %%F in ("!out!") do set "size=%%~zF"
-if not "!size!"=="845494071" (echo Size mismatch: !size! bytes, expected 845494071. Do not extract the ZIP. & pause & exit /b 1)
+if not "!size!"=="845629762" (echo Size mismatch: !size! bytes, expected 845629762. Do not extract the ZIP. & pause & exit /b 1)
 echo Done. Size verified. SHA-256 is not recorded yet. Extract !out! to ModExportData.
 pause

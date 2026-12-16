@@ -1,47 +1,47 @@
-﻿# Windows PowerShell 5.1+; requires GitHub CLI signed in with repository access.
+# Windows PowerShell 5.1+; requires GitHub CLI signed in with repository access.
 # Each verified part is kept on the Desktop, so interrupted downloads can resume.
 # SHA-256 values are not recorded for this package yet: fill in $expectedZip and
 # $hashes (34 entries) later and hash verification turns on automatically.
 $ErrorActionPreference = 'Stop'
 $expectedZip = ''  # SHA-256 of the merged ZIP; empty = verify total size only (待补)
 $partSize = 25165824
-$lastPartSize = 15021879
-$zipSize = 845494071
+$lastPartSize = 15157570
+$zipSize = 845629762
 $blobs = @(
-    'b308026df1f6f9d7ee038a39d68ec1a473e60303',
-    'b091f598dac23a870f49fc7c1f8980e312a3660a',
-    'fcf18c65f8eead5dfe6147dffcf43d7eb0ce39c3',
-    '63eeb7560122251a53d96910937b3a5ba18ba15c',
-    '9e28befddab39ed7f3db59cd69b415856c640d53',
-    'f5f6f92d3757af613d8cef77db958e863affd458',
-    '37b8919bb2ecf0d5e9bcc3a83703767d5f1cc357',
-    '149c1fb49e3c6455301765e73deb6564794c4d63',
-    'f6c9a36ace33b7f6176da5fe94922dd312a32357',
-    'da0c3689a7ed267bc0aab4b619dd58b6326ccf07',
-    'f434e2d505f57def9f8d83f0cbf5c92e27bc7e37',
-    'eac116a9e6173c870fc715f370cdbf6b33ff5ace',
-    '4d115ab18b59aff83242e49e4bc6faaf1ec9b11b',
-    '0911636ebb183aff68dab23829b40bf98b18b997',
-    '1746124a9fda5b6d5d65e8aa1e2cdf81d658d521',
-    '54227fae2aa5b240b0efe79dc6f813bf37b57f64',
-    'b05f63d56ecb9ee9212f70b0ac4e058034458cc7',
-    'd2d5cbaf49c170e0bc513712e0ffe530c0205b01',
-    '79e782b04ae4423dbb8ed4f82d9dfc1bfa823905',
-    '29fee1104236c3b6262474852c2a151dd0e8ff39',
-    'ca05071a0dbfb592ab0bee4a7e7588c3f64f4454',
-    '412393731d6490b1861eab0d6c3287c8d9f3231d',
-    '76f97a2ea7e3a78c1349093041e12ca090c94c8c',
-    '7ff9a287ad11d736781d19871647115a70f9a2bc',
-    'b8c1dbf22db205a2de08d0a1ac7a0fab6eb430d5',
-    '01abeef7787cb62b5fb1d821e9de76bdd7c26d60',
-    '5966440018c181e0053808cca56c24293bf560f9',
-    '975a295d03756bff197568f2270405d60896f934',
-    '41a77429451130598e216043a733136177f185ef',
-    'df76b70a6420e94bd4b99d9238136a40fba8c87d',
-    '7d23592a1f54190c4af18a1adb050539e64f9862',
-    'd7f7b35c4a7dee3f53c7bf7d04b641eeb4d84c97',
-    '69146b15490e9ef9dbfdd7d49eb31a8438464434',
-    '6853efbe7c390c0a8fbc7d47686a28767cbf586b'
+    'a9b4f34c0a9d8336b8071443f4e6f8d8c8e68cec',
+    'e7cb91094648632ff5032f1f19d89edad8c3f5bf',
+    'bd8e18fec91bfac943c22b1ed27b20530f09643c',
+    '84268ea3ff07eca5965bb7020586a163f2fd76b1',
+    'cb5ba0dfec8517811201ca0c0ab7bc56b185f359',
+    'cb3535d4b71b1bbf31204740d78f43cf67895cb0',
+    'ec1802acce8e2b4fdd281dce2cc8c112b75f6b9d',
+    '9fbe34794833eb0307483f63453e4caf5c50fe41',
+    '4f0a045d6efadf328bd1819200674bac6b1cda59',
+    '329bdc66a22d7e0b810ab1b3bcbb056c897a6ad0',
+    '14052625edc4e237e09f79c7aa1f0e7aa9cfe305',
+    '710e19ca149605b0f72c44d22ed88d3fa6707d8b',
+    '75cea8e1de43af3b0da17359f7b20a73f7b25800',
+    'e222d024b81b2a077e712b5b92c23185037a3927',
+    '96555bfb4f8c7a7f27733a1b65bd8dbe98f8825c',
+    'deb89d5c418ba74b363430383762a45e41c5922a',
+    '11adc03b33709a1e9508716acdd99dbd97283051',
+    '554c8de89b1472bf5be9418102aaa76b5da5d0f4',
+    'e632091ba8a674ebbe05caffe9f6701f31192273',
+    'a67c3074d7299a98b4596032281aedf147fc20ed',
+    'f109c7a81edc0be729d05cdd29c7d698f29e5071',
+    'b08579c12d2daeab6abbf39b131b637233cb9f29',
+    'f9a24accb1ac90c34efa72fdf0e1b76251dff2bd',
+    'd911f13261026726aa3cbc6ffd4dcb9df03cee21',
+    'a592d189cd09f4c13be10353a2255e291420ac5a',
+    '9bc0fe34dc95b766a6e5ebbe044eb2dfc66d36a1',
+    '0ce2acb4f5892b0f7f39d567c608be9da107474f',
+    'e850e4e3a7a8c6d69d5e68c30f9595575aec068d',
+    '0d63123b79c952521fa75dad6aa4991e14140b0f',
+    '4daf2678efb75ecd53534df482fbcc24d19c2c53',
+    '4b7c710a5863f0ff83bc8bff84e2bf53fa6e6c2b',
+    '082543cbe78effdf739e06e8f4f83a2dfa066888',
+    '43657f405ab66b0ac17775634d874a3fb2176b99',
+    'fe773ab6d14717ffb75809668f5076acc8fd07a7'
 )
 $hashes = @(
     # Per-part SHA-256 (34 entries); leave empty to verify sizes only (待补)
@@ -52,13 +52,13 @@ if (-not $gh) { throw 'GitHub CLI (gh) is required. Install it and sign in to an
 if ($LASTEXITCODE -ne 0) { throw 'GitHub CLI is not signed in. Run gh auth login on this computer first.' }
 $desktop = [Environment]::GetFolderPath('Desktop')
 if (-not $desktop -or -not (Test-Path -LiteralPath $desktop -PathType Container)) { throw 'Desktop folder not found.' }
-$target = Join-Path $desktop '【整合】立绘.zip'
-$cache = Join-Path $desktop '【整合】立绘-download-parts'
-if (Test-Path -LiteralPath $target) { throw '【整合】立绘.zip already exists on the Desktop. Move or rename it first.' }
+$target = Join-Path $desktop '【整合】立绘v1.0.01.zip'
+$cache = Join-Path $desktop '【整合】立绘v1.0.01-download-parts'
+if (Test-Path -LiteralPath $target) { throw '【整合】立绘v1.0.01.zip already exists on the Desktop. Move or rename it first.' }
 [void][System.IO.Directory]::CreateDirectory($cache)
 
 for ($i = 1; $i -le 34; $i++) {
-    $name = '【整合】立绘.zip.part{0}' -f $i
+    $name = '【整合】立绘v1.0.01.zip.part{0}' -f $i
     $part = Join-Path $cache $name
     $expectedSize = if ($i -lt 34) { $partSize } else { $lastPartSize }
     $expectedHash = if ($hashes.Count -ge $i) { $hashes[$i - 1] } else { $null }
@@ -125,7 +125,7 @@ try {
     $output = [System.IO.File]::Open($partial, [System.IO.FileMode]::CreateNew, [System.IO.FileAccess]::Write, [System.IO.FileShare]::None)
     try {
         for ($i = 1; $i -le 34; $i++) {
-            $part = Join-Path $cache ('【整合】立绘.zip.part{0}' -f $i)
+            $part = Join-Path $cache ('【整合】立绘v1.0.01.zip.part{0}' -f $i)
             $inputFile = [System.IO.File]::OpenRead($part)
             try { $inputFile.CopyTo($output) } finally { $inputFile.Dispose() }
         }
