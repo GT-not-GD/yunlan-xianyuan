@@ -344,6 +344,10 @@ class Rewriter:
             if tab == 0x11: alive_sas.add(idx)
             elif tab == 0x1B: alive_ts.add(idx)
             elif tab == 0x2B: alive_ms.add(idx)
+        # method-header LocalVarSigTok references StandAloneSig rows too (locals never
+        # appear as instruction operands, so header refs must be collected separately)
+        for mrow, rva, off, idx in self.surviving_headers():
+            alive_sas.add(idx)
         for tname, rows in self.tables.items():
             for row in rows:
                 if row['old'] in removed.get(tname, set()): continue
@@ -391,6 +395,8 @@ class Rewriter:
         for pos, tab, idx, mrow, body, ins in self.il_tokens():
             if tab == 0x11: alive_sas.add(idx)
             elif tab == 0x1B: alive_ts.add(idx)
+        for mrow, rva, off, idx in self.surviving_headers():
+            alive_sas.add(idx)
         for row in self.tables.get('MemberRef', []):
             if row['old'] in self.removed.get('MemberRef', set()): continue
             res = self.decode_coded('MemberRefParent', row['cols']['Class'])
@@ -986,6 +992,30 @@ class Rewriter:
                     yield (base + ins.offset + ins.opcode.size,
                            v >> 24, v & 0xFFFFFF, row['old'], body, ins)
 
+    def surviving_headers(self):
+        """yield (mrow_old, rva, file_off, old_lvs_idx) for surviving fat-header
+        methods whose header carries a LocalVarSigTok into StandAloneSig."""
+        seen = set()
+        for row in self.tables.get('MethodDef', []):
+            if row['old'] in self.removed['MethodDef']: continue
+            rva = row['cols']['Rva']
+            if not rva: continue
+            try:
+                body = read_method_body_from_bytes(self.pe.get_data(rva, 1 << 20))
+            except Exception as e:
+                raise StripError(f'IL parse fail MethodDef[{row["old"]}]: {e}')
+            if body is None: continue
+            tok = getattr(body, 'local_var_sig_tok', None)
+            if tok is None: continue
+            idx = tok.value & 0xFFFFFF
+            if idx == 0: continue
+            off = self.pe.get_offset_from_rva(rva)
+            if self.raw[off] & 3 != 3:
+                raise StripError(f'lvs on non-fat header MethodDef[{row["old"]}] @ {hex(off)}')
+            if (off, idx) in seen: continue
+            seen.add((off, idx))
+            yield row['old'], rva, off, idx
+
     def patch_il(self, out):
         patched = 0
         seen_pos = {}
@@ -1011,7 +1041,21 @@ class Rewriter:
                     raise StripError(f'IL patch position mismatch at {hex(pos)} for {expect.hex()}')
                 struct.pack_into('<I', out, pos, (tab << 24) | nidx)
                 patched += 1
+        # remap surviving method-header LocalVarSigTok for StandAloneSig renumbering
+        hpatched = 0
+        for mrow, rva, off, old_idx in self.surviving_headers():
+            nidx = self.remap_rid('StandAloneSig', old_idx)
+            if nidx is None:
+                raise StripError(f'StandAloneSig[{old_idx}] in header of MethodDef[{mrow}] was removed')
+            if nidx == old_idx: continue
+            pos = off + 8  # fat header: flags(2)+maxstack(2)+codeSize(4) -> LocalVarSigTok
+            expect = struct.pack('<I', 0x11000000 | old_idx)
+            if out[pos:pos+4] != expect:
+                raise StripError(f'header lvs mismatch at {hex(pos)}: {out[pos:pos+4].hex()} != {expect.hex()}')
+            struct.pack_into('<I', out, pos, 0x11000000 | nidx)
+            hpatched += 1
         self._patched = patched
+        self._hpatched = hpatched
 
     # ---------- emit ----------
     def run(self, validate=True):
@@ -1176,6 +1220,7 @@ class Rewriter:
             f.write(bytes(out))
         info = {'removed': {k: sorted(v) for k, v in self.removed.items() if v},
                 'patched_il_tokens': self._patched,
+                'patched_header_lvs': getattr(self, '_hpatched', 0),
                 'orig_size': len(self.raw), 'new_size': len(out),
                 'meta_region': [meta_off, meta_size]}
         if validate:
@@ -1242,11 +1287,35 @@ class Rewriter:
                             # output tokens use NEW numbering; stale = beyond new row count
                             if idx > self.row_counts.get(tname, 0) or idx < 1:
                                 errs.append(f'output IL MethodDef[{row["old"]}] refs stale {tname}[{idx}] (new count {self.row_counts.get(tname, 0)})')
+            # method-header LocalVarSigTok: valid index in output + content == rewrite(old sig)
+            n_sas = self.row_counts.get('StandAloneSig', 0)
+            old_sas = {r['old']: r for r in self.tables.get('StandAloneSig', [])}
+            for mrow, rva, off, old_idx in self.surviving_headers():
+                try:
+                    ob = read_method_body_from_bytes(pe2.get_data(rva, 1 << 20))
+                except Exception as e:
+                    errs.append(f'output header parse MethodDef[{mrow}]: {e}'); continue
+                tok = getattr(ob, 'local_var_sig_tok', None)
+                if tok is None:
+                    errs.append(f'output header lost lvs MethodDef[{mrow}]'); continue
+                nidx = tok.value & 0xFFFFFF
+                if not (1 <= nidx <= n_sas):
+                    errs.append(f'output header lvs stale MethodDef[{mrow}]: SAS[{nidx}] vs count {n_sas}'); continue
+                orow = old_sas.get(old_idx)
+                if orow is None:
+                    errs.append(f'old SAS[{old_idx}] missing (header MethodDef[{mrow}])'); continue
+                exp = self.rewrite_sig_blob(self.blob_bytes(orow['cols']['Signature']))
+                srow = (pe2.net.mdtables.StandAloneSig or [])[nidx - 1]
+                got = srow.Signature.value if hasattr(srow.Signature, 'value') else bytes(srow.Signature or b'')
+                if bytes(got) != exp:
+                    errs.append(f'header lvs content mismatch MethodDef[{mrow}]: old SAS[{old_idx}] -> new [{nidx}]')
             # byte-diff confined to metadata region + IL operand positions
             diffs = [i for i in range(len(out)) if self.raw[i] != out[i]]
             allowed = set(range(meta_off, meta_off + meta_size))
             for pos, tab, idx, mrow, body, ins in self.il_tokens():
                 allowed.update(range(pos, pos + 4))
+            for mrow, rva, off, old_idx in self.surviving_headers():
+                allowed.update(range(off + 8, off + 12))
             bad = [i for i in diffs if i not in allowed]
             if bad:
                 errs.append(f'{len(bad)} diffs outside allowed set; first={hex(bad[0])} ctx={self.raw[bad[0]-4:bad[0]+8].hex()} -> {out[bad[0]-4:bad[0]+8].hex()}')

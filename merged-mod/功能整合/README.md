@@ -1,6 +1,6 @@
 # 功能整合（九模实验版）
 
-这是独立于[【整合】立绘](../【整合】立绘/README.md)的功能包。当前版为 **v1.2.02**（在 v1.2.01 去广告版基础上删除零引用死立绘并剥离 ModCode dll 死代码；v1.2.00 基于 v1.2.0 九模整合）：整个文件夹放进 `ModExportData` 即可运行，配置全部从包内 `ModAssets\` 读取，**不需要向游戏根目录复制或移动任何文件**；`ModExportData.cache` 的版本号与文件夹名一致（`v1.2.02`）。功能摘要依据原模组缓存说明和静态文件分析；v1.2.0 的功能此前已多轮实机日志验证（X 成长面板、传功弹窗、神通入口、无配置类 DirectoryNotFoundException），v1.2.00 起的路径修复需安装后按下方验收清单回测。
+这是独立于[【整合】立绘](../【整合】立绘/README.md)的功能包。当前版为 **v1.2.03**（修复 v1.2.02 死代码剥离误删局部变量签名表的问题；v1.2.02 在 v1.2.01 去广告版基础上删除零引用死立绘并剥离 ModCode dll 死代码；v1.2.00 基于 v1.2.0 九模整合）：整个文件夹放进 `ModExportData` 即可运行，配置全部从包内 `ModAssets\` 读取，**不需要向游戏根目录复制或移动任何文件**；`ModExportData.cache` 的版本号与文件夹名一致（`v1.2.03`）。功能摘要依据原模组缓存说明和静态文件分析；v1.2.0 的功能此前已多轮实机日志验证（X 成长面板、传功弹窗、神通入口、无配置类 DirectoryNotFoundException），v1.2.00 起的路径修复需安装后按下方验收清单回测。
 
 ## 合并模组
 
@@ -47,7 +47,21 @@
 9. 【功能】更真实的NPC称呼
 ```
 
-## v1.2.02 变更（删死立绘＋死代码剥离）
+## v1.2.03 变更（热修：恢复被误删的 StandAloneSig）
+
+v1.2.02 的死代码剥离把 StandAloneSig（局部变量签名表）整表误判为孤儿删除——局部变量签名只出现在方法头 `LocalVarSigTok` 中、从不作为指令操作数出现，旧保活扫描只查指令，导致所有带局部变量的方法 JIT 时抛 `BadImageFormatException: Invalid method header local vars signature token`（实机加载日志复现 100 次，集中在 MOD_Addk05/a2OmCa/hdUSic）。
+
+相对 v1.2.02 改动 **9 个条目（7 个 dll、cache、预览图）**，其余 **107 个条目逐字节不变**：
+
+| 文件 | 变更 |
+|---|---|
+| `ModCode/dll/*.dll`（7 个；7NHPzN 无存活头引用故字节不变） | 用修复版 `research/strip_dead_types.py` 重跑同一 strip 行号计划：保活扫描与预检纳入方法头 `LocalVarSigTok`、重映射头内 token；验证电池新增头 token 范围＋签名内容一致性检查。类型/方法剥离与 v1.2.02 完全一致（35 类型/146 方法），StandAloneSig 按需恢复（8 包合计 196 行） |
+| `ModExportData.cache` | `ver` → `v1.2.03`、`name` → `【功能】功能整合v1.2.03`、`curUpdateDesc` 更新 |
+| `ModProjectPreview.png` | 版号字样同步为 v1.2.03（其余不变） |
+
+ZIP：4,277,769 → **4,280,591 B**，sha256 `E09C54B0…A4D3`，116 条目。
+
+## v1.2.02 变更（删死立绘＋死代码剥离；已由 v1.2.03 修复）
 
 相对 v1.2.01 改动 11 个条目（1 删除、10 修改），其余 106 个条目逐字节不变：
 
@@ -110,7 +124,7 @@ sole-id 重映射即「包级根修」：原模组 id 在合并包中查不到�
 
 ## 安装与测试
 
-1. 备份存档，解压 ZIP，把其中 `【整合】功能v1.2.02` 文件夹放进游戏的 `ModExportData` 目录（已装旧版时先删除旧的 `【整合】功能v1.2.01` 等版本文件夹再放入，避免多个版本并存）。
+1. 备份存档，解压 ZIP，把其中 `【整合】功能v1.2.03` 文件夹放进游戏的 `ModExportData` 目录（已装旧版时先删除旧的 `【整合】功能v1.2.01` 等版本文件夹再放入，避免多个版本并存）。
 2. 停用本包所包含的九个原模组，只启用整合包，避免原模组与整合包重复运行；保留游戏和模组所需的前置环境。
 3. 若此前用旧方案把配置放进了游戏根 `ModAssets\`，安装后运行 `research/pathroot-fix/` 的清理脚本（或手动删除其中 3 个已知 json），保持文件只在包内一份；**不要再运行 ModAssets-fix / sigma-v1.9-config 的旧安装脚本**。
 4. 在备份存档上测试地图操作、宗门存取、大妖兽刷新、NPC 月结/功法、成长系统的经验与改功法功能、五种已完成神通及其奇遇、NPC 亲属称呼和熄灭的独有调整。注意“道法神通”使用 `Y`、“成长型功法体系”使用 `X`；若其他 MOD 占用相同按键，也要检查。
@@ -120,6 +134,7 @@ sole-id 重映射即「包级根修」：原模组 id 在合并包中查不到�
 
 - `research/merge_function_nine.py` 从历史六模成品（Git commit `b4ee0e0`）和三个经 SHA-256 校验的新参考 ZIP 重建 v1.2.0 基底。它合并重复表格路径、枚举表格 `id`/`key` 冲突，并保留六模版既有奇遇冲突选择及 `RoleTrains` 源数据。
 - `research/merge_function_entry_nine.cs` 与 `.csproj` 将三个新 `ModMain` 生命周期挂到现有入口 DLL；生成物为 `research/compat/function9/MOD_Addk05.dll`。构建入口 DLL 需要 .NET SDK 与 Mono.Cecil；构建 ZIP 需要 Python、Pillow、Git 历史及三个新参考 ZIP。
+- v1.2.03 为热修：修复 v1.2.02 剥离工具遗漏方法头 `LocalVarSigTok` 保活/重映射导致的 `BadImageFormatException`（详见上节与 `research/code-optimization.md` 附录），strip 行号计划不变。
 - v1.2.02 为「瘦身」修订：删除零引用死立绘 PNG，用 `research/strip_dead_types.py` 剥离 8 个 dll 的死代码（35 类型/146 方法，清单与回救规则见 `research/code-optimization.md` 与 `research/deadcode-plan-v1202.json`），并重绘 `ModProjectPreview.png`（生成底图 + PIL 标题排版 + `cache_crypto` 加密）；重建 ZIP（根目录改名 v1.2.02、cache 三字段升版），自验证见上节；下方为 v1.2.01 及之前的构建说明。
 - v1.2.01 为「去广告」修订：解密 cache → 摘除广告链 → 紧凑序列化重加密 → 重建 ZIP（根目录改名 v1.2.01），自验证见上节；下方为 v1.2.00 及之前的构建说明。
 - v1.2.00 由 `research/build_function_selfcontained.py` 在 v1.2.0 之上重建：串行施加 `patch_transferexp.py`（传功 NRE 守卫）与 `patch_pathroot.py`（sole-id 根修），并入 v1.9 配置、改 cache ver；除 4 个声明变更外逐条目字节自检。

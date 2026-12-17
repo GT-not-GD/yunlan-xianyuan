@@ -89,3 +89,17 @@
 | 实例获取 | 一切外部方 | 外部只能拿到活 mod 代码递出的对象；token 双向闭包已证活代码零死 token 引用，死类型从未被创建 |
 
 残余风险（同前）：拼接字符串动态反射——框架/游戏连名字片段都无命中，且无程序集枚举原语，实际不可达；最终闸门为进游戏实测。
+
+## 附录二：v1.2.02 回归事故与修复（v1.2.03）
+
+**症状**：实机加载阶段100次 `BadImageFormatException: Invalid method header local vars signature token`（MOD_Addk0590、a2OmCa5、hdUSic5），集中在 delegate trampoline JIT 活方法时（如 `ModMain.CheckMainMap`）；旧版本日志无此错误。
+
+**根因**：`StandAloneSig`（局部变量签名表）的保活集合 `alive_sas` 只从 `il_tokens()`（指令操作数）收集——C# 编译器从不把局部变量签名放进指令，局部变量签名只存在于方法头 `LocalVarSigTok`（fat header +8）。于是全部 SAS 行被判为孤儿删除（8 包241行→0），存活方法头的 token 指向已消失的行；同时 `patch_il` 也只重映射指令 token，从不改方法头。
+
+**修复（research/strip_dead_types.py）**：
+1. 新增 `surviving_headers()`：遍历存活方法体，取 fat 头 `LocalVarSigTok`；
+2. `compute_removals` 与 `preflight` 的 `alive_sas` 并入头引用 → 只删真孤儿（仅被死方法头引用）；
+3. `patch_il` 对存活头 token 按 `StandAloneSig` 重编号就地重写（+8处，写前断言旧值）；
+4. 验证电池新增：输出头 token 范围检查＋`rewrite_sig_blob(old) == output` 内容一致性＋头字节纳入 byte-diff 允许区。
+
+**结果**：同一 strip 行号计划重跑8包全绿；类型/方法剥离与 v1.2.02 逐行一致（35/146 不变），SAS 恢复196 行，头补丁205处；7NHPzN 无存活头引用故字节不变。v1.2.03＝7 dll＋cache＋预览版号，其余107条目与 v1.2.02 逐字节相同。
