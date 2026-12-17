@@ -1,7 +1,7 @@
 # Windows PowerShell 5.1+; download only this ZIP via an authenticated GitHub CLI.
 $ErrorActionPreference = 'Stop'
-$expected = '1346AD5BE6DA1BE19278AD88BA20887E105D5BC3C38B8E040C4391282BD7F2D0'
-$endpoint = 'repos/GT-not-GD/yunlan-xianyuan/git/blobs/e0229bd6932aa67d70d2cc88dceddf87aea6eb51'
+$expected = '79F5B630ACF22B262BA114DDBE9D6EB29F1E8E6042F86D05A2DDA2C61EFBC9E6'
+$endpoint = 'repos/GT-not-GD/yunlan-xianyuan/git/blobs/6c9f7b393ae4aeefe50f165cfb04dca4bea42dbb'
 $gh = Get-Command gh -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1
 if (-not $gh) { throw 'GitHub CLI (gh) is required. Install it and sign in first.' }
 & $gh.Source auth status --hostname github.com
@@ -33,7 +33,7 @@ try {
             $stderrText = $stderrTask.GetAwaiter().GetResult()
             if ($process.ExitCode -ne 0) { throw "GitHub CLI failed: $stderrText" }
             $bytes = [Convert]::FromBase64String($encoded)
-            if ($bytes.Length -ne 4274020) { throw 'Unexpected ZIP size.' }
+            if ($bytes.Length -ne 5533754) { throw 'Unexpected ZIP size.' }
             [IO.File]::WriteAllBytes($partial, $bytes)
             if ((Get-FileHash -LiteralPath $partial -Algorithm SHA256).Hash -ne $expected) { throw 'ZIP checksum mismatch.' }
             $ok = $true
