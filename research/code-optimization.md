@@ -74,3 +74,18 @@
 1. **删 `lpSZ0A_熄灭.png` → v1.2.02**（−1.04 MB，唯一实打实收益；删后广告链资产零残留）。
 2. 死代码按 §6 选 A/B/C。
 3. 本报告即审计交付；工具链沉淀在 `/tmp/feature-audit/`（`ilscan2.py`＝dncil 全量扫描器、`deadcode-FINAL2.json`＝结论数据）。
+
+## 附录：外部引用排除（v1.2.02 复核）
+
+针对「游戏本体/框架按名或按接口调用被删类型」的质疑，对 25 个被删类型（35 含闭包嵌套）逐一复核：
+
+| 检查 | 对象 | 结果 |
+|---|---|---|
+| 全限定名字符串扫描（utf8+utf16） | `Assembly-CSharp.dll`（29.3MB）、`Fatury.dll`、`GuiUI.dll`、`MOD_chaQxF.dll`、M框架 `MOD_B98Qea.dll`、`MOD_d86I8k.dll`、`NAudio.dll`、`lingtian_main.dll` | **0 真实命中**（`<>c`/`DisplayClass` 为各 dll 自身编译器产物子串；短名命中为游戏自有符号 `IsSkillType`/`BZip2Constants` 等，逐条核上下文） |
+| AssemblyRef 双向链接 | 8 个包内 MOD dll ↔ 4 个框架 | mod 侧仅引用 mscorlib/Assembly-CSharp/Unity/0Harmony/Unhollower(+MelonLoader/Newtonsoft)；框架侧**无任何 `MOD_*` 引用**。包内唯一跨 mod 引用＝`MOD_Addk05` → 其余 7 个同包 dll（整合入口） |
+| InterfaceImpl | 25 个被删类型 | **interfaces=[]**，无一实现接口 → 接口分发无目标 |
+| CustomAttribute | 25 个被删类型 | **attrs=[]**（含 `WorldUnitDataPatch` 无 `[HarmonyPatch]`）→ Harmony/特性扫描无目标；全包 dll 的 `PatchAll` 均**无调用点**（显式逐个 Patch） |
+| 框架反射基础设施 | 4 个框架 dll | 有 `Activator/CreateInstance/GetType(GetExecutingAssembly 自实例化)`，**无 `GetTypes`/`GetAssemblies`/`IsAssignableFrom` 跨程序集枚举**；且缺 25 个名字字面量，`GetType` 无从取名 |
+| 实例获取 | 一切外部方 | 外部只能拿到活 mod 代码递出的对象；token 双向闭包已证活代码零死 token 引用，死类型从未被创建 |
+
+残余风险（同前）：拼接字符串动态反射——框架/游戏连名字片段都无命中，且无程序集枚举原语，实际不可达；最终闸门为进游戏实测。
