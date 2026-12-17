@@ -57,9 +57,9 @@ v1.2.02 的死代码剥离把 StandAloneSig（局部变量签名表）整表误�
 |---|---|
 | `ModCode/dll/*.dll`（7 个；7NHPzN 无存活头引用故字节不变） | 用修复版 `research/strip_dead_types.py` 重跑同一 strip 行号计划：保活扫描与预检纳入方法头 `LocalVarSigTok`、重映射头内 token；验证电池新增头 token 范围＋签名内容一致性检查。类型/方法剥离与 v1.2.02 完全一致（35 类型/146 方法），StandAloneSig 按需恢复（8 包合计 196 行） |
 | `ModExportData.cache` | `ver` → `v1.2.03`、`name` → `【功能】功能整合v1.2.03`、`curUpdateDesc` 更新 |
-| `ModProjectPreview.png` | 版号字样同步为 v1.2.03（其余不变） |
+| `ModProjectPreview.png` | 移除版号字样（此后升版无需再改预览图），版式其余不变 |
 
-ZIP：4,277,769 → **4,280,591 B**，sha256 `E09C54B0…A4D3`，116 条目。
+ZIP：4,277,769 → **4,274,020 B**，sha256 `1346AD5B…F2D0`，116 条目。
 
 ## v1.2.02 变更（删死立绘＋死代码剥离；已由 v1.2.03 修复）
 
